@@ -239,6 +239,10 @@ static void features_mpd_tags(struct t_partition_state *partition_state) {
                 MYMPD_LOG_WARN(partition_state->name, "Unknown tag %s (libmpdclient too old)", pair->value);
             }
             mpd_return_pair(partition_state->conn, pair);
+            if (partition_state->mpd_state->tags_mpd.len == 64) {
+                MYMPD_LOG_WARN(partition_state->name, "Reached max number of tags (%lu)", (unsigned long)partition_state->mpd_state->tags_mpd.len);
+                break;
+            }
         }
     }
     mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_tag_types");
