@@ -807,7 +807,9 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
             #endif
             //redirect to https
             struct mg_str *host_hdr = mg_http_get_header(hm, "Host");
-            if (host_hdr == NULL) {
+            if (host_hdr == NULL ||
+                host_hdr->len == 0)
+            {
                 MYMPD_LOG_ERROR(NULL, "No host header found, closing connection");
                 webserver_send_error(nc, 405, "No host header found");
                 //nc->is_closing = 1;
