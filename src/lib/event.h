@@ -33,7 +33,7 @@ enum pfd_type {
     /* Scrobble timer */
     PFD_TYPE_TIMER_SCROBBLE = 0x20,
     /* Jukebox timer */
-    PFD_TYPE_TIMER_JUKEBOX = 0x40
+    PFD_TYPE_TIMER_JUKEBOX = 0x40,
 };
 
 /**
