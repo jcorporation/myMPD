@@ -8,7 +8,6 @@
  * \brief File handling
  */
 
-#include "compile_time.h"
 #include "src/lib/filehandler.h"
 
 #include "dist/sds/sds.h"
