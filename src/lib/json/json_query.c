@@ -20,6 +20,7 @@
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/sticker.h"
 
+#include <mpd/tag.h>
 #include <string.h>
 
 /**
@@ -681,6 +682,10 @@ static bool icb_json_get_field(const char *path, sds key, sds value, enum json_v
     struct t_fields *fields = (struct t_fields *) userdata;
     enum mpd_tag_type mpd_tag = mpd_tag_name_iparse(value);
     if (mpd_tag != MPD_TAG_UNKNOWN) {
+        if (fields->mpd_tags.len >= MPD_TAG_COUNT) {
+            set_parse_error(error, path, key, "Excessive tag count", value);
+            return false;
+        }
         fields->mpd_tags.tags[fields->mpd_tags.len++] = mpd_tag;
         return true;
     }
