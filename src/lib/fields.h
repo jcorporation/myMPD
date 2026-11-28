@@ -19,7 +19,7 @@
  */
 struct t_mympd_mpd_tags {
     size_t len;                  //!< number of tags in the array
-    enum mpd_tag_type tags[64];  //!< tags array
+    enum mpd_tag_type tags[MPD_TAG_COUNT];  //!< tags array
 };
 
 /**
