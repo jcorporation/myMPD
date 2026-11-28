@@ -20,7 +20,6 @@
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/sticker.h"
 
-#include <mpd/tag.h>
 #include <string.h>
 
 /**
