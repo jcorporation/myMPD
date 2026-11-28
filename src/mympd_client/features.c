@@ -222,6 +222,7 @@ static void set_simple_album_tags(struct t_partition_state *partition_state) {
  * @param partition_state pointer to partition state
  */
 static void features_mpd_tags(struct t_partition_state *partition_state) {
+    assert(partition_state->mpd_state->tags_mpd.len == 0);
     sds logline = sdsnew("MPD supported tags: ");
     bool rc = partition_state->mpd_state->feat.mpd_0_24_0 == true
         ? mpd_send_list_tag_types_available(partition_state->conn)
@@ -239,7 +240,7 @@ static void features_mpd_tags(struct t_partition_state *partition_state) {
                 MYMPD_LOG_WARN(partition_state->name, "Unknown tag %s (libmpdclient too old)", pair->value);
             }
             mpd_return_pair(partition_state->conn, pair);
-            if (partition_state->mpd_state->tags_mpd.len == 64) {
+            if (partition_state->mpd_state->tags_mpd.len == MPD_TAG_COUNT) {
                 MYMPD_LOG_WARN(partition_state->name, "Reached max number of tags (%lu)", (unsigned long)partition_state->mpd_state->tags_mpd.len);
                 break;
             }
