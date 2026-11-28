@@ -198,9 +198,10 @@ bool request_handler_script_api(struct mg_connection *nc, sds body) {
 void request_handler_proxy(struct mg_connection *nc, struct mg_http_message *hm,
         struct mg_connection *backend_nc)
 {
+    struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
     sds uri = get_uri_param(&hm->query, "uri=");
     if (uri != NULL) {
-        if (is_allowed_proxy_uri(uri) == true) {
+        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl, mg_user_data->proxy_acl_len) == true) {
             create_backend_connection(nc, backend_nc, uri, forward_backend_to_frontend_stream, true);
         }
         else {
@@ -224,11 +225,17 @@ void request_handler_proxy(struct mg_connection *nc, struct mg_http_message *hm,
 void request_handler_proxy_covercache(struct mg_connection *nc, struct mg_http_message *hm,
         struct mg_connection *backend_nc)
 {
+    struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
     sds uri = get_uri_param(&hm->query, "uri=");
     if (uri != NULL) {
-        struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
-        if (check_imagescache(nc, hm, mg_user_data, DIR_CACHE_COVER, uri, 0) == false) {
-            create_backend_connection(nc, backend_nc, uri, forward_backend_to_frontend_covercache, false);
+        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl, mg_user_data->proxy_acl_len) == true) {
+            if (check_imagescache(nc, hm, mg_user_data, DIR_CACHE_COVER, uri, 0) == false) {
+                create_backend_connection(nc, backend_nc, uri, forward_backend_to_frontend_covercache, false);
+            }
+        }
+        else {
+            webserver_send_error(nc, 403, "Host is not allowed");
+            nc->is_draining = 1;
         }
     }
     else {

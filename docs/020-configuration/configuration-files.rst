@@ -107,8 +107,11 @@ General options
 || plist_len_max                        || number  || ``16384``      || Maximum playlist length.                             |
 || MYMPD_PLIST_LEN_MAX                  ||         ||                ||                                                      |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
+|| proxy_acl                            || string  || [3]_           || URI ACL for the proxy endpoints.                     |
+|| MYMPD_PROXY_ACL                      ||         ||                ||                                                      |
++---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || scriptacl                            || string  || ``+127.0.0.1`` || ACL for the myMPD script backend: :doc:`ACL <acl>`,  |
-|| MYMPD_SCRIPTACL                      ||         ||                || The acl above must also grant access.                |
+|| MYMPD_SCRIPTACL                      ||         ||                || The general acl above must also grant access.        |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || scripts_external                     || boolean || ``false``      || Allow myMPD to execute external scripts vie the      |
 || MYMPD_SCRIPTS_EXTERNAL               ||         ||                || `/script-api`-Endpoint.                              |
@@ -138,6 +141,18 @@ General options
    - ``/etc/ssl/certs/ca-bundle.crt``
    - ``/etc/pki/tls/certs/ca-bundle.crt``
    - ``/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem``
+
+.. [3] Comma separated list of URLs. The Default allow list uses the syntax of ``mg_match``. The glob pattern matching rules are as follows:
+
+   -  ``?`` matches any single character
+   -  ``*`` matches zero or more characters except ``/``
+   -  ``#`` matches zero or more characters
+   -  any other character matches itself
+
+   Following entries are the default:
+
+   -  ``https://jcorporation.github.io/webradiodb/#``
+   -  ``https://raw.githubusercontent.com/jcorporation/mympd-scripts/#``
 
 SSL options
 -----------

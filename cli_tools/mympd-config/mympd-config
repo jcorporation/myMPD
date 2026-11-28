@@ -144,6 +144,7 @@ read_config() {
     [ -f "${CONFIG_DIR}/smartpls_per_tag_value_max" ] && read -r MYMPD_SMARTPLS_PER_TAG_VALUE_MAX < "${CONFIG_DIR}/smartpls_per_tag_value_max"
     [ -f "${CONFIG_DIR}/state_save" ] && read -r MYMPD_STATE_SAVE < "${CONFIG_DIR}/state_save"
     [ -f "${CONFIG_DIR}/ssl_send_chain" ] && read -r MYMPD_SSL_SEND_CHAIN < "${CONFIG_DIR}/ssl_send_chain"
+    [ -f "${CONFIG_DIR}/proxy_acl" ] && read -r MYMPD_PROXY_ACL < "${CONFIG_DIR}/proxy_acl"
 }
 
 apply_config() {
@@ -185,6 +186,7 @@ apply_config() {
             -E MYMPD_SMARTPLS_PER_TAG_VALUE_MAX="$MYMPD_SMARTPLS_PER_TAG_VALUE_MAX" \
             -E MYMPD_STATE_SAVE="$MYMPD_STATE_SAVE" \
             -E MYMPD_SSL_SEND_CHAIN="$MYMPD_SSL_SEND_CHAIN" \
+            -E MYMPD_PROXY_ACL="$MYMPD_PROXY_ACL" \
             $MYMPD_BIN -c
     else
         export MYMPD_ACL
@@ -222,6 +224,7 @@ apply_config() {
         export MYMPD_SMARTPLS_PER_TAG_VALUE_MAX
         export MYMPD_STATE_SAVE
         export MYMPD_SSL_SEND_CHAIN
+        export MYMPD_PROXY_ACL
         $MYMPD_BIN -a "$CACHE_DIR" -w "$WORK_DIR" -c
     fi
 }
@@ -272,6 +275,7 @@ menu_webserver() {
         "Private key file" "$MYMPD_SSL_KEY" \
         "Enable cert check" "$MYMPD_CERT_CHECK" \
         "CA certificate store" "$MYMPD_CA_CERT_STORE" \
+        "Proxy ACL" "$MYMPD_PROXY_ACL" \
         3>&1 1>&2 2>&3)
     case "$SELECT" in
         "Listening IP") MYMPD_HTTP_HOST=$(get_input "$SELECT" "$MYMPD_HTTP_HOST") ;;
@@ -289,6 +293,7 @@ menu_webserver() {
         "Private key file") MYMPD_SSL_KEY=$(get_input "$SELECT" "$MYMPD_SSL_KEY") ;;
         "Enable cert check") MYMPD_CERT_CHECK=$(toggle_bool "$MYMPD_CERT_CHECK") ;;
         "CA certificate store") MYMPD_CA_CERT_STORE=$(get_input "$SELECT" "$MYMPD_CA_CERT_STORE") ;;
+        "Proxy ACL") MYMPD_PROXY_ACL=$(get_input "$SELECT" "$MYMPD_PROXY_ACL") ;;
         "") return ;;
     esac
     menu_webserver
@@ -438,6 +443,7 @@ parse_options() {
             MYMPD_SMARTPLS_PER_TAG_VALUE_MAX) MYMPD_SMARTPLS_PER_TAG_VALUE_MAX="$2" ;;
             MYMPD_STATE_SAVE) MYMPD_STATE_SAVE="$2" ;;
             MYMPD_SSL_SEND_CHAIN) MYMPD_SSL_SEND_CHAIN="$2" ;;
+            MYMPD_PROXY_ACL) MYMPD_PROXY_ACL="$2" ;;
             *)
                 echo "Invalid configuration setting"
                 exit 1

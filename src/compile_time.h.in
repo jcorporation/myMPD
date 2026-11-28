@@ -102,6 +102,11 @@
 #define CFG_MYMPD_LOG_TO_SYSLOG false
 #define CFG_MYMPD_LOGLEVEL 5
 
+// Default whitelist for the proxy endpoints
+#define CFG_PROXY_ACL_WEBRADIO_PICS "https://jcorporation.github.io/webradiodb/#"
+#define CFG_PROXY_ACL_SCRIPTS_IMPORT "https://raw.githubusercontent.com/jcorporation/mympd-scripts/#"
+#define CFG_PROXY_ACL CFG_PROXY_ACL_WEBRADIO_PICS "," CFG_PROXY_ACL_SCRIPTS_IMPORT
+
 #define CFG_SMARTPLS_TAG 1000       // max. number of tag values for automatic smartpls creation
 #define CFG_SMARTPLS_TAG_MAX 10000  // max. number of tag values for automatic smartpls creation
 

@@ -26,7 +26,7 @@ struct t_backend_nc_data {
     enum mympd_cmd_ids cmd_id;          //!< jsonrpc method of the frontend connection
 };
 
-bool is_allowed_proxy_uri(const char *uri);
+bool is_allowed_proxy_uri(const char *uri, sds *proxy_acl, int proxy_acl_len);
 void send_backend_request(struct mg_connection *nc);
 void handle_backend_close(struct mg_connection *nc);
 void free_backend_nc_data(struct t_backend_nc_data *data);

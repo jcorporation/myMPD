@@ -23,35 +23,20 @@
 #include "src/webserver/utility.h"
 
 /**
- * Private definitions
- */
-static const char *allowed_proxy_hosts[] = {
-    "jcorporation.github.io",
-    "raw.githubusercontent.com",
-    "musicbrainz.org",
-    "listenbrainz.org",
-    NULL,
-};
-
-/**
- * Public functions
- */
-
-/**
  * Checks if uri is in proxy whitelist
  * @param uri uri to check
+ * @param proxy_acl sds array of proxy acl entries
+ * @param proxy_acl_len length of proxy acl entries
  * @return true if allowed, else false
  */
-bool is_allowed_proxy_uri(const char *uri) {
-    struct mg_str host = mg_url_host(uri);
-    const char **p = NULL;
-    for (p = allowed_proxy_hosts; *p != NULL; p++) {
-        if (mg_strcmp(host, mg_str(*p)) == 0) {
-            MYMPD_LOG_DEBUG(NULL, "Host \"%.*s\" is on whitelist", (int)host.len, host.buf);
+bool is_allowed_proxy_uri(const char *uri, sds *proxy_acl, int proxy_acl_len) {
+    for (int i = 0; i < proxy_acl_len; i++) {
+        if (mg_match(mg_str(uri), mg_str(proxy_acl[i]), NULL) == true) {
+            MYMPD_LOG_DEBUG(NULL, "Uri \"%s\" is on whitelist", uri);
             return true;
         }
     }
-    MYMPD_LOG_WARN(NULL, "Host \"%.*s\" is not on whitelist", (int)host.len, host.buf);
+    MYMPD_LOG_WARN(NULL, "Uri \"%s\" is not on whitelist", uri);
     return false;
 }
 

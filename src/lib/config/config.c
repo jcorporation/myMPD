@@ -69,6 +69,7 @@ enum config_item {
     CI_STICKERS,
     CI_STICKERS_PAD_INT,
     CI_WEBRADIODB,
+    CI_PROXY_ACL,
     CI_COUNT,
 };
 
@@ -110,7 +111,7 @@ struct t_config_value {
  */
 struct t_config_default {
     const char *file;                     //!< Config filename
-    struct t_config_value_default value;  //!< Default config value 
+    struct t_config_value_default value;  //!< Default config value
     int min;                              //!< Minimum value for integer
     int max;                              //!< Maximum value for integer
     validate_callback vcb;                //!< Validation callback for strings
@@ -135,7 +136,7 @@ static const struct t_config_default config_default[] = {
     [CI_CUSTOM_CSS]                     = {"custom_css",                     {.t = CIT_S, .s = ""},             0, 0, vcb_istext},
     [CI_CUSTOM_JS]                      = {"custom_js",                      {.t = CIT_S, .s = ""},             0, 0, vcb_istext},
     [CI_HTTP]                           = {"http",                           {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_HTTP_HOST]                      = {"http_host",                      {.t = CIT_S, .s = ""},             0, 0, vcb_isname}, 
+    [CI_HTTP_HOST]                      = {"http_host",                      {.t = CIT_S, .s = ""},             0, 0, vcb_isname},
     [CI_HTTP_PORT]                      = {"http_port",                      {.t = CIT_I, .i = 8080},           0, MPD_PORT_MAX, NULL},
     [CI_JUKEBOX_QUEUE_LENGTH_ALBUM]     = {"jukebox_queue_length_album",     {.t = CIT_I, .i = 25},             5, 250, NULL},
     [CI_JUKEBOX_QUEUE_LENGTH_ALBUM_MIN] = {"jukebox_queue_length_album_min", {.t = CIT_I, .i = 5},              5, 125, NULL},
@@ -158,6 +159,7 @@ static const struct t_config_default config_default[] = {
     [CI_STICKERS]                       = {"stickers",                       {.t = CIT_B, .b = true},           0, 0, NULL},
     [CI_STICKERS_PAD_INT]               = {"stickers_pad_int",               {.t = CIT_B, .b = false},          0, 0, NULL},
     [CI_WEBRADIODB]                     = {"webradiodb",                     {.t = CIT_B, .b = true},           0, 0, NULL},
+    [CI_PROXY_ACL]                      = {"proxy_acl",                      {.t = CIT_S, .s = CFG_PROXY_ACL},  0, 0, NULL},
 };
 
 /**
@@ -187,6 +189,7 @@ void mympd_config_free(struct t_config *config) {
     FREE_SDS(config->ssl_cert);
     FREE_SDS(config->ssl_key);
     FREE_SDS(config->ssl_san);
+    FREE_SDS(config->proxy_acl);
     // Struct itself
     FREE_PTR(config);
 }
@@ -217,6 +220,7 @@ void mympd_config_defaults_initial(struct t_config *config) {
     config->ssl_cert = NULL;
     config->ssl_key = NULL;
     config->ssl_san = NULL;
+    config->proxy_acl = NULL;
 }
 
 /**
@@ -380,6 +384,10 @@ static void set_config(struct t_config *config, enum config_item ci, struct t_co
         case CI_WEBRADIODB:
             assert(value->t == CIT_B);
             config->webradiodb = value->b;
+            break;
+        case CI_PROXY_ACL:
+            assert(value->t == CIT_S);
+            config->proxy_acl = value->s;
             break;
         case CI_COUNT:
             assert(NULL);

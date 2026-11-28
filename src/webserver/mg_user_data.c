@@ -64,6 +64,7 @@ struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config) {
     mg_user_data->image_names_sm = sds_split_comma_trim(MYMPD_IMAGE_NAMES_SM, &mg_user_data->image_names_sm_len);
     mg_user_data->image_names_md = sds_split_comma_trim(MYMPD_IMAGE_NAMES_MD, &mg_user_data->image_names_md_len);
     mg_user_data->image_names_lg = sds_split_comma_trim(MYMPD_IMAGE_NAMES_LG, &mg_user_data->image_names_lg_len);
+    mg_user_data->proxy_acl = sds_split_comma_trim(config->proxy_acl, &mg_user_data->proxy_acl_len);
     mg_user_data->lyrics.uslt_ext = sdsempty();
     mg_user_data->lyrics.sylt_ext = sdsempty();
     mg_user_data->lyrics.vorbis_uslt = sdsempty();
@@ -168,6 +169,7 @@ void mg_user_data_free(struct t_mg_user_data *mg_user_data) {
     sdsfreesplitres(mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
     sdsfreesplitres(mg_user_data->image_names_md, mg_user_data->image_names_md_len);
     sdsfreesplitres(mg_user_data->image_names_lg, mg_user_data->image_names_lg_len);
+    sdsfreesplitres(mg_user_data->proxy_acl, mg_user_data->proxy_acl_len);
     list_clear(&mg_user_data->stream_uris);
     list_clear(&mg_user_data->session_list);
     FREE_SDS(mg_user_data->placeholder_booklet);

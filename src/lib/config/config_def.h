@@ -36,6 +36,7 @@ struct t_config {
     bool webradiodb;                //!< enable WebradioDB support
     bool scripts_external;          //!< allow execution of external scripts
     bool state_save;                //!< Save the myMPD state files regularly
+    bool ssl_send_chain;            //!< Send server and ca certificate
     int cache_cover_keep_days;      //!< expiration time for cover cache files in days
     int cache_http_keep_days;       //!< expiration time for HTTP cache files in days
     int cache_lyrics_keep_days;     //!< expiration time for lyrics cache files in days
@@ -62,7 +63,7 @@ struct t_config {
     sds ssl_cert;                   //!< filename of the certificate
     sds ssl_key;                    //!< filename of the private key
     sds ssl_san;                    //!< additional names for SAN of the self generated certificate
-    bool ssl_send_chain;            //!< Send server and ca certificate
+    sds proxy_acl;                  //!< Allowlist for the proxy endpoints
     struct t_albums_config albums;  //!< album specific config
 };
 

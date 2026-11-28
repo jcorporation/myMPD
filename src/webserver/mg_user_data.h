@@ -68,6 +68,8 @@ struct t_mg_user_data {
     unsigned embedded_file_index;            //!< Index of last embedded_file
     struct t_lyrics lyrics;                  //!< lyrics settings
     bool doc_local;                          //!< Documentation is locally installed
+    sds *proxy_acl;                          //!< sds array of proxy acl entries
+    int proxy_acl_len;                       //!< length of proxy acl entries
 };
 
 struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config);
