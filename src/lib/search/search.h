@@ -23,7 +23,7 @@
  */
 enum search_type {
     SEARCH_TYPE_SONG,
-    SEARCH_TYPE_WEBRADIO
+    SEARCH_TYPE_WEBRADIO,
 };
 
 struct t_list *search_expression_parse(const char *expression, enum search_type type);
