@@ -14,6 +14,7 @@
 #include "dist/sds/sds.h"
 #include "src/lib/fields.h"
 #include "src/lib/list/list.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/validate.h"
 
@@ -61,8 +62,8 @@ bool json_get_string_max(sds s, const char *path, sds *result, validate_callback
 bool json_get_string(sds s, const char *path, size_t min, size_t max, sds *result, validate_callback vcb, struct t_json_parse_error *error);
 bool json_get_string_cmp(sds s, const char *path, size_t min, size_t max, const char *cmp, sds *result, struct t_json_parse_error *error);
 bool json_get_array_string(sds s, const char *path, struct t_sds_array *a, validate_callback vcb, int max_elements, struct t_json_parse_error *error);
-bool json_get_array_int64(sds s, const char *path, struct t_list *l, int max_elements, struct t_json_parse_error *error);
-bool json_get_array_uint(sds s, const char *path, struct t_list *l, int max_elements, struct t_json_parse_error *error);
+bool json_get_array_int64(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error);
+bool json_get_array_uint(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error);
 bool json_get_object_string(sds s, const char *path, struct t_list *l, validate_callback vcb_key,
     validate_callback vcb_value, int max_elements, struct t_json_parse_error *error);
 bool json_iterate_object(sds s, const char *path, iterate_callback icb, void *icb_userdata,

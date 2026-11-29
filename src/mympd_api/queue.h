@@ -13,6 +13,7 @@
 
 #include "src/lib/api.h"
 #include "src/lib/config/mympd_state.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_array.h"
 
 bool mympd_api_queue_save(struct t_partition_state *partition_state, sds name, sds mode, sds *error);
@@ -23,9 +24,9 @@ sds mympd_api_queue_search(struct t_mympd_state *mympd_state, struct t_partition
         const struct t_fields *tagcols);
 sds mympd_api_queue_crop(struct t_partition_state *partition_state, sds buffer, enum mympd_cmd_ids cmd_id,
         unsigned request_id, bool or_clear);
-bool mympd_api_queue_prio_set(struct t_partition_state *partition_state, struct t_list *song_ids, unsigned priority, sds *error);
-bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state, struct t_list *song_ids, sds *error);
-bool mympd_api_queue_rm_song_ids(struct t_partition_state *partition_state, struct t_list *song_ids, sds *error);
+bool mympd_api_queue_prio_set(struct t_partition_state *partition_state, struct t_int_array *song_ids, unsigned priority, sds *error);
+bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state, struct t_int_array *song_ids, sds *error);
+bool mympd_api_queue_rm_song_ids(struct t_partition_state *partition_state, struct t_int_array *song_ids, sds *error);
 bool mympd_api_queue_append_uri_tags(struct t_partition_state *partition_state, sds uri, struct t_list *tags, sds *error);
 bool mympd_api_queue_insert_uri_tags(struct t_partition_state *partition_state, sds uri,
         struct t_list *tags, unsigned to, unsigned whence, sds *error);
@@ -54,7 +55,7 @@ bool mympd_api_queue_replace_plist_range(struct t_partition_state *partition_sta
 bool mympd_api_queue_append_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, sds *error);
 bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, unsigned to, unsigned whence, sds *error);
 bool mympd_api_queue_replace_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, sds *error);
-bool mympd_api_queue_move_relative(struct t_partition_state *partition_state, struct t_list *song_ids, unsigned to, unsigned whence, sds *error);
+bool mympd_api_queue_move_relative(struct t_partition_state *partition_state, struct t_int_array *song_ids, unsigned to, unsigned whence, sds *error);
 bool mympd_api_queue_append_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
         struct t_sds_array *albumids, sds *error);
 bool mympd_api_queue_insert_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,

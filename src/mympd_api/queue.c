@@ -71,16 +71,14 @@ bool mympd_api_queue_save(struct t_partition_state *partition_state, sds name, s
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_rm_song_ids(struct t_partition_state *partition_state, struct t_list *song_ids, sds *error) {
+bool mympd_api_queue_rm_song_ids(struct t_partition_state *partition_state, struct t_int_array *song_ids, sds *error) {
     if (song_ids->length == 0) {
         *error = sdscat(*error, "No MPD queue song ids provided");
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(song_ids)) != NULL) {
-            bool rc = mpd_send_delete_id(partition_state->conn, (unsigned)current->value_i);
-            list_node_free(current);
+        for (unsigned i = 0; i < song_ids->length; i++) {
+            bool rc = mpd_send_delete_id(partition_state->conn, (unsigned)song_ids->items[i]);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_delete_id");
                 break;
@@ -103,16 +101,14 @@ bool mympd_api_queue_rm_song_ids(struct t_partition_state *partition_state, stru
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_prio_set(struct t_partition_state *partition_state, struct t_list *song_ids, unsigned priority, sds *error) {
+bool mympd_api_queue_prio_set(struct t_partition_state *partition_state, struct t_int_array *song_ids, unsigned priority, sds *error) {
     if (song_ids->length == 0) {
         *error = sdscat(*error, "No MPD queue song ids provided");
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(song_ids)) != NULL) {
-            bool rc = mpd_send_prio_id(partition_state->conn, priority, (unsigned)current->value_i);
-            list_node_free(current);
+        for (unsigned i = 0; i < song_ids->length; i++) {
+            bool rc = mpd_send_prio_id(partition_state->conn, priority, (unsigned)song_ids->items[i]);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_prio_id");
                 break;
@@ -134,7 +130,7 @@ bool mympd_api_queue_prio_set(struct t_partition_state *partition_state, struct 
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state, struct t_list *song_ids, sds *error) {
+bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state, struct t_int_array *song_ids, sds *error) {
     if (song_ids->length == 0) {
         *error = sdscat(*error, "No MPD queue song ids provided");
         return false;
@@ -182,19 +178,17 @@ bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state,
  * @param error pointer to an already allocated sds string for the error message
  * @return bool true on success, else false
  */
-bool mympd_api_queue_move_relative(struct t_partition_state *partition_state, struct t_list *song_ids, unsigned to, unsigned whence, sds *error) {
+bool mympd_api_queue_move_relative(struct t_partition_state *partition_state, struct t_int_array *song_ids, unsigned to, unsigned whence, sds *error) {
     if (song_ids->length == 0) {
         *error = sdscat(*error, "No MPD queue song ids provided");
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current = song_ids->head;
-        while (current != NULL) {
-            if (mpd_send_move_id_whence(partition_state->conn, (unsigned)current->value_i, to, whence) == false) {
+        for (unsigned i = 0; i < song_ids->length; i++) {
+            if (mpd_send_move_id_whence(partition_state->conn, (unsigned)song_ids->items[i], to, whence) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_move_id_whence");
                 break;
             }
-            current = current->next;
             to++;
         }
         mympd_client_command_list_end_check(partition_state);

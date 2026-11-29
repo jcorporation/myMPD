@@ -17,6 +17,7 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/number/convert.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/sticker.h"
@@ -475,13 +476,13 @@ bool json_get_array_string(sds s, const char *path, struct t_sds_array *a, valid
 }
 
 /**
- * Iteration callback to populate a list with json array of int64_t
+ * Iteration callback to populate an int array from a JSON array of int64_t
  * @param path json path
  * @param key json key
  * @param value json value
  * @param vtype mjson value type
  * @param vcb validation callback - not used
- * @param userdata pointer to a t_list struct to populate
+ * @param userdata pointer to a t_int_array struct to populate
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
@@ -497,33 +498,36 @@ static bool icb_json_get_array_int64(const char *path, sds key, sds value, enum 
     if (rc != STR2INT_SUCCESS) {
         return false;
     }
-    struct t_list *l = (struct t_list *)userdata;
-    list_push(l, "", value_int64, NULL, NULL);
+    struct t_int_array *a = (struct t_int_array *)userdata;
+    if (int_array_push(a, value_int64) == false) {
+        set_parse_error(error, path, "", "Integer array reached its maximum capacity");
+        return false;
+    }
     return true;
 }
 
 /**
- * Converts a json array of int64_t to a t_list struct
+ * Converts a json array of int64_t to a t_int_array struct
  * Shortcut for json_iterate_object with icb_json_get_array_int64
  * @param s json object to parse
  * @param path mjson path expression
- * @param l t_list struct to populate
+ * @param a t_int_array struct to populate
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
-bool json_get_array_int64(sds s, const char *path, struct t_list *l, int max_elements, struct t_json_parse_error *error) {
-    return json_iterate_object(s, path, icb_json_get_array_int64, l, NULL, NULL, max_elements, error);
+bool json_get_array_int64(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_int64, a, NULL, NULL, max_elements, error);
 }
 
 /**
- * Iteration callback to populate a list with json array of int64_t
+ * Iteration callback to populate an int array from a JSON array of unsigned integers
  * @param path json path
  * @param key json key
  * @param value json value
  * @param vtype mjson value type
  * @param vcb validation callback - not used
- * @param userdata pointer to a t_list struct to populate
+ * @param userdata pointer to a t_int_array struct to populate
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
@@ -539,23 +543,26 @@ static bool icb_json_get_array_uint(const char *path, sds key, sds value, enum j
     if (rc != STR2INT_SUCCESS) {
         return false;
     }
-    struct t_list *l = (struct t_list *)userdata;
-    list_push(l, "", value_uint, NULL, NULL);
+    struct t_int_array *a = (struct t_int_array *)userdata;
+    if (int_array_push(a, (int64_t)value_uint) == false) {
+        set_parse_error(error, path, "", "Integer array reached its maximum capacity");
+        return false;
+    }
     return true;
 }
 
 /**
- * Converts a json array of int64_t to a t_list struct
+ * Converts a json array of unsigned integers to a t_int_array struct
  * Shortcut for json_iterate_object with icb_json_get_array_int64
  * @param s json object to parse
  * @param path mjson path expression
- * @param l t_list struct to populate
+ * @param a t_int_array struct to populate
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
-bool json_get_array_uint(sds s, const char *path, struct t_list *l, int max_elements, struct t_json_parse_error *error) {
-    return json_iterate_object(s, path, icb_json_get_array_uint, l, NULL, NULL, max_elements, error);
+bool json_get_array_uint(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_uint, a, NULL, NULL, max_elements, error);
 }
 
 /**

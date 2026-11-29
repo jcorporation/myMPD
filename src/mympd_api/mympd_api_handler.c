@@ -17,6 +17,7 @@
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/smartpls.h"
 #include "src/lib/thread.h"
@@ -648,15 +649,14 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_JUKEBOX_RM: {
-            struct t_list positions;
-            list_init(&positions);
-            if (json_get_array_uint(request->data, "$.params.positions", &positions, MPD_COMMANDS_MAX, &parse_error) == true)
+            struct t_int_array *positions = int_array_new(0);
+            if (json_get_array_uint(request->data, "$.params.positions", positions, MPD_COMMANDS_MAX, &parse_error) == true)
             {
-                rc = mympd_api_jukebox_rm_entries(partition_state->jukebox.queue, &positions, partition_state->name, &error);
+                rc = mympd_api_jukebox_rm_entries(partition_state->jukebox.queue, positions, partition_state->name, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_JUKEBOX, error);
             }
-            list_clear(&positions);
+            int_array_free(positions);
             break;
         }
         case MYMPD_API_JUKEBOX_CLEAR:
@@ -1064,14 +1064,13 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             response->data = mympd_api_queue_crop(partition_state, response->data, request->cmd_id, request->id, true);
             break;
         case MYMPD_API_QUEUE_RM_IDS: {
-            struct t_list song_ids;
-            list_init(&song_ids);
-            if (json_get_array_uint(request->data, "$.params.songIds", &song_ids, MPD_COMMANDS_MAX, &parse_error) == true) {
-                rc = mympd_api_queue_rm_song_ids(partition_state, &song_ids, &error);
+            struct t_int_array *song_ids = int_array_new(0);
+            if (json_get_array_uint(request->data, "$.params.songIds", song_ids, MPD_COMMANDS_MAX, &parse_error) == true) {
+                rc = mympd_api_queue_rm_song_ids(partition_state, song_ids, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, error);
             }
-            list_clear(&song_ids);
+            int_array_free(song_ids);
             break;
         }
         case MYMPD_API_QUEUE_RM_RANGE:
@@ -1099,41 +1098,38 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_QUEUE_MOVE_RELATIVE: {
-            struct t_list song_ids;
-            list_init(&song_ids);
-            if (json_get_array_uint(request->data, "$.params.songIds", &song_ids, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_int_array *song_ids = int_array_new(0);
+            if (json_get_array_uint(request->data, "$.params.songIds", song_ids, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true)
             {
-                rc = mympd_api_queue_move_relative(partition_state, &song_ids, uint_buf1, uint_buf2, &error);
+                rc = mympd_api_queue_move_relative(partition_state, song_ids, uint_buf1, uint_buf2, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, error);
             }
-            list_clear(&song_ids);
+            int_array_free(song_ids);
             break;
         }
         case MYMPD_API_QUEUE_PRIO_SET: {
-            struct t_list song_ids;
-            list_init(&song_ids);
-            if (json_get_array_uint(request->data, "$.params.songIds", &song_ids, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_int_array *song_ids = int_array_new(0);
+            if (json_get_array_uint(request->data, "$.params.songIds", song_ids, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.priority", 0, MPD_QUEUE_PRIO_MAX, &uint_buf1, &parse_error) == true)
             {
-                rc = mympd_api_queue_prio_set(partition_state, &song_ids, uint_buf1, &error);
+                rc = mympd_api_queue_prio_set(partition_state, song_ids, uint_buf1, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, error);
             }
-            list_clear(&song_ids);
+            int_array_free(song_ids);
             break;
         }
         case MYMPD_API_QUEUE_PRIO_SET_HIGHEST: {
-            struct t_list song_ids;
-            list_init(&song_ids);
-            if (json_get_array_uint(request->data, "$.params.songIds", &song_ids, MPD_COMMANDS_MAX, &parse_error) == true) {
-                rc = mympd_api_queue_prio_set_highest(partition_state, &song_ids, &error);
+            struct t_int_array *song_ids = int_array_new(0);
+            if (json_get_array_uint(request->data, "$.params.songIds", song_ids, MPD_COMMANDS_MAX, &parse_error) == true) {
+                rc = mympd_api_queue_prio_set_highest(partition_state, song_ids, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, error);
             }
-            list_clear(&song_ids);
+            int_array_free(song_ids);
             break;
         }
         case MYMPD_API_QUEUE_APPEND_URI_TAGS:
@@ -1671,31 +1667,29 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST: {
-            struct t_list positions;
-            list_init(&positions);
+            struct t_int_array *positions = int_array_new(0);
             if (json_get_string(request->data, "$.params.srcPlist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
                 json_get_string(request->data, "$.params.dstPlist", 1, FILENAME_LEN_MAX, &sds_buf2, vcb_isfilename, &parse_error) == true &&
-                json_get_array_uint(request->data, "$.params.positions", &positions, MPD_COMMANDS_MAX, &parse_error) == true &&
+                json_get_array_uint(request->data, "$.params.positions", positions, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.mode", 0, 1, &uint_buf1, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_move_to_playlist(partition_state, sds_buf1, sds_buf2, &positions, uint_buf1, &error);
+                rc = mympd_api_playlist_content_move_to_playlist(partition_state, sds_buf1, sds_buf2, positions, uint_buf1, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, error);
             }
-            list_clear(&positions);
+            int_array_free(positions);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_RM_POSITIONS: {
-            struct t_list positions;
-            list_init(&positions);
+            struct t_int_array *positions = int_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_uint(request->data, "$.params.positions", &positions, MPD_COMMANDS_MAX, &parse_error) == true)
+                json_get_array_uint(request->data, "$.params.positions", positions, MPD_COMMANDS_MAX, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_rm_positions(partition_state, sds_buf1, &positions, &error);
+                rc = mympd_api_playlist_content_rm_positions(partition_state, sds_buf1, positions, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, error);
             }
-            list_clear(&positions);
+            int_array_free(positions);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_RM_RANGE:

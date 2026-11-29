@@ -43,17 +43,15 @@ void mympd_api_jukebox_clear(struct t_list *list, sds partition_name) {
  * @param error pointer to sds string to populate an error string
  * @return true on success, else false
  */
-bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_list *positions, sds partition_name, sds *error) {
+bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_int_array *positions, sds partition_name, sds *error) {
     if (positions->length == 0) {
         *error = sdscat(*error, "No song positions provided");
         return false;
     }
-    list_sort_by_value_i(positions, LIST_SORT_DESC);
-    struct t_list_node *current;
+    int_array_sort(positions, true);
     bool rc = true;
-    while ((current = list_shift_first(positions)) != NULL) {
-        rc = list_remove_node(list, (unsigned)current->value_i);
-        list_node_free(current);
+    for (unsigned i = 0; i < positions->length; i++) {
+        rc = list_remove_node(list, (unsigned)positions->items[i]);
         if (rc == false) {
             *error = sdscat(*error, "Could not remove song from jukebox queue");
             break;

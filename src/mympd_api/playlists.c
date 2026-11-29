@@ -19,7 +19,6 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/list/list.h"
-#include "src/lib/list/sort.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_array.h"
@@ -53,7 +52,7 @@
  * @return true on success, else false
  */
 bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *partition_state, sds src_plist, sds dst_plist,
-        struct t_list *positions, unsigned mode, sds *error)
+        struct t_int_array *positions, unsigned mode, sds *error)
 {
     if (positions->length == 0) {
         *error = sdscat(*error, "No song positions provided");
@@ -67,21 +66,21 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
     if (src == NULL) {
         return false;
     }
-    list_sort_by_value_i(positions, LIST_SORT_ASC);
+    int_array_sort(positions, false);
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current = positions->head;
         unsigned i = 0;
         bool rc = true;
 
-        while (current != NULL) {
+        for (; i < positions->length; i++) {
+            int64_t position = positions->items[i];
             const char *uri = NULL;
-            if (current->value_i >= 0 &&
-                (uint64_t)current->value_i < src->length)
+            if (position >= 0 &&
+                (uint64_t)position < src->length)
             {
-                uri = src->items[(unsigned)current->value_i];
+                uri = src->items[(unsigned)position];
             }
             if (uri == NULL) {
-                MYMPD_LOG_WARN(partition_state->name, "Song at pos %u not found in src playlist %s", (unsigned)current->value_i, src_plist);
+                MYMPD_LOG_WARN(partition_state->name, "Song at pos %u not found in src playlist %s", (unsigned)position, src_plist);
                 mympd_set_mpd_failure(partition_state, "Can not find source song");
                 rc = false;
                 break;
@@ -94,18 +93,14 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_add");
                 break;
             }
-            i++;
-            current = current->next;
         }
         // Remove songs in reverse order
         if (rc == true) {
-            current = positions->tail;
-            while (current != NULL) {
-                if (mpd_send_playlist_delete(partition_state->conn, src_plist, (unsigned)current->value_i) == false) {
+            for (unsigned j = positions->length; j > 0; j--) {
+                if (mpd_send_playlist_delete(partition_state->conn, src_plist, (unsigned)positions->items[j - 1]) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_delete");
                     break;
                 }
-                current = current->prev;
             }
         }
         mympd_client_command_list_end_check(partition_state);
@@ -484,18 +479,15 @@ bool mympd_api_playlist_content_rm_range(struct t_partition_state *partition_sta
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_rm_positions(struct t_partition_state *partition_state, sds plist, struct t_list *positions, sds *error) {
+bool mympd_api_playlist_content_rm_positions(struct t_partition_state *partition_state, sds plist, struct t_int_array *positions, sds *error) {
     if (positions->length == 0) {
         *error = sdscat(*error, "No song positions provided");
         return false;
     }
-    list_sort_by_value_i(positions, LIST_SORT_DESC);
+    int_array_sort(positions, true);
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(positions)) != NULL) {
-            bool rc = mpd_send_playlist_delete(partition_state->conn, plist, (unsigned)current->value_i);
-            list_node_free(current);
-            if (rc == false) {
+        for (unsigned i = 0; i < positions->length; i++) {
+            if (mpd_send_playlist_delete(partition_state->conn, plist, (unsigned)positions->items[i]) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_delete");
                 break;
             }

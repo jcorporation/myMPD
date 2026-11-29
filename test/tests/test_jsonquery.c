@@ -11,6 +11,7 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_extras.h"
 
 UTEST(jsonquery, test_json_get_bool) {
@@ -210,22 +211,48 @@ UTEST(jsonquery, test_json_get_array_string) {
     sds_array_free(array);
 }
 
-UTEST(jsonquery, test_json_get_array_llong) {
-    struct t_list l;
-    list_init(&l);
+UTEST(jsonquery, test_json_get_array_int64) {
+    struct t_int_array *array = int_array_new(0);
     sds data = sdsnew("{\"key1\": [123, 789]}");
     //valid
-    ASSERT_TRUE(json_get_array_int64(data, "$.key1", &l, 10, NULL));
-    list_clear(&l);
-    //invalid - no numeric value
-    data = sds_replace(data, "{\"key1\": [\"asdf\", \"wer\"]}");
-    ASSERT_FALSE(json_get_array_int64(data, "$.key1", &l, 10, NULL));
-    list_clear(&l);
-    //invalid - too many array elements
-    ASSERT_FALSE(json_get_array_int64(data, "$.key1", &l, 1, NULL));
-    ASSERT_EQ(0U, l.length);
+    ASSERT_TRUE(json_get_array_int64(data, "$.key1", array, 10, NULL));
+    ASSERT_EQ(2U, array->length);
+    ASSERT_EQ(123, array->items[0]);
+    ASSERT_EQ(789, array->items[1]);
+
+    //The element limit truncates parsing after the requested number of elements.
+    int_array_clear(array);
+    ASSERT_TRUE(json_get_array_int64(data, "$.key1", array, 1, NULL));
+    ASSERT_EQ(1U, array->length);
+    ASSERT_EQ(123, array->items[0]);
+
+    //Invalid element after a valid one leaves the successfully parsed prefix in the array.
+    int_array_clear(array);
     FREE_SDS(data);
-    list_clear(&l);
+    data = sdsnew("{\"key1\": [123, \"asdf\"]}");
+    ASSERT_FALSE(json_get_array_int64(data, "$.key1", array, 10, NULL));
+    ASSERT_EQ(1U, array->length);
+    FREE_SDS(data);
+    int_array_free(array);
+}
+
+UTEST(jsonquery, test_json_get_array_uint) {
+    struct t_int_array *array = int_array_new(0);
+    sds data = sdsnew("{\"key1\": [123, 789]}");
+
+    ASSERT_TRUE(json_get_array_uint(data, "$.key1", array, 10, NULL));
+    ASSERT_EQ(2U, array->length);
+    ASSERT_EQ(123, array->items[0]);
+    ASSERT_EQ(789, array->items[1]);
+
+    int_array_clear(array);
+    FREE_SDS(data);
+    data = sdsnew("{\"key1\": [-1]}");
+    ASSERT_FALSE(json_get_array_uint(data, "$.key1", array, 10, NULL));
+    ASSERT_EQ(0U, array->length);
+
+    FREE_SDS(data);
+    int_array_free(array);
 }
 
 UTEST(jsonquery, test_json_get_object_string) {
