@@ -82,7 +82,8 @@ void sds_array_free(struct t_sds_array *array) {
  * @return true on success, false if the array cannot grow within its maximum capacity
  */
 bool sds_array_push(struct t_sds_array *array, sds s) {
-    if (array->length >= sds_array_max_capacity ||
+    if (s == NULL ||
+        array->length >= sds_array_max_capacity ||
         array->capacity > sds_array_max_capacity)
     {
         return false;
@@ -108,9 +109,12 @@ bool sds_array_push(struct t_sds_array *array, sds s) {
  * Copies a C string into the array.
  * @param array Destination array
  * @param str NUL-terminated string to copy
- * @return true on success; false on allocation or capacity failure
+ * @return true on success; false for a NULL input or capacity failure
  */
 bool sds_array_push_cstr(struct t_sds_array *array, const char *str) {
+    if (str == NULL) {
+        return false;
+    }
     sds s = sdsnew(str);
     if (sds_array_push(array, s) == false) {
         sdsfree(s);
@@ -123,9 +127,12 @@ bool sds_array_push_cstr(struct t_sds_array *array, const char *str) {
  * Duplicates an SDS string into the array.
  * @param array Destination array
  * @param s SDS string to duplicate
- * @return true on success; false on allocation or capacity failure
+ * @return true on success; false for a NULL input or capacity failure
  */
 bool sds_array_push_sdsdup(struct t_sds_array *array, sds s) {
+    if (s == NULL) {
+        return false;
+    }
     sds new_s = sdsdup(s);
     if (sds_array_push(array, new_s) == false) {
         sdsfree(new_s);

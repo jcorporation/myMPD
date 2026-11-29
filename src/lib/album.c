@@ -440,10 +440,6 @@ bool album_append_tag(struct t_album *album, enum mpd_tag_type type, const char 
         tag = malloc_assert(sizeof(*tag));
 
         tag->value = my_strdup(value, strlen(value));
-        if (tag->value == NULL) {
-            FREE_PTR(tag);
-            return false;
-        }
 
         tag->next = NULL;
         prev->next = tag;
