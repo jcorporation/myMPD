@@ -12,7 +12,6 @@
 #define MYMPD_WEB_SERVER_TAGART_H
 
 #include "dist/mongoose/mongoose.h"
-#include "src/webserver/utility.h"
 
 #include <stdbool.h>
 

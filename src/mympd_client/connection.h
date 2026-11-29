@@ -18,4 +18,5 @@ bool mympd_client_set_connection_options(struct t_partition_state *partition_sta
 void mympd_client_disconnect(struct t_partition_state *partition_state);
 void mympd_client_disconnect_silent(struct t_partition_state *partition_state);
 void mympd_client_disconnect_all(struct t_mympd_state *mympd_state);
+
 #endif

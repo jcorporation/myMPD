@@ -35,4 +35,5 @@ struct mg_connection *create_backend_connection(struct mg_connection *nc, struct
         sds uri, mg_event_handler_t fn, bool stream);
 void forward_backend_to_frontend_stream(struct mg_connection *nc, int ev, void *ev_data);
 void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, void *ev_data);
+
 #endif

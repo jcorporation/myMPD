@@ -11,9 +11,15 @@
 #ifndef MYMPD_API_SEARCH_H
 #define MYMPD_API_SEARCH_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
 
-sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb, 
+#include <stdbool.h>
+
+struct t_partition_state;
+struct t_stickerdb_state;
+struct t_fields;
+
+sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         sds buffer, unsigned request_id, const char *expression, const char *sort, bool sortdesc,
         unsigned offset, unsigned limit, const struct t_fields *tagcols, bool *result);
 

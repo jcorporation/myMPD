@@ -60,6 +60,6 @@
     #include <mpd/client.h>
 #endif
 
-#include "src/lib/mpdclient_compat.h" // IWYU pragma: keep
+#include "src/lib/mpdclient_compat.h"  // IWYU pragma: keep
 
 #endif

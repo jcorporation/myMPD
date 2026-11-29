@@ -14,4 +14,5 @@
 #include "src/lib/config/mympd_state.h"
 
 void mympd_client_autoconf(struct t_mympd_state *mympd_state);
+
 #endif

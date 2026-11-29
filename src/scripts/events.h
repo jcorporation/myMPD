@@ -22,7 +22,7 @@ enum script_start_events {
     SCRIPT_START_TRIGGER,
     SCRIPT_START_USER,
     SCRIPT_START_HTTP,
-    SCRIPT_START_EXTERN
+    SCRIPT_START_EXTERN,
 };
 
 /**

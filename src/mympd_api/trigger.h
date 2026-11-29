@@ -48,7 +48,7 @@ enum trigger_events {
     TRIGGER_MPD_MESSAGE = 0x400,       //!< mpd message idle event
     TRIGGER_MPD_PARTITION = 0x800,     //!< mpd partition idle event
     TRIGGER_MPD_NEIGHBOR = 0x1000,     //!< mpd neighbor idle event
-    TRIGGER_MPD_MOUNT = 0x2000         //!< mpd mount idle event
+    TRIGGER_MPD_MOUNT = 0x2000,        //!< mpd mount idle event
 };
 
 /**

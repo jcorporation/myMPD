@@ -14,4 +14,5 @@
 #include "src/mympd_worker/state.h"
 
 void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state);
+
 #endif

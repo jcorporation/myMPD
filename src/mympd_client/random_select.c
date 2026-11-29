@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_client/random_select.h"
 
+#include "src/lib/cache/cache_rax.h"
 #include "src/lib/log.h"
 #include "src/lib/number/convert.h"
 #include "src/lib/random.h"

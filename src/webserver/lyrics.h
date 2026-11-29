@@ -12,7 +12,7 @@
 #define MYMPD_WEB_SERVER_LYRICS_H
 
 #include "dist/mongoose/mongoose.h"
-#include "src/webserver/mg_user_data.h"
+#include "dist/sds/sds.h"
 
 bool webserver_lyrics_get(struct mg_connection *nc, unsigned request_id, sds body);
 #endif

@@ -27,7 +27,7 @@ enum placeholder_types {
     PLACEHOLDER_SMARTPLS,
     PLACEHOLDER_STREAM,
     PLACEHOLDER_TRANSPARENT,
-    PLACEHOLDER_COUNT
+    PLACEHOLDER_COUNT,
 };
 
 const char* placeholder_lookup_name(enum placeholder_types placeholder);

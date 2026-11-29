@@ -13,9 +13,10 @@
 
 #include "dist/sds/sds.h"
 #include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
 
 #include <stdbool.h>
+
+struct t_partition_state;
 
 sds mympd_api_database_update(struct t_partition_state *partition_state, sds buffer, enum mympd_cmd_ids cmd_id, unsigned request_id, sds path);
 

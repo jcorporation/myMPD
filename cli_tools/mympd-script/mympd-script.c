@@ -19,7 +19,7 @@
 #include <string.h>
 
 static void print_usage(char **argv) {
-    fprintf(stderr, "\nmyMPD script utility %s\n\n"
+    (void)fprintf(stderr, "\nmyMPD script utility %s\n\n"
         "Usage: %s [-k] <uri> <partition> <scriptname> [<arguments>]\n"
         "  -k:           Disable certificate checking\n"
         "  <uri>:        myMPD listening uri, e.g. \"https://localhost:8443\"\n"
@@ -47,7 +47,7 @@ static sds parse_arguments(sds post_data, char **argv, int argc, int arg_offset)
             post_data = sds_catjson(post_data, kv[1], sdslen(kv[1]));
         }
         else {
-            fprintf(stderr, "Invalid key/value pair: %s\n", argv[i]);
+            (void)fprintf(stderr, "Invalid key/value pair: %s\n", argv[i]);
         }
         sdsfreesplitres(kv, count);
     }
@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
         .uri = uri,
         .extra_headers = "Content-type: application/json\r\n",
         .post_data = post_data,
-        .cert_check = cert_check
+        .cert_check = cert_check,
     };
 
     if (cert_check == true) {

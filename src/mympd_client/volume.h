@@ -11,7 +11,8 @@
 #ifndef MYMPD_MPD_CLIENT_VOLUME_H
 #define MYMPD_MPD_CLIENT_VOLUME_H
 
-#include "src/lib/config/mympd_state.h"
+struct t_partition_state;
 
 int mympd_client_get_volume(struct t_partition_state *partition_state);
+
 #endif

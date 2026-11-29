@@ -11,7 +11,9 @@
 #ifndef MYMPD_API_CHANNEL_H
 #define MYMPD_API_CHANNEL_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
+
+struct t_partition_state;
 
 sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
 sds mympd_api_channel_messages_read(struct t_partition_state *partition_state, sds buffer, unsigned request_id);

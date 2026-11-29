@@ -11,9 +11,17 @@
 #ifndef MYMPD_MPD_CLIENT_STICKERDB_H
 #define MYMPD_MPD_CLIENT_STICKERDB_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/rax/rax.h"
+#include "dist/sds/sds.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
+#include "src/lib/sticker.h"
 
+#include <stdbool.h>
+
+struct t_partition_state;
 struct t_sds_array;
+struct t_stickerdb_state;
+struct t_stickers;
 
 bool stickerdb_connect(struct t_stickerdb_state *stickerdb);
 void stickerdb_disconnect(struct t_stickerdb_state *stickerdb);

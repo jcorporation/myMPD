@@ -12,7 +12,12 @@
 #define MYMPD_MPD_CLIENT_TAGS_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/lib/config/partition_state.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
+
+#include <stdbool.h>
+
+struct t_partition_state;
 
 bool is_multivalue_tag(enum mpd_tag_type tag);
 bool is_numeric_tag(enum mpd_tag_type tag);
@@ -29,7 +34,7 @@ bool mympd_client_tag_exists(const struct t_mympd_mpd_tags *tagtypes, enum mpd_t
 sds mympd_client_get_tag_values(const struct mpd_song *song, enum mpd_tag_type tag, sds tag_values);
 sds mympd_client_get_tag_value_string(const struct mpd_song *song, enum mpd_tag_type tag, sds tag_values);
 sds print_tags_array(sds buffer, const char *tagsname, const struct t_mympd_mpd_tags *tags);
-sds mympd_client_get_tag_value_padded(const struct mpd_song *song, enum mpd_tag_type tag, const char pad, size_t len, sds tag_values);
+sds mympd_client_get_tag_value_padded(const struct mpd_song *song, enum mpd_tag_type tag, char pad, size_t len, sds tag_values);
 int mympd_client_get_tag_value_int(const struct mpd_song *song, enum mpd_tag_type tag);
 sds get_sort_key(sds key, enum sort_by_type sort_by, enum mpd_tag_type sort_tag, const struct mpd_song *song);
 

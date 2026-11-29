@@ -23,7 +23,7 @@ enum jsonrpc_response_types {
     RESPONSE_TYPE_JSONRPC_RESPONSE = 0,
     RESPONSE_TYPE_JSONRPC_NOTIFY,
     RESPONSE_TYPE_PLAIN,
-    RESPONSE_TYPE_NONE
+    RESPONSE_TYPE_NONE,
 };
 
 /**
@@ -38,7 +38,7 @@ enum jsonrpc_severities {
     JSONRPC_SEVERITY_NOTICE,
     JSONRPC_SEVERITY_INFO,
     JSONRPC_SEVERITY_DEBUG,
-    JSONRPC_SEVERITY_MAX
+    JSONRPC_SEVERITY_MAX,
 };
 
 /**
@@ -59,7 +59,7 @@ enum jsonrpc_facilities {
     JSONRPC_FACILITY_STICKER,
     JSONRPC_FACILITY_TIMER,
     JSONRPC_FACILITY_TRIGGER,
-    JSONRPC_FACILITY_MAX
+    JSONRPC_FACILITY_MAX,
 };
 
 /**
@@ -86,7 +86,7 @@ enum jsonrpc_events {
     JSONRPC_EVENT_UPDATE_CACHE_FINISHED,
     JSONRPC_EVENT_UPDATE_NEIGHBOR,
     JSONRPC_EVENT_UPDATE_MOUNT,
-    JSONRPC_EVENT_MAX
+    JSONRPC_EVENT_MAX,
 };
 
 void send_jsonrpc_notify(enum jsonrpc_facilities facility, enum jsonrpc_severities severity, const char *partition, const char *message);

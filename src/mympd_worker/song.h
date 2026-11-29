@@ -16,4 +16,5 @@
 struct t_partition_state;
 
 sds mympd_worker_song_fingerprint(struct t_partition_state *partition_state, sds buffer, unsigned request_id, const char *uri);
+
 #endif

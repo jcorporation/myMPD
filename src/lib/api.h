@@ -266,7 +266,7 @@
  * Enum of myMPD jsonrpc api methods
  */
 enum mympd_cmd_ids {
-    MYMPD_CMDS(GEN_ENUM)
+    MYMPD_CMDS(GEN_ENUM)  // NOLINT(readability-trailing-comma)
 };
 
 /**

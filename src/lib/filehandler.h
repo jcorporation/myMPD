@@ -23,7 +23,7 @@ enum testdir_status {
     DIR_EXISTS = 0,
     DIR_CREATED = 1,
     DIR_CREATE_FAILED = 2,
-    DIR_NOT_EXISTS = 3
+    DIR_NOT_EXISTS = 3,
 };
 
 /**
@@ -32,7 +32,7 @@ enum testdir_status {
 enum try_rm_file_status {
     RM_FILE_OK = 0,
     RM_FILE_ENOENT = 1,
-    RM_FILE_ERROR = 2
+    RM_FILE_ERROR = 2,
 };
 
 bool update_mtime(const char *filename);

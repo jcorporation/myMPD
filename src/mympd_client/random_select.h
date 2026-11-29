@@ -11,7 +11,14 @@
 #ifndef MYMPD_RANDOM_ADD_H
 #define MYMPD_RANDOM_ADD_H
 
-#include "src/lib/config/mympd_state.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
+
+#include <stdbool.h>
+
+struct t_cache;
+struct t_list;
+struct t_partition_state;
+struct t_stickerdb_state;
 
 /**
  * Jukebox constraints for song/album selection

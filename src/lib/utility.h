@@ -15,7 +15,7 @@
 #include "src/lib/config/config_def.h"
 
 #include <stdbool.h>
-#include <time.h>
+#include <time.h>   // IWYU pragma: keep
 
 bool is_streamuri(const char *uri);
 bool is_virtual_cuedir(sds music_directory, sds filename);

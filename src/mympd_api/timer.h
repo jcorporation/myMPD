@@ -20,7 +20,7 @@
  */
 enum timer_intervals {
     TIMER_ONE_SHOT_REMOVE = -1,
-    TIMER_ONE_SHOT_DISABLE = 0
+    TIMER_ONE_SHOT_DISABLE = 0,
 };
 
 /**

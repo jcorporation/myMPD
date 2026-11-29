@@ -10,6 +10,9 @@
 
 #include "src/mympd_worker/state.h"
 
+#include "src/lib/config/mympd_mpd_state.h"
+#include "src/lib/config/partition_state.h"
+#include "src/lib/config/stickerdb_state.h"
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 

@@ -21,12 +21,12 @@
  */
 #define FREE_SDS(SDS_PTR) do { \
     sdsfree(SDS_PTR); \
-    SDS_PTR = NULL; \
+    (SDS_PTR) = NULL; \
 } while (0)
 
 void sds_merge_lines(sds s);
 sds *sds_split_comma_trim(const char *p, int *count);
-sds sds_catchar(sds s, const char c);
+sds sds_catchar(sds s, char c);
 sds sds_replacelen(sds s, const char *p, size_t len);
 sds sds_replace(sds s, const char *p);
 sds sds_catbool(sds s, bool v);
