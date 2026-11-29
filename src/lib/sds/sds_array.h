@@ -24,10 +24,6 @@ struct t_sds_array {
     sds *items;          //!< Pointer to the array of sds strings
 };
 
-enum {
-    SDS_ARRAY_START_CAPACITY = 16,
-};
-
 struct t_sds_array *sds_array_new(unsigned capacity);
 void sds_array_init(struct t_sds_array *array, unsigned capacity);
 void sds_array_clear(struct t_sds_array *array);

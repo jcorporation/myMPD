@@ -16,12 +16,16 @@
 #include "src/lib/utf8_wrapper.h"
 
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 
 // Private definitions
 static int sort_compare_asc(const void* a, const void* b);
 static int sort_compare_desc(const void* a, const void* b);
 static bool sds_array_push_split_token(struct t_sds_array *array, const char *str, size_t len, bool trim);
+
+static const unsigned sds_array_start_capacity = 16;
+static const unsigned sds_array_max_capacity = UINT_MAX;
 
 // Public functions
 
@@ -43,7 +47,7 @@ struct t_sds_array *sds_array_new(unsigned capacity) {
  */
 void sds_array_init(struct t_sds_array *array, unsigned capacity) {
     array->length = 0;
-    array->capacity = capacity == 0 ? SDS_ARRAY_START_CAPACITY : capacity;
+    array->capacity = capacity == 0 ? sds_array_start_capacity : capacity;
     array->items = (sds *)malloc_assert_count(array->capacity, sizeof(sds));
 }
 
@@ -74,14 +78,27 @@ void sds_array_free(struct t_sds_array *array) {
 /**
  * Pushes the sds string to the array
  * @param array Pointer to the sds array
- * @param s Pointer of sds string to push (this function does not copy it)
- * @return bool true on success, false on failure
+ * @param s SDS string to append; ownership transfers on success and remains with the caller on failure
+ * @return true on success, false if the array cannot grow within its maximum capacity
  */
 bool sds_array_push(struct t_sds_array *array, sds s) {
+    if (array->length >= sds_array_max_capacity ||
+        array->capacity > sds_array_max_capacity)
+    {
+        return false;
+    }
     if (array->length == array->capacity) {
+        unsigned half_capacity = array->capacity / 2;
+        if (half_capacity > (sds_array_max_capacity - 8U) / 3U) {
+            return false;
+        }
         // Array is too small, resize
-        array->capacity = 8 + ((array->capacity / 2) * 3);
-        array->items = (sds *)realloc_assert_count((void *)array->items, array->capacity, sizeof(sds));
+        unsigned new_capacity = 8U + (half_capacity * 3U);
+        if (new_capacity <= array->capacity) {
+            return false;
+        }
+        array->items = (sds *)realloc_assert_count((void *)array->items, new_capacity, sizeof(sds));
+        array->capacity = new_capacity;
     }
     array->items[array->length++] = s;
     return true;
@@ -194,7 +211,7 @@ struct t_sds_array *sds_array_split(const char *str, size_t len, const char *sep
  * @param str Token data
  * @param len Token length
  * @param trim Whether to trim surrounding whitespace
- * @return true on success, false on allocation or append failure
+ * @return true on success, false if token allocation or array growth fails
  */
 static bool sds_array_push_split_token(struct t_sds_array *array, const char *str, size_t len, bool trim) {
     sds token = sdsnewlen(str, len);
