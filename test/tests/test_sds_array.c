@@ -15,13 +15,13 @@
 UTEST(sds_array, test_sds_array_push) {
     struct t_sds_array *array = sds_array_new(0);
     ASSERT_EQ(array->length, 0U);
-    unsigned capacity = SDS_ARRAY_START_CAPACITY;
+    unsigned capacity = 16;
     ASSERT_EQ(array->capacity, capacity);
     unsigned len = 2000;
 
     for (unsigned i = 0; i < len; i++) {
         sds s = sdscatprintf(sdsempty(), "test-%u", i);
-        sds_array_push(array, s);
+        ASSERT_TRUE(sds_array_push(array, s));
     }
     ASSERT_EQ(array->length, len);
     ASSERT_GE(array->capacity, array->length);
@@ -34,8 +34,45 @@ UTEST(sds_array, test_sds_array_push) {
     ASSERT_EQ(array->length, 0U);
     ASSERT_GE(array->capacity, array->length);
 
-    sds_array_push(array, sdsnew("test"));
+    ASSERT_TRUE(sds_array_push(array, sdsnew("test")));
     sds_array_free(array);
+}
+
+UTEST(sds_array, test_sds_array_push_copy_helpers) {
+    struct t_sds_array *array = sds_array_new(0);
+    ASSERT_TRUE(sds_array_push_cstr(array, "copied c string"));
+
+    sds source = sdsnew("copied SDS");
+    ASSERT_TRUE(sds_array_push_sdsdup(array, source));
+    sdsfree(source);
+
+    ASSERT_STREQ(array->items[0], "copied c string");
+    ASSERT_STREQ(array->items[1], "copied SDS");
+    sds_array_free(array);
+}
+
+UTEST(sds_array, test_sds_array_push_capacity_limit) {
+    unsigned max_capacity = UINT_MAX;
+    struct t_sds_array at_limit = {
+        .length = max_capacity,
+        .capacity = max_capacity,
+        .items = NULL,
+    };
+    sds item = sdsnew("too large");
+    ASSERT_FALSE(sds_array_push(&at_limit, item));
+    ASSERT_FALSE(sds_array_push_cstr(&at_limit, "too large"));
+    ASSERT_FALSE(sds_array_push_sdsdup(&at_limit, item));
+    sdsfree(item);
+
+    unsigned growth_limit = (2U * ((max_capacity - 8U) / 3U)) + 2U;
+    struct t_sds_array growth_would_exceed_limit = {
+        .length = growth_limit,
+        .capacity = growth_limit,
+        .items = NULL,
+    };
+    item = sdsnew("growth limit");
+    ASSERT_FALSE(sds_array_push(&growth_would_exceed_limit, item));
+    sdsfree(item);
 }
 
 UTEST(sds_array, test_sds_array_shuffle) {
@@ -43,7 +80,7 @@ UTEST(sds_array, test_sds_array_shuffle) {
     struct t_sds_array *array = sds_array_new(0);
     for (unsigned i = 0; i < len; i++) {
         sds s = sdscatprintf(sdsempty(), "test-%u", i);
-        sds_array_push(array, s);
+        ASSERT_TRUE(sds_array_push(array, s));
     }
     bool rc = sds_array_shuffle(array);
     ASSERT_TRUE(rc);
@@ -74,7 +111,7 @@ UTEST(sds_array, test_sds_array_sort) {
     char buffer1[101];
     for (unsigned i = 0; i < len; i++) {
         randstring(buffer1, 100);
-        sds_array_push(array, sdsnew(buffer1));
+        ASSERT_TRUE(sds_array_push(array, sdsnew(buffer1)));
     }
     bool rc = sds_array_sort(array, false);
     ASSERT_TRUE(rc);

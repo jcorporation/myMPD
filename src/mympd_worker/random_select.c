@@ -59,7 +59,7 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
             new_length = random_select_albums(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
                 mympd_worker_state->album_cache, add, NULL, &add_list, &constraints);
             if (new_length > 0) {
-                mympd_client_add_albums_to_queue(mympd_worker_state->partition_state, mympd_worker_state->album_cache, &add_list,
+                mympd_client_add_album_list_to_queue(mympd_worker_state->partition_state, mympd_worker_state->album_cache, &add_list,
                     UINT_MAX, MPD_POSITION_ABSOLUTE, &error);
             }
             cache_release_lock(mympd_worker_state->album_cache);
@@ -69,7 +69,7 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
         new_length = random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
             add, plist, NULL, &add_list, &constraints);
         if (new_length > 0) {
-            mympd_client_add_uris_to_queue(mympd_worker_state->partition_state, &add_list, UINT_MAX, MPD_POSITION_ABSOLUTE, &error);
+            mympd_client_add_uri_list_to_queue(mympd_worker_state->partition_state, &add_list, UINT_MAX, MPD_POSITION_ABSOLUTE, &error);
         }
     }
     else {

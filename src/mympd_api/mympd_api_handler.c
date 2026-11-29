@@ -379,8 +379,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                         JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
                 break;
             }
-            struct t_list options;
-            list_init(&options);
+            struct t_sds_array *options = sds_array_new(0);
             if (json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
@@ -389,16 +388,16 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_string(request->data, "$.params.color", 1, 7, &sds_buf4, vcb_ishexcolor, &parse_error) == true &&
                 json_get_string(request->data, "$.params.image", 0, FILEPATH_LEN_MAX, &sds_buf5, vcb_isuri, &parse_error) == true &&
                 json_get_string_max(request->data, "$.params.cmd", &sds_buf6, vcb_isalnum, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.options", &options, vcb_isname, 10, &parse_error) == true)
+                json_get_array_string(request->data, "$.params.options", options, vcb_isname, 10, &parse_error) == true)
             {
-                rc = mympd_api_home_icon_save(&mympd_state->home_list, bool_buf1, uint_buf1, sds_buf1, sds_buf2, sds_buf3, sds_buf4, sds_buf5, sds_buf6, &options);
+                rc = mympd_api_home_icon_save(&mympd_state->home_list, bool_buf1, uint_buf1, sds_buf1, sds_buf2, sds_buf3, sds_buf4, sds_buf5, sds_buf6, options);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_HOME, "Can not save home icon");
                 if (rc == true) {
                     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
                 }
             }
-            list_clear(&options);
+            sds_array_free(options);
             break;
         }
         case MYMPD_API_HOME_ICON_MOVE:
@@ -639,14 +638,13 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_JUKEBOX_APPEND_URIS: {
-            struct t_list uris;
-            list_init(&uris);
-            if (json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_PLIST_LENGTH_MAX, &parse_error) == true) {
-                rc = mympd_api_jukebox_append_uris(partition_state, &uris);
+            struct t_sds_array *uris = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_PLIST_LENGTH_MAX, &parse_error) == true) {
+                rc = mympd_api_jukebox_append_uris(partition_state, uris);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TIMER, "Failure adding songs to jukebox queue");
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_JUKEBOX_RM: {
@@ -1200,35 +1198,33 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_APPEND_URIS:
         case MYMPD_API_QUEUE_REPLACE_URIS: {
-            struct t_list uris;
-            list_init(&uris);
-            if (json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_QUEUE_LENGTH_MAX, &parse_error) == true &&
+            struct t_sds_array *uris = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_QUEUE_LENGTH_MAX, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_URIS
-                        ? mympd_api_queue_append(partition_state, &uris, &error)
-                        : mympd_api_queue_replace(partition_state, &uris, &error)) &&
+                        ? mympd_api_queue_append(partition_state, uris, &error)
+                        : mympd_api_queue_replace(partition_state, uris, &error)) &&
                     mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_QUEUE_INSERT_URIS: {
-            struct t_list uris;
-            list_init(&uris);
-            if (json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_QUEUE_LENGTH_MAX, &parse_error) == true &&
+            struct t_sds_array *uris = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_QUEUE_LENGTH_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
-                rc = mympd_api_queue_insert(partition_state, &uris, uint_buf1, uint_buf2, &error) &&
+                rc = mympd_api_queue_insert(partition_state, uris, uint_buf1, uint_buf2, &error) &&
                      mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_QUEUE_APPEND_PLAYLIST_RANGE:
@@ -1264,35 +1260,33 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_APPEND_PLAYLISTS:
         case MYMPD_API_QUEUE_REPLACE_PLAYLISTS: {
-            struct t_list plists;
-            list_init(&plists);
-            if (json_get_array_string(request->data, "$.params.plists", &plists, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_sds_array *plists = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.plists", plists, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_PLAYLISTS
-                        ? mympd_api_queue_append_plists(partition_state, &plists, &error)
-                        : mympd_api_queue_replace_plists(partition_state, &plists, &error)) &&
+                        ? mympd_api_queue_append_plists(partition_state, plists, &error)
+                        : mympd_api_queue_replace_plists(partition_state, plists, &error)) &&
                     mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&plists);
+            sds_array_free(plists);
             break;
         }
         case MYMPD_API_QUEUE_INSERT_PLAYLISTS: {
-            struct t_list plists;
-            list_init(&plists);
-            if (json_get_array_string(request->data, "$.params.plists", &plists, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_sds_array *plists = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.plists", plists, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
-                rc = mympd_api_queue_insert_plists(partition_state, &plists, uint_buf1, uint_buf2, &error) &&
+                rc = mympd_api_queue_insert_plists(partition_state, plists, uint_buf1, uint_buf2, &error) &&
                      mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&plists);
+            sds_array_free(plists);
             break;
         }
         case MYMPD_API_QUEUE_INSERT_SEARCH:
@@ -1326,35 +1320,33 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_QUEUE_APPEND_ALBUMS:
         case MYMPD_API_QUEUE_REPLACE_ALBUMS: {
-            struct t_list albumids;
-            list_init(&albumids);
-            if (json_get_array_string(request->data, "$.params.albumids", &albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_sds_array *albumids = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.albumids", albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_ALBUMS
-                        ? mympd_api_queue_append_albums(partition_state, &mympd_state->album_cache, &albumids, &error)
-                        : mympd_api_queue_replace_albums(partition_state, &mympd_state->album_cache, &albumids, &error)) &&
+                        ? mympd_api_queue_append_albums(partition_state, &mympd_state->album_cache, albumids, &error)
+                        : mympd_api_queue_replace_albums(partition_state, &mympd_state->album_cache, albumids, &error)) &&
                     mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&albumids);
+            sds_array_free(albumids);
             break;
         }
         case MYMPD_API_QUEUE_INSERT_ALBUMS: {
-            struct t_list albumids;
-            list_init(&albumids);
-            if (json_get_array_string(request->data, "$.params.albumids", &albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
+            struct t_sds_array *albumids = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.albumids", albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
-                rc = mympd_api_queue_insert_albums(partition_state, &mympd_state->album_cache, &albumids, uint_buf1, uint_buf2, &error) &&
+                rc = mympd_api_queue_insert_albums(partition_state, &mympd_state->album_cache, albumids, uint_buf1, uint_buf2, &error) &&
                      mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_QUEUE, "Queue updated", error);
             }
-            list_clear(&albumids);
+            sds_array_free(albumids);
             break;
         }
         case MYMPD_API_QUEUE_APPEND_ALBUM_TAG:
@@ -1489,14 +1481,13 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYLIST_RM: {
-            struct t_list plists;
-            list_init(&plists);
-            if (json_get_array_string(request->data, "$.params.plists", &plists, vcb_isfilename, MPD_COMMANDS_MAX, &parse_error) == true) {
-                rc = mympd_api_playlist_delete(partition_state, &plists, &error);
+            struct t_sds_array *plists = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.plists", plists, vcb_isfilename, MPD_COMMANDS_MAX, &parse_error) == true) {
+                rc = mympd_api_playlist_delete(partition_state, plists, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, error);
             }
-            list_clear(&plists);
+            sds_array_free(plists);
             break;
         }
         case MYMPD_API_PLAYLIST_RM_ALL:
@@ -1537,43 +1528,40 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_APPEND_URIS: {
-            struct t_list uris;
-            list_init(&uris);
+            struct t_sds_array *uris = sds_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true)
+                json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_append(partition_state, sds_buf1, &uris, &error);
+                rc = mympd_api_playlist_content_append(partition_state, sds_buf1, uris, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, "Playlist updated", error);
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_INSERT_URIS: {
-            struct t_list uris;
-            list_init(&uris);
+            struct t_sds_array *uris = sds_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
+                json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_insert(partition_state, sds_buf1, &uris, uint_buf1, &error);
+                rc = mympd_api_playlist_content_insert(partition_state, sds_buf1, uris, uint_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, "Playlist updated", error);
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_REPLACE_URIS: {
-            struct t_list uris;
-            list_init(&uris);
+            struct t_sds_array *uris = sds_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.uris", &uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true)
+                json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_replace(partition_state, sds_buf1, &uris, &error);
+                rc = mympd_api_playlist_content_replace(partition_state, sds_buf1, uris, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, "Playlist updated", error);
             }
-            list_clear(&uris);
+            sds_array_free(uris);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH:
@@ -1604,32 +1592,30 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUMS:
         case MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUMS: {
-            struct t_list albumids;
-            list_init(&albumids);
+            struct t_sds_array *albumids = sds_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.albumids", &albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true)
+                json_get_array_string(request->data, "$.params.albumids", albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true)
             {
                 rc = request->cmd_id == MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUMS
-                    ? mympd_api_playlist_content_append_albums(partition_state, &mympd_state->album_cache, sds_buf1, &albumids, &error)
-                    : mympd_api_playlist_content_replace_albums(partition_state, &mympd_state->album_cache, sds_buf1, &albumids, &error);
+                    ? mympd_api_playlist_content_append_albums(partition_state, &mympd_state->album_cache, sds_buf1, albumids, &error)
+                    : mympd_api_playlist_content_replace_albums(partition_state, &mympd_state->album_cache, sds_buf1, albumids, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, "Playlist updated", error);
             }
-            list_clear(&albumids);
+            sds_array_free(albumids);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUMS: {
-            struct t_list albumids;
-            list_init(&albumids);
+            struct t_sds_array *albumids = sds_array_new(0);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.albumids", &albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
+                json_get_array_string(request->data, "$.params.albumids", albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true)
             {
-                rc = mympd_api_playlist_content_insert_albums(partition_state, &mympd_state->album_cache, sds_buf1, &albumids, uint_buf1, &error);
+                rc = mympd_api_playlist_content_insert_albums(partition_state, &mympd_state->album_cache, sds_buf1, albumids, uint_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_PLAYLIST, "Playlist updated", error);
             }
-            list_clear(&albumids);
+            sds_array_free(albumids);
             break;
         }
         case MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUM_TAG:
@@ -1723,13 +1709,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYLIST_COPY: {
-            struct t_list src_plists;
-            list_init(&src_plists);
-            if (json_get_array_string(request->data, "$.params.srcPlists", &src_plists, vcb_isfilename, JSONRPC_ARRAY_MAX, &parse_error) == true &&
+            struct t_sds_array *src_plists = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.srcPlists", src_plists, vcb_isfilename, JSONRPC_ARRAY_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.dstPlist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.mode", 0, 4, &uint_buf1, &parse_error))
             {
-                rc = mympd_api_playlist_copy(partition_state, &src_plists, sds_buf1, uint_buf1, &error);
+                rc = mympd_api_playlist_copy(partition_state, src_plists, sds_buf1, uint_buf1, &error);
                 if (rc == false) {
                     response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                             JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, error);
@@ -1744,7 +1729,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                             JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, err_msg);
                 }
             }
-            list_clear(&src_plists);
+            sds_array_free(src_plists);
             break;
         }
     // smart playlists
@@ -1910,13 +1895,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PARTITION_OUTPUT_MOVE: {
-            struct t_list outputs;
-            list_init(&outputs);
-            if (json_get_array_string(request->data, "$.params.outputs", &outputs, vcb_isname, 10, &parse_error) == true) {
-                rc = mympd_api_partition_outputs_move(partition_state, &outputs, &error);
+            struct t_sds_array *outputs = sds_array_new(0);
+            if (json_get_array_string(request->data, "$.params.outputs", outputs, vcb_isname, 10, &parse_error) == true) {
+                rc = mympd_api_partition_outputs_move(partition_state, outputs, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc, JSONRPC_FACILITY_MPD, error);
             }
-            list_clear(&outputs);
+            sds_array_free(outputs);
             break;
         }
     // mounts
@@ -2046,18 +2030,17 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_WEBRADIO_FAVORITE_RM:
             if (webradios_get_write_lock(mympd_state->webradio_favorites) == true) {
-                struct t_list names;
-                list_init(&names);
-                if (json_get_array_string(request->data, "$.params.names", &names, vcb_isname, MPD_COMMANDS_MAX, &parse_error) == true) {
-                    if (names.length == 0) {
+                struct t_sds_array *names = sds_array_new(0);
+                if (json_get_array_string(request->data, "$.params.names", names, vcb_isname, MPD_COMMANDS_MAX, &parse_error) == true) {
+                    if (names->length == 0) {
                         response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                             JSONRPC_FACILITY_QUEUE, JSONRPC_SEVERITY_ERROR, "No webradio favorites provided");
                     }
-                    int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, &names);
+                    int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, names);
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, (int_buf1 > 0 ? true : false),
                             JSONRPC_FACILITY_DATABASE, "Could not delete webradio favorite");
                 }
-                list_clear(&names);
+                sds_array_free(names);
                 webradios_release_lock(mympd_state->webradio_favorites);
             }
             else {

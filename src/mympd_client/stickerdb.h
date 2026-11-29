@@ -13,6 +13,8 @@
 
 #include "src/lib/config/mympd_state.h"
 
+struct t_sds_array;
+
 bool stickerdb_connect(struct t_stickerdb_state *stickerdb);
 void stickerdb_disconnect(struct t_stickerdb_state *stickerdb);
 bool stickerdb_idle(struct t_stickerdb_state *stickerdb);
@@ -54,7 +56,7 @@ bool stickerdb_remove(struct t_stickerdb_state *stickerdb, enum mympd_sticker_ty
 bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri);
 bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri);
 
-bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, struct t_list *sticker_names);
+bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, struct t_sds_array *sticker_names);
 bool check_get_sticker(bool featSticker, const struct t_stickers *stickers);
 
 #endif

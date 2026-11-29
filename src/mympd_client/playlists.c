@@ -19,7 +19,7 @@
 #include "src/lib/fields.h"
 #include "src/lib/log.h"
 #include "src/lib/random.h"
-#include "src/lib/rax_extras.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/smartpls.h"
 #include "src/mympd_client/database.h"
@@ -327,17 +327,17 @@ int mympd_client_playlist_validate(struct t_partition_state *partition_state, co
 bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, const char *playlist, sds *error) {
     MYMPD_LOG_INFO(partition_state->name, "Shuffling playlist %s", playlist);
     // Get the whole playlist as array
-    struct t_array *plist_array = mympd_client_playlist_get_array(partition_state, playlist, error);
+    struct t_sds_array *plist_array = mympd_client_playlist_get_array(partition_state, playlist, error);
     if (plist_array == NULL) {
         return false;
     }
     if (plist_array->length <= 2) {
-        array_free(plist_array, NULL);
+        sds_array_free(plist_array);
         return true;
     }
     // Shuffle the playlist
-    if (array_shuffle(plist_array) == false) {
-        array_free(plist_array, NULL);
+    if (sds_array_shuffle(plist_array) == false) {
+        sds_array_free(plist_array);
         *error = sdscat(*error, "Can not shuffle playlist");
         return false;
     }
@@ -346,7 +346,7 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
     errno = 0;
     randstring(rand_str, 10);
     if (errno != 0) {
-        array_free(plist_array, NULL);
+        sds_array_free(plist_array);
         *error = sdscat(*error, "Can not generate random playlist name");
         return false;
     }
@@ -366,7 +366,7 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
             : plist_array->length;
 
         for (size_t j = i; j < batch_end; j++) {
-            rc = mpd_send_playlist_add(partition_state->conn, playlist_tmp, plist_array->nodes[j].key);
+            rc = mpd_send_playlist_add(partition_state->conn, playlist_tmp, plist_array->items[j]);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_add");
                 break;
@@ -382,7 +382,7 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
         }
     }
 
-    array_free(plist_array, NULL);
+    sds_array_free(plist_array);
     if (rc == true) {
         rc = playlist_replace(partition_state, playlist_tmp, playlist, error);
     }
@@ -602,12 +602,12 @@ bool mympd_client_playlist_get(struct t_partition_state *partition_state,
  * @param partition_state Pointer to partition specific states
  * @param plist Playlist name
  * @param error Pointer to an already allocated sds string for the error message
- * @return struct t_array or NULL on error
+ * @return struct t_sds_array or NULL on error
  */
-struct t_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
+struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
         const char *plist, sds *error)
 {
-    struct t_array *plist_array = array_new();
+    struct t_sds_array *plist_array = sds_array_new(0);
     unsigned start = 0;
     unsigned pos = 0;
     bool array_error = false;
@@ -618,7 +618,7 @@ struct t_array *mympd_client_playlist_get_array(struct t_partition_state *partit
             struct mpd_song *song;
             while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
                 if (array_error == false) {
-                    if (array_push(plist_array, mpd_song_get_uri(song), NULL, 0, NULL) == false) {
+                    if (sds_array_push_cstr(plist_array, mpd_song_get_uri(song)) == false) {
                         array_error = true;
                         mpd_song_free(song);
                         break;
@@ -630,7 +630,7 @@ struct t_array *mympd_client_playlist_get_array(struct t_partition_state *partit
         }
         if (mympd_check_error_and_recover(partition_state, error, "mympd_send_list_playlist_range") == false) {
             // Cleanup on error
-            array_free(plist_array, NULL);
+            sds_array_free(plist_array);
             return NULL;
         }
         start = end;
@@ -640,7 +640,7 @@ struct t_array *mympd_client_playlist_get_array(struct t_partition_state *partit
         if (error != NULL && *error != NULL) {
             *error = sdscat(*error, "Could not grow playlist array");
         }
-        array_free(plist_array, NULL);
+        sds_array_free(plist_array);
         return NULL;
     }
     return plist_array;

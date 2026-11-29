@@ -78,15 +78,13 @@ bool mympd_api_partition_new(struct t_partition_state *partition_state, sds part
 /**
  * Moves outputs to the partition
  * @param partition_state pointer to partition state
- * @param outputs list of outputs to move
+ * @param outputs array of outputs to move
  * @param error pointer to already allocated sds string to append the error message
  * @return true on success, else false
  */
-bool mympd_api_partition_outputs_move(struct t_partition_state *partition_state, struct t_list *outputs, sds *error) {
-    struct t_list_node *current;
-    while ((current = list_shift_first(outputs)) != NULL) {
-        mpd_run_move_output(partition_state->conn, current->key);
-        list_node_free(current);
+bool mympd_api_partition_outputs_move(struct t_partition_state *partition_state, struct t_sds_array *outputs, sds *error) {
+    for (unsigned i = 0; i < outputs->length; i++) {
+        mpd_run_move_output(partition_state->conn, outputs->items[i]);
         bool rc = mympd_check_error_and_recover(partition_state, error, "mpd_run_move_output");
         if (rc == false) {
             return false;

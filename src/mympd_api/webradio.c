@@ -227,9 +227,9 @@ sds mympd_api_webradio_print(struct t_webradio_data *webradio, sds buffer, const
     }
     FREE_SDS(key);
     buffer = sdscat(buffer, "},\"Genres\":");
-    buffer = list_to_json_array(buffer, &webradio->genres);
+    buffer = sds_array_to_json_array(buffer, &webradio->genres);
     buffer = sdscat(buffer, ",\"Languages\":");
-    buffer = list_to_json_array(buffer, &webradio->languages);
+    buffer = sds_array_to_json_array(buffer, &webradio->languages);
     buffer = sdscatlen(buffer, ",", 1);
     buffer = tojson_char(buffer, "Type", webradio_type_name(webradio->type), false);
     return buffer;

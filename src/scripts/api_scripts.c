@@ -177,10 +177,10 @@ bool script_delete(struct t_scripts_state *scripts_state, sds scriptname) {
  * @return true on success, else false
  */
 bool script_save(struct t_scripts_state *scripts_state, sds scriptname, sds oldscript,
-        sds file, int order, int version, sds content, struct t_list *arguments, sds *error)
+        sds file, int order, int version, sds content, struct t_sds_array *arguments, sds *error)
 {
     sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
-    sds argstr = list_to_json_array(sdsempty(), arguments);
+    sds argstr = sds_array_to_json_array(sdsempty(), arguments);
     sds metadata = sdscatlen(sdsempty(), "{", 1);
     metadata = tojson_int(metadata, "order", order, true);
     metadata = tojson_sds(metadata, "file", file, true);

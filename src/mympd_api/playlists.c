@@ -22,6 +22,7 @@
 #include "src/lib/list/sort.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/search/search.h"
 #include "src/lib/smartpls.h"
@@ -62,7 +63,7 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
         *error = sdscat(*error, "Source and destination playlists are the same");
         return false;
     }
-    struct t_array *src = mympd_client_playlist_get_array(partition_state, src_plist, error);
+    struct t_sds_array *src = mympd_client_playlist_get_array(partition_state, src_plist, error);
     if (src == NULL) {
         return false;
     }
@@ -77,8 +78,7 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
             if (current->value_i >= 0 &&
                 (uint64_t)current->value_i < src->length)
             {
-                struct t_array_node *source_entry = array_node_at(src, (unsigned)current->value_i);
-                uri = source_entry != NULL ? source_entry->key : NULL;
+                uri = src->items[(unsigned)current->value_i];
             }
             if (uri == NULL) {
                 MYMPD_LOG_WARN(partition_state->name, "Song at pos %u not found in src playlist %s", (unsigned)current->value_i, src_plist);
@@ -113,7 +113,7 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
     else {
         MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
     }
-    array_free(src, NULL);
+    sds_array_free(src);
     return mympd_check_error_and_recover(partition_state, error, "mpd_send_playlist_add");
 }
 
@@ -127,7 +127,7 @@ bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *parti
  * @return true on success, else false
  */
 bool mympd_api_playlist_copy(struct t_partition_state *partition_state,
-        struct t_list *src_plists, sds dst_plist, enum plist_copy_modes mode, sds *error)
+        struct t_sds_array *src_plists, sds dst_plist, enum plist_copy_modes mode, sds *error)
 {
     if (src_plists->length == 0) {
         *error = sdscat(*error, "No playlists provided");
@@ -136,20 +136,19 @@ bool mympd_api_playlist_copy(struct t_partition_state *partition_state,
 
     //copy sources in temporary list
     struct t_list *src = list_new();
-    struct t_list_node *current = src_plists->head;
-    while (current != NULL) {
-        if (strcmp(current->key, dst_plist) == 0) {
+    struct t_list_node *current;
+    for (unsigned i = 0; i < src_plists->length; i++) {
+        if (strcmp(src_plists->items[i], dst_plist) == 0) {
             MYMPD_LOG_ERROR(partition_state->name, "Can not copy playlist into itself");
             list_free(src);
             *error = sdscat(*error, "Can not copy playlist into itself");
             return false;
         }
-        if (mympd_client_playlist_get(partition_state, current->key, false, src, error) == false) {
+        if (mympd_client_playlist_get(partition_state, src_plists->items[i], false, src, error) == false) {
             list_free(src);
             *error = sdscat(*error, "Failure getting playlist");
             return false;
         }
-        current = current->next;
     }
 
     if (mode == PLAYLIST_COPY_REPLACE) {
@@ -215,18 +214,16 @@ bool mympd_api_playlist_copy(struct t_partition_state *partition_state,
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_insert(struct t_partition_state *partition_state, sds plist, struct t_list *uris, unsigned to, sds *error) {
+bool mympd_api_playlist_content_insert(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, unsigned to, sds *error) {
     if (uris->length == 0) {
         *error = sdscat(*error, "No uris provided");
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(uris)) != NULL) {
+        for (unsigned i = 0; i < uris->length; i++) {
             bool rc = to == UINT_MAX
-                ? mpd_send_playlist_add(partition_state->conn, plist, current->key)
-                : mpd_send_playlist_add_to(partition_state->conn, plist, current->key, to);
-            list_node_free(current);
+                ? mpd_send_playlist_add(partition_state->conn, plist, uris->items[i])
+                : mpd_send_playlist_add_to(partition_state->conn, plist, uris->items[i], to);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_add_to");
                 break;
@@ -251,7 +248,7 @@ bool mympd_api_playlist_content_insert(struct t_partition_state *partition_state
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_append(struct t_partition_state *partition_state, sds plist, struct t_list *uris, sds *error) {
+bool mympd_api_playlist_content_append(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, sds *error) {
     return mympd_api_playlist_content_insert(partition_state, plist, uris, UINT_MAX, error);
 }
 
@@ -263,7 +260,7 @@ bool mympd_api_playlist_content_append(struct t_partition_state *partition_state
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_replace(struct t_partition_state *partition_state, sds plist, struct t_list *uris, sds *error) {
+bool mympd_api_playlist_content_replace(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, sds *error) {
     return mympd_client_playlist_clear(partition_state, plist, error) &&
         mympd_api_playlist_content_append(partition_state, plist, uris, error);
 }
@@ -329,16 +326,15 @@ bool mympd_api_playlist_content_replace_search(struct t_partition_state *partiti
  * @return true on success, else false
  */
 bool mympd_api_playlist_content_insert_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-        sds plist, struct t_list *albumids, unsigned to, sds *error) {
+        sds plist, struct t_sds_array *albumids, unsigned to, sds *error) {
     if (albumids->length == 0) {
         *error = sdscat(*error, "No album ids provided");
         return false;
     }
-    struct t_list_node *current = albumids->head;
     bool rc = true;
     sds expression = sdsempty();
-    while (current != NULL) {
-        struct t_album *mpd_album = album_cache_get_album(album_cache, current->key);
+    for (unsigned i = 0; i < albumids->length; i++) {
+        struct t_album *mpd_album = album_cache_get_album(album_cache, albumids->items[i]);
         if (mpd_album == NULL) {
             rc = false;
             *error = sdscat(*error, "Album not found");
@@ -352,7 +348,6 @@ bool mympd_api_playlist_content_insert_albums(struct t_partition_state *partitio
         if (rc == false) {
             break;
         }
-        current = current->next;
     }
     FREE_SDS(expression);
     return rc;
@@ -367,7 +362,7 @@ bool mympd_api_playlist_content_insert_albums(struct t_partition_state *partitio
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_append_albums(struct t_partition_state *partition_state, struct t_cache *album_cache, sds plist, struct t_list *albumids, sds *error) {
+bool mympd_api_playlist_content_append_albums(struct t_partition_state *partition_state, struct t_cache *album_cache, sds plist, struct t_sds_array *albumids, sds *error) {
     return mympd_api_playlist_content_insert_albums(partition_state, album_cache, plist, albumids, UINT_MAX, error);
 }
 
@@ -380,7 +375,7 @@ bool mympd_api_playlist_content_append_albums(struct t_partition_state *partitio
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_content_replace_albums(struct t_partition_state *partition_state, struct t_cache *album_cache, sds plist, struct t_list *albumids, sds *error) {
+bool mympd_api_playlist_content_replace_albums(struct t_partition_state *partition_state, struct t_cache *album_cache, sds plist, struct t_sds_array *albumids, sds *error) {
     return mympd_client_playlist_clear(partition_state, plist, error) &&
         mympd_api_playlist_content_append_albums(partition_state, album_cache, plist, albumids, error);
 }
@@ -966,7 +961,7 @@ sds mympd_api_playlist_rename(struct t_partition_state *partition_state, sds buf
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct t_list *playlists, sds *error)
+bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct t_sds_array *playlists, sds *error)
 {
     if (playlists->length == 0) {
         *error = sdscat(*error, "No playlists provided");
@@ -980,30 +975,29 @@ bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct
         return false;
     }
 
-    struct t_list_node *current = playlists->head;
     sds pl_file = sdsempty();
     int mpd_plists = 0;
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        while (current != NULL) {
+        for (unsigned i = 0; i < playlists->length; i++) {
+            const char *playlist = playlists->items[i];
             // try to remove smart playlist, ignores none existing error
-            pl_file = sdscatfmt(pl_file, "%S/%s/%s", partition_state->config->workdir, DIR_WORK_SMARTPLS, current->key);
+            pl_file = sdscatfmt(pl_file, "%S/%s/%s", partition_state->config->workdir, DIR_WORK_SMARTPLS, playlist);
             if (try_rm_file(pl_file) == RM_FILE_ERROR) {
                 *error = sdscat(*error, "Deleting smart playlist failed");
-                MYMPD_LOG_ERROR(partition_state->name, "Deleting smart playlist \"%s\" failed", current->key);
+                MYMPD_LOG_ERROR(partition_state->name, "Deleting smart playlist \"%s\" failed", playlist);
                 MYMPD_LOG_ERRNO(partition_state->name, errno);
                 rc = false;
                 break;
             }
             sdsclear(pl_file);
             // try to remove mpd playlist
-            if (list_get_node(&all_plists, current->key) != NULL) {
-                if (mpd_send_rm(partition_state->conn, current->key) == false) {
+            if (list_get_node(&all_plists, playlist) != NULL) {
+                if (mpd_send_rm(partition_state->conn, playlist) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_rm");
                     break;
                 }
                 mpd_plists++;
             }
-            current = current->next;
         }
         mympd_client_command_list_end_check(partition_state);
     }

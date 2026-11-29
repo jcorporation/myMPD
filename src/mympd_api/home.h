@@ -13,6 +13,7 @@
 
 #include "dist/sds/sds.h"
 #include "src/lib/list/list.h"
+#include "src/lib/sds/sds_array.h"
 
 #include <stdbool.h>
 
@@ -28,7 +29,7 @@ enum home_type {
 bool mympd_api_home_icon_move(struct t_list *home_list, unsigned from, unsigned to);
 bool mympd_api_home_icon_delete(struct t_list *home_list, unsigned pos);
 bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned oldpos,
-    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_list *option_list);
+    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_sds_array *option_array);
 bool mympd_api_home_widget_save(struct t_list *home_list, bool replace, unsigned oldpos,
     enum home_type type, sds name, unsigned refresh, sds size, sds ref, struct t_list *arguments);
 sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id);

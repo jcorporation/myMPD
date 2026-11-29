@@ -10,7 +10,6 @@
 
 #include "src/mympd_client/shortcuts.h"
 
-
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
@@ -41,7 +40,7 @@ bool mympd_client_command_list_end_check(struct t_partition_state *partition_sta
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_client_add_uris_to_queue(struct t_partition_state *partition_state, struct t_list *uris,
+bool mympd_client_add_uri_list_to_queue(struct t_partition_state *partition_state, struct t_list *uris,
         unsigned to, unsigned whence, sds *error)
 {
     if (uris->length == 0) {
@@ -108,7 +107,7 @@ bool mympd_client_add_album_to_queue(struct t_partition_state *partition_state, 
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_client_add_albums_to_queue(struct t_partition_state *partition_state, struct t_cache *album_cache,
+bool mympd_client_add_album_list_to_queue(struct t_partition_state *partition_state, struct t_cache *album_cache,
     struct t_list *albumids, unsigned to, unsigned whence, sds *error)
 {
     if (albumids->length == 0) {
@@ -125,4 +124,66 @@ bool mympd_client_add_albums_to_queue(struct t_partition_state *partition_state,
         current = current->next;
     }
     return rc;
+}
+
+/**
+ * Inserts sds array URIs into the queue without consuming the array.
+ * @param partition_state pointer to partition state
+ * @param uris URIs to add
+ * @param to position to insert
+ * @param whence how to interpret the to parameter
+ * @param error pointer to an already allocated sds string for the error message
+ * @return true on success, else false
+ */
+bool mympd_client_add_uris_to_queue(struct t_partition_state *partition_state, struct t_sds_array *uris,
+        unsigned to, unsigned whence, sds *error)
+{
+    if (uris->length == 0) {
+        *error = sdscat(*error, "No uris provided");
+        return false;
+    }
+    if (mpd_command_list_begin(partition_state->conn, false)) {
+        for (unsigned i = 0; i < uris->length; i++) {
+            bool rc = to == UINT_MAX
+                ? mpd_send_add(partition_state->conn, uris->items[i])
+                : mpd_send_add_whence(partition_state->conn, uris->items[i], to, whence);
+            if (rc == false) {
+                mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_add");
+                break;
+            }
+            if (to != UINT_MAX) {
+                to++;
+            }
+        }
+        mympd_client_command_list_end_check(partition_state);
+    }
+    else {
+        MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
+    }
+    return mympd_check_error_and_recover(partition_state, error, "mpd_send_add_whence");
+}
+
+/**
+ * Inserts album IDs from a sds array into the queue without consuming the array.
+ * @param partition_state pointer to partition state
+ * @param album_cache pointer to album cache
+ * @param albumids album IDs to add
+ * @param to position to insert
+ * @param whence how to interpret the to parameter
+ * @param error pointer to an already allocated sds string for the error message
+ * @return true on success, else false
+ */
+bool mympd_client_add_albums_to_queue(struct t_partition_state *partition_state, struct t_cache *album_cache,
+    struct t_sds_array *albumids, unsigned to, unsigned whence, sds *error)
+{
+    if (albumids->length == 0) {
+        *error = sdscat(*error, "No album ids provided");
+        return false;
+    }
+    for (unsigned i = 0; i < albumids->length; i++) {
+        if (mympd_client_add_album_to_queue(partition_state, album_cache, albumids->items[i], to, whence, error) == false) {
+            return false;
+        }
+    }
+    return true;
 }

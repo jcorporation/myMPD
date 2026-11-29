@@ -252,15 +252,15 @@ sds list_to_json_array(sds s, struct t_list *l) {
 }
 
 /**
- * Prints the keys of a list as a json array
- * Leading and ending square brackets are added
+ * Prints the strings in an sds array as a JSON array.
+ * Leading and ending square brackets are added.
  * @param s sds string to append
- * @param l pointer to list to add keys from
+ * @param a pointer to the array to serialize
  * @return pointer to s
  */
 sds sds_array_to_json_array(sds s, struct t_sds_array *a) {
     s = sdscatlen(s, "[", 1);
-    for (int i = 0; i < a->length; i++) {
+    for (unsigned i = 0; i < a->length; i++) {
         if (i > 0) {
             s = sdscatlen(s, ",", 1);
         }

@@ -13,6 +13,7 @@
 
 #include "src/lib/list/list.h"
 #include "src/lib/config/partition_state.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/mympd_client/playlists.h"
 
 /**
@@ -50,15 +51,15 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
 bool mympd_api_playlist_content_move(struct t_partition_state *partition_state, sds plist, unsigned from, unsigned to, sds *error);
 bool mympd_api_playlist_content_rm_range(struct t_partition_state *partition_state, sds plist, unsigned start, int end, sds *error);
 bool mympd_api_playlist_content_rm_positions(struct t_partition_state *partition_state, sds plist, struct t_list *positions, sds *error);
-bool mympd_api_playlist_content_append(struct t_partition_state *partition_state, sds plist, struct t_list *uris, sds *error);
-bool mympd_api_playlist_content_insert(struct t_partition_state *partition_state, sds plist, struct t_list *uris, unsigned to, sds *error);
-bool mympd_api_playlist_content_replace(struct t_partition_state *partition_state, sds plist, struct t_list *uris, sds *error);
+bool mympd_api_playlist_content_append(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, sds *error);
+bool mympd_api_playlist_content_insert(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, unsigned to, sds *error);
+bool mympd_api_playlist_content_replace(struct t_partition_state *partition_state, sds plist, struct t_sds_array *uris, sds *error);
 bool mympd_api_playlist_content_append_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-                sds plist, struct t_list *albumids, sds *error);
+                sds plist, struct t_sds_array *albumids, sds *error);
 bool mympd_api_playlist_content_insert_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-        sds plist, struct t_list *albumids, unsigned to, sds *error);
+        sds plist, struct t_sds_array *albumids, unsigned to, sds *error);
 bool mympd_api_playlist_content_replace_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-        sds plist, struct t_list *albumids, sds *error);
+        sds plist, struct t_sds_array *albumids, sds *error);
 bool mympd_api_playlist_content_append_album_tag(struct t_partition_state *partition_state, struct t_cache *album_cache,
         sds plist, sds albumid, enum mpd_tag_type tag, sds value, sds *error);
 bool mympd_api_playlist_content_insert_album_tag(struct t_partition_state *partition_state, struct t_cache *album_cache,
@@ -72,8 +73,8 @@ bool mympd_api_playlist_content_append_search(struct t_partition_state *partitio
 bool mympd_api_playlist_content_replace_search(struct t_partition_state *partition_state, sds expression, sds plist,
         const char *sort, bool sort_desc, sds *error);
 bool mympd_api_playlist_copy(struct t_partition_state *partition_state,
-        struct t_list *src_plists, sds dst_plist, enum plist_copy_modes mode, sds *error);
+        struct t_sds_array *src_plists, sds dst_plist, enum plist_copy_modes mode, sds *error);
 bool mympd_api_playlist_content_move_to_playlist(struct t_partition_state *partition_state, sds src_plist, sds dst_plist,
         struct t_list *positions, unsigned mode, sds *error);
-bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct t_list *playlists, sds *error);
+bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct t_sds_array *playlists, sds *error);
 #endif

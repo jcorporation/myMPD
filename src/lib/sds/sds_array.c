@@ -105,6 +105,36 @@ bool sds_array_push(struct t_sds_array *array, sds s) {
 }
 
 /**
+ * Copies a C string into the array.
+ * @param array Destination array
+ * @param str NUL-terminated string to copy
+ * @return true on success; false on allocation or capacity failure
+ */
+bool sds_array_push_cstr(struct t_sds_array *array, const char *str) {
+    sds s = sdsnew(str);
+    if (sds_array_push(array, s) == false) {
+        sdsfree(s);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Duplicates an SDS string into the array.
+ * @param array Destination array
+ * @param s SDS string to duplicate
+ * @return true on success; false on allocation or capacity failure
+ */
+bool sds_array_push_sdsdup(struct t_sds_array *array, sds s) {
+    sds new_s = sdsdup(s);
+    if (sds_array_push(array, new_s) == false) {
+        sdsfree(new_s);
+        return false;
+    }
+    return true;
+}
+
+/**
  * Shuffles the sds array using the Fisher-Yates algorithm
  * @param array Pointer to the sds array
  * @return bool true on success, false on failure

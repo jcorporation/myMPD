@@ -16,6 +16,7 @@
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/smartpls.h"
@@ -275,25 +276,28 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
  * @return true on success, else false
  */
 static bool mympd_worker_smartpls_per_tag(struct t_mympd_worker_state *mympd_worker_state) {
-    struct t_list tag_list;
-    list_init(&tag_list);
+    struct t_sds_array *tag_list = sds_array_new(0);
     const unsigned real_limit = mympd_worker_state->config->smartpls_per_tag_value_max + 1;
     for (unsigned k = 0; k < mympd_worker_state->smartpls_generate_tag_types.len; k++) {
         enum mpd_tag_type tag = mympd_worker_state->smartpls_generate_tag_types.tags[k];
-        list_clear(&tag_list);
+        sds_array_clear(tag_list);
+        bool array_error = false;
         if (mpd_search_db_tags(mympd_worker_state->partition_state->conn, tag) == false ||
             mympd_client_add_search_window_param_mpd_025(mympd_worker_state->partition_state, 0, real_limit) == false)
         {
             mpd_search_cancel(mympd_worker_state->partition_state->conn);
             MYMPD_LOG_ERROR(NULL, "Error creating MPD search command");
+            sds_array_free(tag_list);
             return false;
         }
         unsigned i = 0;
         if (mpd_search_commit(mympd_worker_state->partition_state->conn)) {
             struct mpd_pair *pair;
             while ((pair = mpd_recv_pair_tag(mympd_worker_state->partition_state->conn, tag)) != NULL) {
-                if (strlen(pair->value) > 0) {
-                    list_push(&tag_list, pair->value, 0, NULL, NULL);
+                if (strlen(pair->value) > 0 && array_error == false &&
+                    sds_array_push_cstr(tag_list, pair->value) == false)
+                {
+                    array_error = true;
                 }
                 mpd_return_pair(mympd_worker_state->partition_state->conn, pair);
                 i++;
@@ -304,7 +308,12 @@ static bool mympd_worker_smartpls_per_tag(struct t_mympd_worker_state *mympd_wor
             }
         }
         if (mympd_check_error_and_recover(mympd_worker_state->partition_state, NULL, "mpd_search_db_tags") == false) {
-            list_clear(&tag_list);
+            sds_array_free(tag_list);
+            return false;
+        }
+        if (array_error == true) {
+            MYMPD_LOG_ERROR(NULL, "Could not grow smart playlist tag array");
+            sds_array_free(tag_list);
             return false;
         }
         // Do not create smart playlists for tags with too much values
@@ -315,17 +324,17 @@ static bool mympd_worker_smartpls_per_tag(struct t_mympd_worker_state *mympd_wor
             continue;
         }
 
-        struct t_list_node *current;
-        while ((current = list_shift_first(&tag_list)) != NULL) {
+        for (unsigned j = 0; j < tag_list->length; j++) {
+            sds tag_value = tag_list->items[j];
             const char *tagstr = mpd_tag_name(tag);
-            sds filename = sdsdup(current->key);
+            sds filename = sdsdup(tag_value);
             sds_sanitize_filename(filename);
             sds playlist = sdscatfmt(sdsempty(), "%S%s%s-%s", mympd_worker_state->smartpls_prefix, (sdslen(mympd_worker_state->smartpls_prefix) > 0 ? "-" : ""), tagstr, filename);
             sds plpath = sdscatfmt(sdsempty(), "%S/%s/%s", mympd_worker_state->config->workdir, DIR_WORK_SMARTPLS, playlist);
             if (is_file_silent(plpath, false) == false) {
                 //file does not exist, create it
                 sds expression = sdsnewlen("(", 1);
-                expression = escape_mpd_search_expression(expression, tagstr, "==", current->key);
+                expression = escape_mpd_search_expression(expression, tagstr, "==", tag_value);
                 expression = sdscatlen(expression, ")", 1);
                 bool rc = smartpls_save_search(mympd_worker_state->config->workdir, playlist, expression, mympd_worker_state->smartpls_sort, false, 0);
                 FREE_SDS(expression);
@@ -339,10 +348,9 @@ static bool mympd_worker_smartpls_per_tag(struct t_mympd_worker_state *mympd_wor
             FREE_SDS(playlist);
             FREE_SDS(plpath);
             FREE_SDS(filename);
-            list_node_free(current);
         }
     }
-    list_clear(&tag_list);
+    sds_array_free(tag_list);
     return true;
 }
 

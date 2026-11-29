@@ -43,7 +43,7 @@ static sds print_queue_entry(struct t_mympd_state *mympd_state, struct t_partiti
 
 /**
  * Saves the queue as a playlist
- * @param partition_state 
+ * @param partition_state
  * @param name pointer to partition state
  * @param mode mpd queue save mode
  * @param error pointer to an already allocated sds string for the error message
@@ -151,7 +151,7 @@ bool mympd_api_queue_prio_set_highest(struct t_partition_state *partition_state,
     if (mympd_check_error_and_recover(partition_state, error, "mpd_run_status") == false) {
         return false;
     }
-    
+
     if (next_song_id > -1 ) {
         bool rc = mpd_send_get_queue_song_id(partition_state->conn, (unsigned)next_song_id);
         if (rc == true) {
@@ -347,7 +347,7 @@ bool mympd_api_queue_replace_uri_resume(struct t_partition_state *partition_stat
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_insert(struct t_partition_state *partition_state, struct t_list *uris, unsigned to, unsigned whence, sds *error) {
+bool mympd_api_queue_insert(struct t_partition_state *partition_state, struct t_sds_array *uris, unsigned to, unsigned whence, sds *error) {
     return mympd_client_add_uris_to_queue(partition_state, uris, to, whence, error);
 }
 
@@ -358,7 +358,7 @@ bool mympd_api_queue_insert(struct t_partition_state *partition_state, struct t_
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_append(struct t_partition_state *partition_state, struct t_list *uris, sds *error) {
+bool mympd_api_queue_append(struct t_partition_state *partition_state, struct t_sds_array *uris, sds *error) {
     return mympd_client_add_uris_to_queue(partition_state, uris, UINT_MAX, MPD_POSITION_ABSOLUTE, error);
 }
 
@@ -369,7 +369,7 @@ bool mympd_api_queue_append(struct t_partition_state *partition_state, struct t_
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_replace(struct t_partition_state *partition_state, struct t_list *uris, sds *error) {
+bool mympd_api_queue_replace(struct t_partition_state *partition_state, struct t_sds_array *uris, sds *error) {
     return mympd_client_queue_clear(partition_state, error) &&
         mympd_api_queue_append(partition_state, uris, error);
 }
@@ -433,7 +433,7 @@ bool mympd_api_queue_replace_search(struct t_partition_state *partition_state, s
  * @return true on success, else false
  */
 bool mympd_api_queue_insert_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-    struct t_list *albumids, unsigned to, unsigned whence, sds *error)
+    struct t_sds_array *albumids, unsigned to, unsigned whence, sds *error)
 {
     return mympd_client_add_albums_to_queue(partition_state, album_cache, albumids, to, whence, error);
 }
@@ -447,7 +447,7 @@ bool mympd_api_queue_insert_albums(struct t_partition_state *partition_state, st
  * @return true on success, else false
  */
 bool mympd_api_queue_append_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-        struct t_list *albumids, sds *error)
+        struct t_sds_array *albumids, sds *error)
 {
     return mympd_client_add_albums_to_queue(partition_state, album_cache, albumids, UINT_MAX, MPD_POSITION_ABSOLUTE, error);
 }
@@ -461,7 +461,7 @@ bool mympd_api_queue_append_albums(struct t_partition_state *partition_state, st
  * @return true on success, else false
  */
 bool mympd_api_queue_replace_albums(struct t_partition_state *partition_state, struct t_cache *album_cache,
-        struct t_list *albumids, sds *error)
+        struct t_sds_array *albumids, sds *error)
 {
     return mympd_client_queue_clear(partition_state, error) &&
         mympd_api_queue_append_albums(partition_state, album_cache, albumids, error);
@@ -661,23 +661,22 @@ bool mympd_api_queue_replace_plist_range(struct t_partition_state *partition_sta
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, struct t_list *plists, unsigned to, unsigned whence, sds *error) {
+bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, unsigned to, unsigned whence, sds *error) {
     if (plists->length == 0) {
         *error = sdscat(*error, "No playlists provided");
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current = plists->head;
-        while (current != NULL) {
-            current->key = resolv_mympd_uri(current->key, partition_state->mpd_state->mpd_host, partition_state->config, false);
+        for (unsigned i = 0; i < plists->length; i++) {
+            sds uri = resolv_mympd_uri(plists->items[i], partition_state->mpd_state->mpd_host, partition_state->config, false);
             bool rc = to == UINT_MAX
-                ? mpd_send_load(partition_state->conn, current->key)
-                : mpd_send_load_range_to(partition_state->conn, current->key, 0, UINT_MAX, to, whence);
+                ? mpd_send_load(partition_state->conn, uri)
+                : mpd_send_load_range_to(partition_state->conn, uri, 0, UINT_MAX, to, whence);
+            FREE_SDS(uri);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_load_range_to");
                 break;
             }
-            current = current->next;
         }
         mympd_client_command_list_end_check(partition_state);
     }
@@ -694,7 +693,7 @@ bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, st
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_append_plists(struct t_partition_state *partition_state, struct t_list *plists, sds *error) {
+bool mympd_api_queue_append_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, sds *error) {
     return mympd_api_queue_insert_plists(partition_state, plists, UINT_MAX, MPD_POSITION_ABSOLUTE, error);
 }
 
@@ -705,7 +704,7 @@ bool mympd_api_queue_append_plists(struct t_partition_state *partition_state, st
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_api_queue_replace_plists(struct t_partition_state *partition_state, struct t_list *plists, sds *error) {
+bool mympd_api_queue_replace_plists(struct t_partition_state *partition_state, struct t_sds_array *plists, sds *error) {
     return mympd_client_queue_clear(partition_state, error) &&
         mympd_api_queue_append_plists(partition_state, plists, error);
 }
@@ -949,7 +948,7 @@ sds mympd_api_queue_search(struct t_mympd_state *mympd_state, struct t_partition
  * @param limit maximum entries to print - only relevant for feat_advqueue
  * @return true on success, else false
  */
-static bool add_queue_search_adv_params(struct t_partition_state *partition_state, 
+static bool add_queue_search_adv_params(struct t_partition_state *partition_state,
         sds sort, bool sortdesc, unsigned offset, unsigned limit)
 {
     if (partition_state->mpd_state->feat.advqueue == false) {

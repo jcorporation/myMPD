@@ -9,6 +9,7 @@
 
 #include "dist/utest/utest.h"
 #include "src/lib/json/json_print.h"
+#include "src/lib/sds/sds_array.h"
 
 UTEST(jsonprint, test_tojson_float) {
     // nan handling
@@ -36,4 +37,21 @@ UTEST(jsonprint, test_tojson_float) {
     ASSERT_STREQ("\"float\":1.23", s);
 
     sdsfree(s);
+}
+
+UTEST(jsonprint, test_sds_array_to_json_array) {
+    struct t_sds_array *array = sds_array_new(0);
+    ASSERT_TRUE(sds_array_push(array, sdsnew("one")));
+    ASSERT_TRUE(sds_array_push(array, sdsnew("two \"quoted\"")));
+
+    sds json = sds_array_to_json_array(sdsempty(), array);
+    ASSERT_STREQ("[\"one\",\"two \\\"quoted\\\"\"]", json);
+
+    sdsclear(json);
+    sds_array_clear(array);
+    json = sds_array_to_json_array(json, array);
+    ASSERT_STREQ("[]", json);
+
+    sdsfree(json);
+    sds_array_free(array);
 }

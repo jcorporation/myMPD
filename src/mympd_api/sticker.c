@@ -14,6 +14,7 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/mem.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/utf8_wrapper.h"
@@ -289,39 +290,38 @@ sds mympd_api_sticker_print_types(struct t_stickerdb_state *stickerdb, sds buffe
 sds mympd_api_sticker_names(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
         sds searchstr, enum mympd_sticker_type type)
 {
-    struct t_list sticker_names;
-    list_init(&sticker_names);
-    if (stickerdb_get_names(stickerdb, type, &sticker_names) == false) {
+    struct t_sds_array *sticker_names = sds_array_new(0);
+    if (stickerdb_get_names(stickerdb, type, sticker_names) == false) {
+        sds_array_free(sticker_names);
         return jsonrpc_respond_message(buffer, MYMPD_API_STICKER_NAMES, request_id,
                 JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "Failure listing stickernames");
     }
     buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_NAMES, request_id);
     buffer = sdscat(buffer,"\"data\":[");
-    struct t_list_node *current = sticker_names.head;
     unsigned entities_returned = 0;
     size_t searchstr_len;
     char *searchstr_utf8 = utf8_wrap_normalize(searchstr, sdslen(searchstr), &searchstr_len);
-    while (current != NULL) {
+    for (unsigned i = 0; i < sticker_names->length; i++) {
+        sds name = sticker_names->items[i];
         size_t value_len;
-        char *value_utf8 = utf8_wrap_normalize(current->key, sdslen(current->key), &value_len);
-        if (sticker_name_parse(current->key) == STICKER_UNKNOWN &&
+        char *value_utf8 = utf8_wrap_normalize(name, sdslen(name), &value_len);
+        if (sticker_name_parse(name) == STICKER_UNKNOWN &&
             (searchstr_len == 0 ||
              strstr(value_utf8, searchstr_utf8) != NULL))
         {
             if (entities_returned++) {
                 buffer= sdscatlen(buffer, ",", 1);
             }
-            buffer = sds_catjson(buffer, current->key, sdslen(current->key));
+            buffer = sds_catjson(buffer, name, sdslen(name));
         }
         FREE_PTR(value_utf8);
-        current = current->next;
     }
     FREE_PTR(searchstr_utf8);
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
     buffer = tojson_uint(buffer, "totalEntities", entities_returned, false);
     buffer = jsonrpc_end(buffer);
-    list_clear(&sticker_names);
+    sds_array_free(sticker_names);
     return buffer;
 }
 

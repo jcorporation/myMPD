@@ -59,11 +59,11 @@ bool mympd_api_home_icon_delete(struct t_list *home_list, unsigned pos) {
  * @param color color
  * @param image image
  * @param cmd command
- * @param option_list options for the command
+ * @param option_array options for the command
  * @return true on success, else false
  */
 bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned oldpos,
-    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_list *option_list)
+    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_sds_array *option_array)
 {
     sds key = sdsnewlen("{", 1);
     key = tojson_char(key, "type", home_type_name(HOME_ICON), true);
@@ -74,14 +74,11 @@ bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned o
     key = tojson_sds(key, "image", image, true);
     key = tojson_sds(key, "cmd", cmd, true);
     key = sdscat(key, "\"options\":[");
-    struct t_list_node *current = option_list->head;
-    int i = 0;
-    while (current != NULL) {
-        if (i++) {
+    for (unsigned i = 0; i < option_array->length; i++) {
+        if (i > 0) {
             key = sdscatlen(key, ",", 1);
         }
-        key = sds_catjson(key, current->key, sdslen(current->key));
-        current = current->next;
+        key = sds_catjson(key, option_array->items[i], sdslen(option_array->items[i]));
     }
     key = sdscatlen(key, "]}", 2);
     bool rc = replace == true

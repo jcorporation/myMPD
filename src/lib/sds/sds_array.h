@@ -28,7 +28,11 @@ struct t_sds_array *sds_array_new(unsigned capacity);
 void sds_array_init(struct t_sds_array *array, unsigned capacity);
 void sds_array_clear(struct t_sds_array *array);
 void sds_array_free(struct t_sds_array *array);
+
 bool sds_array_push(struct t_sds_array *array, sds s);
+bool sds_array_push_cstr(struct t_sds_array *array, const char *str);
+bool sds_array_push_sdsdup(struct t_sds_array *array, sds s);
+
 bool sds_array_shuffle(struct t_sds_array *array);
 bool sds_array_sort(struct t_sds_array *array, bool desc);
 sds sds_array_node_at(const struct t_sds_array *array, unsigned idx);

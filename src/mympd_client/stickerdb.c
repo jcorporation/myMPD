@@ -16,6 +16,7 @@
 #include "src/lib/convert.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sticker.h"
 #include "src/lib/utility.h"
@@ -283,10 +284,10 @@ int64_t stickerdb_get_int64(struct t_stickerdb_state *stickerdb, enum mympd_stic
  * Gets all sticker names by type
  * @param stickerdb pointer to the stickerdb state
  * @param type MPD sticker type
- * @param sticker_names List to populate
+ * @param sticker_names SDS array to populate
  * @return true on success, else false
  */
-bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, struct t_list *sticker_names) {
+bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, struct t_sds_array *sticker_names) {
     struct mpd_pair *pair;
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
@@ -295,10 +296,13 @@ bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
-    if (mpd_send_stickernamestypes(stickerdb->conn, mympd_sticker_type_name_lookup(type))) {
+    bool array_error = false;
+    if (mpd_send_stickernamestypes(stickerdb->conn, type_name)) {
         while ((pair = mpd_recv_pair(stickerdb->conn)) != NULL) {
-            if (strcmp(pair->name, "name") == 0) {
-                list_push(sticker_names, pair->value, 0, NULL, NULL);
+            if (strcmp(pair->name, "name") == 0 && array_error == false) {
+                if (sds_array_push_cstr(sticker_names, pair->value) == false) {
+                    array_error = true;
+                }
             }
             else {
                 // ignore type
@@ -306,9 +310,9 @@ bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker
             mpd_return_pair(stickerdb->conn, pair);
         }
     }
-    stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickernames");
+    bool rc = stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickernames");
     stickerdb_enter_idle(stickerdb);
-    return true;
+    return rc && array_error == false;
 }
 
 /**

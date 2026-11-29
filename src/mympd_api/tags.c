@@ -11,16 +11,13 @@
 #include "compile_time.h"
 #include "src/mympd_api/tags.h"
 
-#include "src/lib/array/array.h"
-#include "src/lib/array/array_sort.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
-#include "src/lib/rax_extras.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
-#include "src/lib/sds/sds_utf8.h"
 #include "src/lib/utf8_wrapper.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
@@ -85,7 +82,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     }
 
     unsigned real_limit = offset + limit;
-    struct t_array *taglist = array_new();
+    struct t_sds_array *taglist = sds_array_new(0);
     bool array_error = false;
     size_t searchstr_len;
     char *searchstr_utf8 = utf8_wrap_normalize(searchstr, sdslen(searchstr), &searchstr_len);
@@ -103,7 +100,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
                      (searchstr_len <= 2 && strcmp(searchstr_utf8, value_utf8) == 0) ||
                      (searchstr_len > 2 && strstr(value_utf8, searchstr_utf8) != NULL))
             {
-                if (array_push(taglist, pair->value, NULL, 0, NULL) == false) {
+                if (sds_array_push_cstr(taglist, pair->value) == false) {
                     array_error = true;
                     FREE_PTR(value_utf8);
                     mpd_return_pair(partition_state->conn, pair);
@@ -116,12 +113,11 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     }
     FREE_PTR(searchstr_utf8);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_search_db_tags") == false) {
-        array_free(taglist, NULL);
+        sds_array_free(taglist);
         return buffer;
     }
-    if (array_error == true ||
-        array_sort_by_key(taglist, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC) == false) {
-        array_free(taglist, NULL);
+    if (array_error == true || sds_array_sort(taglist, sortdesc) == false) {
+        sds_array_free(taglist);
         return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
             JSONRPC_SEVERITY_ERROR, "Error sorting tag results");
     }
@@ -139,7 +135,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
                 buffer = sdscatlen(buffer, ",", 1);
             }
             buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_sds(buffer, "Value", taglist->nodes[entity_count].key, false);
+            buffer = tojson_sds(buffer, "Value", taglist->items[entity_count], false);
             buffer = sdscatlen(buffer, "}", 1);
         }
         entity_count++;
@@ -162,7 +158,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     buffer = tojson_bool(buffer, "sortdesc", sortdesc, true);
     buffer = tojson_bool(buffer, "pics", pic, false);
     buffer = jsonrpc_end(buffer);
-    array_free(taglist, NULL);
+    sds_array_free(taglist);
     return buffer;
 }
 

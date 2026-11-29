@@ -433,13 +433,13 @@ bool json_iterate_object(sds s, const char *path, iterate_callback icb, void *ic
 }
 
 /**
- * Iteration callback to populate a list with json array of strings
+ * Iteration callback to populate an sds array with json array of strings
  * @param path json path
  * @param key json key
  * @param value json value
  * @param vtype mjson value type
  * @param vcb validation callback
- * @param userdata pointer to a t_list struct to populate
+ * @param userdata pointer to a t_sds_array to populate
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
@@ -452,16 +452,19 @@ static bool icb_json_get_array_string(const char *path, sds key, sds value, enum
         return false;
     }
     struct t_sds_array *a = (struct t_sds_array *)userdata;
-    sds_array_push(a, sdsnew(value));
+    if (sds_array_push_cstr(a, value) == false) {
+        set_parse_error(error, path, "", "String array has reached its maximum capacity");
+        return false;
+    }
     return true;
 }
 
 /**
- * Converts a json array of strings to a t_list struct
+ * Converts a json array of strings to a t_sds_array
  * Shortcut for json_iterate_object with icb_json_get_array_string
  * @param s json object to parse
  * @param path mjson path expression
- * @param l Already allocated t_sds_array struct to populate
+ * @param a Already allocated t_sds_array struct to populate
  * @param vcb validation callback
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error

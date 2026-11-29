@@ -85,20 +85,18 @@ sds mympd_api_jukebox_length(struct t_partition_state *partition_state,
  * Appends songs the the jukebox queue.
  * This is only allowed in jukebox script mode.
  * @param partition_state pointer to myMPD partition state
- * @param uris list of uris to add
+ * @param uris array of uris to add
  * @return true on success, else false
  */
 bool mympd_api_jukebox_append_uris(struct t_partition_state *partition_state,
-        struct t_list *uris)
+        struct t_sds_array *uris)
 {
     if (partition_state->jukebox.mode != JUKEBOX_SCRIPT) {
         MYMPD_LOG_ERROR(partition_state->name, "Inserting jukebox songs is only allowed in script mode.");
         return false;
     }
-    struct t_list_node *current = uris->head;
-    while (current != NULL) {
-        list_push(partition_state->jukebox.queue, current->key, 0, NULL, NULL);
-        current = current->next;
+    for (unsigned i = 0; i < uris->length; i++) {
+        list_push(partition_state->jukebox.queue, uris->items[i], 0, NULL, NULL);
     }
     return true;
 }

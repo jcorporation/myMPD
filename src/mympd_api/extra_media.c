@@ -13,6 +13,7 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/log.h"
 #include "src/lib/mimetype.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"
@@ -36,7 +37,7 @@
  */
 
 static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_name, const char *uri,
-        sds *booklet_path, sds *info_txt_path, struct t_list *images, bool is_dirname);
+        sds *booklet_path, sds *info_txt_path, struct t_sds_array *images, bool is_dirname);
 static int get_embedded_covers_count(const char *media_file);
 static int get_embedded_covers_count_id3(const char *media_file);
 static int get_embedded_covers_count_flac(const char *media_file, bool is_ogg);
@@ -56,25 +57,22 @@ static int get_embedded_covers_count_flac(const char *media_file, bool is_ogg);
  * @return pointer to buffer
  */
 sds mympd_api_get_extra_media(sds buffer, struct t_mpd_state *mpd_state, sds booklet_name, sds info_txt_name, const char *uri, bool is_dirname) {
-    struct t_list images;
-    list_init(&images);
+    struct t_sds_array *images = sds_array_new(0);
     sds booklet_path = sdsempty();
     sds info_txt_path = sdsempty();
     if (is_streamuri(uri) == false &&
         mpd_state->feat.library == true)
     {
-        get_extra_files(mpd_state->music_directory_value, booklet_name, info_txt_name, uri, &booklet_path, &info_txt_path, &images, is_dirname);
+        get_extra_files(mpd_state->music_directory_value, booklet_name, info_txt_name, uri, &booklet_path, &info_txt_path, images, is_dirname);
     }
     buffer = tojson_sds(buffer, "bookletPath", booklet_path, true);
     buffer = tojson_sds(buffer, "infoTxtPath", info_txt_path, true);
     buffer = sdscat(buffer, "\"images\": [");
-    struct t_list_node *current = images.head;
-    while (current != NULL) {
-        if (current != images.head) {
+    for (unsigned i = 0; i < images->length; i++) {
+        if (i > 0) {
             buffer = sdscatlen(buffer, ",", 1);
         }
-        buffer = sds_catjson(buffer, current->key, sdslen(current->key));
-        current = current->next;
+        buffer = sds_catjson(buffer, images->items[i], sdslen(images->items[i]));
     }
     buffer = sdscatlen(buffer, "],", 2);
     int image_count = 0;
@@ -87,7 +85,7 @@ sds mympd_api_get_extra_media(sds buffer, struct t_mpd_state *mpd_state, sds boo
         FREE_SDS(fullpath);
     }
     buffer = tojson_int(buffer, "embeddedImageCount", image_count, false);
-    list_clear(&images);
+    sds_array_free(images);
     FREE_SDS(booklet_path);
     FREE_SDS(info_txt_path);
     return buffer;
@@ -105,11 +103,11 @@ sds mympd_api_get_extra_media(sds buffer, struct t_mpd_state *mpd_state, sds boo
  * @param uri song uri to get extra media for
  * @param booklet_path pointer to already allocated sds to populate with the booklet path
  * @param info_txt_path pointer to already allocated sds to populate with the info txt path
- * @param images pointer to already allocated list
+ * @param images pointer to an allocated SDS array
  * @param is_dirname true if uri is a directory, else false
  */
 static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_name, const char *uri,
-        sds *booklet_path, sds *info_txt_path, struct t_list *images, bool is_dirname)
+        sds *booklet_path, sds *info_txt_path, struct t_sds_array *images, bool is_dirname)
 {
     sds path = sdsnew(uri);
     if (is_dirname == false) {
@@ -121,7 +119,6 @@ static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_
         path = sds_dirname(path);
     }
     sds albumpath = sdscatfmt(sdsempty(), "%S/%S", music_directory, path);
-    sds fullpath = sdsempty();
     MYMPD_LOG_DEBUG(NULL, "Read extra files from album path: \"%s\"", albumpath);
     errno = 0;
     DIR *album_dir = opendir(albumpath);
@@ -137,9 +134,13 @@ static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_
                 *info_txt_path = sdscatfmt(*info_txt_path, "/music/%S/%S", path, info_txt_name);
             }
             else if (is_image(next_file->d_name) == true) {
-                fullpath = sdscatfmt(fullpath, "/music/%S/%s", path, next_file->d_name);
-                list_push(images, fullpath, 0, NULL, NULL);
-                sdsclear(fullpath);
+                sds img_path = sdscatfmt(sdsempty(), "/music/%S/%s", path, next_file->d_name);
+                if (sds_array_push(images, img_path) == false) {
+                    MYMPD_LOG_ERROR(NULL, "Could not append image path to extra media array");
+                }
+                else {
+                    sdsfree(img_path);
+                }
             }
         }
         closedir(album_dir);
@@ -148,7 +149,6 @@ static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_
         MYMPD_LOG_ERROR(NULL, "Can not open directory \"%s\" to get list of extra files", albumpath);
         MYMPD_LOG_ERRNO(NULL, errno);
     }
-    FREE_SDS(fullpath);
     FREE_SDS(path);
     FREE_SDS(albumpath);
 }

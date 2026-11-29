@@ -13,6 +13,7 @@
 
 #include "src/lib/api.h"
 #include "src/lib/config/mympd_state.h"
+#include "src/lib/sds/sds_array.h"
 
 void mympd_api_jukebox_clear(struct t_list *list, sds partition_name);
 bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_list *positions, sds partition_name, sds *error);
@@ -22,6 +23,6 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
 sds mympd_api_jukebox_length(struct t_partition_state *partition_state,
         sds buffer, enum mympd_cmd_ids cmd_id, unsigned request_id);
 bool mympd_api_jukebox_append_uris(struct t_partition_state *partition_state,
-        struct t_list *uris);
+        struct t_sds_array *uris);
 
 #endif

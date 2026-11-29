@@ -176,20 +176,38 @@ UTEST(jsonquery, test_json_get_string_cmp) {
 }
 
 UTEST(jsonquery, test_json_get_array_string) {
-    struct t_list l;
-    list_init(&l);
+    struct t_sds_array *array = sds_array_new(0);
     sds data = sdsnew("{\"key1\": [\"string1\", \"string2\"]}");
-    //valid
-    ASSERT_TRUE(json_get_array_string(data, "$.key1", &l, vcb_isname, 10, NULL));
-    list_clear(&l);
-    //invalid - validation error
-    ASSERT_FALSE(json_get_array_string(data, "$.key1", &l, vcb_ishexcolor, 10, NULL));
-    list_clear(&l);
-    //invalid - too many array elements
-    ASSERT_TRUE(json_get_array_string(data, "$.key1", &l, vcb_isname, 1, NULL));
-    ASSERT_EQ(1U, l.length);
+
+    ASSERT_TRUE(json_get_array_string(data, "$.key1", array, vcb_isname, 10, NULL));
+    ASSERT_EQ(2U, array->length);
+    ASSERT_STREQ("string1", array->items[0]);
+    ASSERT_STREQ("string2", array->items[1]);
+
+    sds_array_clear(array);
+    ASSERT_FALSE(json_get_array_string(data, "$.key1", array, vcb_ishexcolor, 10, NULL));
+    ASSERT_EQ(0U, array->length);
+
+    sds_array_clear(array);
+    ASSERT_TRUE(json_get_array_string(data, "$.key1", array, vcb_isname, 1, NULL));
+    ASSERT_EQ(1U, array->length);
+    ASSERT_STREQ("string1", array->items[0]);
+
+    sds_array_clear(array);
     FREE_SDS(data);
-    list_clear(&l);
+    data = sdsnew("{\"key1\": []}");
+    ASSERT_TRUE(json_get_array_string(data, "$.key1", array, vcb_isname, 10, NULL));
+    ASSERT_EQ(0U, array->length);
+
+    sds_array_clear(array);
+    FREE_SDS(data);
+    data = sdsnew("{\"key1\": [\"valid\", 123]}");
+    ASSERT_FALSE(json_get_array_string(data, "$.key1", array, vcb_isname, 10, NULL));
+    ASSERT_EQ(1U, array->length);
+    ASSERT_STREQ("valid", array->items[0]);
+
+    FREE_SDS(data);
+    sds_array_free(array);
 }
 
 UTEST(jsonquery, test_json_get_array_llong) {
@@ -254,15 +272,13 @@ UTEST(jsonquery, test_list_to_json_array) {
 }
 
 UTEST(jsonquery, test_json_get_fields_as_string) {
-    struct t_list l;
-    list_init(&l);
     struct t_json_parse_error error;
+    json_parse_error_init(&error);
     sds data = sdsnew("{\"params\": {\"fields\": [\"Artist\", \"Duration\"]}}");
     sds cols = sdsempty();
-    bool rc = json_get_fields_as_string(data, &cols, &error);
-    ASSERT_TRUE(rc);
+    ASSERT_TRUE(json_get_fields_as_string(data, &cols, &error));
     ASSERT_STREQ("[\"Artist\",\"Duration\"]", cols);
-    list_clear(&l);
+    json_parse_error_clear(&error);
     FREE_SDS(cols);
     FREE_SDS(data);
 }
