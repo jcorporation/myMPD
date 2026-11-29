@@ -12,7 +12,7 @@
 #define MYMPD_API_SCRIPTS_INTERFACE_H
 
 #include "src/lib/list/list.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 
 #include <lauxlib.h>
 #include <lua.h>

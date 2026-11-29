@@ -23,7 +23,6 @@
 #include "src/scripts/events.h"
 #include "src/webserver/parser.h"
 #include "src/webserver/response.h"
-#include "src/webserver/utility.h"
 
 /**
  * Executes the script as request handler.

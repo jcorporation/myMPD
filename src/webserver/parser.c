@@ -8,7 +8,6 @@
  * \brief Webserver url parser functions
  */
 
-#include "compile_time.h"
 #include "src/webserver/parser.h"
 
 #include "src/lib/log.h"

@@ -11,7 +11,7 @@
 #ifndef MYMPD_STICKER_H
 #define MYMPD_STICKER_H
 
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/list/list.h"
 
 /**

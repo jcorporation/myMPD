@@ -13,7 +13,7 @@
 
 #include "src/lib/album.h"
 #include "src/lib/fields.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/webradio.h"
 
 #include <stdbool.h>

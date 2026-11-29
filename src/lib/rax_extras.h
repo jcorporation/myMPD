@@ -12,7 +12,6 @@
 #define MYMPD_RAX_EXTRAS_H
 
 #include "dist/rax/rax.h"
-#include "dist/sds/sds.h"
 
 /**
  * Definition of callback to free radix data

@@ -11,7 +11,7 @@
 #include "src/lib/validate.h"
 
 #include "src/lib/log.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/search/search.h"
 #include "src/lib/sticker.h"
 #include "src/lib/utf8_wrapper.h"

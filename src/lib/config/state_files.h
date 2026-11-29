@@ -12,7 +12,7 @@
 #define MYMPD_STATE_FILES_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/validate.h"
 
 #include <stdbool.h>

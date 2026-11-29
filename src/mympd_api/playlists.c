@@ -41,15 +41,6 @@
 #include <string.h>
 #include <unistd.h>
 
-static bool playlist_array_contains(const struct t_sds_array *playlists, const char *name) {
-    for (unsigned i = 0; i < playlists->length; i++) {
-        if (strcmp(playlists->items[i], name) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
 /**
  * Moves entries from one playlist to another.
  * @param partition_state pointer to partition state
@@ -990,7 +981,7 @@ bool mympd_api_playlist_delete(struct t_partition_state *partition_state, struct
             }
             sdsclear(pl_file);
             // try to remove mpd playlist
-            if (playlist_array_contains(all_plists, playlist) == true) {
+            if (sds_array_contains(all_plists, playlist) == true) {
                 if (mpd_send_rm(partition_state->conn, playlist) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_rm");
                     break;

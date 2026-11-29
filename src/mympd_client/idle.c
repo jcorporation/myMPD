@@ -16,7 +16,7 @@
 #include "src/lib/event.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/msg_queue.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/mympd_api/last_played.h"
@@ -33,7 +33,6 @@
 #include "src/mympd_client/stickerdb.h"
 
 #include <assert.h>
-#include <mpd/song.h>
 #include <string.h>
 
 /**
@@ -360,7 +359,7 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                     buffer = jsonrpc_event(buffer, JSONRPC_EVENT_UPDATE_NEIGHBOR);
                     break;
                 case MPD_IDLE_MOUNT:
-                    //the mount list has changed 
+                    //the mount list has changed
                     buffer = jsonrpc_event(buffer, JSONRPC_EVENT_UPDATE_MOUNT);
                     break;
                 default: {

@@ -16,6 +16,7 @@
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
+#include "src/lib/mpdclient.h"   // IWYU pragma: keep
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
@@ -32,7 +33,6 @@
 #include <errno.h>
 #include <inttypes.h>
 #include <limits.h>
-#include <mpd/tag.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -502,7 +502,7 @@ static bool mympd_worker_smartpls_update_newest(struct t_mympd_worker_state *mym
     bool rc = mympd_client_search_add_to_plist_window(mympd_worker_state->partition_state, expression,
         playlist, UINT_MAX, r_sort, sortdesc, 0, max_entries, &error);
     FREE_SDS(expression);
-    
+
     if (rc == true) {
         MYMPD_LOG_INFO(NULL, "Updated smart playlist \"%s\"", playlist);
     }
