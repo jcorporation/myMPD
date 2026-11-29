@@ -22,7 +22,7 @@
 enum mympd_mpd_conn_states {
     MPD_CONNECTED,     //!< mpd is connected
     MPD_DISCONNECTED,  //!< mpd is disconnected
-    MPD_FAILURE        //!< mpd is in unrecoverable failure state
+    MPD_FAILURE,       //!< mpd is in unrecoverable failure state
 };
 
 /**

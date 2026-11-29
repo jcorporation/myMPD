@@ -11,8 +11,12 @@
 #ifndef MYMPD_MPD_CLIENT_PLAYLISTS_H
 #define MYMPD_MPD_CLIENT_PLAYLISTS_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
 
+#include <stdbool.h>
+
+struct t_partition_state;
+struct t_list;
 struct t_sds_array;
 
 /**
@@ -22,7 +26,7 @@ enum playlist_types {
     PLTYPE_ALL = 0,           // char: 'A'
     PLTYPE_STATIC = 1,        // char: 'N'
     PLTYPE_SMART = 2,         // char: 'S'
-    PLTYPE_SMARTPLS_ONLY = 3  // char: 'O'
+    PLTYPE_SMARTPLS_ONLY = 3, // char: 'O'
 };
 
 /**
@@ -31,12 +35,12 @@ enum playlist_types {
 enum playlist_sort_types {
     PLSORT_UNKNOWN = -1,
     PLSORT_NAME,
-    PLSORT_LAST_MODIFIED
+    PLSORT_LAST_MODIFIED,
 };
 
 bool mympd_client_playlist_exists(struct t_partition_state *partition_state, const char *plist);
 bool mympd_client_playlist_delete_if_exists(struct t_partition_state *partition_state, const char *plist);
-bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_list *l, bool smartpls, sds *error);
+bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_sds_array *playlists, bool smartpls, sds *error);
 time_t mympd_client_get_playlist_mtime(struct t_partition_state *partition_state, const char *playlist);
 bool mympd_client_playlist_crop(struct t_partition_state *partition_state, const char *plist, unsigned num_entries);
 bool mympd_client_playlist_clear(struct t_partition_state *partition_state, const char *plist, sds *error);
@@ -44,6 +48,8 @@ bool mympd_client_playlist_get(struct t_partition_state *partition_state,
     const char *plist, bool reverse, struct t_list *l, sds *error);
 struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
         const char *plist, sds *error);
+bool mympd_client_playlist_get_array_append(struct t_partition_state *partition_state,
+        const char *plist, struct t_sds_array *uris, sds *error);
 bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, const char *uri, sds *error);
 bool mympd_client_playlist_sort(struct t_partition_state *partition_state, const char *uri, const char *tagstr, bool sortdesc, sds *error);
 bool mympd_client_enum_playlist(struct t_partition_state *partition_state, const char *plist,

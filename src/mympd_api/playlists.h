@@ -37,6 +37,9 @@ enum plist_copy_modes {
     PLAYLIST_MOVE_INSERT,
 };
 
+struct t_stickerdb_state;
+struct t_cache;
+
 enum plist_delete_criterias parse_plist_delete_criteria(const char *str);
 
 sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,

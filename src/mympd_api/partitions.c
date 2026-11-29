@@ -17,6 +17,7 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/utility.h"
 #include "src/mympd_client/connection.h"
@@ -127,28 +128,34 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle") == false) {
         return buffer;
     }
-    struct t_list outputs;
-    list_init(&outputs);
+    struct t_sds_array *outputs = sds_array_new(4);
+    bool output_error = false;
     if (mpd_send_outputs(partition_to_remove->conn)) {
         struct mpd_output *output;
         while ((output = mpd_recv_output(partition_to_remove->conn)) != NULL) {
-            list_push(&outputs, mpd_output_get_name(output), 0, NULL, NULL);
+            if (output_error == false &&
+                sds_array_push_cstr(outputs, mpd_output_get_name(output)) == false)
+            {
+                output_error = true;
+            }
             mpd_output_free(output);
         }
     }
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_outputs") == false) {
-        list_clear(&outputs);
+        sds_array_free(outputs);
         return buffer;
+    }
+    if (output_error == true) {
+        sds_array_free(outputs);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_MPD,
+                JSONRPC_SEVERITY_ERROR, "Could not store partition outputs");
     }
     //disconnect partition
     mympd_client_disconnect(partition_to_remove);
     //move outputs
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(&outputs)) != NULL) {
-            bool rc = mpd_send_move_output(partition_state->conn, current->key);
-            list_node_free(current);
-            if (rc == false) {
+        for (unsigned i = 0; i < outputs->length; i++) {
+            if (mpd_send_move_output(partition_state->conn, outputs->items[i]) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_move_output");
                 break;
             }
@@ -158,7 +165,7 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     else {
         MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
     }
-    list_clear(&outputs);
+    sds_array_free(outputs);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_move_output") == false) {
         return buffer;
     }

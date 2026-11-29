@@ -16,6 +16,7 @@
 #include "src/lib/last_played.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/timer.h"
@@ -114,7 +115,7 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
         mympd_check_error_and_recover(partition_state, NULL, "mpd_send_idle_mask");
         return false;
     }
-    
+
     send_jsonrpc_event(JSONRPC_EVENT_MPD_CONNECTED, partition_state->name);
     mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_CONNECTED, partition_state->name, NULL);
     return true;
@@ -163,23 +164,32 @@ void partitions_list_clear(struct t_mympd_state *mympd_state) {
 bool partitions_populate(struct t_mympd_state *mympd_state) {
     assert(mympd_state->partition_state);
 
-    struct t_list mpd_partitions;
-    list_init(&mpd_partitions);
+    struct t_sds_array *mpd_partitions = sds_array_new(4);
+    bool array_error = false;
     // First add all missing partitions to the list
     if (mpd_send_listpartitions(mympd_state->partition_state->conn)) {
         struct mpd_pair *partition;
         while ((partition = mpd_recv_partition_pair(mympd_state->partition_state->conn)) != NULL) {
             const char *name = partition->value;
+            if (sds_array_push_cstr(mpd_partitions, name) == false) {
+                array_error = true;
+                mpd_return_pair(mympd_state->partition_state->conn, partition);
+                break;
+            }
             if (partitions_check(mympd_state, name) == false) {
                 MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Adding partition \"%s\" to the partition list", name);
                 partitions_add(mympd_state, name);
             }
-            list_push(&mpd_partitions, name, 0, NULL, NULL);
             mpd_return_pair(mympd_state->partition_state->conn, partition);
         }
     }
     if (mympd_check_error_and_recover(mympd_state->partition_state, NULL, "mpd_send_listpartitions") == false) {
-        list_clear(&mpd_partitions);
+        sds_array_free(mpd_partitions);
+        return false;
+    }
+    if (array_error == true) {
+        MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Could not store MPD partition names");
+        sds_array_free(mpd_partitions);
         return false;
     }
     // Remove obsolete partitions
@@ -187,7 +197,14 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
     struct t_partition_state *current = mympd_state->partition_state->next;
     struct t_partition_state *previous = mympd_state->partition_state;
     for (; current != NULL; previous = current, current = current->next) {
-        if (list_get_node(&mpd_partitions, current->name) == NULL) {
+        bool partition_found = false;
+        for (unsigned i = 0; i < mpd_partitions->length; i++) {
+            if (strcmp(mpd_partitions->items[i], current->name) == 0) {
+                partition_found = true;
+                break;
+            }
+        }
+        if (partition_found == false) {
             MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Removing partition \"%s\" from the partition list", current->name);
             struct t_partition_state *next = current->next;
             // Remove all timers that are associated with this partition from the central timer list
@@ -205,7 +222,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
             current = previous;
         }
     }
-    list_clear(&mpd_partitions);
+    sds_array_free(mpd_partitions);
     return true;
 }
 

@@ -15,6 +15,7 @@
 #include "src/lib/array/array.h"
 #include "src/lib/array/array_shuffle.h"
 #include "src/lib/array/array_sort.h"
+#include "src/lib/config/partition_state.h"
 #include "src/lib/fields.h"
 #include "src/lib/log.h"
 #include "src/lib/number/convert.h"
@@ -95,24 +96,35 @@ bool mympd_client_playlist_delete_if_exists(struct t_partition_state *partition_
 /**
  * Gets all playlists.
  * @param partition_state pointer to partition state
- * @param l pointer to list to populate
+ * @param playlists array to populate
  * @param smartpls true = integrate smart playlists, false = ignore smart playlists
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_list *l, bool smartpls, sds *error) {
+bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_sds_array *playlists, bool smartpls, sds *error) {
+    bool array_error = false;
     if (mpd_send_list_playlists(partition_state->conn)) {
         struct mpd_playlist *pl;
         while ((pl = mpd_recv_playlist(partition_state->conn)) != NULL) {
             const char *plpath = mpd_playlist_get_path(pl);
-            bool sp = is_smartpls(partition_state->config->workdir, plpath);
-            if (!(smartpls == false && sp == true)) {
-                list_push(l, plpath, sp, NULL, NULL);
+            bool is_smart_playlist = is_smartpls(partition_state->config->workdir, plpath);
+            if ((smartpls == true || is_smart_playlist == false) &&
+                sds_array_push_cstr(playlists, plpath) == false)
+            {
+                array_error = true;
+                mpd_playlist_free(pl);
+                break;
             }
             mpd_playlist_free(pl);
         }
     }
     if (mympd_check_error_and_recover(partition_state, error, "mpd_send_list_playlists") == false) {
+        return false;
+    }
+    if (array_error == true) {
+        if (error != NULL && *error != NULL) {
+            *error = sdscat(*error, "Could not grow playlist array");
+        }
         return false;
     }
     return true;
@@ -153,23 +165,19 @@ time_t mympd_client_get_playlist_mtime(struct t_partition_state *partition_state
  */
 int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_state, bool remove, sds *error) {
     //get all playlists excluding smartplaylists
-    struct t_list plists;
-    list_init(&plists);
-    if (mympd_client_get_all_playlists(partition_state, &plists, false, error) == false) {
-        list_clear(&plists);
+    struct t_sds_array *playlists = sds_array_new(0);
+    if (mympd_client_get_all_playlists(partition_state, playlists, false, error) == false) {
+        sds_array_free(playlists);
         return -1;
     }
     int64_t result = 0;
-    struct t_list_node *current;
-    while ((current = list_shift_first(&plists)) != NULL) {
+    for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
             MYMPD_LOG_ERROR(NULL, "Canceling playlist deduplication, MPD is disconnected.");
             result = -1;
-            list_node_free(current);
             break;
         }
-        int64_t rc = mympd_client_playlist_dedup(partition_state, current->key, remove, error);
-        list_node_free(current);
+        int64_t rc = mympd_client_playlist_dedup(partition_state, playlists->items[i], remove, error);
         if (rc > -1) {
             result += rc;
         }
@@ -178,7 +186,7 @@ int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_stat
             break;
         }
     }
-    list_clear(&plists);
+    sds_array_free(playlists);
     return result;
 }
 
@@ -248,23 +256,19 @@ int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, c
  */
 int mympd_client_playlist_validate_all(struct t_partition_state *partition_state, bool remove, sds *error) {
     //get all playlists excluding smartplaylists
-    struct t_list plists;
-    list_init(&plists);
-    if (mympd_client_get_all_playlists(partition_state, &plists, false, error) == false) {
-        list_clear(&plists);
+    struct t_sds_array *playlists = sds_array_new(0);
+    if (mympd_client_get_all_playlists(partition_state, playlists, false, error) == false) {
+        sds_array_free(playlists);
         return -1;
     }
     int result = 0;
-    struct t_list_node *current;
-    while ((current = list_shift_first(&plists)) != NULL) {
+    for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
             MYMPD_LOG_ERROR(NULL, "Canceling playlist validation, MPD is disconnected.");
             result = -1;
-            list_node_free(current);
             break;
         }
-        int rc = mympd_client_playlist_validate(partition_state, current->key, remove, error);
-        list_node_free(current);
+        int rc = mympd_client_playlist_validate(partition_state, playlists->items[i], remove, error);
         if (rc > -1) {
             result += rc;
         }
@@ -273,7 +277,7 @@ int mympd_client_playlist_validate_all(struct t_partition_state *partition_state
             break;
         }
     }
-    list_clear(&plists);
+    sds_array_free(playlists);
     return result;
 }
 
@@ -597,17 +601,17 @@ bool mympd_client_playlist_get(struct t_partition_state *partition_state,
 }
 
 /**
- * Gets the song uris of a playlist as an array.
- * Uses the range feature for MPD 0.24+
+ * Appends the song URIs of a playlist to an array.
+ * Uses the range feature for MPD 0.24+.
  * @param partition_state Pointer to partition specific states
  * @param plist Playlist name
+ * @param uris Array to append to
  * @param error Pointer to an already allocated sds string for the error message
- * @return struct t_sds_array or NULL on error
+ * @return true on success, else false
  */
-struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
-        const char *plist, sds *error)
+static bool mympd_client_playlist_get_array_append_impl(struct t_partition_state *partition_state,
+        const char *plist, struct t_sds_array *uris, sds *error)
 {
-    struct t_sds_array *plist_array = sds_array_new(0);
     unsigned start = 0;
     unsigned pos = 0;
     bool array_error = false;
@@ -617,21 +621,17 @@ struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *pa
         if (mympd_send_list_playlist_range(partition_state, plist, start, end) == true) {
             struct mpd_song *song;
             while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
-                if (array_error == false) {
-                    if (sds_array_push_cstr(plist_array, mpd_song_get_uri(song)) == false) {
-                        array_error = true;
-                        mpd_song_free(song);
-                        break;
-                    }
+                if (sds_array_push_cstr(uris, mpd_song_get_uri(song)) == false) {
+                    array_error = true;
+                    mpd_song_free(song);
+                    break;
                 }
                 mpd_song_free(song);
                 pos++;
             }
         }
         if (mympd_check_error_and_recover(partition_state, error, "mympd_send_list_playlist_range") == false) {
-            // Cleanup on error
-            sds_array_free(plist_array);
-            return NULL;
+            return false;
         }
         start = end;
     } while (partition_state->mpd_state->feat.listplaylist_range == true && pos >= start);
@@ -640,6 +640,37 @@ struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *pa
         if (error != NULL && *error != NULL) {
             *error = sdscat(*error, "Could not grow playlist array");
         }
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Appends the song URIs of a playlist to an array.
+ * @param partition_state Pointer to partition specific states
+ * @param plist Playlist name
+ * @param uris Array to append to
+ * @param error Pointer to an already allocated sds string for the error message
+ * @return true on success, else false
+ */
+bool mympd_client_playlist_get_array_append(struct t_partition_state *partition_state,
+        const char *plist, struct t_sds_array *uris, sds *error)
+{
+    return mympd_client_playlist_get_array_append_impl(partition_state, plist, uris, error);
+}
+
+/**
+ * Gets the song URIs of a playlist as a newly allocated array.
+ * @param partition_state Pointer to partition specific states
+ * @param plist Playlist name
+ * @param error Pointer to an already allocated sds string for the error message
+ * @return Array of URIs, or NULL on error
+ */
+struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
+        const char *plist, sds *error)
+{
+    struct t_sds_array *plist_array = sds_array_new(0);
+    if (mympd_client_playlist_get_array_append_impl(partition_state, plist, plist_array, error) == false) {
         sds_array_free(plist_array);
         return NULL;
     }
