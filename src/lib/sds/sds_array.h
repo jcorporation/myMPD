@@ -35,7 +35,10 @@ bool sds_array_push_sdsdup(struct t_sds_array *array, sds s);
 
 bool sds_array_shuffle(struct t_sds_array *array);
 bool sds_array_sort(struct t_sds_array *array, bool desc);
+
 sds sds_array_node_at(const struct t_sds_array *array, unsigned idx);
+bool sds_array_contains(const struct t_sds_array *playlists, const char *str);
+
 struct t_sds_array *sds_array_split(const char *str, size_t len, const char *sep, size_t seplen, bool trim);
 
 #endif

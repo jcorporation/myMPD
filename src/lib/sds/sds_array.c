@@ -202,6 +202,21 @@ sds sds_array_node_at(const struct t_sds_array *array, unsigned idx) {
 }
 
 /**
+ * Returns true if the array contains the given string, false otherwise
+ * @param playlists Pointer to the sds array
+ * @param name Name to search for
+ * @return true if the array contains the name, false otherwise
+ */
+bool sds_array_contains(const struct t_sds_array *playlists, const char *str) {
+    for (unsigned i = 0; i < playlists->length; i++) {
+        if (strcmp(playlists->items[i], str) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Splits a byte string into owned SDS tokens stored in a dynamic array.
  * @param str Input byte string
  * @param len Input length in bytes
