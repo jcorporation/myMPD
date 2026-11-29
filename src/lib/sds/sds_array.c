@@ -135,6 +135,19 @@ bool sds_array_sort(struct t_sds_array *array, bool desc) {
 }
 
 /**
+ * Returns a pointer to the sds string at the given index in the array
+ * @param array Pointer to the sds array
+ * @param idx Index of the element to retrieve
+ * @return Pointer to the sds string, or NULL if the index is out of bounds
+ */
+sds sds_array_node_at(const struct t_sds_array *array, unsigned idx) {
+    if (idx >= array->length) {
+        return NULL;
+    }
+    return array->items[idx];
+}
+
+/**
  * Splits a byte string into owned SDS tokens stored in a dynamic array.
  * @param str Input byte string
  * @param len Input length in bytes

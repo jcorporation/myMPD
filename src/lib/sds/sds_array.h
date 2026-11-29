@@ -35,6 +35,7 @@ void sds_array_free(struct t_sds_array *array);
 bool sds_array_push(struct t_sds_array *array, sds s);
 bool sds_array_shuffle(struct t_sds_array *array);
 bool sds_array_sort(struct t_sds_array *array, bool desc);
+sds sds_array_node_at(const struct t_sds_array *array, unsigned idx);
 struct t_sds_array *sds_array_split(const char *str, size_t len, const char *sep, size_t seplen, bool trim);
 
 #endif

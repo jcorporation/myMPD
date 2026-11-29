@@ -15,6 +15,7 @@
 #include "dist/sds/sds.h"
 #include "src/lib/config/config_def.h"
 #include "src/lib/list/list.h"
+#include "src/lib/sds/sds_array.h"
 
 /**
  * Webradio Types
@@ -67,18 +68,18 @@ struct t_webradio_tags {
  * Holds the webradio data
  */
 struct t_webradio_data {
-    sds name;                   //!< Station name
-    sds image;                  //!< Station image
-    sds homepage;               //!< Homepage
-    sds country;                //!< Country
-    sds region;                 //!< State or region
-    sds description;            //!< Short description
-    struct t_list uris;         //!< List of Uris (uri, bitrate and codec)
-    struct t_list genres;       //!< List of genres
-    struct t_list languages;    //!< List of languages
-    enum webradio_type type;    //!< Type of the webradio
-    time_t added;               //!< Added timestamp
-    time_t last_modified;       //!< Last modified timestamp
+    sds name;                      //!< Station name
+    sds image;                     //!< Station image
+    sds homepage;                  //!< Homepage
+    sds country;                   //!< Country
+    sds region;                    //!< State or region
+    sds description;               //!< Short description
+    struct t_list uris;            //!< List of Uris (uri, bitrate and codec)
+    struct t_sds_array genres;     //!< Array of genres
+    struct t_sds_array languages;  //!< Array of languages
+    enum webradio_type type;       //!< Type of the webradio
+    time_t added;                  //!< Added timestamp
+    time_t last_modified;          //!< Last modified timestamp
 };
 
 struct t_webradio_data *webradio_by_uri(struct t_webradios *webradio_favorites, struct t_webradios *webradiodb,
@@ -90,7 +91,7 @@ sds webradio_get_cover_uri(struct t_webradio_data *webradio, sds buffer);
 enum webradio_tag_type webradio_tag_name_parse(const char *name);
 void webradio_tags_search(struct t_webradio_tags *tags);
 const char *webradio_type_name(enum webradio_type type);
-const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx);
+sds webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx);
 sds webradio_to_extm3u(const struct t_webradio_data *webradio, sds buffer, const char *uri);
 
 struct t_webradios *webradios_new(void);

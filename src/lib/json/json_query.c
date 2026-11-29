@@ -12,6 +12,7 @@
 #include "src/lib/json/json_query.h"
 
 #include "dist/mongoose/mongoose.h"
+#include "dist/sds/sds.h"
 #include "src/lib/convert.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/log.h"
@@ -66,13 +67,12 @@ void json_parse_error_clear(struct t_json_parse_error *parse_error) {
  * @return true on success, else false
  */
 bool json_get_fields_as_string(sds s, sds *fields, struct t_json_parse_error *error) {
-    struct t_list col_list;
-    list_init(&col_list);
-    bool rc = json_get_array_string(s, "$.params.fields", &col_list, vcb_isfield, 20, error);
+    struct t_sds_array *col_array = sds_array_new(0);
+    bool rc = json_get_array_string(s, "$.params.fields", col_array, vcb_isfield, 20, error);
     if (rc == true) {
-        *fields = list_to_json_array(*fields, &col_list);
+        *fields = sds_array_to_json_array(*fields, col_array);
     }
-    list_clear(&col_list);
+    sds_array_free(col_array);
     return rc;
 }
 
@@ -451,8 +451,8 @@ static bool icb_json_get_array_string(const char *path, sds key, sds value, enum
         set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
         return false;
     }
-    struct t_list *l = (struct t_list *)userdata;
-    list_push(l, value, 0, NULL, NULL);
+    struct t_sds_array *a = (struct t_sds_array *)userdata;
+    sds_array_push(a, sdsnew(value));
     return true;
 }
 
@@ -461,14 +461,14 @@ static bool icb_json_get_array_string(const char *path, sds key, sds value, enum
  * Shortcut for json_iterate_object with icb_json_get_array_string
  * @param s json object to parse
  * @param path mjson path expression
- * @param l t_list struct to populate
+ * @param l Already allocated t_sds_array struct to populate
  * @param vcb validation callback
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
-bool json_get_array_string(sds s, const char *path, struct t_list *l, validate_callback vcb, int max_elements, struct t_json_parse_error *error) {
-    return json_iterate_object(s, path, icb_json_get_array_string, l, vcb, vcb, max_elements, error);
+bool json_get_array_string(sds s, const char *path, struct t_sds_array *a, validate_callback vcb, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_string, a, vcb, vcb, max_elements, error);
 }
 
 /**

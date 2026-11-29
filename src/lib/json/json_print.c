@@ -10,6 +10,8 @@
 
 #include "src/lib/json/json_print.h"
 
+#include "src/lib/list/list.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_json.h"
 
 #include <math.h>
@@ -244,6 +246,25 @@ sds list_to_json_array(sds s, struct t_list *l) {
         }
         s = sds_catjson(s, current->key, sdslen(current->key));
         current = current->next;
+    }
+    s = sdscatlen(s, "]", 1);
+    return s;
+}
+
+/**
+ * Prints the keys of a list as a json array
+ * Leading and ending square brackets are added
+ * @param s sds string to append
+ * @param l pointer to list to add keys from
+ * @return pointer to s
+ */
+sds sds_array_to_json_array(sds s, struct t_sds_array *a) {
+    s = sdscatlen(s, "[", 1);
+    for (int i = 0; i < a->length; i++) {
+        if (i > 0) {
+            s = sdscatlen(s, ",", 1);
+        }
+        s = sds_catjson(s, a->items[i], sdslen(a->items[i]));
     }
     s = sdscatlen(s, "]", 1);
     return s;

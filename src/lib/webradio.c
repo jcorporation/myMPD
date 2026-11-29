@@ -16,6 +16,7 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/mpack.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_url.h"
 #include "src/lib/utility.h"
@@ -71,8 +72,8 @@ sds webradio_get_extm3u(struct t_webradios *webradio_favorites, struct t_webradi
 struct t_webradio_data *webradio_data_new(enum webradio_type type) {
     struct t_webradio_data *data = malloc_assert(sizeof(struct t_webradio_data));
     list_init(&data->uris);
-    list_init(&data->genres);
-    list_init(&data->languages);
+    sds_array_init(&data->genres, 5);
+    sds_array_init(&data->languages, 1);
     data->name = NULL;
     data->image = NULL;
     data->homepage = NULL;
@@ -94,8 +95,8 @@ void webradio_data_free(struct t_webradio_data *data) {
         return;
     }
     list_clear(&data->uris);
-    list_clear(&data->genres);
-    list_clear(&data->languages);
+    sds_array_clear(&data->genres);
+    sds_array_clear(&data->languages);
     FREE_SDS(data->name);
     FREE_SDS(data->image);
     FREE_SDS(data->homepage);
@@ -194,7 +195,7 @@ const char *webradio_type_name(enum webradio_type type) {
  * @param idx Index of tag
  * @return Tag value or NULL if not exists
  */
-const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx) {
+sds webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx) {
     switch(tag_type) {
         case WEBRADIO_TAG_NAME:
             return idx == 0 ? webradio->name : NULL;
@@ -219,18 +220,10 @@ const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webrad
             return NULL;
         }
         case WEBRADIO_TAG_GENRES: {
-            struct t_list_node *node = list_node_at(&webradio->genres, idx);
-            if (node == NULL) {
-                return NULL;
-            }
-            return node->key;
+            return sds_array_node_at(&webradio->genres, idx);
         }
         case WEBRADIO_TAG_LANGUAGES: {
-            struct t_list_node *node = list_node_at(&webradio->languages, idx);
-            if (node == NULL) {
-                return NULL;
-            }
-            return node->key;
+            return sds_array_node_at(&webradio->languages, idx);
         }
         case WEBRADIO_TAG_BITRATE:
         case WEBRADIO_TAG_ADDED:
@@ -414,7 +407,6 @@ bool webradios_save_to_disk(struct t_config *config, struct t_webradios *webradi
     raxIterator iter;
     raxStart(&iter, webradios->db);
     raxSeek(&iter, "^", NULL, 0);
-    struct t_list_node *current;
     while (raxNext(&iter)) {
         mpack_build_map(&writer);
         struct t_webradio_data *data = (struct t_webradio_data *)iter.data;
@@ -427,33 +419,29 @@ bool webradios_save_to_disk(struct t_config *config, struct t_webradios *webradi
         mpack_write_kv(&writer, "Added", (int64_t)data->added);
         mpack_write_kv(&writer, "Last-Modified", (int64_t)data->last_modified);
         mpack_write_cstr(&writer, "Genres");
-        mpack_build_array(&writer);
-        current = data->genres.head;
-        while (current != NULL) {
-            mpack_write_cstr(&writer, current->key);
-            current = current->next;
+        mpack_start_array(&writer, data->genres.length);
+        for (unsigned i = 0; i < data->genres.length; i++) {
+            mpack_write_cstr(&writer, data->genres.items[i]);
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_write_cstr(&writer, "Languages");
-        mpack_build_array(&writer);
-        current = data->languages.head;
-        while (current != NULL) {
-            mpack_write_cstr(&writer, current->key);
-            current = current->next;
+        mpack_start_array(&writer, data->languages.length);
+        for (unsigned i = 0; i < data->languages.length; i++) {
+            mpack_write_cstr(&writer, data->languages.items[i]);
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_write_cstr(&writer, "Streams");
-        mpack_build_array(&writer);
-        current = data->uris.head;
+        mpack_start_array(&writer, data->uris.length);
+        struct t_list_node *current = data->uris.head;
         while (current != NULL) {
-            mpack_build_map(&writer);
+            mpack_start_map(&writer, 3);
             mpack_write_kv(&writer, "Uri", current->key);
             mpack_write_kv(&writer, "Codec", current->value_p);
             mpack_write_kv(&writer, "Bitrate", current->value_i);
-            mpack_complete_map(&writer);
+            mpack_finish_map(&writer);
             current = current->next;
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_complete_map(&writer);
     }
     raxStop(&iter);
@@ -523,7 +511,7 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         for (size_t j = 0; j < genre_len; j++) {
             if (j < WEBRADIO_TAG_VALUES_MAX) {
                 mpack_node_t array_node = mpack_node_array_at(genre_node, j);
-                list_push_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+                sds_array_push(&data->genres, sdsnewlen(mpack_node_str(array_node), mpack_node_data_len(array_node)));
             }
             else {
                 MYMPD_LOG_ERROR(NULL, "Too many genres: %lu", (unsigned long)genre_len);
@@ -535,7 +523,7 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         for (size_t j = 0; j < lang_len; j++) {
             if (j < WEBRADIO_TAG_VALUES_MAX) {
                 mpack_node_t array_node = mpack_node_array_at(lang_node, j);
-                list_push_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+                sds_array_push(&data->languages, sdsnewlen(mpack_node_str(array_node), mpack_node_data_len(array_node)));
             }
             else {
                 MYMPD_LOG_ERROR(NULL, "Too many languages: %lu", (unsigned long)lang_len);
