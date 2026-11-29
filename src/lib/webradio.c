@@ -97,6 +97,8 @@ void webradio_data_free(struct t_webradio_data *data) {
     list_clear(&data->uris);
     sds_array_clear(&data->genres);
     sds_array_clear(&data->languages);
+    free((sds)data->genres.items);
+    free((sds)data->languages.items);
     FREE_SDS(data->name);
     FREE_SDS(data->image);
     FREE_SDS(data->homepage);
