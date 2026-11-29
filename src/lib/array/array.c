@@ -20,8 +20,8 @@
 
 // Private definitions
 
-static const unsigned array_start_capacity = 16;
-static const unsigned array_max_capacity = UINT_MAX;
+static const unsigned array_start_capacity = 16;      //!< Initial capacity of the array
+static const unsigned array_max_capacity = UINT_MAX;  //!< Maximum capacity of the array
 
 // Public functions
 

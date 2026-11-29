@@ -24,8 +24,8 @@ static int sort_compare_asc(const void* a, const void* b);
 static int sort_compare_desc(const void* a, const void* b);
 static bool sds_array_push_split_token(struct t_sds_array *array, const char *str, size_t len, bool trim);
 
-static const unsigned sds_array_start_capacity = 16;
-static const unsigned sds_array_max_capacity = UINT_MAX;
+static const unsigned sds_array_start_capacity = 16;      //!< Initial capacity of the array
+static const unsigned sds_array_max_capacity = UINT_MAX;  //!< Maximum capacity of the array
 
 // Public functions
 

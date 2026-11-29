@@ -30,7 +30,7 @@ enum json_vtype {
     JSON_TOK_FALSE,
     JSON_TOK_NULL,
     JSON_TOK_ARRAY,
-    JSON_TOK_OBJECT
+    JSON_TOK_OBJECT,
 };
 
 /**

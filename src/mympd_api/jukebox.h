@@ -12,8 +12,11 @@
 #define MYMPD_API_JUKEBOX_H
 
 #include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
-#include "src/lib/sds/sds_array.h"
+
+struct t_cache;
+struct t_fields;
+struct t_partition_state;
+struct t_stickerdb_state;
 
 void mympd_api_jukebox_clear(struct t_list *list, sds partition_name);
 bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_list *positions, sds partition_name, sds *error);

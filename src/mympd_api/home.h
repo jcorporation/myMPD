@@ -23,7 +23,7 @@
 enum home_type {
     HOME_ICON,
     HOME_WIDGET_SCRIPT,
-    HOME_WIDGET_IFRAME
+    HOME_WIDGET_IFRAME,
 };
 
 bool mympd_api_home_icon_move(struct t_list *home_list, unsigned from, unsigned to);
