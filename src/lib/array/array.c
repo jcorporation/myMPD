@@ -18,6 +18,11 @@
 #include <limits.h>
 #include <string.h>
 
+// Private definitions
+
+static const unsigned array_start_capacity = 16;
+static const unsigned array_max_capacity = UINT_MAX;
+
 // Public functions
 
 /**
@@ -36,7 +41,7 @@ struct t_array *array_new(void) {
 struct t_array *array_new_capacity(unsigned capacity) {
     struct t_array *array = malloc_assert(sizeof(struct t_array));
     array->length = 0;
-    array->capacity = capacity > 0 ? capacity : ARRAY_START_CAPACITY;
+    array->capacity = capacity > 0 ? capacity : array_start_capacity;
     array->nodes = malloc_assert_count(array->capacity, sizeof(*array->nodes));
     return array;
 }
@@ -86,13 +91,21 @@ void array_free(struct t_array *array, array_free_user_data_callback free_cb) {
  * @return bool true on success, false on failure
  */
 bool array_push(struct t_array *array, const char *key, const char *value_p, int64_t value_i, void *user_data) {
-    assert(array);
-    assert(array->length <= array->capacity);
+    if (array->length >= array_max_capacity ||
+        array->capacity > array_max_capacity)
+    {
+        return false;
+    }
     if (array->length == array->capacity) {
-        if (array->capacity > UINT_MAX - (array->capacity / 2) - 8) {
+        unsigned half_capacity = array->capacity / 2;
+        if (half_capacity > (array_max_capacity - 8U) / 3U) {
             return false;
         }
-        unsigned new_capacity = array->capacity + (array->capacity / 2) + 8;
+        // Array is too small, resize
+        unsigned new_capacity = 8U + (half_capacity * 3U);
+        if (new_capacity <= array->capacity) {
+            return false;
+        }
         array->nodes = realloc_assert_count(array->nodes, new_capacity, sizeof(*array->nodes));
         array->capacity = new_capacity;
     }

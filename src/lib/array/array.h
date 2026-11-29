@@ -35,10 +35,6 @@ struct t_array {
     struct t_array_node *nodes;   //!< Packed array of nodes
 };
 
-enum {
-    ARRAY_START_CAPACITY = 16,
-};
-
 /**
  * Definition of user data callback
  */
