@@ -37,6 +37,28 @@ UTEST(int_array, push_sort_and_access) {
     int_array_free(array);
 }
 
+UTEST(int_array, shuffle_preserves_values) {
+    const unsigned len = 128;
+    struct t_int_array *array = int_array_new(0);
+    for (unsigned i = 0; i < len; i++) {
+        ASSERT_TRUE(int_array_push(array, (int64_t)i));
+    }
+
+    ASSERT_TRUE(int_array_shuffle(array));
+    bool seen[128] = {false};
+    for (unsigned i = 0; i < array->length; i++) {
+        int64_t value = array->items[i];
+        ASSERT_TRUE(value >= 0 && value < len);
+        ASSERT_FALSE(seen[value]);
+        seen[value] = true;
+    }
+    for (unsigned i = 0; i < len; i++) {
+        ASSERT_TRUE(seen[i]);
+    }
+
+    int_array_free(array);
+}
+
 UTEST(int_array, split_trimmed_int64_values) {
     const char *input = " -9223372036854775808, 0, 9223372036854775807 ";
     struct t_int_array *array = int_array_split(input, strlen(input), ",", 1, true);

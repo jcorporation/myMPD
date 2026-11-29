@@ -12,6 +12,9 @@
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/utf8_wrapper.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 UTEST(sds_array, test_sds_array_push) {
     struct t_sds_array *array = sds_array_new(0);
     ASSERT_EQ(array->length, 0U);
@@ -51,6 +54,15 @@ UTEST(sds_array, test_sds_array_push_copy_helpers) {
     sds_array_free(array);
 }
 
+UTEST(sds_array, push_rejects_null_strings) {
+    struct t_sds_array *array = sds_array_new(0);
+    ASSERT_FALSE(sds_array_push(array, NULL));
+    ASSERT_FALSE(sds_array_push_cstr(array, NULL));
+    ASSERT_FALSE(sds_array_push_sdsdup(array, NULL));
+    ASSERT_EQ(array->length, 0U);
+    sds_array_free(array);
+}
+
 UTEST(sds_array, test_sds_array_push_capacity_limit) {
     unsigned max_capacity = UINT_MAX;
     struct t_sds_array at_limit = {
@@ -84,15 +96,20 @@ UTEST(sds_array, test_sds_array_shuffle) {
     }
     bool rc = sds_array_shuffle(array);
     ASSERT_TRUE(rc);
-    unsigned eq = 0;
+    bool seen[2000] = {false};
     for (unsigned i = 0; i < len; i++) {
-        sds s = sdscatprintf(sdsempty(), "test-%u", i);
-        if (strcmp(array->items[i], s) == 0) {
-            eq++;
-        }
-        sdsfree(s);
+        ASSERT_TRUE(strncmp(array->items[i], "test-", 5) == 0);
+        char *end = NULL;
+        unsigned long value = strtoul(array->items[i] + 5, &end, 10);
+        ASSERT_TRUE(end != array->items[i] + 5);
+        ASSERT_EQ(*end, '\0');
+        ASSERT_TRUE(value < len);
+        ASSERT_FALSE(seen[value]);
+        seen[value] = true;
     }
-    ASSERT_NE(eq, len);
+    for (unsigned i = 0; i < len; i++) {
+        ASSERT_TRUE(seen[i]);
+    }
 
     ASSERT_EQ(array->length, len);
     ASSERT_GE(array->capacity, array->length);
@@ -123,6 +140,22 @@ UTEST(sds_array, test_sds_array_sort) {
     }
     ASSERT_EQ(array->length, len);
     ASSERT_GE(array->capacity, array->length);
+
+    sds_array_free(array);
+}
+
+UTEST(sds_array, sort_descending_and_node_at) {
+    struct t_sds_array *array = sds_array_new(0);
+    ASSERT_TRUE(sds_array_push_cstr(array, "alpha"));
+    ASSERT_TRUE(sds_array_push_cstr(array, "charlie"));
+    ASSERT_TRUE(sds_array_push_cstr(array, "Bravo"));
+
+    ASSERT_STREQ(sds_array_node_at(array, 0), "alpha");
+    ASSERT_TRUE(sds_array_node_at(array, array->length) == NULL);
+    ASSERT_TRUE(sds_array_sort(array, true));
+    ASSERT_STREQ(array->items[0], "charlie");
+    ASSERT_STREQ(array->items[1], "Bravo");
+    ASSERT_STREQ(array->items[2], "alpha");
 
     sds_array_free(array);
 }
