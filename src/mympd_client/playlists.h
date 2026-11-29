@@ -44,8 +44,7 @@ bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, s
 time_t mympd_client_get_playlist_mtime(struct t_partition_state *partition_state, const char *playlist);
 bool mympd_client_playlist_crop(struct t_partition_state *partition_state, const char *plist, unsigned num_entries);
 bool mympd_client_playlist_clear(struct t_partition_state *partition_state, const char *plist, sds *error);
-bool mympd_client_playlist_get(struct t_partition_state *partition_state,
-    const char *plist, bool reverse, struct t_list *l, sds *error);
+
 struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
         const char *plist, sds *error);
 bool mympd_client_playlist_get_array_append(struct t_partition_state *partition_state,

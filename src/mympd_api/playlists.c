@@ -1048,20 +1048,27 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
     }
 
     //get all mpd playlists
-    struct t_list playlists;
-    list_init(&playlists);
+    struct t_array *playlists = array_new();
+    bool array_error = false;
     if (mpd_send_list_playlists(partition_state->conn)) {
         struct mpd_playlist *pl;
         while ((pl = mpd_recv_playlist(partition_state->conn)) != NULL) {
             const char *plpath = mpd_playlist_get_path(pl);
             //value_i is the empty marker
-            list_push(&playlists, plpath, 1, NULL, NULL);
+            if (array_error == false && array_push(playlists, plpath, NULL, 1, NULL) == false) {
+                array_error = true;
+            }
             mpd_playlist_free(pl);
         }
     }
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_list_playlists") == false) {
-        list_clear(&playlists);
+        array_free(playlists, NULL);
         return buffer;
+    }
+    if (array_error == true) {
+        array_free(playlists, NULL);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_PLAYLIST,
+                JSONRPC_SEVERITY_ERROR, "Could not store playlist names");
     }
     int delete_count = 0;
 
@@ -1087,7 +1094,7 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
             if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
                 continue;
             }
-            if (list_get_node(&playlists, next_file->d_name) == NULL) {
+            if (array_get_node(playlists, next_file->d_name) == NULL) {
                 if (rm_file_at(smartpls_dir_fd, next_file->d_name) == true) {
                     MYMPD_LOG_INFO(partition_state->name, "Removed orphaned smartpls file \"%s/%s\"", smartpls_path, next_file->d_name);
                     delete_count++;
@@ -1103,20 +1110,19 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
     FREE_SDS(smartpls_path);
 
     if (criteria == PLAYLIST_DELETE_EMPTY) {
-        struct t_list_node *current = playlists.head;
-        while (current != NULL) {
+        for (unsigned i = 0; i < playlists->length; i++) {
+            struct t_array_node *current = &playlists->nodes[i];
             unsigned count = 0;
             unsigned duration = 0;
             current->value_i = mympd_client_enum_playlist(partition_state, current->key, &count, &duration, NULL) == true
                  ? count
                  : 1; // set it to not empty on error
-            current = current->next;
         }
     }
 
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(&playlists)) != NULL) {
+        for (unsigned i = 0; i < playlists->length; i++) {
+            struct t_array_node *current = &playlists->nodes[i];
             sds smartpls_file = sdscatfmt(sdsempty(), "%S/%s/%S", partition_state->config->workdir, DIR_WORK_SMARTPLS, current->key);
             bool is_smartpls = is_file_silent(smartpls_file, false);
 
@@ -1128,7 +1134,6 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
                 if (mpd_send_rm(partition_state->conn, current->key) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_rm");
                     FREE_SDS(smartpls_file);
-                    list_node_free(current);
                     break;
                 }
                 if (is_smartpls == true &&
@@ -1139,14 +1144,13 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
                 delete_count++;
             }
             FREE_SDS(smartpls_file);
-            list_node_free(current);
         }
         mympd_client_command_list_end_check(partition_state);
     }
     else {
         MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
     }
-    list_clear(&playlists);
+    array_free(playlists, NULL);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_rm") == false) {
         return buffer;
     }
