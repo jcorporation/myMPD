@@ -13,9 +13,9 @@
 
 #include "dist/rax/rax.h"
 #include "src/lib/config/stickerdb_state.h"
-#include "src/lib/convert.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sticker.h"
@@ -770,7 +770,7 @@ bool stickerdb_remove(struct t_stickerdb_state *stickerdb, enum mympd_sticker_ty
  * @return bool true if stickers should be fetched, else false
  */
 bool check_get_sticker(bool featSticker, const struct t_stickers *stickers) {
-    if (featSticker == false || 
+    if (featSticker == false ||
         (stickers->len == 0 && stickers->user_defined == false))
     {
         return false;

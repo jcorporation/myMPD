@@ -11,9 +11,9 @@
 #include "compile_time.h"
 #include "src/lib/config/state_files.h"
 
-#include "src/lib/convert.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/validate.h"
@@ -50,7 +50,7 @@ bool check_partition_state_dir(sds workdir, sds partition) {
  * @return newly allocated sds string in snake notation
  */
 sds camel_to_snake(sds text) {
-    //pre-allocate buffer to avoid continuous reallocations 
+    //pre-allocate buffer to avoid continuous reallocations
     sds buffer = sdsemptyroom(sdslen(text) + 5);
     for (size_t i = 0; i < sdslen(text); i++) {
         if (isupper((unsigned char)text[i]) > 0) {
@@ -67,7 +67,7 @@ sds camel_to_snake(sds text) {
  * Reads a string from a file or writes the file with a default value if not exists or value is invalid
  * Frees the default value.
  * @param workdir mympd working directory
- * @param dir subdir 
+ * @param dir subdir
  * @param name filename to read/write
  * @param def_value default value as sds string (is freed by this function)
  * @param vcb validation callback from validate.h
@@ -83,7 +83,7 @@ sds state_file_rw_string_sds(sds workdir, const char *dir, const char *name, sds
 /**
  * Reads a string from a file or writes the file with a default value if not exists or value is invalid
  * @param workdir mympd working directory
- * @param dir subdir 
+ * @param dir subdir
  * @param name filename to read/write
  * @param def_value default value as c string
  * @param vcb validation callback from validate.h
@@ -147,7 +147,7 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
 /**
  * Reads a bool from a file or writes the file with a default value if not exists or value is invalid
  * @param workdir mympd working directory
- * @param dir subdir 
+ * @param dir subdir
  * @param name filename to read/write
  * @param def_value default value
  * @param write if true create the file if not exists
@@ -188,7 +188,7 @@ enum mpd_tag_type state_file_rw_tag(sds workdir, const char *dir, const char *na
 /**
  * Reads an int value from a file or writes the file with a default value if not exists or value is invalid
  * @param workdir mympd working directory
- * @param dir subdir 
+ * @param dir subdir
  * @param name filename to read/write
  * @param def_value default value as sds string (is freed by this function)
  * @param min minimum value
@@ -215,7 +215,7 @@ int state_file_rw_int(sds workdir, const char *dir, const char *name, int def_va
 /**
  * Reads an unsigned value from a file or writes the file with a default value if not exists or value is invalid
  * @param workdir mympd working directory
- * @param dir subdir 
+ * @param dir subdir
  * @param name filename to read/write
  * @param def_value default value as sds string (is freed by this function)
  * @param min minimum value

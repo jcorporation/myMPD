@@ -20,7 +20,7 @@ enum str2int_errno {
     STR2INT_SUCCESS,
     STR2INT_OVERFLOW,
     STR2INT_UNDERFLOW,
-    STR2INT_INCONVERTIBLE
+    STR2INT_INCONVERTIBLE,
 };
 
 enum str2int_errno str2int(int *out, const char *s);

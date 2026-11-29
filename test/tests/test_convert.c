@@ -9,7 +9,7 @@
 
 #include "dist/sds/sds.h"
 #include "dist/utest/utest.h"
-#include "src/lib/convert.h"
+#include "src/lib/number/convert.h"
 
 UTEST(convert, test_str2int) {
     int i;

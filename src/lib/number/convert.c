@@ -8,7 +8,7 @@
  * \brief Type conversion functions
  */
 
-#include "src/lib/convert.h"
+#include "src/lib/number/convert.h"
 
 #include "src/lib/log.h"
 

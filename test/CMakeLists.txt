@@ -24,7 +24,6 @@ set(TEST_SOURCES
   ../src/lib/config/partition_state.c
   ../src/lib/config/state_files.c
   ../src/lib/config/stickerdb_state.c
-  ../src/lib/convert.c
   ../src/lib/datetime.c
   ../src/lib/event.c
   ../src/lib/fields.c
@@ -40,6 +39,8 @@ set(TEST_SOURCES
   ../src/lib/array/array_shuffle.c
   ../src/lib/array/array_sort.c
   ../src/lib/list/list.c
+  ../src/lib/number/convert.c
+  ../src/lib/number/int_array.c
   ../src/lib/list/shuffle.c
   ../src/lib/list/sort.c
   ../src/lib/log.c
@@ -110,6 +111,7 @@ set(TEST_SOURCES
   tests/test_filehandler.c
   tests/test_http_client.c
   tests/test_http_client_cache.c
+  tests/test_int_array.c
   tests/test_jsonprint.c
   tests/test_jsonquery.c
   tests/test_list.c
@@ -153,7 +155,7 @@ add_executable(unit_test
 )
 
 target_include_directories(unit_test
-  PRIVATE 
+  PRIVATE
     ${PROJECT_BINARY_DIR}
     ${PROJECT_BINARY_DIR}/test
     ${PROJECT_SOURCE_DIR}
@@ -208,6 +210,7 @@ list(APPEND test_categories
   "env"
   "filehandler"
   "http_client"
+  "int_array"
   "jsonprint"
   "jsonquery"
   "list"

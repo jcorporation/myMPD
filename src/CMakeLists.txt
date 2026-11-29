@@ -62,7 +62,6 @@ target_sources(mympd
     lib/config/pin.c
     lib/config/state_files.c
     lib/config/stickerdb_state.c
-    lib/convert.c
     lib/datetime.c
     lib/event.c
     lib/fields.c
@@ -78,6 +77,8 @@ target_sources(mympd
     lib/array/array_shuffle.c
     lib/array/array_sort.c
     lib/list/list.c
+    lib/number/convert.c
+    lib/number/int_array.c
     lib/list/shuffle.c
     lib/list/sort.c
     lib/log.c

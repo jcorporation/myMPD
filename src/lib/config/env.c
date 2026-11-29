@@ -11,8 +11,8 @@
 #include "compile_time.h"
 #include "src/lib/config/env.h"
 
-#include "src/lib/convert.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 
 #include <inttypes.h>

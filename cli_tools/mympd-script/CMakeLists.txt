@@ -15,7 +15,7 @@ target_sources(mympd-script
     mympd-script.c
     ../log.c
     ../../src/lib/config/cacertstore_find.c
-    ../../src/lib/convert.c
+    ../../src/lib/number/convert.c
     ../../src/lib/filehandler.c
     ../../src/lib/http_client/http_client.c
     ../../src/lib/list/list.c

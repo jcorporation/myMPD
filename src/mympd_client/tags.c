@@ -12,9 +12,9 @@
 #include "src/mympd_client/tags.h"
 
 #include "src/lib/cache/cache_rax_album.h"
-#include "src/lib/convert.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"
