@@ -90,9 +90,9 @@ UTEST(sds_array, test_sds_array_sort) {
     sds_array_free(array);
 }
 
-UTEST(sds_array, splitlen_preserves_empty_tokens) {
+UTEST(sds_array, split_preserves_empty_tokens) {
     const char input[] = ",alpha,,beta,";
-    struct t_sds_array *array = sds_array_splitlen(input, (ssize_t)(sizeof(input) - 1), ",", 1);
+    struct t_sds_array *array = sds_array_split(input, sizeof(input) - 1, ",", 1, false);
 
     ASSERT_TRUE(array != NULL);
     ASSERT_EQ(array->length, 5U);
@@ -104,9 +104,9 @@ UTEST(sds_array, splitlen_preserves_empty_tokens) {
     sds_array_free(array);
 }
 
-UTEST(sds_array, splitlen_multi_byte_separator) {
+UTEST(sds_array, split_multi_byte_separator) {
     const char input[] = "one<->two<->three";
-    struct t_sds_array *array = sds_array_splitlen(input, (ssize_t)(sizeof(input) - 1), "<->", 3);
+    struct t_sds_array *array = sds_array_split(input, sizeof(input) - 1, "<->", 3, false);
 
     ASSERT_TRUE(array != NULL);
     ASSERT_EQ(array->length, 3U);
@@ -116,15 +116,26 @@ UTEST(sds_array, splitlen_multi_byte_separator) {
     sds_array_free(array);
 }
 
-UTEST(sds_array, splitlen_without_match_and_invalid_input) {
+UTEST(sds_array, split_trims_whitespace) {
+    const char input[] = "\t alpha \r,\n beta gamma \f";
+    struct t_sds_array *array = sds_array_split(input, sizeof(input) - 1, ",", 1, true);
+
+    ASSERT_TRUE(array != NULL);
+    ASSERT_EQ(array->length, 2U);
+    ASSERT_STREQ(array->items[0], "alpha");
+    ASSERT_STREQ(array->items[1], "beta gamma");
+    sds_array_free(array);
+}
+
+UTEST(sds_array, split_without_match_and_invalid_input) {
     const char input[] = "abc";
-    struct t_sds_array *array = sds_array_splitlen(input, (ssize_t)(sizeof(input) - 1), "long", 4);
+    struct t_sds_array *array = sds_array_split(input, sizeof(input) - 1, "long", 4, false);
 
     ASSERT_TRUE(array != NULL);
     ASSERT_EQ(array->length, 1U);
     ASSERT_STREQ(array->items[0], "abc");
     sds_array_free(array);
 
-    ASSERT_TRUE(sds_array_splitlen(input, 0, ",", 1) == NULL);
-    ASSERT_TRUE(sds_array_splitlen(input, (ssize_t)(sizeof(input) - 1), ",", 0) == NULL);
+    ASSERT_TRUE(sds_array_split(input, 0, ",", 1, false) == NULL);
+    ASSERT_TRUE(sds_array_split(input, sizeof(input) - 1, ",", 0, false) == NULL);
 }

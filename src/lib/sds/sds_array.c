@@ -21,6 +21,7 @@
 // Private definitions
 static int sort_compare_asc(const void* a, const void* b);
 static int sort_compare_desc(const void* a, const void* b);
+static bool sds_array_push_split_token(struct t_sds_array *array, const char *str, size_t len, bool trim);
 
 // Public functions
 
@@ -136,10 +137,11 @@ bool sds_array_sort(struct t_sds_array *array, bool desc) {
  * @param len Input length in bytes
  * @param sep Separator byte string
  * @param seplen Separator length in bytes
+ * @param trim If true, trims leading/trailing ASCII whitespace from each token
  * @return Newly allocated array, or NULL for invalid/empty input or allocation failure
  */
-struct t_sds_array *sds_array_splitlen(const char *str, size_t len, const char *sep, size_t seplen) {
-    if (str == NULL || sep == NULL || len <= 0 || seplen < 1) {
+struct t_sds_array *sds_array_split(const char *str, size_t len, const char *sep, size_t seplen, bool trim) {
+    if (str == NULL || sep == NULL || len == 0 || seplen == 0) {
         return NULL;
     }
 
@@ -149,9 +151,7 @@ struct t_sds_array *sds_array_splitlen(const char *str, size_t len, const char *
 
     while (seplen <= len - pos) {
         if (memcmp(str + pos, sep, seplen) == 0) {
-            sds token = sdsnewlen(str + start, pos - start);
-            if (token == NULL || sds_array_push(array, token) == false) {
-                sdsfree(token);
+            if (sds_array_push_split_token(array, str + start, pos - start, trim) == false) {
                 sds_array_free(array);
                 return NULL;
             }
@@ -163,9 +163,7 @@ struct t_sds_array *sds_array_splitlen(const char *str, size_t len, const char *
         }
     }
 
-    sds token = sdsnewlen(str + start, len - start);
-    if (token == NULL || sds_array_push(array, token) == false) {
-        sdsfree(token);
+    if (sds_array_push_split_token(array, str + start, len - start, trim) == false) {
         sds_array_free(array);
         return NULL;
     }
@@ -173,6 +171,29 @@ struct t_sds_array *sds_array_splitlen(const char *str, size_t len, const char *
 }
 
 // Internal functions
+
+/**
+ * Creates a split token, optionally trims whitespace, and appends it to the array.
+ * @param array Destination array
+ * @param str Token data
+ * @param len Token length
+ * @param trim Whether to trim surrounding whitespace
+ * @return true on success, false on allocation or append failure
+ */
+static bool sds_array_push_split_token(struct t_sds_array *array, const char *str, size_t len, bool trim) {
+    sds token = sdsnewlen(str, len);
+    if (token == NULL) {
+        return false;
+    }
+    if (trim == true) {
+        sdstrim(token, " \t\n\r\v\f");
+    }
+    if (sds_array_push(array, token) == false) {
+        sdsfree(token);
+        return false;
+    }
+    return true;
+}
 
 /**
  * Compares two sds strings for sorting in ascending order
