@@ -1,0 +1,40 @@
+/*
+ SPDX-License-Identifier: GPL-3.0-or-later
+ myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+ https://github.com/jcorporation/mympd
+*/
+
+/*! \file
+ * \brief Array functions for sds strings
+ */
+
+#ifndef MYMPD_SDS_ARRAY_H
+#define MYMPD_SDS_ARRAY_H
+
+#include "dist/sds/sds.h"
+
+#include <stdbool.h>
+
+/**
+ * Struct representing a dynamic array of sds strings
+ */
+struct t_sds_array {
+    unsigned length;     //!< Current number of elements in the array
+    unsigned capacity;   //!< Maximum number of elements the array can hold before resizing
+    sds *items;          //!< Pointer to the array of sds strings
+};
+
+enum {
+    SDS_ARRAY_START_CAPACITY = 16,
+};
+
+struct t_sds_array *sds_array_new(unsigned capacity);
+void sds_array_init(struct t_sds_array *array, unsigned capacity);
+void sds_array_clear(struct t_sds_array *array);
+void sds_array_free(struct t_sds_array *array);
+bool sds_array_push(struct t_sds_array *array, sds s);
+bool sds_array_shuffle(struct t_sds_array *array);
+bool sds_array_sort(struct t_sds_array *array, bool desc);
+struct t_sds_array *sds_array_splitlen(const char *s, size_t len, const char *sep, size_t seplen);
+
+#endif

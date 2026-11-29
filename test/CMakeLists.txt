@@ -50,6 +50,7 @@ set(TEST_SOURCES
   ../src/lib/random_xoshiro256.c
   ../src/lib/random.c
   ../src/lib/rax_extras.c
+  ../src/lib/sds/sds_array.c
   ../src/lib/sds/sds_extras.c
   ../src/lib/sds/sds_file.c
   ../src/lib/sds/sds_hash.c
@@ -119,6 +120,7 @@ set(TEST_SOURCES
   tests/test_mympd_state.c
   tests/test_radix_sort.c
   tests/test_random.c
+  tests/test_sds_array.c
   tests/test_sds_extras.c
   tests/test_sds_file.c
   tests/test_search.c

@@ -22,7 +22,7 @@
 enum webradio_type {
     WEBRADIO_WEBRADIODB,
     WEBRADIO_FAVORITE,
-    WEBRADIO_ALL
+    WEBRADIO_ALL,
 };
 
 /**
@@ -52,7 +52,7 @@ enum webradio_tag_type {
     WEBRADIO_TAG_LANGUAGES,
     WEBRADIO_TAG_ADDED,
     WEBRADIO_TAG_LASTMODIFIED,
-    WEBRADIO_TAG_COUNT
+    WEBRADIO_TAG_COUNT,
 };
 
 /**
