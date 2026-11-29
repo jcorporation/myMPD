@@ -188,6 +188,7 @@
 {"term":"Could not sort playlist array"},
 {"term":"Could not sort playlist results"},
 {"term":"Could not sort webradio results"},
+{"term":"Could not store partition outputs"},
 {"term":"Country"},
 {"term":"Create new"},
 {"term":"Creates a JSONRPC 2.0 error."},
