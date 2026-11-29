@@ -508,7 +508,7 @@ static sds get_san(sds buffer) {
         freeifaddrs(ifaddr);
     }
     else {
-        MYMPD_LOG_ERROR(NULL, "Can not get list of inteface ip addresses");
+        MYMPD_LOG_ERROR(NULL, "Can not get list of interface ip addresses");
         MYMPD_LOG_ERRNO(NULL, errno);
     }
     //create san string
