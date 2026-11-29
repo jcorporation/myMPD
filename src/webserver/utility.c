@@ -203,8 +203,11 @@ sds webserver_find_image_file(sds basefilename) {
  * @return true on success, else false
  */
 bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, struct t_sds_array *names) {
+    if (names == NULL) {
+        return false;
+    }
     for (size_t j = 0; j < names->length; j++) {
-        *coverfile = sdscatfmt(*coverfile, "%S/%S/%S", music_directory, path, names[j]);
+        *coverfile = sdscatfmt(*coverfile, "%S/%S/%S", music_directory, path, names->items[j]);
         if (strchr(names->items[j], '.') == NULL) {
             //basename, try extensions
             *coverfile = webserver_find_image_file(*coverfile);

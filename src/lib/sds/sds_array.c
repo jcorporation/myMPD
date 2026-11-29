@@ -63,6 +63,9 @@ void sds_array_clear(struct t_sds_array *array) {
  * @param array Pointer to the sds array to free
  */
 void sds_array_free(struct t_sds_array *array) {
+    if (array == NULL) {
+        return;
+    }
     sds_array_clear(array);
     free((sds)array->items);
     free(array);

@@ -29,6 +29,10 @@
  * @return true if allowed, else false
  */
 bool is_allowed_proxy_uri(const char *uri, struct t_sds_array *proxy_acl) {
+    if (proxy_acl == NULL) {
+        MYMPD_LOG_WARN(NULL, "Uri \"%s\" is not on whitelist", uri);
+        return false;
+    }
     for (size_t i = 0; i < proxy_acl->length; i++) {
         if (mg_match(mg_str(uri), mg_str(proxy_acl->items[i]), NULL) == true) {
             MYMPD_LOG_DEBUG(NULL, "Uri \"%s\" is on whitelist", uri);

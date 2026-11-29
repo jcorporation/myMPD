@@ -217,7 +217,8 @@ bool request_handler_albumart_by_uri(struct mg_connection *nc, struct mg_http_me
         sds mediafile = sdscatfmt(sdsempty(), "%S/%S", mg_user_data->music_directory, uri);
         MYMPD_LOG_DEBUG(NULL, "Absolut media_file: %s", mediafile);
         //try image in folder in the MPD music_directory
-        if (mg_user_data->image_names_md->length > 0 &&
+        if (mg_user_data->image_names_md != NULL &&
+            mg_user_data->image_names_md->length > 0 &&
             offset == 0)
         {
             sds path = sdsdup(uri);
