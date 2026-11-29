@@ -1,6 +1,6 @@
 InlayHints:
-  Enabled: Yes
-  ParameterNames: No
-  DeducedTypes: Yes
+  Enabled: true
+  ParameterNames: false
+  DeducedTypes: true
 Diagnostics:
   UnusedIncludes: Strict
