@@ -10,6 +10,8 @@
 #include "dist/utest/utest.h"
 #include "src/lib/list/list.h"
 
+#include <limits.h>
+
 UTEST(list, test_list_push) {
     struct t_list test_list;
     unsigned expected_len = populate_list(&test_list);
@@ -23,6 +25,30 @@ UTEST(list, test_list_push) {
     ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
 
     list_clear(&test_list);
+}
+
+UTEST(list, test_list_max_size) {
+    struct t_list at_limit = {
+        .length = UINT_MAX,
+        .head = NULL,
+        .tail = NULL,
+    };
+    ASSERT_FALSE(list_push_len(&at_limit, "key", 3, 0, NULL, 0, NULL));
+    ASSERT_FALSE(list_insert(&at_limit, "key", 0, NULL, NULL));
+    ASSERT_EQ(at_limit.length, UINT_MAX);
+
+    struct t_list dst = {
+        .length = UINT_MAX - 1U,
+        .head = NULL,
+        .tail = NULL,
+    };
+    struct t_list src = {
+        .length = 2,
+        .head = NULL,
+        .tail = NULL,
+    };
+    ASSERT_FALSE(list_append(&dst, &src));
+    ASSERT_EQ(dst.length, UINT_MAX - 1U);
 }
 
 UTEST(list, test_list_insert) {

@@ -31,6 +31,7 @@ struct t_list_node {
  * List struct itself
  */
 struct t_list {
+    unsigned length_max;       //!< maximum length of the list
     unsigned length;           //!< length of the list
     struct t_list_node *head;  //!< pointer to first node
     struct t_list_node *tail;  //!< pointer to last node

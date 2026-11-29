@@ -18,6 +18,8 @@
 #include <limits.h>
 #include <string.h>
 
+static const unsigned list_max_size = UINT_MAX;  //!< Maximum size of the list
+
 /**
  * Mallocs a new list and inits it.
  * @return allocated empty list
@@ -48,9 +50,15 @@ struct t_list *list_dup(struct t_list *l) {
  * Leaves user_data pointer in place.
  * @param dst list to that was append
  * @param src list that was append
- * @return duplicated list or NULL on error
+ * @return true on success, false if the resulting list would exceed the maximum size
  */
 bool list_append(struct t_list *dst, struct t_list *src) {
+    if (dst == src ||
+        dst->length > list_max_size ||
+        src->length > list_max_size - dst->length)
+    {
+        return false;
+    }
     struct t_list_node *current = src->head;
     while (current != NULL) {
         struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
@@ -368,6 +376,9 @@ bool list_push(struct t_list *l, const char *key, int64_t value_i,
 bool list_push_len(struct t_list *l, const char *key, size_t key_len, int64_t value_i,
         const char *value_p, size_t value_len, void *user_data)
 {
+    if (l->length >= list_max_size) {
+        return false;
+    }
     //create new node
     struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
     n->key = sdsnewlen(key, key_len);
@@ -404,6 +415,9 @@ bool list_push_len(struct t_list *l, const char *key, size_t key_len, int64_t va
 bool list_insert(struct t_list *l, const char *key, int64_t value_i,
         const char *value_p, void *user_data)
 {
+    if (l->length >= list_max_size) {
+        return false;
+    }
     //create new node
     struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
     n->key = sdsnew(key);
