@@ -10,6 +10,7 @@
 
 #include "src/mympd_api/extra_media.h"
 
+#include "src/lib/config/mympd_mpd_state.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/log.h"
 #include "src/lib/mimetype.h"
