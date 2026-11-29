@@ -66,7 +66,7 @@ sds webradio_get_extm3u(struct t_webradios *webradio_favorites, struct t_webradi
 /**
  * Creates a new webradio data struct
  * @param type Webradio type
- * @return struct t_webradio_data* 
+ * @return struct t_webradio_data*
  */
 struct t_webradio_data *webradio_data_new(enum webradio_type type) {
     struct t_webradio_data *data = malloc_assert(sizeof(struct t_webradio_data));
@@ -165,7 +165,7 @@ static const char *webradio_tag_types_names[WEBRADIO_TAG_COUNT] = {
 /**
  * Parses a string to a webradio tag type
  * @param name string to parse
- * @return enum webradio_tag_type 
+ * @return enum webradio_tag_type
  */
 enum webradio_tag_type webradio_tag_name_parse(const char *name) {
     for (unsigned i = 0; i < WEBRADIO_TAG_COUNT; ++i) {
@@ -182,7 +182,7 @@ enum webradio_tag_type webradio_tag_name_parse(const char *name) {
  * @return Name of the webradio type
  */
 const char *webradio_type_name(enum webradio_type type) {
-    return type == WEBRADIO_WEBRADIODB 
+    return type == WEBRADIO_WEBRADIODB
         ? "webradiodb"
         : "favorite";
 }
@@ -261,7 +261,7 @@ sds webradio_to_extm3u(const struct t_webradio_data *webradio, sds buffer, const
 
 /**
  * Initializes the webradios struct
- * @return struct t_webradios* 
+ * @return struct t_webradios*
  */
 struct t_webradios *webradios_new(void) {
     struct t_webradios *webradios = malloc_assert(sizeof(struct t_webradios));
@@ -521,14 +521,26 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         mpack_node_t genre_node = mpack_node_map_cstr(entry, "Genres");
         size_t genre_len = mpack_node_array_length(genre_node);
         for (size_t j = 0; j < genre_len; j++) {
-            mpack_node_t array_node = mpack_node_array_at(genre_node, j);
-            list_push_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            if (j < WEBRADIO_TAG_VALUES_MAX) {
+                mpack_node_t array_node = mpack_node_array_at(genre_node, j);
+                list_push_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            }
+            else {
+                MYMPD_LOG_ERROR(NULL, "Too many genres: %lu", (unsigned long)genre_len);
+                break;
+            }
         }
         mpack_node_t lang_node = mpack_node_map_cstr(entry, "Languages");
         size_t lang_len = mpack_node_array_length(lang_node);
         for (size_t j = 0; j < lang_len; j++) {
-            mpack_node_t array_node = mpack_node_array_at(lang_node, j);
-            list_push_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            if (j < WEBRADIO_TAG_VALUES_MAX) {
+                mpack_node_t array_node = mpack_node_array_at(lang_node, j);
+                list_push_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            }
+            else {
+                MYMPD_LOG_ERROR(NULL, "Too many languages: %lu", (unsigned long)lang_len);
+                break;
+            }
         }
         mpack_node_t streams_node = mpack_node_map_cstr(entry, "Streams");
         size_t streams_len = mpack_node_array_length(streams_node);
