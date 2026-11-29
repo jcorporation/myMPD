@@ -26,12 +26,11 @@
  * Checks if uri is in proxy whitelist
  * @param uri uri to check
  * @param proxy_acl sds array of proxy acl entries
- * @param proxy_acl_len length of proxy acl entries
  * @return true if allowed, else false
  */
-bool is_allowed_proxy_uri(const char *uri, sds *proxy_acl, int proxy_acl_len) {
-    for (int i = 0; i < proxy_acl_len; i++) {
-        if (mg_match(mg_str(uri), mg_str(proxy_acl[i]), NULL) == true) {
+bool is_allowed_proxy_uri(const char *uri, struct t_sds_array *proxy_acl) {
+    for (size_t i = 0; i < proxy_acl->length; i++) {
+        if (mg_match(mg_str(uri), mg_str(proxy_acl->items[i]), NULL) == true) {
             MYMPD_LOG_DEBUG(NULL, "Uri \"%s\" is on whitelist", uri);
             return true;
         }

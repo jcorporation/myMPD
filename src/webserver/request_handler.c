@@ -201,7 +201,7 @@ void request_handler_proxy(struct mg_connection *nc, struct mg_http_message *hm,
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
     sds uri = get_uri_param(&hm->query, "uri=");
     if (uri != NULL) {
-        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl, mg_user_data->proxy_acl_len) == true) {
+        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl) == true) {
             create_backend_connection(nc, backend_nc, uri, forward_backend_to_frontend_stream, true);
         }
         else {
@@ -228,7 +228,7 @@ void request_handler_proxy_covercache(struct mg_connection *nc, struct mg_http_m
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
     sds uri = get_uri_param(&hm->query, "uri=");
     if (uri != NULL) {
-        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl, mg_user_data->proxy_acl_len) == true) {
+        if (is_allowed_proxy_uri(uri, mg_user_data->proxy_acl) == true) {
             if (check_imagescache(nc, hm, mg_user_data, DIR_CACHE_COVER, uri, 0) == false) {
                 create_backend_connection(nc, backend_nc, uri, forward_backend_to_frontend_covercache, false);
             }

@@ -16,6 +16,7 @@
 #include "src/lib/config/config_def.h"
 #include "src/lib/list/list.h"
 #include "src/lib/lyrics.h"
+#include "src/lib/sds/sds_array.h"
 
 #include <stdbool.h>
 
@@ -41,12 +42,9 @@ struct t_mg_user_data {
     sds pics_root_directory;                 //!< Pictures folder
     sds music_directory;                     //!< mpd music directory
     sds playlist_directory;                  //!< mpd playlist directory
-    sds *image_names_sm;                     //!< sds array of small image names
-    int image_names_sm_len;                  //!< length of small image_names array
-    sds *image_names_md;                     //!< sds array of medium image names
-    int image_names_md_len;                  //!< length of medium image_names array
-    sds *image_names_lg;                     //!< sds array of large image names
-    int image_names_lg_len;                  //!< length of large image_names array
+    struct t_sds_array *image_names_sm;      //!< sds array of small image names
+    struct t_sds_array *image_names_md;      //!< sds array of medium image names
+    struct t_sds_array *image_names_lg;      //!< sds array of large image names
     int connection_count;                    //!< number of http connections
     struct t_list stream_uris;               //!< uri for the mpd stream reverse proxy
     struct t_list session_list;              //!< list of myMPD sessions (pin protection mode)
@@ -68,8 +66,7 @@ struct t_mg_user_data {
     unsigned embedded_file_index;            //!< Index of last embedded_file
     struct t_lyrics lyrics;                  //!< lyrics settings
     bool doc_local;                          //!< Documentation is locally installed
-    sds *proxy_acl;                          //!< sds array of proxy acl entries
-    int proxy_acl_len;                       //!< length of proxy acl entries
+    struct t_sds_array *proxy_acl;           //!< sds array of proxy acl entries
 };
 
 struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config);

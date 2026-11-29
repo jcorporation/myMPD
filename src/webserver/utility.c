@@ -200,13 +200,12 @@ sds webserver_find_image_file(sds basefilename) {
  * @param music_directory parent directory
  * @param path subdirectory
  * @param names sds array of names
- * @param names_len length of sds array
  * @return true on success, else false
  */
-bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, sds *names, int names_len) {
-    for (int j = 0; j < names_len; j++) {
+bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, struct t_sds_array *names) {
+    for (size_t j = 0; j < names->length; j++) {
         *coverfile = sdscatfmt(*coverfile, "%S/%S/%S", music_directory, path, names[j]);
-        if (strchr(names[j], '.') == NULL) {
+        if (strchr(names->items[j], '.') == NULL) {
             //basename, try extensions
             *coverfile = webserver_find_image_file(*coverfile);
         }

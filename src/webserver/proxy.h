@@ -14,6 +14,7 @@
 #include "dist/mongoose/mongoose.h"
 #include "dist/sds/sds.h"
 #include "src/lib/api.h"
+#include "src/lib/sds/sds_array.h"
 
 #include <stdbool.h>
 
@@ -26,7 +27,7 @@ struct t_backend_nc_data {
     enum mympd_cmd_ids cmd_id;          //!< jsonrpc method of the frontend connection
 };
 
-bool is_allowed_proxy_uri(const char *uri, sds *proxy_acl, int proxy_acl_len);
+bool is_allowed_proxy_uri(const char *uri, struct t_sds_array *proxy_acl);
 void send_backend_request(struct mg_connection *nc);
 void handle_backend_close(struct mg_connection *nc);
 void free_backend_nc_data(struct t_backend_nc_data *data);

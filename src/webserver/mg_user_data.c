@@ -15,8 +15,10 @@
 #include "src/lib/config/cert.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/mem.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
+#include <stdbool.h>
 
 #ifdef MYMPD_EMBEDDED_ASSETS
     //embedded files for release build
@@ -61,10 +63,10 @@ struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config) {
     mg_user_data->placeholder_smartpls = sdsnew("/assets/coverimage-smartpls.svg");
     mg_user_data->placeholder_folder = sdsnew("/assets/coverimage-folder.svg");
     mg_user_data->placeholder_transparent = sdsnew("/assets/coverimage-transparent.svg");
-    mg_user_data->image_names_sm = sds_split_comma_trim(MYMPD_IMAGE_NAMES_SM, &mg_user_data->image_names_sm_len);
-    mg_user_data->image_names_md = sds_split_comma_trim(MYMPD_IMAGE_NAMES_MD, &mg_user_data->image_names_md_len);
-    mg_user_data->image_names_lg = sds_split_comma_trim(MYMPD_IMAGE_NAMES_LG, &mg_user_data->image_names_lg_len);
-    mg_user_data->proxy_acl = sds_split_comma_trim(config->proxy_acl, &mg_user_data->proxy_acl_len);
+    mg_user_data->image_names_sm = sds_array_split(MYMPD_IMAGE_NAMES_SM, strlen(MYMPD_IMAGE_NAMES_SM), ",", 1, true);
+    mg_user_data->image_names_md = sds_array_split(MYMPD_IMAGE_NAMES_MD, strlen(MYMPD_IMAGE_NAMES_MD), ",", 1, true);
+    mg_user_data->image_names_lg = sds_array_split(MYMPD_IMAGE_NAMES_LG, strlen(MYMPD_IMAGE_NAMES_LG), ",", 1, true);
+    mg_user_data->proxy_acl = sds_array_split(config->proxy_acl, strlen(config->proxy_acl), ",", 1, true);
     mg_user_data->lyrics.uslt_ext = sdsempty();
     mg_user_data->lyrics.sylt_ext = sdsempty();
     mg_user_data->lyrics.vorbis_uslt = sdsempty();
@@ -166,10 +168,10 @@ void mg_user_data_free(struct t_mg_user_data *mg_user_data) {
     FREE_SDS(mg_user_data->pics_root_directory);
     FREE_SDS(mg_user_data->music_directory);
     FREE_SDS(mg_user_data->playlist_directory);
-    sdsfreesplitres(mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
-    sdsfreesplitres(mg_user_data->image_names_md, mg_user_data->image_names_md_len);
-    sdsfreesplitres(mg_user_data->image_names_lg, mg_user_data->image_names_lg_len);
-    sdsfreesplitres(mg_user_data->proxy_acl, mg_user_data->proxy_acl_len);
+    sds_array_free(mg_user_data->image_names_sm);
+    sds_array_free(mg_user_data->image_names_md);
+    sds_array_free(mg_user_data->image_names_lg);
+    sds_array_free(mg_user_data->proxy_acl);
     list_clear(&mg_user_data->stream_uris);
     list_clear(&mg_user_data->session_list);
     FREE_SDS(mg_user_data->placeholder_booklet);

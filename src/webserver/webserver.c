@@ -17,6 +17,7 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/thread.h"
@@ -31,6 +32,7 @@
 #include "src/webserver/tagart.h"
 #include "src/webserver/utility.h"
 #include "src/webserver/websocket.h"
+#include <string.h>
 
 #ifdef MYMPD_ENABLE_LUA
     #include "src/webserver/scripts.h"
@@ -233,16 +235,16 @@ static bool parse_internal_message(struct t_work_response *response, struct t_mg
         mg_user_data->webradio_favorites = new_mg_user_data->webradio_favorites;
 
         //coverimage names
-        sdsfreesplitres(mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
-        mg_user_data->image_names_sm = sds_split_comma_trim(new_mg_user_data->image_names_sm, &mg_user_data->image_names_sm_len);
+        sds_array_free(mg_user_data->image_names_sm);
+        mg_user_data->image_names_sm = sds_array_split(new_mg_user_data->image_names_sm, strlen(new_mg_user_data->image_names_sm), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_sm);
 
-        sdsfreesplitres(mg_user_data->image_names_md, mg_user_data->image_names_md_len);
-        mg_user_data->image_names_md = sds_split_comma_trim(new_mg_user_data->image_names_md, &mg_user_data->image_names_md_len);
+        sds_array_free(mg_user_data->image_names_md);
+        mg_user_data->image_names_md = sds_array_split(new_mg_user_data->image_names_md, strlen(new_mg_user_data->image_names_md), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_md);
 
-        sdsfreesplitres(mg_user_data->image_names_lg, mg_user_data->image_names_lg_len);
-        mg_user_data->image_names_lg = sds_split_comma_trim(new_mg_user_data->image_names_lg, &mg_user_data->image_names_lg_len);
+        sds_array_free(mg_user_data->image_names_lg);
+        mg_user_data->image_names_lg = sds_array_split(new_mg_user_data->image_names_lg, strlen(new_mg_user_data->image_names_lg), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_lg);
 
         // Lyrics
