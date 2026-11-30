@@ -10,8 +10,8 @@
 
 #include "src/mympd_api/folderart.h"
 
-#include "src/lib/api.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/api.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/mympd_api/trigger.h"

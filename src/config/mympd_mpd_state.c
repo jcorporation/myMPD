@@ -11,7 +11,6 @@
 #include "compile_time.h"
 #include "src/config/mympd_mpd_state.h"
 
-
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 

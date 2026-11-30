@@ -12,10 +12,10 @@
 #include "src/mympd_client/playlists.h"
 
 #include "dist/rax/rax.h"
+#include "src/config/partition_state.h"
 #include "src/lib/array/array.h"
 #include "src/lib/array/array_shuffle.h"
 #include "src/lib/array/array_sort.h"
-#include "src/config/partition_state.h"
 #include "src/lib/fields.h"
 #include "src/lib/log.h"
 #include "src/lib/number/convert.h"

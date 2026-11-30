@@ -10,9 +10,9 @@
 
 #include "src/scripts/interface_caches.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk_images.h"
 #include "src/lib/cache/cache_disk_lyrics.h"
-#include "src/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/mimetype.h"

@@ -12,12 +12,12 @@
 #define MYMPD_STATE_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/cache/cache_rax.h"
 #include "src/config/config_def.h"
 #include "src/config/mympd_mpd_state.h"
 #include "src/config/partition_state.h"
 #include "src/config/stickerdb_state.h"
 #include "src/config/timer_state.h"
+#include "src/lib/cache/cache_rax.h"
 #include "src/lib/event.h"
 #include "src/lib/fields.h"
 #include "src/lib/jukebox.h"
