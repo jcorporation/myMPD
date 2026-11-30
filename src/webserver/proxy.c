@@ -11,9 +11,9 @@
 #include "compile_time.h"
 #include "src/webserver/proxy.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/cache/cache_disk_images.h"
-#include "src/config/config_def.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/mimetype.h"

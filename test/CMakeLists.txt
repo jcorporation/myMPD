@@ -98,7 +98,8 @@ set(TEST_SOURCES
   ../src/mympd_api/timer.c
   ../src/mympd_api/timer_handlers.c
   ../src/mympd_api/trigger.c
-  ../src/mympd_api/queue.c
+  ../src/mympd_api/queue/common.c
+  ../src/mympd_api/queue/queue.c
   ../src/mympd_api/webradio.c
   ../src/scripts/events.c
   ../src/webserver/mg_user_data.c
