@@ -204,8 +204,8 @@ sds sds_array_node_at(const struct t_sds_array *array, unsigned idx) {
 /**
  * Returns true if the array contains the given string, false otherwise
  * @param playlists Pointer to the sds array
- * @param name Name to search for
- * @return true if the array contains the name, false otherwise
+ * @param str String to search for
+ * @return true if the array contains the string, false otherwise
  */
 bool sds_array_contains(const struct t_sds_array *playlists, const char *str) {
     for (unsigned i = 0; i < playlists->length; i++) {
