@@ -36,7 +36,7 @@ void lyricsextract_flac(struct t_list *extracted, sds media_file, bool is_ogg, c
     }
 
     if (! (is_ogg? FLAC__metadata_chain_read_ogg(chain, media_file) : FLAC__metadata_chain_read(chain, media_file)) ) {
-        MYMPD_LOG_ERROR(NULL, "Can't read metadata from file \"%s\"", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't read metadata from file \"%s\"", media_file);
         FLAC__metadata_chain_delete(chain);
         return;
     }

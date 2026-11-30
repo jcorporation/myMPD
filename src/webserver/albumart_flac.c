@@ -43,7 +43,7 @@ bool handle_coverextract_flac(sds cachedir, const char *uri, const char *media_f
     }
 
     if(! (is_ogg? FLAC__metadata_chain_read_ogg(chain, media_file) : FLAC__metadata_chain_read(chain, media_file)) ) {
-        MYMPD_LOG_ERROR(NULL, "Error reading metadata from \"%s\"", media_file);
+        MYMPD_LOG_WARN(NULL, "Error reading metadata from \"%s\"", media_file);
         FLAC__metadata_chain_delete(chain);
         return false;
     }

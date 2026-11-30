@@ -36,12 +36,12 @@ bool handle_coverextract_id3(sds cachedir, const char *uri, const char *media_fi
     MYMPD_LOG_DEBUG(NULL, "Exctracting coverimage from %s", media_file);
     struct id3_file *file_struct = id3_file_open(media_file, ID3_FILE_MODE_READONLY);
     if (file_struct == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't parse id3_file: %s", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't parse id3_file: %s", media_file);
         return false;
     }
     struct id3_tag *tags = id3_file_tag(file_struct);
     if (tags == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't read id3 tags from file: %s", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't read id3 tags from file: %s", media_file);
         id3_file_close(file_struct);
         return false;
     }
