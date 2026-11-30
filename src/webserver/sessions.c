@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/sessions.h"
 
-#include "src/lib/config/pin.h"
+#include "src/config/pin.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -124,7 +124,7 @@ sds webserver_session_new(struct t_list *session_list) {
 
 /**
  * Validates a session
- * @param session_list the session list 
+ * @param session_list the session list
  * @param session session hash to validate
  * @return true on success, else false
  */

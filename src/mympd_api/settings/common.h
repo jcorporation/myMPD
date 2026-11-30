@@ -12,7 +12,7 @@
 #define MYMPD_API_SETTINGS_COMMON_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/json/json_query.h"
 
 void set_invalid_value(struct t_json_parse_error *error, const char *path, sds key, sds value, const char *message);

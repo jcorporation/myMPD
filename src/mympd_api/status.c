@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/status.h"
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/datetime.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -216,7 +216,7 @@ sds mympd_api_status_get(struct t_partition_state *partition_state, struct t_cac
             }
         }
 
-        #ifdef MYMPD_DEBUG 
+        #ifdef MYMPD_DEBUG
             char fmt_time_now[32];
             readable_time(fmt_time_now, now);
             char fmt_time_start[32];

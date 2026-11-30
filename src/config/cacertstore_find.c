@@ -8,7 +8,7 @@
  * \brief CA cert store handling
  */
 
-#include "src/lib/config/cacertstore_find.h"
+#include "src/config/cacertstore_find.h"
 
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"

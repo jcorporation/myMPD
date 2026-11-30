@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/timer.h"
 
-#include "src/lib/config/state_files.h"
+#include "src/config/state_files.h"
 #include "src/lib/datetime.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"

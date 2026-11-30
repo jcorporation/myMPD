@@ -12,7 +12,7 @@
 #include "src/webserver/utility.h"
 
 #include "src/lib/cache/cache_disk_images.h"
-#include "src/lib/config/config_def.h"
+#include "src/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"

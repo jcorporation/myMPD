@@ -9,7 +9,7 @@
  */
 
 #include "compile_time.h"
-#include "src/lib/config/mympd_mpd_state.h"
+#include "src/config/mympd_mpd_state.h"
 
 
 #include "src/lib/mem.h"

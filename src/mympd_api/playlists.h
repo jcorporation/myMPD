@@ -12,7 +12,7 @@
 #define MYMPD_API_PLAYLISTS_H
 
 #include "src/lib/number/int_array.h"
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/mympd_client/playlists.h"
 

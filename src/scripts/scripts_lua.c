@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/scripts/scripts_lua.h"
 
-#include "src/lib/config/config_def.h"
+#include "src/config/config_def.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
@@ -208,7 +208,7 @@ bool script_validate(struct t_config *config, sds scriptname, sds script, sds *e
 
 /**
  * Creates the lua instance and opens the standard and myMPD libraries
- * @param script_arg 
+ * @param script_arg
  * @return true on success, else false
  */
 static bool create_lua_vm(struct t_script_thread_arg *script_arg) {

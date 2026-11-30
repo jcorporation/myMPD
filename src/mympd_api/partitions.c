@@ -12,7 +12,7 @@
 #include "src/mympd_api/partitions.h"
 
 #include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"

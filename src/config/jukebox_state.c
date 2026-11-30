@@ -9,7 +9,7 @@
  */
 
 #include "compile_time.h"
-#include "src/lib/config/jukebox_state.h"
+#include "src/config/jukebox_state.h"
 
 #include "src/lib/sds/sds_extras.h"
 

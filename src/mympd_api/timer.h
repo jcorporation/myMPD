@@ -12,7 +12,7 @@
 #define MYMPD_API_TIMER_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/json/json_query.h"
 
 /**

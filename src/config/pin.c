@@ -9,9 +9,9 @@
  */
 
 #include "compile_time.h"
-#include "src/lib/config/pin.h"
+#include "src/config/pin.h"
 
-#include "src/lib/config/state_files.h"
+#include "src/config/state_files.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_hash.h"

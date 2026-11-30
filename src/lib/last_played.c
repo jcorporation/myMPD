@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/lib/last_played.h"
 
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"

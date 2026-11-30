@@ -9,11 +9,11 @@
  */
 
 #include "compile_time.h"
-#include "src/lib/config/handle_options.h"
+#include "src/config/handle_options.h"
 
-#include "src/lib/config/config.h"
-#include "src/lib/config/config_def.h"
-#include "src/lib/config/pin.h"
+#include "src/config/config.h"
+#include "src/config/config_def.h"
+#include "src/config/pin.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 

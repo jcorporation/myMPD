@@ -13,7 +13,7 @@
 
 #include "dist/mpack/mpack.h"
 #include "src/lib/cache/cache_disk.h"
-#include "src/lib/config/config_def.h"
+#include "src/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/log.h"

@@ -8,8 +8,8 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/config/config.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/config.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/json/json_query.h"
 #include "src/webserver/lyrics_id3.h"
 

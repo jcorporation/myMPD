@@ -8,7 +8,7 @@
  * \brief Central myMPD state for the mympd_api thread
  */
 
-#include "src/lib/config/stickerdb_state.h"
+#include "src/config/stickerdb_state.h"
 
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"

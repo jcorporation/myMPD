@@ -9,7 +9,7 @@
  */
 
 #include "compile_time.h"
-#include "src/lib/config/cert.h"
+#include "src/config/cert.h"
 
 #include "src/lib/filehandler.h"
 #include "src/lib/list/list.h"

@@ -12,8 +12,8 @@
 #define MYMPD_STICKERDB_STATE_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/config_def.h"
-#include "src/lib/config/mympd_mpd_state.h"
+#include "src/config/config_def.h"
+#include "src/config/mympd_mpd_state.h"
 
 /**
  * Holds stickerdb specific states

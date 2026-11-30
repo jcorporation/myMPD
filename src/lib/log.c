@@ -12,7 +12,7 @@
 #include "src/lib/log.h"
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/env.h"
+#include "src/config/env.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -63,7 +63,7 @@ static const char *loglevel_colors[8] = {
 
 /**
  * Returns the name of the loglevel
- * @param level 
+ * @param level
  * @return the loglevel name or empty string if loglevel is invalid
  */
 const char *get_loglevel_name(int level) {

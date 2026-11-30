@@ -12,7 +12,7 @@
 #include "src/mympd_worker/mympd_worker.h"
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"

@@ -8,22 +8,22 @@ configure_file(utility.h.in "${PROJECT_BINARY_DIR}/test/utility.h")
 set(TEST_SOURCES
   main.c
   utility.c
+  ../src/config/cacertstore_find.c
+  ../src/config/cacertstore.c
+  ../src/config/cert.c
+  ../src/config/config.c
+  ../src/config/env.c
+  ../src/config/jukebox_state.c
+  ../src/config/mympd_mpd_state.c
+  ../src/config/mympd_state.c
+  ../src/config/partition_state.c
+  ../src/config/state_files.c
+  ../src/config/stickerdb_state.c
   ../src/lib/album.c
   ../src/lib/api.c
   ../src/lib/cache/cache_disk_lyrics.c
   ../src/lib/cache/cache_rax_album.c
   ../src/lib/cache/cache_rax.c
-  ../src/lib/config/cacertstore_find.c
-  ../src/lib/config/cacertstore.c
-  ../src/lib/config/cert.c
-  ../src/lib/config/config.c
-  ../src/lib/config/env.c
-  ../src/lib/config/jukebox_state.c
-  ../src/lib/config/mympd_mpd_state.c
-  ../src/lib/config/mympd_state.c
-  ../src/lib/config/partition_state.c
-  ../src/lib/config/state_files.c
-  ../src/lib/config/stickerdb_state.c
   ../src/lib/datetime.c
   ../src/lib/event.c
   ../src/lib/fields.c
@@ -89,7 +89,10 @@ set(TEST_SOURCES
   ../src/mympd_api/jukebox.c
   ../src/mympd_api/lua_mympd_state.c
   ../src/mympd_api/requests.c
-  ../src/mympd_api/settings.c
+  ../src/mympd_api/settings/common.c
+  ../src/mympd_api/settings/mpd.c
+  ../src/mympd_api/settings/settings.c
+  ../src/mympd_api/settings/webserver.c
   ../src/mympd_api/status.c
   ../src/mympd_api/sticker.c
   ../src/mympd_api/timer.c

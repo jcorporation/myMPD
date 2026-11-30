@@ -11,7 +11,7 @@
 #ifndef MYMPD_API_SETTINGS_WEBSERVER_H
 #define MYMPD_API_SETTINGS_WEBSERVER_H
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 
 bool settings_to_webserver(struct t_mympd_state *mympd_state);
 

@@ -12,7 +12,7 @@
 #define MYMPD_API_SETTINGS_PARTITIONS_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/validate.h"
 

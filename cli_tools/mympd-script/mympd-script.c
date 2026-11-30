@@ -8,7 +8,7 @@
 
 #include "cli_tools/log.h"
 #include "dist/sds/sds.h"
-#include "src/lib/config/cacertstore_find.h"
+#include "src/config/cacertstore_find.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"

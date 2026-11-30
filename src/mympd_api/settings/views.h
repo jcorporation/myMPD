@@ -12,7 +12,7 @@
 #define MYMPD_API_SETTINGS_VIEWS_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 
 bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, sds mode, sds cols);
 

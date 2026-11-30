@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_worker/smartpls.h"
 
-#include "src/lib/config/mympd_mpd_state.h"
+#include "src/config/mympd_mpd_state.h"
 #include "src/lib/datetime.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_query.h"

@@ -42,6 +42,19 @@ endif()
 target_sources(mympd
   PRIVATE
     main.c
+    config/cacertstore.c
+    config/cacertstore_find.c
+    config/cert.c
+    config/config.c
+    config/env.c
+    config/handle_options.c
+    config/jukebox_state.c
+    config/mympd_mpd_state.c
+    config/mympd_state.c
+    config/partition_state.c
+    config/pin.c
+    config/state_files.c
+    config/stickerdb_state.c
     lib/album.c
     lib/api.c
     lib/cache/cache_disk_images.c
@@ -49,19 +62,6 @@ target_sources(mympd
     lib/cache/cache_disk.c
     lib/cache/cache_rax_album.c
     lib/cache/cache_rax.c
-    lib/config/cacertstore.c
-    lib/config/cacertstore_find.c
-    lib/config/cert.c
-    lib/config/config.c
-    lib/config/env.c
-    lib/config/handle_options.c
-    lib/config/jukebox_state.c
-    lib/config/mympd_mpd_state.c
-    lib/config/mympd_state.c
-    lib/config/partition_state.c
-    lib/config/pin.c
-    lib/config/state_files.c
-    lib/config/stickerdb_state.c
     lib/datetime.c
     lib/event.c
     lib/fields.c

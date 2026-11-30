@@ -12,7 +12,7 @@
 #define MYMPD_MPD_CLIENT_ERRORHANDLER_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 
 #include "src/lib/api.h"
 

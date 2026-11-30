@@ -11,7 +11,7 @@
 #ifndef MYMPD_API_PARTITIONS_H
 #define MYMPD_API_PARTITIONS_H
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/sds/sds_array.h"
 
 sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id);

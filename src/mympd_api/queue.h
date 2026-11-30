@@ -12,7 +12,7 @@
 #define MYMPD_API_QUEUE_H
 
 #include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_array.h"
 

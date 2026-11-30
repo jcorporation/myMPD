@@ -11,8 +11,8 @@
 #include "compile_time.h"
 #include "src/mympd_client/partitions.h"
 
-#include "src/lib/config/mympd_state.h"
-#include "src/lib/config/partition_state.h"
+#include "src/config/mympd_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/last_played.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"

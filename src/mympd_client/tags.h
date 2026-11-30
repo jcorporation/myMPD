@@ -12,7 +12,7 @@
 #define MYMPD_MPD_CLIENT_TAGS_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/mpdclient.h"  // IWYU pragma: keep
 
 #include <stdbool.h>

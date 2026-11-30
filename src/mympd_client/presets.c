@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_client/presets.h"
 
-#include "src/lib/config/partition_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"

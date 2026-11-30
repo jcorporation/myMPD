@@ -13,7 +13,7 @@
 
 #include "src/lib/api.h"
 #include "src/lib/cache/cache_rax_album.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/event.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/last_played.h"

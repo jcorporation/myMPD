@@ -12,9 +12,9 @@
 #define MYMPD_PARTITION_STATE_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/config_def.h"
-#include "src/lib/config/jukebox_state.h"
-#include "src/lib/config/mympd_mpd_state.h"
+#include "src/config/config_def.h"
+#include "src/config/jukebox_state.h"
+#include "src/config/mympd_mpd_state.h"
 #include "src/lib/event.h"
 #include "src/lib/jukebox.h"
 #include "src/lib/list/list.h"
