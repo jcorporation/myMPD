@@ -1,0 +1,22 @@
+/*
+ SPDX-License-Identifier: GPL-3.0-or-later
+ myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+ https://github.com/jcorporation/mympd
+*/
+
+/*! \file
+ * \brief myMPD settings API
+ */
+
+#ifndef MYMPD_API_SETTINGS_H
+#define MYMPD_API_SETTINGS_H
+
+#include "dist/sds/sds.h"
+#include "src/lib/config/mympd_state.h"
+#include "src/lib/json/json_query.h"
+#include "src/lib/validate.h"
+
+void mympd_api_settings_statefiles_global_read(struct t_mympd_state *mympd_state);
+bool mympd_api_settings_set(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error);
+
+#endif

@@ -15,7 +15,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/utility.h"
-#include "src/mympd_api/settings.h"
+#include "src/mympd_api/settings/webserver.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/tags.h"
 

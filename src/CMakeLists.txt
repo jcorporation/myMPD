@@ -157,7 +157,13 @@ target_sources(mympd
     mympd_api/queue.c
     mympd_api/requests.c
     mympd_api/search.c
-    mympd_api/settings.c
+    mympd_api/settings/common.c
+    mympd_api/settings/mpd.c
+    mympd_api/settings/partitions.c
+    mympd_api/settings/print.c
+    mympd_api/settings/settings.c
+    mympd_api/settings/views.c
+    mympd_api/settings/webserver.c
     mympd_api/smartpls.c
     mympd_api/song.c
     mympd_api/stats.c
