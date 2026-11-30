@@ -153,7 +153,12 @@ target_sources(mympd
     mympd_api/partitions.c
     mympd_api/pictures.c
     mympd_api/playlistart.c
-    mympd_api/playlists.c
+    mympd_api/playlists/albums.c
+    mympd_api/playlists/common.c
+    mympd_api/playlists/content.c
+    mympd_api/playlists/playlists.c
+    mympd_api/playlists/search.c
+    mympd_api/playlists/uris.c
     mympd_api/queue.c
     mympd_api/requests.c
     mympd_api/search.c
