@@ -41,4 +41,4 @@ Reporting
 
 If you find a security bug in myMPD please report it and I will fix it as soon as possible.
 
-Write a mail to mail@jcgames.de.
+Write a mail to mail@juergenmang.de.

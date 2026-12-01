@@ -8,4 +8,4 @@
 
 ## Reporting a Vulnerability
 
-Please write a mail to: <mail@jcgames.de>. I will respond as fast as possible.
+Please write a mail to: <mail@juergenmang.de>. I will respond as fast as possible.

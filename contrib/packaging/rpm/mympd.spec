@@ -1,7 +1,7 @@
 #
 # spec file for package myMPD
 #
-# (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+# (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 
 Name:           mympd
 Version:        26.1.3
@@ -10,7 +10,7 @@ License:        GPL-3.0-or-later
 Group:          Productivity/Multimedia/Sound/Players
 Summary:        A standalone and mobile friendly web-based MPD client
 Url:            https://jcorporation.github.io/myMPD/
-Packager:       Juergen Mang <mail@jcgames.de>
+Packager:       Juergen Mang <mail@juergenmang.de>
 Source:         mympd-%{version}.tar.gz
 BuildRequires:  cmake
 BuildRequires:	flac-devel
@@ -66,5 +66,5 @@ fi
 %license LICENSE.md
 
 %changelog
-* Fri Nov 06 2026 Juergen Mang <mail@jcgames.de> 26.1.3-0
+* Fri Nov 06 2026 Juergen Mang <mail@juergenmang.de> 26.1.3-0
 - Version from master
