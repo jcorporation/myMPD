@@ -70,7 +70,6 @@ void int_array_free(struct t_int_array *array) {
     if (array == NULL) {
         return;
     }
-    int_array_clear(array);
     free((int64_t *)array->items);
     free(array);
 }
