@@ -31,6 +31,7 @@ void sds_array_free(struct t_sds_array *array);
 
 bool sds_array_push(struct t_sds_array *array, sds s);
 bool sds_array_push_cstr(struct t_sds_array *array, const char *str);
+bool sds_array_push_cstr_len(struct t_sds_array *array, const char *str, size_t len);
 bool sds_array_push_sdsdup(struct t_sds_array *array, sds s);
 
 bool sds_array_shuffle(struct t_sds_array *array);

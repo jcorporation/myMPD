@@ -514,7 +514,7 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         for (size_t j = 0; j < genre_len; j++) {
             if (j < WEBRADIO_TAG_VALUES_MAX) {
                 mpack_node_t array_node = mpack_node_array_at(genre_node, j);
-                sds_array_push(&data->genres, sdsnewlen(mpack_node_str(array_node), mpack_node_data_len(array_node)));
+                sds_array_push_cstr_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node));
             }
             else {
                 MYMPD_LOG_ERROR(NULL, "Too many genres: %lu", (unsigned long)genre_len);
@@ -526,7 +526,7 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         for (size_t j = 0; j < lang_len; j++) {
             if (j < WEBRADIO_TAG_VALUES_MAX) {
                 mpack_node_t array_node = mpack_node_array_at(lang_node, j);
-                sds_array_push(&data->languages, sdsnewlen(mpack_node_str(array_node), mpack_node_data_len(array_node)));
+                sds_array_push_cstr_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node));
             }
             else {
                 MYMPD_LOG_ERROR(NULL, "Too many languages: %lu", (unsigned long)lang_len);

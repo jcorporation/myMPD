@@ -294,10 +294,13 @@ static bool mympd_worker_smartpls_per_tag(struct t_mympd_worker_state *mympd_wor
         if (mpd_search_commit(mympd_worker_state->partition_state->conn)) {
             struct mpd_pair *pair;
             while ((pair = mpd_recv_pair_tag(mympd_worker_state->partition_state->conn, tag)) != NULL) {
-                if (strlen(pair->value) > 0 && array_error == false &&
-                    sds_array_push_cstr(tag_list, pair->value) == false)
+                size_t value_len = strlen(pair->value);
+                if (value_len > 0 && array_error == false &&
+                    sds_array_push_cstr_len(tag_list, pair->value, value_len) == false)
                 {
                     array_error = true;
+                    mpd_return_pair(mympd_worker_state->partition_state->conn, pair);
+                    break;
                 }
                 mpd_return_pair(mympd_worker_state->partition_state->conn, pair);
                 i++;

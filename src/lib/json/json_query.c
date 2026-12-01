@@ -453,7 +453,7 @@ static bool icb_json_get_array_string(const char *path, sds key, sds value, enum
         return false;
     }
     struct t_sds_array *a = (struct t_sds_array *)userdata;
-    if (sds_array_push_cstr(a, value) == false) {
+    if (sds_array_push_cstr_len(a, value, sdslen(value)) == false) {
         set_parse_error(error, path, "", "String array has reached its maximum capacity");
         return false;
     }

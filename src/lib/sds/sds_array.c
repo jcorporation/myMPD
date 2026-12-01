@@ -17,6 +17,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stddef.h>
 #include <string.h>
 
 // Private definitions
@@ -115,7 +116,21 @@ bool sds_array_push_cstr(struct t_sds_array *array, const char *str) {
     if (str == NULL) {
         return false;
     }
-    sds s = sdsnew(str);
+    return sds_array_push_cstr_len(array, str, strlen(str));
+}
+
+/**
+ * Copies a C string into the array.
+ * @param array Destination array
+ * @param str NUL-terminated string to copy
+ * @param len Length of the string to copy
+ * @return true on success; false for a NULL input or capacity failure
+ */
+bool sds_array_push_cstr_len(struct t_sds_array *array, const char *str, size_t len) {
+    if (str == NULL) {
+        return false;
+    }
+    sds s = sdsnewlen(str, len);
     if (sds_array_push(array, s) == false) {
         sdsfree(s);
         return false;
