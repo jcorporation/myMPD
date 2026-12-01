@@ -2042,7 +2042,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 if (json_get_array_string(request->data, "$.params.names", names, vcb_isname, MPD_COMMANDS_MAX, &parse_error) == true) {
                     if (names->length == 0) {
                         response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                            JSONRPC_FACILITY_QUEUE, JSONRPC_SEVERITY_ERROR, "No webradio favorites provided");
+                            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "No webradio favorites provided");
+                        break;
                     }
                     int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, names);
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, (int_buf1 > 0 ? true : false),
@@ -2052,7 +2053,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 webradios_release_lock(mympd_state->webradio_favorites);
             }
             else {
-                response->data = jsonrpc_respond_message(response->data, MYMPD_API_WEBRADIO_FAVORITE_SAVE, request->id,
+                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not delete webradio favorite");
             }
             break;
