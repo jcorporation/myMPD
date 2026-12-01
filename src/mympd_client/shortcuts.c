@@ -114,16 +114,16 @@ bool mympd_client_add_album_list_to_queue(struct t_partition_state *partition_st
         *error = sdscat(*error, "No album ids provided");
         return false;
     }
-    struct t_list_node *current = albumids->head;
-    bool rc = true;
+    // Repeated inserts at a fixed position prepend each album; before-current inserts use a moving anchor.
+    bool reverse = to != UINT_MAX && whence != MPD_POSITION_BEFORE_CURRENT;
+    struct t_list_node *current = reverse ? albumids->tail : albumids->head;
     while (current != NULL) {
-        rc = mympd_client_add_album_to_queue(partition_state, album_cache, current->key, to, whence, error);
-        if (rc == false) {
-            break;
+        if (mympd_client_add_album_to_queue(partition_state, album_cache, current->key, to, whence, error) == false) {
+            return false;
         }
-        current = current->next;
+        current = reverse ? current->prev : current->next;
     }
-    return rc;
+    return true;
 }
 
 /**
@@ -180,7 +180,10 @@ bool mympd_client_add_albums_to_queue(struct t_partition_state *partition_state,
         *error = sdscat(*error, "No album ids provided");
         return false;
     }
-    for (unsigned i = 0; i < albumids->length; i++) {
+    // Repeated inserts at a fixed position prepend each album; before-current inserts use a moving anchor.
+    bool reverse = to != UINT_MAX && whence != MPD_POSITION_BEFORE_CURRENT;
+    for (unsigned n = 0; n < albumids->length; n++) {
+        unsigned i = reverse ? albumids->length - n - 1 : n;
         if (mympd_client_add_album_to_queue(partition_state, album_cache, albumids->items[i], to, whence, error) == false) {
             return false;
         }

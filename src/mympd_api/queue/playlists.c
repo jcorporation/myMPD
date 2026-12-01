@@ -91,7 +91,11 @@ bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, st
         return false;
     }
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        for (unsigned i = 0; i < plists->length; i++) {
+        // Repeated inserts at a fixed position prepend each group; reverse those requests to preserve input order.
+        // Inserting before the current song uses a moving anchor, so forward order is preserved there.
+        bool reverse = to != UINT_MAX && whence != MPD_POSITION_BEFORE_CURRENT;
+        for (unsigned n = 0; n < plists->length; n++) {
+            unsigned i = reverse ? plists->length - n - 1 : n;
             sds uri = resolv_mympd_uri(plists->items[i], partition_state->mpd_state->mpd_host, partition_state->config, false);
             bool rc = to == UINT_MAX
                 ? mpd_send_load(partition_state->conn, uri)

@@ -35,7 +35,9 @@ bool mympd_api_playlist_content_insert_albums(struct t_partition_state *partitio
     }
     bool rc = true;
     sds expression = sdsempty();
-    for (unsigned i = 0; i < albumids->length; i++) {
+    // Repeated inserts at a fixed playlist position prepend each album, so reverse the requests.
+    for (unsigned n = 0; n < albumids->length; n++) {
+        unsigned i = to == UINT_MAX ? n : albumids->length - n - 1;
         struct t_album *mpd_album = album_cache_get_album(album_cache, albumids->items[i]);
         if (mpd_album == NULL) {
             rc = false;
