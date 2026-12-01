@@ -1244,7 +1244,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_uint(request->data, "$.params.start", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_int(request->data, "$.params.end", -1, MPD_QUEUE_LENGTH_MAX, &int_buf1, &parse_error) == true)
             {
-                rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_PLAYLISTS
+                rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_PLAYLIST_RANGE
                         ? mympd_api_queue_append_plist_range(partition_state, sds_buf1, uint_buf1, int_buf1, &error)
                         : mympd_api_queue_replace_plist_range(partition_state, sds_buf1, uint_buf1, int_buf1,  &error)) &&
                     mympd_client_queue_check_start_play(partition_state, bool_buf1, &error);
