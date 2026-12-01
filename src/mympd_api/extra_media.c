@@ -138,8 +138,6 @@ static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_
                 sds img_path = sdscatfmt(sdsempty(), "/music/%S/%s", path, next_file->d_name);
                 if (sds_array_push(images, img_path) == false) {
                     MYMPD_LOG_ERROR(NULL, "Could not append image path to extra media array");
-                }
-                else {
                     sdsfree(img_path);
                 }
             }
