@@ -113,8 +113,9 @@ static const struct t_mympd_uris mympd_uris[] = {
 };
 
 /**
- * Resolves mympd:// uris to the real myMPD host address and respects the mympd_uri config option
- * @param uri uri to resolv
+ * Resolves mympd:// uris to the real myMPD host address and respects the mympd_uri config option.
+ * Modifies the uri in place.
+ * @param uri uri to resolve
  * @param mpd_host mpd host
  * @param config pointer to config struct
  * @param prefer_ssl Prefer https over http
