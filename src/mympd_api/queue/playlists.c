@@ -11,7 +11,6 @@
 #include "src/mympd_api/queue/playlists.h"
 
 #include "src/lib/log.h"
-#include "src/lib/sds/sds_extras.h"
 #include "src/lib/utility.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/queue.h"
@@ -96,11 +95,10 @@ bool mympd_api_queue_insert_plists(struct t_partition_state *partition_state, st
         bool reverse = to != UINT_MAX && whence != MPD_POSITION_BEFORE_CURRENT;
         for (unsigned n = 0; n < plists->length; n++) {
             unsigned i = reverse ? plists->length - n - 1 : n;
-            sds uri = resolv_mympd_uri(plists->items[i], partition_state->mpd_state->mpd_host, partition_state->config, false);
+            plists->items[i] = resolv_mympd_uri(plists->items[i], partition_state->mpd_state->mpd_host, partition_state->config, false);
             bool rc = to == UINT_MAX
-                ? mpd_send_load(partition_state->conn, uri)
-                : mpd_send_load_range_to(partition_state->conn, uri, 0, UINT_MAX, to, whence);
-            FREE_SDS(uri);
+                ? mpd_send_load(partition_state->conn, plists->items[i])
+                : mpd_send_load_range_to(partition_state->conn, plists->items[i], 0, UINT_MAX, to, whence);
             if (rc == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_load_range_to");
                 break;
