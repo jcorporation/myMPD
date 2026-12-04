@@ -14,15 +14,37 @@ body {
 }
 
 .navbar-brand svg {
-    width: 2.5rem;
-    height: 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .w30prct {
   width: 30%;
 }
 
+th.counter,
+td.counter {
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: right;
+}
+
+td.testCategoryStart {
+  padding-top: 1rem;
+}
+
+div.request {
+  font-size: 95%;
+  font-family: monospace;
+}
+
 div.response {
-  max-height: 10rem;
-  overflow: auto;
+  font-size: 95%;
+  font-family: monospace;
+}
+
+div.responseHide {
+  max-height: 1.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

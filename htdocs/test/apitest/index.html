@@ -9,11 +9,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>myMPD: API Test</title>
-  <link href="../css/bootstrap.css" rel="stylesheet">
-  <link href="../css/mympd.css" rel="stylesheet">
-  <link href="../css/theme-dark.css" rel="stylesheet">
-  <link href="test.css" rel="stylesheet">
-  <link href="../assets/appicon-192.png" rel="icon">
+  <link href="../../css/bootstrap.css" rel="stylesheet">
+  <link href="../../css/mympd.css" rel="stylesheet">
+  <link href="../../css/theme-dark.css" rel="stylesheet">
+  <link href="../test.css" rel="stylesheet">
+  <link href="../../assets/appicon-192.png" rel="icon">
 </head>
 <body>
   <header>
@@ -31,12 +31,12 @@
   </header>
   <main role="main" class="container-fluid text-break">
     <div class="card">
-      <div class="card-header">API Test<span class="float-end" id="testCount"></span></div>
+      <div class="card-header">API Test<div class="float-end"><span id="testCount"></span><span id="checkCount"></span></div></div>
       <div class="card-body">
         <h5></h5>
         <table class="table table-sm">
           <thead>
-            <tr><th>#</th><th class="w30prct">Test</th><th>State</th><th>Response</th></tr>
+            <tr><th class="counter">#</th><th class="w30prct">Test</th><th>&nbsp;&nbspState</th><th>Response</th></tr>
           </thead>
           <tbody>
           </tbody>
@@ -44,7 +44,13 @@
       </div>
     </div>
   </main>
-  <script src="../js/apidoc.js"></script>
+  <script src="../../js/apidoc.js"></script>
+  <script src="helpers/playlistsHelpers.js"></script>
+  <script src="apitest-init.js"></script>
+  <script src="tests/testHomeIcons.js"></script>
+  <script src="tests/testPlaybackReset.js"></script>
+  <script src="tests/testPlaylistsReset.js"></script>
+  <script src="tests/testPlaylistsCopy.js"></script>
   <script src="apitest.js"></script>
 </body>
 </html>

@@ -2344,11 +2344,11 @@ const APImethods = {
         }
     },
     "MYMPD_API_HOME_ICON_LIST": {
-        "desc": "Lists all home icons",
+        "desc": "Lists all home icons and widgets.",
         "params": {}
     },
     "MYMPD_API_HOME_ICON_RM": {
-        "desc": "Deletes a home icon",
+        "desc": "Deletes a home icon or widget.",
         "params": {
             "pos": {
                 "type": APItypes.uint,

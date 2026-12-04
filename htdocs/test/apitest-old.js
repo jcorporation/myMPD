@@ -1,11 +1,11 @@
 "use strict";
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
- myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+ myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
  https://github.com/jcorporation/mympd
 */
 
-const subdir = window.location.pathname.replace('/test/apitest.html', '').replace(/\/$/, '');
+const subdir = window.location.pathname.replace('/test/apitest-old.html', '').replace(/\/$/, '');
 
 const cmds = Object.keys(APImethods);
 let i = 0;
