@@ -25,6 +25,7 @@ function dragAndDropGrid(gridId) {
         event.dataTransfer.setDragImage(event.target, 0, 0);
         event.dataTransfer.effectAllowed = 'move';
         dragEl = target;
+        gridBody.classList.add('dragging');
     }, false);
 
     gridBody.addEventListener('dragenter', function(event) {
@@ -86,10 +87,11 @@ function dragAndDropGrid(gridId) {
         if (target === null) {
             return false;
         }
-        target.classList.remove('dragover');
+        target.classList.remove('dragover-left');
         const newPos = getData(target.firstElementChild, 'pos');
         const oldPos = getData(dragEl.firstElementChild, 'pos');
-        if (oldPos === newPos) {
+        const homeNoMove = app.id === 'Home' && oldPos < newPos && newPos - oldPos === 1;
+        if (oldPos === newPos || homeNoMove) {
             return;
         }
         // set dragged element uri to undefined to force table row replacement
@@ -117,6 +119,7 @@ function dragAndDropGrid(gridId) {
     gridBody.addEventListener('dragend', function() {
         dragEl.classList.remove('opacity05');
         dragEl = undefined;
+        gridBody.classList.remove('dragging');
     }, false);
 }
 

@@ -419,10 +419,17 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_uint(request->data, "$.params.from", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, LIST_HOME_ICONS_MAX, &uint_buf2, &parse_error) == true)
             {
-                rc = mympd_api_home_icon_move(&mympd_state->home_list, uint_buf1, uint_buf2);
+                bool no_move = uint_buf1 < uint_buf2 && uint_buf2 - uint_buf1 == 1;
+                if (uint_buf1 < uint_buf2) {
+                    // Move before the original target position after removing the source.
+                    uint_buf2--;
+                }
+                rc = no_move == true
+                    ? true
+                    : mympd_api_home_icon_move(&mympd_state->home_list, uint_buf1, uint_buf2);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_HOME, "Can not move home icon");
-                if (rc == true) {
+                if (rc == true && no_move == false) {
                     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
                 }
             }

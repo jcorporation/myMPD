@@ -2358,7 +2358,7 @@ const APImethods = {
         }
     },
     "MYMPD_API_HOME_ICON_MOVE": {
-        "desc": "Move home icon from position to another position.",
+        "desc": "Move home icon before the icon at the target position.",
         "params": {
             "from": APIparams.from,
             "to": APIparams.to

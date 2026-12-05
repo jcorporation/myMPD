@@ -15,6 +15,7 @@ This is a maintenance release. It removes the `/browse` endpoint, because mongoo
 - Feat: Add option to configure timezone.
 - Feat: Add 'Mark as played' and 'Reset playback stickers' to context menu of songs.
 - Feat: Add setting to define script widgets for playback, album and playlist detail views.
+- Feat: Reimplement API-Tests
 - Upd: Improve JSON-RPC response handling for scripts.
 - Upd: Improve documentation for script error and response handling.
 - Upd: Improve song skip detection: A song counts as skipped if it was played for less than half of its total duration.
@@ -22,6 +23,7 @@ This is a maintenance release. It removes the `/browse` endpoint, because mongoo
 - Upd: Mongoose to 7.24
 - Fix: Add WebradioDB entry to playlist.
 - Fix: Linter warnings
+- Fix: Home icon drag and drop
 
 ***
 

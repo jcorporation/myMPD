@@ -1425,3 +1425,7 @@ iframe.widgetIframe {
   width: 100%;
   height: 100%;
 }
+
+#HomeList.dragging iframe.widgetIframe {
+  pointer-events: none;
+}

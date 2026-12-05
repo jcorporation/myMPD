@@ -79,25 +79,30 @@ async function testHomeIcons() {
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_MOVE', {
         "from": 0,
+        "to": 1
+    }, 'Move home icon before its adjacent position');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_MOVE', {
+        "from": 0,
         "to": 2
-    }, 'Save home widget script');
+    }, 'Move home icon before position 2');
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 0
-    }, 'Verify saved home widget script', function(obj) {
+    }, 'Verify home icon at position 0', function(obj) {
             return obj.result.data.name === 'test-iframe-widget';
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 1
-    }, 'Verify saved home widget script', function(obj) {
-            return obj.result.data.name === 'test-script-widget';
+    }, 'Verify home icon at position 1', function(obj) {
+            return obj.result.data.name === 'Test-Icon';
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 2
-    }, 'Verify saved home widget script', function(obj) {
-            return obj.result.data.name === 'Test-Icon';
+    }, 'Verify home icon at position 2', function(obj) {
+            return obj.result.data.name === 'test-script-widget';
     });
 
     // Cleanup
