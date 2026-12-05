@@ -11,11 +11,22 @@
  */
 async function testSession() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_SESSION_LOGIN",
-        "MYMPD_API_SESSION_LOGOUT",
-        "MYMPD_API_SESSION_VALIDATE",
-    ]);
+
+    const session = await runApiTest(failures, 'MYMPD_API_SESSION_LOGIN', {
+        "pin": ""
+    }, 'Login with pin', function (obj) {
+        if (obj.result.session && obj.result.session !== '') {
+            myMPDsession = obj.result.session;
+            return true;
+        }
+        return false;
+    });
+
+    await runApiTest(failures, 'MYMPD_API_SESSION_VALIDATE', {}, 'Logout');
+
+    await runApiTest(failures, 'MYMPD_API_SESSION_LOGOUT', {}, 'Logout');
+
+    myMPDsession = '';
     return testResult(failures);
 }
 
