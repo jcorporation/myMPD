@@ -213,7 +213,7 @@ function createHomeIcon(data, pos) {
     if (data.cmd !== 'appGoto') {
         const opt0 = data.options[0];
         const opt1 = [];
-        // convert array to [opt0, [opt1,...]] and parse 
+        // convert array to [opt0, [opt1,...]] and parse
         if (data.options[1] !== undefined) {
             for (let j = 1; j < data.options.length; j++) {
                 opt1.push(convertType(data.options[j]));

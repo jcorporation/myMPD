@@ -6,14 +6,14 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>myMPD: API Test</title>
-  <link href="../../css/bootstrap.css" rel="stylesheet">
-  <link href="../../css/mympd.css" rel="stylesheet">
-  <link href="../../css/theme-dark.css" rel="stylesheet">
-  <link href="../test.css" rel="stylesheet">
-  <link href="../../assets/appicon-192.png" rel="icon">
+  <link href="../../css/bootstrap.css" rel="stylesheet"/>
+  <link href="../../css/mympd.css" rel="stylesheet"/>
+  <link href="../../css/theme-dark.css" rel="stylesheet"/>
+  <link href="../test.css" rel="stylesheet"/>
+  <link href="../../assets/appicon-192.png" rel="icon"/>
 </head>
 <body>
   <header>
@@ -33,7 +33,17 @@
     <div class="card">
       <div class="card-header">API Test<div class="float-end"><span id="testCount"></span><span id="checkCount"></span></div></div>
       <div class="card-body">
-        <h5></h5>
+        <section class="mb-3" aria-labelledby="testSelectionHeading">
+          <h5 id="testSelectionHeading">Select API test categories</h5>
+          <div class="mb-2">
+            <button id="runSelectedTests" class="btn btn-success" type="button">Run selected</button>
+            <button id="selectAllTests" class="btn btn-secondary" type="button">Select all</button>
+            <button id="clearTestSelection" class="btn btn-secondary" type="button">Clear selection</button>
+          </div>
+          <div id="testCategories" class="row ms-4 g-1"></div>
+          <p id="testRunStatus" class="mt-2"></p>
+        </section>
+        <h5 id="testProgress"></h5>
         <table class="table table-sm">
           <thead>
             <tr><th class="counter">#</th><th class="w30prct">Test</th><th>&nbsp;&nbspState</th><th>Response</th></tr>
@@ -45,12 +55,42 @@
     </div>
   </main>
   <script src="../../js/apidoc.js"></script>
+  <script src="helpers/apiMethodsHelpers.js"></script>
   <script src="helpers/playlistsHelpers.js"></script>
+  <!-- Start test scripts -->
   <script src="apitest-init.js"></script>
+  <script src="tests/testAlbum.js"></script>
+  <script src="tests/testCaches.js"></script>
+  <script src="tests/testChannel.js"></script>
+  <script src="tests/testDatabase.js"></script>
   <script src="tests/testHomeIcons.js"></script>
+  <script src="tests/testJukebox.js"></script>
+  <script src="tests/testMount.js"></script>
+  <script src="tests/testOutputs.js"></script>
+  <script src="tests/testPartition.js"></script>
   <script src="tests/testPlaybackReset.js"></script>
-  <script src="tests/testPlaylistsReset.js"></script>
+  <script src="tests/testPlayer.js"></script>
+  <script src="tests/testPlaylists.js"></script>
+  <script src="tests/testPlaylistsAlbum.js"></script>
+  <script src="tests/testPlaylistsContent.js"></script>
   <script src="tests/testPlaylistsCopy.js"></script>
+  <script src="tests/testPlaylistsReset.js"></script>
+  <script src="tests/testPlaylistsSmart.js"></script>
+  <script src="tests/testPresets.js"></script>
+  <script src="tests/testQueue.js"></script>
+  <script src="tests/testQueueAlbums.js"></script>
+  <script src="tests/testQueuePlaylists.js"></script>
+  <script src="tests/testQueueSearch.js"></script>
+  <script src="tests/testQueueUris.js"></script>
+  <script src="tests/testScript.js"></script>
+  <script src="tests/testSession.js"></script>
+  <script src="tests/testSettings.js"></script>
+  <script src="tests/testSong.js"></script>
+  <script src="tests/testStickers.js"></script>
+  <script src="tests/testTimer.js"></script>
+  <script src="tests/testTrigger.js"></script>
+  <script src="tests/testWebradio.js"></script>
+  <!-- End test scripts -->
   <script src="apitest.js"></script>
 </body>
 </html>

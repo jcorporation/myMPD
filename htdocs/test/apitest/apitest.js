@@ -40,6 +40,7 @@ let time_end = 0;
 let checkOk = 0;
 let checkError = 0;
 let currentTest = '';
+let testsRunning = false;
 
 //escapes html characters to avoid xss
 /**
@@ -316,7 +317,7 @@ function requestFailure(request, state, message, description, obj, check) {
  * @returns {Promise<ApiRequestResult>} Parsed response and success status.
  */
 async function sendRequest(request, check_callback, description) {
-    document.getElementsByTagName('h5')[0].textContent = 'Running ' + JSON.stringify(request);
+    document.getElementById('testProgress').textContent = 'Running ' + JSON.stringify(request);
     time_start = new Date().getTime();
     const uri = subdir + '/api/default';
     let response;
@@ -387,12 +388,92 @@ async function sendRequest(request, check_callback, description) {
 }
 
 /**
- * Runs registered API tests sequentially and renders their category results.
+ * Enables or disables the test category selection controls.
+ * @param {boolean} enabled Whether the controls should be enabled.
+ * @returns {void}
+ */
+function setTestSelectionEnabled(enabled) {
+    document.querySelectorAll('#testCategories input[type="checkbox"]').forEach(function(input) {
+        input.disabled = !enabled;
+    });
+    document.getElementById('runSelectedTests').disabled = !enabled;
+    document.getElementById('selectAllTests').disabled = !enabled;
+    document.getElementById('clearTestSelection').disabled = !enabled;
+}
+
+/**
+ * Populates the category selector and wires its controls.
+ * @returns {void}
+ */
+function initializeTestSelection() {
+    const container = document.getElementById('testCategories');
+    for (let i = 0; i < apiTests.length; i++) {
+        const checkbox = document.createElement('input');
+        checkbox.className = 'form-check-input';
+        checkbox.type = 'checkbox';
+        checkbox.value = i;
+
+        const name = document.createElement('span');
+        name.className = 'form-check-label';
+        name.textContent = apiTests[i].name;
+
+        const label = document.createElement('label');
+        label.className = 'form-check form-check-inline';
+        label.append(checkbox, name);
+
+        const col = document.createElement('div');
+        col.className = 'col-6 col-sm-4 col-md-3 col-lg-2';
+        col.appendChild(label);
+        container.appendChild(col);
+    }
+
+    document.getElementById('selectAllTests').addEventListener('click', function() {
+        container.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+            checkbox.checked = true;
+        });
+    });
+    document.getElementById('clearTestSelection').addEventListener('click', function() {
+        container.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+            checkbox.checked = false;
+        });
+    });
+    document.getElementById('runSelectedTests').addEventListener('click', main);
+}
+
+/**
+ * Runs the selected API test categories sequentially and renders their results.
  * @returns {Promise<void>}
  */
 async function main() {
-    // Tests
-    for (const test of apiTests) {
+    if (testsRunning) {
+        return;
+    }
+
+    const selectedTests = Array.from(document.querySelectorAll('#testCategories input[type="checkbox"]'))
+        .filter(function(checkbox) {
+            return checkbox.checked;
+        })
+        .map(function(checkbox) {
+            return apiTests[Number(checkbox.value)];
+        });
+    if (selectedTests.length === 0) {
+        document.getElementById('testRunStatus').textContent = 'Select at least one test category.';
+        return;
+    }
+
+    testsRunning = true;
+    setTestSelectionEnabled(false);
+    document.querySelector('tbody').innerHTML = '';
+    counter = 0;
+    error = 0;
+    invalid = 0;
+    ok = 0;
+    checkOk = 0;
+    checkError = 0;
+    document.getElementById('testCount').textContent = '';
+    document.getElementById('testRunStatus').textContent = 'Running selected test categories...';
+
+    for (const test of selectedTests) {
         currentTest = test.name;
         try {
             setCatStart(test.name);
@@ -407,8 +488,10 @@ async function main() {
         }
     }
 
-    // Finished
-    document.getElementsByTagName('h5')[0].textContent = '';
+    document.getElementById('testProgress').textContent = '';
+    document.getElementById('testRunStatus').textContent = 'Finished running selected test categories.';
+    setTestSelectionEnabled(true);
+    testsRunning = false;
 }
 
-main();
+initializeTestSelection();

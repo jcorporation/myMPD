@@ -16,17 +16,100 @@ async function testHomeIcons() {
     let result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
         'List home icons before cleanup', function(obj) {
             return checkReturnedEntities(obj);
-        });
+    });
     for (let i = 0, j = returnedEntities(result.obj); i < j; i++) {
         await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },
             'Remove home icon ' + (i + 1) + ' of ' + j);
     }
-    result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
         'Verify home icon list is empty after cleanup', function(obj) {
             return checkReturnedEntities(obj) &&
                 obj.result.returnedEntities === 0 &&
                 obj.result.data.length === 0;
-        });
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_SAVE', {
+        "replace": false,
+        "oldpos": 0,
+        "name": "Test-Icon",
+        "ligature": "preview",
+        "bgcolor": "#28a745",
+        "color": "#f8f9fa",
+        "image": "",
+        "cmd": "appGoto",
+        "options": ["Browse", "Database", "AlbumList", "0", "100", "any", "{\"tag\":\"Added\",\"desc\":false}", "Album", ""]
+    }, 'Save home icon');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 0
+    }, 'Verify saved home icon', function(obj) {
+        return obj.result.data.name === 'Test-Icon';
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_WIDGET_IFRAME_SAVE', {
+        "replace": false,
+        "oldpos": 0,
+        "name": "test-iframe-widget",
+        "refresh": 0,
+        "size": "2x2",
+        "uri": "http://localhost/"
+    }, 'Save home widget iframe');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 1
+    }, 'Verify saved home widget iframe', function(obj) {
+        return obj.result.data.name === 'test-iframe-widget';
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_WIDGET_SCRIPT_SAVE', {
+        "replace": false,
+        "oldpos": 0,
+        "name": "test-script-widget",
+        "refresh": 0,
+        "size": "2x2",
+        "script": "test",
+        "arguments": {}
+    }, 'Save home widget script');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 2
+    }, 'Verify saved home widget script', function(obj) {
+            return obj.result.data.name === 'test-script-widget';
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_MOVE', {
+        "from": 0,
+        "to": 2
+    }, 'Save home widget script');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 0
+    }, 'Verify saved home widget script', function(obj) {
+            return obj.result.data.name === 'test-iframe-widget';
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 1
+    }, 'Verify saved home widget script', function(obj) {
+            return obj.result.data.name === 'test-script-widget';
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 2
+    }, 'Verify saved home widget script', function(obj) {
+            return obj.result.data.name === 'Test-Icon';
+    });
+
+    // Cleanup
+    result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
+        'List home icons before cleanup', function(obj) {
+            return checkReturnedEntities(obj);
+    });
+    for (let i = 0, j = returnedEntities(result.obj); i < j; i++) {
+        await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },
+            'Remove home icon ' + (i + 1) + ' of ' + j);
+    }
+
     return testResult(failures);
 }
 
