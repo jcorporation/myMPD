@@ -330,7 +330,7 @@ async function sendRequest(request, check_callback, description) {
             redirect: 'follow',
             headers: {
                 'Content-Type': 'application/json',
-                'X-myMPD-Session': ''
+                'X-myMPD-Session': myMPDsession
             },
             body: JSON.stringify(request)
         });

@@ -1,1 +1,2 @@
 const apiTests = [];
+let myMPDsession = '';
