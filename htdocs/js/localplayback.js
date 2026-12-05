@@ -185,7 +185,6 @@ function createLocalPlaybackEl(createEvent) {
     attachMediaEventDebugLogger(localPlayer);
     //add event handlers
     localPlayer.addEventListener('canplay', function() {
-        logDebug('localPlayer event: canplay');
         elHideId('errorLocalPlayback');
         setData(el, 'state', 'play');
         btnWaiting(el, false);
