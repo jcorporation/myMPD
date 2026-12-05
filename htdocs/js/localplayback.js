@@ -130,7 +130,7 @@ function attachMediaEventDebugLogger(localPlayer) {
             const errText = err
                 ? ' (code: ' + err.code + ')'
                 : '';
-            logDebug('localPlayer: ' + ev + errText)
+            logDebug('localPlayer: ' + ev + errText);
         });
     }
 }
