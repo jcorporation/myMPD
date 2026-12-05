@@ -19,8 +19,10 @@ async function testAlbum() {
         "sort": "Title",
         "sortdesc": false,
         "fields": ["AlbumArtist", "Album"]
-    }, 'Search for album');
-    recordAssertion(failures, album.obj.result.returnedEntities > 0, 'No albums found');
+    }, 'Search for album', function (obj) {
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities > 0;
+    });
 
     const albumId = album.obj.result.data[0].AlbumId;
 
