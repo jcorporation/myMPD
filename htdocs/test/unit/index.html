@@ -1,6 +1,6 @@
 <!--
  SPDX-License-Identifier: GPL-3.0-or-later
- myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
+ myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 -->
 <!DOCTYPE html>
@@ -8,17 +8,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>myMPD: API Test</title>
-  <link href="../css/bootstrap.css" rel="stylesheet">
-  <link href="../css/mympd.css" rel="stylesheet">
-  <link href="../css/theme-dark.css" rel="stylesheet">
-  <link href="test.css" rel="stylesheet">
-  <link href="../assets/appicon-192.png" rel="icon">
+  <title>myMPD: Unit Tests</title>
+  <link href="../../css/bootstrap.css" rel="stylesheet">
+  <link href="../../css/mympd.css" rel="stylesheet">
+  <link href="../../css/theme-dark.css" rel="stylesheet">
+  <link href="../test.css" rel="stylesheet">
+  <link href="../../assets/appicon-192.png" rel="icon">
 </head>
 <body>
   <header>
     <nav class="navbar navbar-expand fixed-top">
-      <a class="navbar-brand" href="index.html">
+      <a class="navbar-brand" href="../index.html">
         <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
           <ellipse id="logoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745"/>
           <path d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458"/>
@@ -31,20 +31,15 @@
   </header>
   <main role="main" class="container-fluid text-break">
     <div class="card">
-      <div class="card-header">API Test (old)<span class="float-end" id="testCount"></span></div>
-      <div class="card-body">
-        <h5></h5>
-        <table class="table table-sm">
-          <thead>
-            <tr><th>#</th><th class="w30prct">Test</th><th>State</th><th>Response</th></tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
-      </div>
+      <div class="card-header">myMPD unit tests</div>
+      <div class="card-body" id="results"></div>
     </div>
   </main>
-  <script src="../js/apidoc.js"></script>
-  <script src="apitest-old.js"></script>
+  <script src="unit-init.js"></script>
+  <script src="../../js/elements.js"></script>
+  <script src="../../js/i18n.js"></script>
+  <script src="../../js/locale.js"></script>
+  <script src="../../js/utility.js"></script>
+  <script src="unit.js"></script>
 </body>
 </html>

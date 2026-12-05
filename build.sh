@@ -463,7 +463,7 @@ buildtest() {
     debug/compile_commands.json > test/compile_commands.json
 
   echo "Running tests"
-  ctest --rerun-failed --output-on-failure --test-dir debug 
+  ctest --rerun-failed --output-on-failure --test-dir debug
 }
 
 cleanup() {
@@ -771,7 +771,7 @@ pkgarch() {
 
 pkgosc() {
   if [ -z "${OSC_BIN+x}" ]
-  then 
+  then
     if ! OSC_BIN=$(command -v osc)
     then
       echo_error "Command osc not found"
@@ -1068,7 +1068,7 @@ create_js_defines() {
     I=0
     printf "{"
     perl -npe 's/\\\n//g; s/^\s+//g' < "$STARTPATH/src/compile_time.h.in" \
-      | perl -ne 's/MPD_TAG_ARTIST/"Artist"/g; s/""//g; 
+      | perl -ne 's/MPD_TAG_ARTIST/"Artist"/g; s/""//g;
       if (not /\$/ and /^#define ((MYMPD|PARTITION)_\w+)\s+(\S+)/) {
         print "$1|$3\n";
       }
@@ -1699,7 +1699,7 @@ case "$ACTION" in
       exit 1
     fi
     cp -v htdocs/js/apidoc.js "$2/html/assets/apidoc.js"
-    cp -v docs/assets/create-apidoc.js "$2/html/assets/"
+    cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
   ;;
   doc)
     if [ -z "${2+x}" ]

@@ -5,8 +5,6 @@
  https://github.com/jcorporation/mympd
 */
 
-const results = document.getElementById('results');
-
 results.appendChild(
     elCreateText('h4', {}, 'Locale')
 );

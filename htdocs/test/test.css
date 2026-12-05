@@ -48,3 +48,23 @@ div.responseHide {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+table.apiMethodParams {
+  --bs-table-border-color: var(--bs-border-color);
+  width: 100%;
+  margin-bottom: 1rem;
+  vertical-align: top;
+  border-color: var(--bs-table-border-color);
+}
+
+table.apiMethodParams td {
+  padding: 0.2rem;
+}
+
+table.apiMethodParams tr {
+  border-bottom: 1px solid var(--bs-gray-700);
+}
+
+tr.apiMethodParamsHeading {
+  background-color: var(--bs-gray-900);
+}

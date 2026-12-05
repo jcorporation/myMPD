@@ -39,6 +39,7 @@
 /docs/doxygen/
 /docs/jsdoc/
 /docs/assets/apidoc.js
+/docs/assets/create-apidoc.js
 /docs/scripting/scripts/index.json
 /docs/luadoc/
 _site/

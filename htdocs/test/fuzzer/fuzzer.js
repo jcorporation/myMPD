@@ -11,7 +11,7 @@ let t = 0;
 const blns_len = blns.length;
 let cmds;
 
-const subdir = window.location.pathname.replace('/test/fuzzer.html', '').replace(/\/$/, '');
+const subdir = window.location.pathname.replace('/test/fuzzer/index.html', '').replace(/\/$/, '');
 
 function defineCmds() {
     let newCmds = [];
