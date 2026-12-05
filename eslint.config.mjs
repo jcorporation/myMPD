@@ -66,7 +66,8 @@ export default [
             }],
             "jsdoc/require-returns": [ "error", {
                 "forceRequireReturn": true
-            }]
+            }],
+            "jsdoc/ts-ban-ts-comment": "off"
         }
     },
     {
