@@ -112,6 +112,39 @@ function controlLocalPlayback(newState) {
 }
 
 /**
+ * Logs the media events of the local playback element to a debug view
+ * Useful for testing on phones which lack easy access to the console
+ * @param {HTMLAudioElement} localPlayer the local playback element
+ * @returns {void}
+ */
+function attachLocalPlaybackDebugHandler(localPlayer) {
+    const debugEl = elGetById('localPlaybackDebug');
+    elClear(debugEl);
+    elShowId('localPlaybackDebug');
+    const mediaEvents = [
+        'abort', 'canplay', 'canplaythrough', 'emptied',
+        'ended', 'error',
+        'pause', 'play', 'playing',
+        'stalled', 'volumechange', 'waiting'
+    ];
+    for (const ev of mediaEvents) {
+        localPlayer.addEventListener(ev, function(event) {
+            // @ts-ignore
+            const err = event.target.error;
+            const errText = err
+                ? ' (code ' + err.code + ')'
+                : '';
+            debugEl.appendChild(
+                elCreateText('div', {}, new Date().toLocaleTimeString() + ' ' + ev + errText)
+            );
+            while (debugEl.childElementCount > 20) {
+                debugEl.firstElementChild.remove();
+            }
+        });
+    }
+}
+
+/**
  * Creates the local playback element
  * @param {Event} createEvent triggering event
  * @returns {void}
@@ -129,11 +162,17 @@ function createLocalPlaybackEl(createEvent) {
 
     //stop playback off old audio element
     const curAudioEl = elGetById('localPlayer');
-    curAudioEl.setAttribute('disabled', 'disabled');
     // @ts-expect-error
     curAudioEl.pause();
     // @ts-expect-error
-    curAudioEl.src = '';
+    curAudioEl.removeAttribute('src');
+    curAudioEl.load();
+
+    elHideId('errorLocalPlayback');
+    localPlaybackRetryDelay = localPlaybackRetryDelayMin;
+    clearTimeout(localPlaybackRetryTimer);
+    localPlaybackRetryTimer = null;
+
     // remember current settings
     const oldSinkId = features.featLocalPlaybackOutput === true
         ? curAudioEl.sinkId
@@ -152,6 +191,9 @@ function createLocalPlaybackEl(createEvent) {
         localPlayer.setSinkId(oldSinkId);
     }
     parent.appendChild(localPlayer);
+    if (debugMode === true) {
+        attachLocalPlaybackDebugHandler(localPlayer);
+    }
     //add event handlers
     localPlayer.addEventListener('canplay', function() {
         logDebug('localPlayer event: canplay');
@@ -161,6 +203,7 @@ function createLocalPlaybackEl(createEvent) {
         elReplaceChild(el,
             elCreateText('span', {"class": ["mi"]}, 'stop')
         );
+        localPlaybackRetryDelay = localPlaybackRetryDelayMin;
     });
     localPlayer.addEventListener('timeupdate', function(event) {
         // @ts-expect-error
@@ -179,12 +222,8 @@ function createLocalPlaybackEl(createEvent) {
                 event.target.volume * 100) + ' %';
         });
     }
-    for (const ev of ['error', 'abort', 'stalled']) {
+    for (const ev of ['error', 'ended']) {
         localPlayer.addEventListener(ev, function(event) {
-            if (event.target.getAttribute('disabled') === 'disabled') {
-                //ignore error while removing audio element
-                return;
-            }
             // @ts-expect-error
             if (event.target.error &&
                 // @ts-expect-error
@@ -195,23 +234,41 @@ function createLocalPlaybackEl(createEvent) {
             }
             logError('localPlayer event: ' + ev);
             elShowId('errorLocalPlayback');
-            setData(el, 'state', 'stop');
-            btnWaiting(el, false);
-            elReplaceChild(el,
-                elCreateText('span', {"class": ["mi"]}, 'play_arrow')
-            );
-            elClear(domCache.localPlayerProgress);
+
+            if (localPlaybackRetryTimer === null) {
+                setData(el, 'state', 'play');
+                btnWaiting(el, false);
+                elReplaceChild(el,
+                    elCreateText('span', {"class": ["mi"]}, 'stop')
+                );
+                localPlaybackRetryTimer = setTimeout(() => {
+                    logWarn('attempting localPlayer retry');
+                    elClear(el);
+                    btnWaiting(el, true);
+                    localPlayer.load();
+                    localPlayer.play().catch(err => logError('localPlayer retry failed: ' + err));
+
+                    localPlaybackRetryTimer = null;
+                }, localPlaybackRetryDelay);
+                localPlaybackRetryDelay = Math.min(localPlaybackRetryDelay * 2, localPlaybackRetryDelayMax);
+            }
         });
     }
     if (curState === undefined ||
         curState === 'stop')
     {
-        //load and play
-        localPlayer.src = settings.partition.streamUri === ''
-            ? getMyMPDuri() + '/stream/' + localSettings.partition
-            : localPlayer.src = settings.partition.streamUri;
-        localPlayer.load();
-        localPlayer.play();
+        // load and play
+        localPlayer.src = settings.partition.streamUri || (getMyMPDuri() + '/stream/' + localSettings.partition);
+        localPlayer.play().catch(err => {
+            if (err.name !== 'NotAllowedError') {
+                return;
+            }
+            showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
+            btnWaiting(el, false);
+            elReplaceChild(el,
+                elCreateText('span', {"class": ["mi"]}, 'play_arrow')
+            );
+        });
         elClear(el);
         btnWaiting(el, true);
         elGetById('localPlaybackVolumeBar').value = localPlayer.volume;
