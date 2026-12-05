@@ -112,15 +112,11 @@ function controlLocalPlayback(newState) {
 }
 
 /**
- * Logs the media events of the local playback element to a debug view
- * Useful for testing on phones which lack easy access to the console
+ * Logs the media events of the local playback element.
  * @param {HTMLAudioElement} localPlayer the local playback element
  * @returns {void}
  */
-function attachLocalPlaybackDebugHandler(localPlayer) {
-    const debugEl = elGetById('localPlaybackDebug');
-    elClear(debugEl);
-    elShowId('localPlaybackDebug');
+function attachMediaEventDebugLogger(localPlayer) {
     const mediaEvents = [
         'abort', 'canplay', 'canplaythrough', 'emptied',
         'ended', 'error',
@@ -129,17 +125,12 @@ function attachLocalPlaybackDebugHandler(localPlayer) {
     ];
     for (const ev of mediaEvents) {
         localPlayer.addEventListener(ev, function(event) {
-            // @ts-ignore
+            // @ts-expect-error
             const err = event.target.error;
             const errText = err
-                ? ' (code ' + err.code + ')'
+                ? ' (code: ' + err.code + ')'
                 : '';
-            debugEl.appendChild(
-                elCreateText('div', {}, new Date().toLocaleTimeString() + ' ' + ev + errText)
-            );
-            while (debugEl.childElementCount > 20) {
-                debugEl.firstElementChild.remove();
-            }
+            logDebug('localPlayer: ' + ev + errText)
         });
     }
 }
@@ -191,9 +182,7 @@ function createLocalPlaybackEl(createEvent) {
         localPlayer.setSinkId(oldSinkId);
     }
     parent.appendChild(localPlayer);
-    if (debugMode === true) {
-        attachLocalPlaybackDebugHandler(localPlayer);
-    }
+    attachMediaEventDebugLogger(localPlayer);
     //add event handlers
     localPlayer.addEventListener('canplay', function() {
         logDebug('localPlayer event: canplay');
