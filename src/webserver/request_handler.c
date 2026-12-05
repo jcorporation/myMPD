@@ -75,15 +75,15 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
         return false;
     }
 
-    sds session = sdsempty();
+    sds session = auth_header != NULL && auth_header->len == HTTP_SESSION_STR_LEN
+        ? sdscatlen(sdsempty(), auth_header->buf, auth_header->len)
+        : sdsempty();
+
     if (sdslen(mg_user_data->config->pin_hash) > 0 &&
         check_cmd_acl(cmd_id, API_PROTECTED) == true)
     {
         bool rc = false;
-        if (auth_header != NULL &&
-            auth_header->len == HTTP_SESSION_STR_LEN)
-        {
-            session = sdscatlen(session, auth_header->buf, auth_header->len);
+        if (sdslen(session) > 0) {
             rc = webserver_session_validate(&mg_user_data->session_list, session);
         }
         else {
