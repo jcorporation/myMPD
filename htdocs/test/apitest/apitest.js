@@ -195,18 +195,6 @@ function createRequest(method) {
 }
 
 /**
- * Gets the returned entity count from an API response, defaulting to zero.
- * @param {{result?: {returnedEntities?: number}}|null} obj JSON-RPC response.
- * @returns {number} Returned entity count, or zero if unavailable.
- */
-function returnedEntities(obj) {
-    return obj !== null && obj.result !== undefined &&
-        Number.isInteger(obj.result.returnedEntities)
-        ? obj.result.returnedEntities
-        : 0;
-}
-
-/**
  * Checks that a response's returned entity count matches its data array length.
  * @param {{result?: {returnedEntities?: number, data?: Array<*>}}|null} obj JSON-RPC response.
  * @returns {boolean} True when the count and data array are consistent.

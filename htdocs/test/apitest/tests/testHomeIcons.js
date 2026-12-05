@@ -17,7 +17,7 @@ async function testHomeIcons() {
         'List home icons before cleanup', function(obj) {
             return checkReturnedEntities(obj);
     });
-    for (let i = 0, j = returnedEntities(result.obj); i < j; i++) {
+    for (let i = 0, j = result.obj.result.returnedEntities; i < j; i++) {
         await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },
             'Remove home icon ' + (i + 1) + ' of ' + j);
     }
@@ -110,7 +110,7 @@ async function testHomeIcons() {
         'List home icons before cleanup', function(obj) {
             return checkReturnedEntities(obj);
     });
-    for (let i = 0, j = returnedEntities(result.obj); i < j; i++) {
+    for (let i = 0, j = result.obj.result.returnedEntities; i < j; i++) {
         await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },
             'Remove home icon ' + (i + 1) + ' of ' + j);
     }
