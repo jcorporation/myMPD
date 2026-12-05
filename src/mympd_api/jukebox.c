@@ -89,8 +89,10 @@ sds mympd_api_jukebox_length(struct t_partition_state *partition_state,
 bool mympd_api_jukebox_append_uris(struct t_partition_state *partition_state,
         struct t_sds_array *uris)
 {
-    if (partition_state->jukebox.mode != JUKEBOX_SCRIPT) {
-        MYMPD_LOG_ERROR(partition_state->name, "Inserting jukebox songs is only allowed in script mode.");
+    if (partition_state->jukebox.mode != JUKEBOX_SCRIPT &&
+        partition_state->jukebox.mode != JUKEBOX_ADD_SONG)
+    {
+        MYMPD_LOG_ERROR(partition_state->name, "Adding jukebox songs is only allowed in song and script mode.");
         return false;
     }
     for (unsigned i = 0; i < uris->length; i++) {

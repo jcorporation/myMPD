@@ -2513,7 +2513,7 @@ const APImethods = {
         "params": {}
     },
     "MYMPD_API_JUKEBOX_APPEND_URIS": {
-        "desc": "Appends songs the the jukebox queue. This is only allowed in jukebox script mode.",
+        "desc": "Appends songs the the jukebox queue. Adding jukebox songs is only allowed in song and script mode.",
         "params": {
             "uris": APIparams.uris
         }
