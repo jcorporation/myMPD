@@ -1,12 +1,12 @@
 - bg-BG: 1190 missing phrases
-- es-AR: 30 missing phrases
+- es-AR: fully translated
 - es-ES: 1058 missing phrases
 - es-VE: 1036 missing phrases
 - fi-FI: 1033 missing phrases
 - fr-FR: 16 missing phrases
 - it-IT: 30 missing phrases
 - ja-JP: 105 missing phrases
-- ko-KR: 3 missing phrases
+- ko-KR: fully translated
 - nl-NL: 16 missing phrases
 - pl-PL: 42 missing phrases
 - ru-RU: 44 missing phrases
