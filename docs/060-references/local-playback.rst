@@ -25,4 +25,4 @@ MPD configuration:
    }
 
 .. hint::
-    Playback does not start instantaneously, buffering can take up to 30 seconds.
+    Playback does not start instantaneously, buffering can take up to 30 seconds. Always on mode is recommended to minimize streaming interruptions.
