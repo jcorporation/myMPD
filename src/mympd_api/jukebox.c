@@ -208,6 +208,7 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
     buffer = tojson_char(buffer, "jukeboxMode", jukebox_mode_str, true);
     buffer = tojson_uint(buffer, "totalEntities", entities_found, true);
     buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
     buffer = jsonrpc_end(buffer);
 

@@ -33,7 +33,10 @@ function initModalMounts() {
 
     elGetById('modalMountsNeighborsBtn').parentNode.addEventListener('show.bs.dropdown', function () {
         if (features.featNeighbors === true) {
-            sendAPI("MYMPD_API_MOUNT_NEIGHBOR_LIST", {}, parseNeighbors, true);
+            sendAPI("MYMPD_API_MOUNT_NEIGHBOR_LIST", {
+                "offset": 0,
+                "limit": 50
+            }, parseNeighbors, true);
         }
         else {
             elReplaceChildId('modalMountsNeighborsList',
@@ -146,7 +149,10 @@ function showEditMount(uri, storage) {
 function showListMounts() {
     cleanupModalId('modalMounts');
     showModalTab('modalMountsListTab', 'modalMountsListFooter');
-    sendAPI("MYMPD_API_MOUNT_LIST", {}, parseListMounts, true);
+    sendAPI("MYMPD_API_MOUNT_LIST", {
+        "offset": 0,
+        "limit": 50
+    }, parseListMounts, true);
 }
 
 /**

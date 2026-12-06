@@ -126,28 +126,37 @@ bool scripts_vars_file_save(struct t_list *script_var_list, sds workdir) {
 }
 
 /**
- * Returns a jsonrpc response with all script variables
+ * Returns a paginated JSON-RPC response with script variables.
  * @param script_var_list pointer to script var list
  * @param buffer buffer to append the response
  * @param request_id jsonrpc request id
+ * @param offset number of variables to skip
+ * @param limit maximum number of variables to return
  * @return pointer to buffer
  */
-sds scripts_vars_list(struct t_list *script_var_list, sds buffer, unsigned request_id) {
+sds scripts_vars_list(struct t_list *script_var_list, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_SCRIPT_VAR_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
+    unsigned total_entities = 0;
     unsigned returned_entities = 0;
     struct t_list_node *current = script_var_list->head;
     while (current != NULL) {
-        if (returned_entities++) {
-            buffer = sdscatlen(buffer, ",", 1);
+        if (total_entities >= offset && returned_entities < limit) {
+            if (returned_entities > 0) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            buffer = var_to_line_cb(buffer, current, false);
+            returned_entities++;
         }
-        buffer = var_to_line_cb(buffer, current, false);
+        total_entities++;
         current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
-    buffer = tojson_uint(buffer, "totalEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }

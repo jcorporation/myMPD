@@ -130,6 +130,7 @@ sds mympd_api_last_played_list(struct t_partition_state *partition_state, struct
         buffer = tojson_int(buffer, "totalEntities", -1, true);
     }
     buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
     buffer = jsonrpc_end(buffer);
     search_expression_free(expr_list);

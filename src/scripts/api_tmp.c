@@ -93,35 +93,45 @@ sds scripts_tmp_get(rax *scripts_tmp_list, sds buffer, unsigned request_id, sds 
 }
 
 /**
- * Returns a jsonrpc response with all script tmp variables
+ * Returns a paginated JSON-RPC response with all script tmp variables.
  * @param scripts_tmp_list pointer to script tmp list
  * @param buffer buffer to append the response
  * @param request_id jsonrpc request id
+ * @param offset number of variables to skip
+ * @param limit maximum number of variables to return
  * @return pointer to buffer
  */
-sds scripts_tmp_list(rax *scripts_tmp_list, sds buffer, unsigned request_id) {
-    enum mympd_cmd_ids cmd_id = MYMPD_API_SCRIPT_VAR_LIST;
+sds scripts_tmp_list(rax *scripts_tmp_list, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
+    // Preserve the existing emitted method ID behavior.
+    enum mympd_cmd_ids cmd_id = MYMPD_API_SCRIPT_TMP_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
     raxIterator iter;
     raxStart(&iter, scripts_tmp_list);
     raxSeek(&iter, "^", NULL, 0);
+    unsigned total_entities = 0;
     unsigned returned_entities = 0;
     while (raxNext(&iter)) {
-        if (returned_entities++) {
-            buffer = sdscatlen(buffer, ",", 1);
+        if (total_entities >= offset && returned_entities < limit) {
+            if (returned_entities > 0) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            struct t_tmpvar_data *data = (struct t_tmpvar_data *)iter.data;
+            buffer = sdscatlen(buffer, "{", 1);
+            buffer = tojson_char_len(buffer, "key", (const char *)iter.key, iter.key_len, true);
+            buffer = tojson_sds(buffer, "value", data->value, true);
+            buffer = tojson_int64(buffer, "expires", data->expires, false);
+            buffer = sdscatlen(buffer, "}", 1);
+            returned_entities++;
         }
-        struct t_tmpvar_data *data = (struct t_tmpvar_data *)iter.data;
-        buffer = sdscatlen(buffer, "{", 1);
-        buffer = tojson_char_len(buffer, "key", (const char *)iter.key, iter.key_len, true);
-        buffer = tojson_sds(buffer, "value", data->value, true);
-        buffer = tojson_int64(buffer, "expires", data->expires, false);
-        buffer = sdscatlen(buffer, "}", 1);
+        total_entities++;
     }
     raxStop(&iter);
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
-    buffer = tojson_uint(buffer, "totalEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }

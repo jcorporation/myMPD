@@ -305,51 +305,62 @@ int mympd_api_trigger_delete_partition(struct t_list *trigger_list, sds partitio
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param partition mpd partition
+ * @param offset first matching trigger to return
+ * @param limit maximum number of triggers to return
  * @return pointer to buffer
  */
-sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id, const char *partition) {
+sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit)
+{
     enum mympd_cmd_ids cmd_id = MYMPD_API_TRIGGER_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entities_returned = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     struct t_list_node *current = trigger_list->head;
     int j = 0;
     while (current != NULL) {
         if (strcmp(partition, current->value_p) == 0 ||
             strcmp(current->value_p, MPD_PARTITION_ALL) == 0)
         {
-            if (entities_returned++) {
-                buffer = sdscatlen(buffer, ",", 1);
-            }
-            struct t_trigger_data *trigger_data = (struct t_trigger_data *)current->user_data;
-            buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_int(buffer, "id", j, true);
-            buffer = tojson_sds(buffer, "name", current->key, true);
-            buffer = tojson_int64(buffer, "event", current->value_i, true);
-            buffer = tojson_char(buffer, "eventName", mympd_api_event_name((int)current->value_i), true);
-            buffer = tojson_sds(buffer, "partition", current->value_p, true);
-            buffer = tojson_sds(buffer, "script", trigger_data->script, true);
-            buffer = sdscat(buffer, "\"arguments\": {");
-            struct t_list_node *argument = trigger_data->arguments.head;
-            int i = 0;
-            while (argument != NULL) {
-                if (i++) {
+            if (total_entities >= offset && total_entities - offset < limit) {
+                if (returned_entities++) {
                     buffer = sdscatlen(buffer, ",", 1);
                 }
-                buffer = tojson_sds(buffer, argument->key, argument->value_p, false);
-                argument = argument->next;
+                struct t_trigger_data *trigger_data = (struct t_trigger_data *)current->user_data;
+                buffer = sdscatlen(buffer, "{", 1);
+                buffer = tojson_int(buffer, "id", j, true);
+                buffer = tojson_sds(buffer, "name", current->key, true);
+                buffer = tojson_int64(buffer, "event", current->value_i, true);
+                buffer = tojson_char(buffer, "eventName", mympd_api_event_name((int)current->value_i), true);
+                buffer = tojson_sds(buffer, "partition", current->value_p, true);
+                buffer = tojson_sds(buffer, "script", trigger_data->script, true);
+                buffer = sdscat(buffer, "\"arguments\": {");
+                struct t_list_node *argument = trigger_data->arguments.head;
+                int i = 0;
+                while (argument != NULL) {
+                    if (i++) {
+                        buffer = sdscatlen(buffer, ",", 1);
+                    }
+                    buffer = tojson_sds(buffer, argument->key, argument->value_p, false);
+                    argument = argument->next;
+                }
+                buffer = sdscatlen(buffer, "}}", 2);
             }
-            buffer = sdscatlen(buffer, "}}", 2);
+            total_entities++;
         }
         current = current->next;
         j++;
     }
 
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Prints the trigger with given id as jsonrpc response

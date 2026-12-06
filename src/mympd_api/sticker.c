@@ -119,23 +119,24 @@ sds mympd_api_sticker_find(struct t_stickerdb_state *stickerdb, sds buffer, unsi
  * @param type MPD sticker type
  * @return Pointer to buffer
  */
-sds mympd_api_sticker_list(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
+sds mympd_api_sticker_get_all(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
     sds uri, enum mympd_sticker_type type)
 {
     if (stickerdb->mpd_state->feat.stickers == false) {
-        buffer = jsonrpc_respond_message(buffer, MYMPD_API_STICKER_LIST, request_id,
+        buffer = jsonrpc_respond_message(buffer, MYMPD_API_STICKER_GET_ALL, request_id,
             JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "MPD stickers are disabled");
         return buffer;
     }
     struct t_stickers stickers;
     stickers_enable_all(&stickers, type);
-    buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_LIST, request_id);
+    buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_GET_ALL, request_id);
     buffer = tojson_char(buffer, "type", mympd_sticker_type_name_lookup(type), true);
     buffer = tojson_sds(buffer, "uri", uri, false);
     buffer = mympd_api_sticker_get_print(buffer, stickerdb, type, uri, &stickers);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Sets the like sticker and triggers the feedback event

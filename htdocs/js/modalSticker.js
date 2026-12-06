@@ -200,14 +200,14 @@ function deleteStickerCheckError(obj) {
  * @returns {void}
  */
 function getStickerList() {
-    sendAPI("MYMPD_API_STICKER_LIST", {
+    sendAPI("MYMPD_API_STICKER_GET_ALL", {
         "uri": getDataId('modalSticker', 'uri'),
         "type": getDataId('modalSticker', 'type')
     }, parseStickerList, true);
 }
 
 /**
- * Parses the MYMPD_API_STICKER_LIST jsonrpc response
+ * Parses the MYMPD_API_STICKER_GET_ALL jsonrpc response
  * @param {object} obj jsonrpc response
  * @returns {void}
  */

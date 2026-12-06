@@ -23,6 +23,13 @@
 #include "src/scripts/util.h"
 #include "src/scripts/verify.h"
 
+static bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
+        struct t_json_parse_error *parse_error)
+{
+    return json_get_uint_max(request, "$.params.offset", offset, parse_error) == true &&
+        json_get_uint_max(request, "$.params.limit", limit, parse_error) == true;
+}
+
 /**
  * Central scripts api handler function
  * @param scripts_state pointer to scripts state
@@ -47,6 +54,8 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
     sds sds_buf4 = NULL;
     int int_buf1;
     int int_buf2;
+    unsigned uint_buf1;
+    unsigned uint_buf2;
     bool bool_buf1;
     bool respond = true;
 
@@ -103,8 +112,10 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
             break;
         case MYMPD_API_SCRIPT_LIST: {
-            if (json_get_bool(request->data, "$.params.all", &bool_buf1, &parse_error) == true) {
-                response->data = script_list(&scripts_state->script_list, response->data, request->id, bool_buf1);
+            if (json_get_bool(request->data, "$.params.all", &bool_buf1, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
+            {
+                response->data = script_list(&scripts_state->script_list, response->data, request->id, bool_buf1, uint_buf1, uint_buf2);
             }
             break;
         }
@@ -166,7 +177,9 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
             break;
         case MYMPD_API_SCRIPT_VAR_LIST:
-            response->data = scripts_vars_list(&scripts_state->var_list, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = scripts_vars_list(&scripts_state->var_list, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_SCRIPT_VAR_SET:
             if (json_get_string(request->data, "$.params.key", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
@@ -200,7 +213,9 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_TMP_LIST:
             script_tmp_list_should_expire(scripts_state);
-            response->data = scripts_tmp_list(scripts_state->tmp_list, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = scripts_tmp_list(scripts_state->tmp_list, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_SCRIPT_TMP_SET:
             if (json_get_string(request->data, "$.params.key", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&

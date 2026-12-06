@@ -113,36 +113,43 @@ bool scripts_file_read(struct t_scripts_state *scripts_state) {
 }
 
 /**
- * Lists scripts
+ * Lists scripts using offset/limit pagination.
  * @param script_list list of scripts
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param all true = print all scripts, false = print only scripts with order > 0
+ * @param offset number of matching scripts to skip
+ * @param limit maximum number of scripts to return
  * @return pointer to buffer
  */
-sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, bool all) {
+sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, bool all, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_SCRIPT_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
+    unsigned total_entities = 0;
     unsigned returned_entities = 0;
     struct t_list_node *current = script_list->head;
     while (current != NULL) {
-        if (all == true ||
-            current->value_i > 0)
-        {
-            if (returned_entities++) {
-                buffer = sdscatlen(buffer, ",", 1);
+        if (all == true || current->value_i > 0) {
+            if (total_entities >= offset && returned_entities < limit) {
+                if (returned_entities > 0) {
+                    buffer = sdscatlen(buffer, ",", 1);
+                }
+                buffer = sdscatlen(buffer, "{", 1);
+                buffer = tojson_char(buffer, "name", current->key, true);
+                buffer = tojson_raw(buffer, "metadata", current->value_p, false);
+                buffer = sdscatlen(buffer, "}", 1);
+                returned_entities++;
             }
-            buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_char(buffer, "name", current->key, true);
-            buffer = tojson_raw(buffer, "metadata", current->value_p, false);
-            buffer = sdscatlen(buffer, "}", 1);
+            total_entities++;
         }
         current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
-    buffer = tojson_uint(buffer, "totalEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }

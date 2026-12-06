@@ -10,7 +10,10 @@
  * @returns {void}
  */
 function handleHome() {
-    sendAPI("MYMPD_API_HOME_ICON_LIST", {}, parseHomeIcons, false);
+    sendAPI("MYMPD_API_HOME_ICON_LIST", {
+        "offset": 0,
+        "limit": 100
+    }, parseHomeIcons, false);
 }
 
 /**

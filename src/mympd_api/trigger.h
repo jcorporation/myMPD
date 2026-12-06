@@ -69,7 +69,8 @@ struct t_trigger_data {
 
 bool mympd_api_trigger_save(struct t_list *trigger_list, sds name, int trigger_id, int event, sds partition,
         struct t_trigger_data *trigger_data, sds *error);
-sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id, const char *partition);
+sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit);
 sds mympd_api_trigger_get(struct t_list *trigger_list, sds buffer, unsigned request_id, unsigned trigger_id);
 bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir);
 bool mympd_api_trigger_file_save(struct t_list *trigger_list, sds workdir);

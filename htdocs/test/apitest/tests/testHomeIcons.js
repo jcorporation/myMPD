@@ -13,19 +13,23 @@ async function testHomeIcons() {
     const failures = [];
 
     // Clear home icons
-    let result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
-        'List home icons before cleanup', function(obj) {
-            return checkReturnedEntities(obj);
+    let result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {
+        "offset": 0,
+        "limit": 50
+    }, 'List home icons before cleanup', function(obj) {
+        return checkReturnedEntities(obj);
     });
     for (let i = 0, j = result.obj.result.returnedEntities; i < j; i++) {
         await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },
             'Remove home icon ' + (i + 1) + ' of ' + j);
     }
-    await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
-        'Verify home icon list is empty after cleanup', function(obj) {
-            return checkReturnedEntities(obj) &&
-                obj.result.returnedEntities === 0 &&
-                obj.result.data.length === 0;
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {
+        "offset": 0,
+        "limit": 50
+    }, 'Verify home icon list is empty after cleanup', function(obj) {
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities === 0 &&
+            obj.result.data.length === 0;
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_SAVE', {
@@ -106,9 +110,11 @@ async function testHomeIcons() {
     });
 
     // Cleanup
-    result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {},
-        'List home icons before cleanup', function(obj) {
-            return checkReturnedEntities(obj);
+    result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {
+        "offset": 0,
+        "limit": 50
+    }, 'List home icons before cleanup', function(obj) {
+        return checkReturnedEntities(obj);
     });
     for (let i = 0, j = result.obj.result.returnedEntities; i < j; i++) {
         await runApiTest(failures, 'MYMPD_API_HOME_ICON_RM', { pos: 0 },

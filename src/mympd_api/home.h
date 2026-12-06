@@ -32,7 +32,8 @@ bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned o
     sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_sds_array *option_array);
 bool mympd_api_home_widget_save(struct t_list *home_list, bool replace, unsigned oldpos,
     enum home_type type, sds name, unsigned refresh, sds size, sds ref, struct t_list *arguments);
-sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id);
+sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id,
+        unsigned offset, unsigned limit);
 sds mympd_api_home_icon_get(struct t_list *home_list, sds buffer, unsigned request_id, unsigned pos);
 bool mympd_api_home_file_read(struct t_list *home_list, sds workdir);
 bool mympd_api_home_file_save(struct t_list *home_list, sds workdir);

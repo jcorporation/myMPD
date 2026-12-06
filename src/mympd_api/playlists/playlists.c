@@ -201,6 +201,7 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
     buffer = tojson_uint(buffer, "totalEntities", entity_list->length, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
     buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, true);
     buffer = tojson_bool(buffer, "pics", pic, false);
     buffer = jsonrpc_end(buffer);
     array_free(entity_list, NULL);

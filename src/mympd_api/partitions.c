@@ -34,26 +34,33 @@
  * @param request_id jsonrpc request id
  * @return pointer to buffer
  */
-sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id) {
+sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_PARTITION_LIST;
     struct t_partition_state *partition_state = mympd_state->partition_state;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entity_count = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     while (partition_state != NULL) {
-        if (entity_count++) {
-            buffer = sdscatlen(buffer, ",", 1);
+        if (total_entities >= offset && returned_entities < limit) {
+            if (returned_entities > 0) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            buffer = sdscatlen(buffer, "{", 1);
+            buffer = tojson_char(buffer, "name", partition_state->name, true);
+            buffer = tojson_char(buffer, "highlightColor", partition_state->highlight_color, false);
+            buffer = sdscatlen(buffer, "}", 1);
+            returned_entities++;
         }
-        buffer = sdscatlen(buffer, "{", 1);
-        buffer = tojson_char(buffer, "name", partition_state->name, true);
-        buffer = tojson_char(buffer, "highlightColor", partition_state->highlight_color, false);
-        buffer = sdscatlen(buffer, "}", 1);
+        total_entities++;
         partition_state = partition_state->next;
     }
 
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "totalEntities", entity_count, true);
-    buffer = tojson_uint(buffer, "returnedEntities", entity_count, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }

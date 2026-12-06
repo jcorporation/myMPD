@@ -92,9 +92,16 @@
 #include <stdbool.h>
 #include <string.h>
 
+static bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
+        struct t_json_parse_error *parse_error)
+{
+    return json_get_uint_max(request, "$.params.offset", offset, parse_error) == true &&
+        json_get_uint_max(request, "$.params.limit", limit, parse_error) == true;
+}
+
 /**
  * Central myMPD api handler function
- * @param mympd_state pointer to mympd state
+ * @param mympd_state pointer to mympd_state
  * @param partition_state pointer to partition state
  * @param request pointer to the jsonrpc request struct
  */
@@ -260,7 +267,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_CHANNEL_LIST:
-            response->data = mympd_api_channel_list(partition_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_channel_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_CHANNEL_MESSAGE_SEND:
             if (json_get_string(request->data, "$.params.channel", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
@@ -450,7 +459,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_HOME_ICON_LIST:
-            response->data = mympd_api_home_icon_list(&mympd_state->home_list, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_home_icon_list(&mympd_state->home_list, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
     // Scripting
     #ifdef MYMPD_ENABLE_LUA
@@ -472,8 +483,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
     #endif
     // settings
         case MYMPD_API_PICTURE_LIST:
-            if (json_get_string(request->data, "$.params.type", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true) {
-                response->data = mympd_api_settings_picture_list(mympd_state->config->workdir, response->data, request->id, sds_buf1);
+            if (json_get_string(request->data, "$.params.type", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
+            {
+                response->data = mympd_api_settings_picture_list(mympd_state->config->workdir, response->data, request->id, sds_buf1, uint_buf1, uint_buf2);
             }
             break;
         case MYMPD_API_VIEW_SAVE: {
@@ -611,7 +624,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_TIMER_LIST:
-            response->data = mympd_api_timer_list(&mympd_state->timer_list, response->data, request->id, partition_state->name);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_timer_list(&mympd_state->timer_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_TIMER_GET:
             if (json_get_uint(request->data, "$.params.timerid", USER_TIMER_ID_MIN, USER_TIMER_ID_MAX, &uint_buf1, &parse_error) == true) {
@@ -735,7 +750,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
     // trigger
         case MYMPD_API_TRIGGER_LIST:
-            response->data = mympd_api_trigger_list(&mympd_state->trigger_list, response->data, request->id, partition_state->name);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_trigger_list(&mympd_state->trigger_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_TRIGGER_GET:
             if (json_get_uint(request->data, "$.params.id", 0, LIST_TRIGGER_MAX, &uint_buf1, &parse_error) == true) {
@@ -802,7 +819,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYER_OUTPUT_LIST:
-            response->data = mympd_api_output_list(partition_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_output_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_PLAYER_OUTPUT_TOGGLE:
             if (json_get_uint(request->data, "$.params.outputId", 0, MPD_OUTPUT_ID_MAX, &uint_buf1, &parse_error) == true &&
@@ -984,13 +1003,13 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                         sds_buf1, type, sds_buf3, op, sds_buf5, sort, bool_buf1, uint_buf1, uint_buf2);
             }
             break;
-        case MYMPD_API_STICKER_LIST:
+        case MYMPD_API_STICKER_GET_ALL:
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true)
             {
                 enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                response->data = mympd_api_sticker_list(mympd_state->stickerdb, response->data, request->id,
+                response->data = mympd_api_sticker_get_all(mympd_state->stickerdb, response->data, request->id,
                         sds_buf1, type);
             }
             break;
@@ -1888,7 +1907,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // partitions
         case MYMPD_API_PARTITION_LIST:
-            response->data = mympd_api_partition_list(mympd_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_partition_list(mympd_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_PARTITION_NEW:
             if (json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true) {
@@ -1920,10 +1941,14 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // mounts
         case MYMPD_API_MOUNT_LIST:
-            response->data = mympd_api_mounts_list(partition_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_mounts_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_MOUNT_NEIGHBOR_LIST:
-            response->data = mympd_api_mounts_neighbor_list(partition_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_mounts_neighbor_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_MOUNT_MOUNT:
             if (json_get_string(request->data, "$.params.mountUrl", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isuri, &parse_error) == true &&
@@ -1940,7 +1965,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_MOUNT_URLHANDLER_LIST:
-            response->data = mympd_api_mounts_urlhandler_list(partition_state, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = mympd_api_mounts_urlhandler_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
     // WebradioDB
         case INTERNAL_API_WEBRADIODB_CREATED:

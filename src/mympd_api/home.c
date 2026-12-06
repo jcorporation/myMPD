@@ -209,26 +209,34 @@ bool mympd_api_home_file_save(struct t_list *home_list, sds workdir) {
  * @param home_list pointer to home list
  * @param buffer buffer to append the response
  * @param request_id jsonrpc request id
+ * @param offset first home icon to return
+ * @param limit maximum number of home icons to return
  * @return pointer to buffer
  */
-sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id) {
+sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id,
+        unsigned offset, unsigned limit)
+{
     enum mympd_cmd_ids cmd_id = MYMPD_API_HOME_ICON_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
     unsigned returned_entities = 0;
     struct t_list_node *current = home_list->head;
-    while (current != NULL) {
-        if (returned_entities++) {
-            buffer = sdscatlen(buffer, ",", 1);
+    for (unsigned index = 0; current != NULL; index++, current = current->next) {
+        if (index >= offset && index - offset < limit) {
+            if (returned_entities++) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            buffer = sdscat(buffer, current->key);
         }
-        buffer = sdscat(buffer, current->key);
-        current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Returns a jsonrpc response with the home icon details

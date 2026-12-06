@@ -17,7 +17,7 @@ async function testStickers() {
         "MYMPD_API_STICKER_DELETE",
         "MYMPD_API_STICKER_GET",
         "MYMPD_API_STICKER_FIND",
-        "MYMPD_API_STICKER_LIST",
+        "MYMPD_API_STICKER_GET_ALL",
         "MYMPD_API_STICKER_NAMES",
         "MYMPD_API_STICKER_SET",
         "MYMPD_API_STICKER_INC",

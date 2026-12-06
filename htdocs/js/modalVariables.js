@@ -125,7 +125,10 @@ function setVariablesCheckError(obj) {
  * @returns {void}
  */
 function getVariablesList() {
-    sendAPI("MYMPD_API_SCRIPT_VAR_LIST", {}, parseVariablesList, true);
+    sendAPI("MYMPD_API_SCRIPT_VAR_LIST", {
+        "offset": 0,
+        "limit": 100
+    }, parseVariablesList, true);
 }
 
 /**

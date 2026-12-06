@@ -57,7 +57,8 @@ bool mympd_api_timer_toggle(struct t_timer_list *l, unsigned timer_id, sds *erro
 void *mympd_api_timer_free_definition(struct t_timer_definition *timer_def);
 struct t_timer_definition *mympd_api_timer_parse(sds str, const char *partition, struct t_json_parse_error *error);
 int mympd_api_timer_calc_starttime(int start_hour, int start_minute, int interval);
-sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id, const char *partition);
+sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit);
 sds mympd_api_timer_get(struct t_timer_list *timer_list, sds buffer, unsigned request_id, unsigned timer_id);
 bool mympd_api_timer_file_read(struct t_timer_list *timer_list, sds workdir);
 bool mympd_api_timer_file_save(struct t_timer_list *timer_list, sds workdir);

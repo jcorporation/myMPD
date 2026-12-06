@@ -88,28 +88,35 @@ sds mympd_api_output_get(struct t_partition_state *partition_state, sds buffer, 
  * @param request_id jsonrpc id
  * @return pointer to buffer
  */
-sds mympd_api_output_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id) {
+sds mympd_api_output_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_PLAYER_OUTPUT_LIST;
     if (mpd_send_outputs(partition_state->conn)) {
         buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
         buffer = sdscat(buffer, "\"data\":[");
-        unsigned entity_count = 0;
+        unsigned total_entities = 0;
+        unsigned returned_entities = 0;
         struct mpd_output *output;
         while ((output = mpd_recv_output(partition_state->conn)) != NULL) {
-            if (entity_count++) {
-                buffer = sdscatlen(buffer, ",", 1);
+            if (total_entities >= offset && returned_entities < limit) {
+                if (returned_entities > 0) {
+                    buffer = sdscatlen(buffer, ",", 1);
+                }
+                buffer = sdscatlen(buffer, "{", 1);
+                buffer = tojson_uint(buffer, "id", mpd_output_get_id(output), true);
+                buffer = tojson_char(buffer, "name", mpd_output_get_name(output), true);
+                buffer = tojson_bool(buffer, "enabled", mpd_output_get_enabled(output), true);
+                buffer = tojson_char(buffer, "plugin", mpd_output_get_plugin(output), false);
+                buffer = sdscatlen(buffer, "}", 1);
+                returned_entities++;
             }
-            buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_uint(buffer, "id", mpd_output_get_id(output), true);
-            buffer = tojson_char(buffer, "name", mpd_output_get_name(output), true);
-            buffer = tojson_bool(buffer, "enabled", mpd_output_get_enabled(output), true);
-            buffer = tojson_char(buffer, "plugin", mpd_output_get_plugin(output), false);
-            buffer = sdscatlen(buffer, "}", 1);
+            total_entities++;
             mpd_output_free(output);
         }
         buffer = sdscatlen(buffer, "],", 2);
-        buffer = tojson_uint(buffer, "returnedEntities", entity_count, true);
-        buffer = tojson_uint(buffer, "totalEntities", entity_count, false);
+        buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+        buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+        buffer = tojson_uint(buffer, "offset", offset, true);
+        buffer = tojson_uint(buffer, "limit", limit, false);
         buffer = jsonrpc_end(buffer);
     }
     mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_outputs");

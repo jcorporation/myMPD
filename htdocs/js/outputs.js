@@ -15,7 +15,10 @@ function initOutputs() {
     }, false);
 
     elGetById('volumeMenu').parentNode.addEventListener('show.bs.dropdown', function() {
-        sendAPI("MYMPD_API_PLAYER_OUTPUT_LIST", {}, parseOutputs, true);
+        sendAPI("MYMPD_API_PLAYER_OUTPUT_LIST", {
+            "offset": 0,
+            "limit": 100
+        }, parseOutputs, true);
     });
 
     elGetById('outputs').addEventListener('click', function(event) {
@@ -62,7 +65,7 @@ function parseOutputs(obj) {
             continue;
         }
         const titlePhrase = 'Show attributes';
-        const icon = settings.webuiSettings.outputLigatures[obj.result.data[i].plugin] !== undefined 
+        const icon = settings.webuiSettings.outputLigatures[obj.result.data[i].plugin] !== undefined
             ? settings.webuiSettings.outputLigatures[obj.result.data[i].plugin]
             : settings.webuiSettings.outputLigatures.default;
         const buttonTitle = tn('Plugin') + ': ' + tn(obj.result.data[i].plugin);
@@ -114,7 +117,7 @@ function parseVolume(obj) {
 }
 
 /**
- * Changes the relative volume 
+ * Changes the relative volume
  * @param {string} dir direction: up or down
  * @returns {void}
  */

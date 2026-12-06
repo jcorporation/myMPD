@@ -151,7 +151,10 @@ function webSocketConnect() {
                 getSettings(parseSettings);
                 break;
             case 'update_outputs':
-                sendAPI('MYMPD_API_PLAYER_OUTPUT_LIST', {}, parseOutputs, false);
+                sendAPI('MYMPD_API_PLAYER_OUTPUT_LIST', {
+                    "offset": 0,
+                    "limit": 100
+                }, parseOutputs, false);
                 break;
             case 'update_started':
                 showNotification(tn('Database update started'), 'database', 'info');
@@ -202,7 +205,10 @@ function webSocketConnect() {
                 break;
             case 'update_home':
                 if (app.id === 'Home') {
-                    sendAPI("MYMPD_API_HOME_ICON_LIST", {}, parseHomeIcons, false);
+                    sendAPI("MYMPD_API_HOME_ICON_LIST", {
+                        "offset": 0,
+                        "limit": 100
+                    }, parseHomeIcons, false);
                 }
                 break;
             case 'update_jukebox':
@@ -232,7 +238,7 @@ function webSocketConnect() {
             case 'notify':
                 showNotification(tn(obj.params.message, obj.params.data), obj.params.facility, obj.params.severity);
                 break;
-            case 'script_dialog': 
+            case 'script_dialog':
                 showScriptDialog(obj.params);
                 break;
             case 'update_neighbor':

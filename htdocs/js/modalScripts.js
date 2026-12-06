@@ -80,7 +80,7 @@ function initModalScripts() {
             ? methodDefinition.description || ''
             : '';
     }, false);
-  
+
     const modalScriptsFunctionSelectEl = elGetById('modalScriptsFunctionSelect');
     modalScriptsFunctionSelectEl.addEventListener('change', function(event) {
         const value = getSelectValue(event.target);
@@ -597,7 +597,9 @@ function deleteScriptCheckError(obj) {
  */
 function getScriptList(all) {
     sendAPI("MYMPD_API_SCRIPT_LIST", {
-        "all": all
+        "all": all,
+        "offset": 0,
+        "limit": 250
     }, parseScriptList, true);
 }
 

@@ -25,23 +25,30 @@
  * @param request_id jsonrpc id
  * @return pointer to buffer
  */
-sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id) {
+sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_CHANNEL_LIST;
     if (mpd_send_channels(partition_state->conn)) {
         buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
         buffer = sdscat(buffer, "\"data\":[");
-        unsigned entity_count = 0;
+        unsigned total_entities = 0;
+        unsigned returned_entities = 0;
         struct mpd_pair *pair;
         while ((pair = mpd_recv_channel_pair(partition_state->conn)) != NULL) {
-            if (entity_count++) {
-                buffer = sdscatlen(buffer, ",", 1);
+            if (total_entities >= offset && returned_entities < limit) {
+                if (returned_entities > 0) {
+                    buffer = sdscatlen(buffer, ",", 1);
+                }
+                buffer = sds_catjson(buffer, pair->value, strlen(pair->value));
+                returned_entities++;
             }
-            buffer = sds_catjson(buffer, pair->value, strlen(pair->value));
+            total_entities++;
             mpd_return_pair(partition_state->conn, pair);
         }
         buffer = sdscatlen(buffer, "],", 2);
-        buffer = tojson_uint(buffer, "returnedEntities", entity_count, true);
-        buffer = tojson_uint(buffer, "totalEntities", entity_count, false);
+        buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+        buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+        buffer = tojson_uint(buffer, "offset", offset, true);
+        buffer = tojson_uint(buffer, "limit", limit, false);
         buffer = jsonrpc_end(buffer);
     }
     mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_channels");

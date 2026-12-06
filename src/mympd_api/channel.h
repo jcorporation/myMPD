@@ -15,7 +15,7 @@
 
 struct t_partition_state;
 
-sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
+sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
 sds mympd_api_channel_messages_read(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
 
 #endif

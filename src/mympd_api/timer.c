@@ -469,35 +469,45 @@ int mympd_api_timer_calc_starttime(int start_hour, int start_minute, int interva
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param partition mpd partition
+ * @param offset first matching timer to return
+ * @param limit maximum number of timers to return
  * @return pointer to buffer
  */
-sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id, const char *partition) {
+sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit)
+{
     enum mympd_cmd_ids cmd_id = MYMPD_API_TIMER_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entities_returned = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     struct t_list_node *current = timer_list->list.head;
     while (current != NULL) {
         struct t_timer_node *current_timer = (struct t_timer_node *)current->user_data;
         if (current->value_i >= USER_TIMER_ID_START &&
-            current_timer->definition != NULL)
+            current_timer->definition != NULL &&
+            strcmp(partition, current_timer->definition->partition) == 0)
         {
-            if (strcmp(partition, current_timer->definition->partition) == 0) {
-                if (entities_returned++) {
+            if (total_entities >= offset && total_entities - offset < limit) {
+                if (returned_entities++) {
                     buffer = sdscatlen(buffer, ",", 1);
                 }
                 buffer = sdscatlen(buffer, "{", 1);
                 buffer = print_timer_node(buffer, (unsigned)current->value_i, current_timer);
                 buffer = sdscatlen(buffer, "}", 1);
             }
+            total_entities++;
         }
         current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Gets the timer with the given id as an jsonrpc response

@@ -18,7 +18,7 @@ sds mympd_api_sticker_get(struct t_stickerdb_state *stickerdb, sds buffer, unsig
 sds mympd_api_sticker_find(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
         sds uri, enum mympd_sticker_type type, sds name, enum mpd_sticker_operator op, sds value,
         enum mpd_sticker_sort sort, bool sort_desc, unsigned offset, unsigned limit);
-sds mympd_api_sticker_list(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
+sds mympd_api_sticker_get_all(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
         sds uri, enum mympd_sticker_type type);
 bool mympd_api_sticker_set_feedback(struct t_stickerdb_state *stickerdb, struct t_list *trigger_list, const char *partition_name,
         enum mympd_sticker_type sticker_type, sds uri, enum mympd_feedback_type feedback_type, int value, sds *error);
