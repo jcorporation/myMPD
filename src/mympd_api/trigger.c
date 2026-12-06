@@ -308,7 +308,7 @@ int mympd_api_trigger_delete_partition(struct t_list *trigger_list, sds partitio
  * @return pointer to buffer
  */
 sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id, const char *partition) {
-    enum mympd_cmd_ids cmd_id = MYMPD_API_TRIGGER_GET;
+    enum mympd_cmd_ids cmd_id = MYMPD_API_TRIGGER_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
     unsigned entities_returned = 0;
