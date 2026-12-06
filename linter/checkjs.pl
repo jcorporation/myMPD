@@ -46,7 +46,7 @@ for my $filename (@files) {
     close($file);
 }
 
-open $file, "src/lib/api.h" or die "Can't open file \"src/lib/api.h\": $!";
+open $file, "src/lib/api/api.h" or die "Can't open file \"src/lib/api/api.h\": $!";
 while (my $line = <$file>) {
     if ($line =~ /^\s+X\(([^)]+)\)/) {
         $methodes->{$1} = 1;

@@ -204,7 +204,7 @@ function exploreAPIparamsToForm(params, key) {
  * Creates request parameters from the OpenRPC descriptors and generated form.
  * @param {Array<object>} params OpenRPC parameter descriptors.
  * @param {string} key Parent key for generated input IDs.
- * @returns {Object<string, *>} Request parameters.
+ * @returns {object} Request parameters.
  */
 function exploreAPIFormToParams(params, key) {
     const request = {};
@@ -219,7 +219,7 @@ function exploreAPIFormToParams(params, key) {
             request[parameter.name] = exploreAPIFormToParams(nestedParams, key + parameter.name);
             continue;
         }
-        let value = document.getElementById('exploreAPIparam' + key + parameter.name).value;
+        const value = document.getElementById('exploreAPIparam' + key + parameter.name).value;
         if (value === '') {
             continue;
         }
