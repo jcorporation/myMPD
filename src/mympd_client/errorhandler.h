@@ -14,7 +14,7 @@
 #include "dist/sds/sds.h"
 #include "src/config/partition_state.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 
 struct t_partition_state;
 

@@ -13,6 +13,7 @@
 #include "src/config/mympd_mpd_state.h"
 #include "src/config/partition_state.h"
 #include "src/config/stickerdb_state.h"
+#include "src/lib/api/request.h"
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 

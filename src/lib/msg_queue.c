@@ -11,7 +11,8 @@
 #include "src/lib/msg_queue.h"
 
 #include "dist/mongoose/mongoose.h"
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/event.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"

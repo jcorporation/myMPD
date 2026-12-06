@@ -12,8 +12,8 @@
 #define MYMPD_API_WEBRADIO_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/api.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/api/api.h"
 
 sds mympd_api_webradio_search(struct t_webradios *webradios, sds buffer, unsigned request_id,
     enum mympd_cmd_ids cmd_id, unsigned offset, unsigned limit, sds expression, sds sort, bool sortdesc);

@@ -514,7 +514,7 @@ cleanuposc() {
 
 check_docs() {
   rc=0
-  METHODS=$(grep -v '//' src/lib/api.h | grep 'X(MYMPD' | cut -d\( -f2 | cut -d\) -f1)
+  METHODS=$(grep -v '//' src/lib/api/api.h | grep 'X(MYMPD' | cut -d\( -f2 | cut -d\) -f1)
   for METHOD in $METHODS
   do
     if ! grep -q "$METHOD" contrib/openrpc/openrpc.json

@@ -12,7 +12,7 @@
 #include "src/webserver/folderart.h"
 
 #include "dist/sds/sds.h"
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"

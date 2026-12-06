@@ -13,6 +13,7 @@
 
 #include "dist/rax/rax.h"
 #include "src/config/stickerdb_state.h"
+#include "src/lib/api/notify.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/number/convert.h"

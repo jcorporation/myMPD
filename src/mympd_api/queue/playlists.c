@@ -11,6 +11,7 @@
 #include "src/mympd_api/queue/playlists.h"
 
 #include "src/lib/log.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/utility.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/queue.h"

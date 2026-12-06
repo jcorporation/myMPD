@@ -12,6 +12,8 @@
 #include "src/scripts/api_handler.h"
 
 #include "src/config/config_def.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
@@ -22,13 +24,6 @@
 #include "src/scripts/scripts_lua.h"
 #include "src/scripts/util.h"
 #include "src/scripts/verify.h"
-
-static bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
-        struct t_json_parse_error *parse_error)
-{
-    return json_get_uint_max(request, "$.params.offset", offset, parse_error) == true &&
-        json_get_uint_max(request, "$.params.limit", limit, parse_error) == true;
-}
 
 /**
  * Central scripts api handler function

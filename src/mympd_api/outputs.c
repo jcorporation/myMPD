@@ -86,6 +86,8 @@ sds mympd_api_output_get(struct t_partition_state *partition_state, sds buffer, 
  * @param partition_state pointer to partition state
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc id
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
 sds mympd_api_output_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {

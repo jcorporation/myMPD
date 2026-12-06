@@ -10,7 +10,9 @@
 
 #include "src/scripts/interface_mympd_api.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
 #include "src/lib/msg_queue.h"

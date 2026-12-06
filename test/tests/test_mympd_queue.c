@@ -8,7 +8,8 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/event.h"
 #include "src/lib/msg_queue.h"
 

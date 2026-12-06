@@ -12,7 +12,9 @@
 #include "src/mympd_api/mympd_api.h"
 
 #include "src/config/mympd_state.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/event.h"
 #include "src/lib/filehandler.h"

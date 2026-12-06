@@ -11,7 +11,7 @@
 #ifndef MYMPD_API_HANDLER_H
 #define MYMPD_API_HANDLER_H
 
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/config/mympd_state.h"
 
 void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, struct t_work_request *request);

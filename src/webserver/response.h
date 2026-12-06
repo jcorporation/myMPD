@@ -14,6 +14,8 @@
 #include "dist/mongoose/mongoose.h"
 #include "src/lib/json/json_rpc.h"
 
+struct t_work_response;
+
 void webserver_send_raw_response(struct mg_mgr *mgr, struct t_work_response *response);
 void webserver_send_redirect(struct mg_mgr *mgr, struct t_work_response *response);
 void webserver_send_api_response(struct mg_mgr *mgr, struct t_work_response *response);

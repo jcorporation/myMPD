@@ -12,7 +12,7 @@
 #include "src/mympd_api/partitions.h"
 
 #include "src/config/mympd_state.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -32,6 +32,8 @@
  * @param mympd_state pointer to central myMPD state
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
 sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {

@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/response.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/webserver/albumart.h"

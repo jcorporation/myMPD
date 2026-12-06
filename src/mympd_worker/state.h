@@ -11,7 +11,10 @@
 #ifndef MYMPD_MPD_WORKER_UTILITY_H
 #define MYMPD_MPD_WORKER_UTILITY_H
 
-#include "src/lib/api.h"
+#include "dist/sds/sds.h"
+#include "src/lib/fields.h"
+
+#include <stdbool.h>
 
 /**
  * State struct for the mympd_worker thread

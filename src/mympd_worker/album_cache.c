@@ -12,6 +12,7 @@
 #include "src/mympd_worker/album_cache.h"
 
 #include "src/lib/album.h"
+#include "src/lib/api/request.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/datetime.h"
 #include "src/lib/filehandler.h"

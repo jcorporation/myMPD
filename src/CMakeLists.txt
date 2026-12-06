@@ -56,7 +56,10 @@ target_sources(mympd
     config/state_files.c
     config/stickerdb_state.c
     lib/album.c
-    lib/api.c
+    lib/api/api.c
+    lib/api/notify.c
+    lib/api/request.c
+    lib/api/response.c
     lib/cache/cache_disk_images.c
     lib/cache/cache_disk_lyrics.c
     lib/cache/cache_disk.c

@@ -8,7 +8,9 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 
 UTEST(api, test_get_cmd_id) {
     enum mympd_cmd_ids cmd_id = get_cmd_id("MYMPD_API_VIEW_SAVE");

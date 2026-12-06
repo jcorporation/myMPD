@@ -11,8 +11,9 @@
 #ifndef MYMPD_MPD_WORKER_H
 #define MYMPD_MPD_WORKER_H
 
-#include "src/lib/api.h"
 #include "src/config/mympd_state.h"
+
+struct t_work_request;
 
 bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
         struct t_work_request *request);

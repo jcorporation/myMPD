@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/playlists/playlists.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/array/array.h"
 #include "src/lib/array/array_sort.h"
 #include "src/lib/filehandler.h"

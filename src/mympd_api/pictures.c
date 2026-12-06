@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/pictures.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -30,6 +30,8 @@
  * @param buffer sds string to append the response
  * @param request_id jsonrpc request id
  * @param subdir subdirectory in workdir/pics/ to get images from
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
 sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id, sds subdir, unsigned offset, unsigned limit) {

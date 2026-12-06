@@ -13,6 +13,8 @@
 
 #include "dist/sds/sds.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"

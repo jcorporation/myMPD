@@ -12,6 +12,8 @@
 #include "src/mympd_client/idle.h"
 
 #include "src/config/mympd_state.h"
+#include "src/lib/api/notify.h"
+#include "src/lib/api/response.h"
 #include "src/lib/datetime.h"
 #include "src/lib/event.h"
 #include "src/lib/json/json_rpc.h"

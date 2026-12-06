@@ -13,7 +13,7 @@
 
 #include "src/config/mympd_state.h"
 #include "src/lib/album.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/cache/cache_disk_images.h"
 #include "src/lib/cache/cache_rax_album.h"

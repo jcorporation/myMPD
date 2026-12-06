@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/search.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/mympd_api/sticker.h"
@@ -35,7 +35,7 @@
  * @param result pointer to bool to set returncode
  * @return pointer to buffer
  */
-sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb, 
+sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         sds buffer, unsigned request_id, const char *expression, const char *sort, bool sortdesc,
         unsigned offset, unsigned limit, const struct t_fields *tagcols, bool *result)
 {

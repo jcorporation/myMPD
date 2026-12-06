@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/albumart.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"

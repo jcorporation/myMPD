@@ -20,7 +20,10 @@ set(TEST_SOURCES
   ../src/config/state_files.c
   ../src/config/stickerdb_state.c
   ../src/lib/album.c
-  ../src/lib/api.c
+  ../src/lib/api/api.c
+  ../src/lib/api/notify.c
+  ../src/lib/api/request.c
+  ../src/lib/api/response.c
   ../src/lib/cache/cache_disk_lyrics.c
   ../src/lib/cache/cache_rax_album.c
   ../src/lib/cache/cache_rax.c

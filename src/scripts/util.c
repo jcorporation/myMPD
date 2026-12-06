@@ -11,7 +11,7 @@
 #include "src/scripts/util.h"
 
 #include "src/config/config_def.h"
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"

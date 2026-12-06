@@ -8,13 +8,8 @@
  * \brief myMPD API handling
  */
 
-#ifndef MYMPD_API_H
-#define MYMPD_API_H
-
-#include "dist/sds/sds.h"
-#include "src/lib/list/list.h"
-#include "src/lib/lyrics.h"
-#include "src/lib/webradio.h"
+#ifndef MYMPD_API_API_H
+#define MYMPD_API_API_H
 
 #include <stdbool.h>
 
@@ -285,91 +280,10 @@ enum mympd_cmd_acl_entity {
 };
 
 /**
- * Response types
- */
-enum work_response_types {
-    RESPONSE_TYPE_DEFAULT = 0,       //!< Send message back to the mongoose connection
-    RESPONSE_TYPE_NOTIFY_CLIENT,     //!< Send message to client identified by jsonrpc id
-    RESPONSE_TYPE_NOTIFY_PARTITION,  //!< Send message to all clients in a specific partition
-    RESPONSE_TYPE_PUSH_CONFIG,       //!< Internal message from myMPD API thread to webserver thread to push the configuration
-    RESPONSE_TYPE_SCRIPT,            //!< Response is for the script thread
-    RESPONSE_TYPE_DISCARD,           //!< Response will be discarded
-    RESPONSE_TYPE_RAW,               //!< Raw http message
-    RESPONSE_TYPE_SCRIPT_DIALOG,     //!< Script dialog
-    RESPONSE_TYPE_REDIRECT,          //!< Send a redirect
-};
-
-/**
- * Request types
- */
-enum work_request_types {
-    REQUEST_TYPE_DEFAULT = 0,       //!< Request is from a mongoose connection
-    REQUEST_TYPE_SCRIPT,            //!< Request is from the script thread
-    REQUEST_TYPE_NOTIFY_PARTITION,  //!< Send message to all clients in a specific partition
-    REQUEST_TYPE_DISCARD,           //!< Response will be discarded
-};
-
-/**
- * Struct for work request in the queue
- */
-struct t_work_request {
-    enum work_request_types type;  //!< request type
-    unsigned long conn_id;         //!< mongoose connection id
-    unsigned id;                   //!< the jsonrpc id
-    enum mympd_cmd_ids cmd_id;     //!< the jsonrpc method as enum
-    sds data;                      //!< full jsonrpc request
-    sds partition;                 //!< mpd partition
-    void *extra;                   //!< extra data for the request
-    void (*extra_free)(void *);    //!< Function pointer to free extra data
-};
-
-/**
- * Struct for work responses in the queue
- */
-struct t_work_response {
-    enum work_response_types type;  //!< response type
-    unsigned long conn_id;          //!< mongoose connection id
-    unsigned id;                    //!< the jsonrpc id
-    enum mympd_cmd_ids cmd_id;      //!< the jsonrpc method as enum
-    sds data;                       //!< full jsonrpc response
-    sds partition;                  //!< mpd partition
-    void *extra;                    //!< extra data for the response
-    void (*extra_free)(void *);     //!< Function pointer to free extra data
-};
-
-/**
- * Config data sent to webserver thread
- */
-struct set_mg_user_data_request {
-    sds music_directory;                     //!< Detected mpd music directory
-    sds playlist_directory;                  //!< Configured mpd playlist directory
-    sds image_names_sm;                      //!< Comma separated list of small coverimage names
-    sds image_names_md;                      //!< Comma separated list of medium coverimage names
-    sds image_names_lg;                      //!< Comma separated list of large coverimage names
-    sds mpd_host;                            //!< Configured mpd host
-    struct t_list partitions;                //!< Partition specific settings
-    struct t_webradios *webradiodb;          //!< Pointer to webradiodb
-    struct t_webradios *webradio_favorites;  //!< Pointer to webradio favorites
-    struct t_lyrics lyrics;                  //!< Lyrics settings
-};
-
-/**
  * Public functions
  */
 enum mympd_cmd_ids get_cmd_id(const char *cmd);
 const char *get_cmd_id_method_name(enum mympd_cmd_ids cmd_id);
 bool check_cmd_acl(enum mympd_cmd_ids cmd_id, enum mympd_cmd_acl_entity ace);
-void ws_notify(sds message, const char *partition);
-void ws_notify_client(sds message, unsigned request_id);
-void ws_script_dialog(sds message, unsigned request_id);
-struct t_work_response *create_response(struct t_work_request *request);
-struct t_work_response *create_response_new(enum work_response_types type, unsigned long conn_id,
-        unsigned request_id, enum mympd_cmd_ids cmd_id, const char *partition);
-struct t_work_request *create_request(enum work_request_types type, unsigned long conn_id,
-        unsigned request_id, enum mympd_cmd_ids cmd_id, const char *data, const char *partition);
-void free_request(struct t_work_request *request);
-void free_response(struct t_work_response *response);
-bool push_response(struct t_work_response *response);
-bool push_request(struct t_work_request *request, unsigned id);
 
 #endif

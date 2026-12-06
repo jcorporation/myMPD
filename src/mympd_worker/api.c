@@ -11,6 +11,9 @@
 #include "compile_time.h"
 #include "src/mympd_worker/api.h"
 
+#include "src/lib/api/notify.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -299,7 +302,7 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                         JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, "Deduplication of playlist %{plist} failed: %{error}", 4, "plist", sds_buf1, "error", error);
                     break;
                 }
-                
+
                 if (result1 + result2 == 0) {
                     response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Content of playlist %{plist} is valid and uniq", 2, "plist", sds_buf1);

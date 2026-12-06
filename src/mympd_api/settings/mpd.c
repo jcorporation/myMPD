@@ -12,7 +12,8 @@
 #include "src/mympd_api/settings/mpd.h"
 
 #include "src/config/state_files.h"
-#include "src/lib/api.h"
+#include "src/lib/api/notify.h"
+#include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"

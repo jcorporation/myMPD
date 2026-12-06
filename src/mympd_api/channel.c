@@ -10,7 +10,7 @@
 
 #include "src/mympd_api/channel.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/sds/sds_json.h"
@@ -23,6 +23,8 @@
  * @param partition_state pointer to partition_state
  * @param buffer sds string to append response
  * @param request_id jsonrpc id
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
 sds mympd_api_channel_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {

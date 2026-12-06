@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/webserver.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"

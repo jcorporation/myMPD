@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/webserver.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"

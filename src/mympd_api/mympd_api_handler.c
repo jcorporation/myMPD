@@ -12,7 +12,8 @@
 #include "src/mympd_api/mympd_api_handler.h"
 
 #include "src/config/mympd_state.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/list/list.h"
@@ -91,13 +92,6 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <string.h>
-
-static bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
-        struct t_json_parse_error *parse_error)
-{
-    return json_get_uint_max(request, "$.params.offset", offset, parse_error) == true &&
-        json_get_uint_max(request, "$.params.limit", limit, parse_error) == true;
-}
 
 /**
  * Central myMPD api handler function

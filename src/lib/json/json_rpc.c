@@ -10,7 +10,7 @@
 
 #include "src/lib/json/json_rpc.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/notify.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"

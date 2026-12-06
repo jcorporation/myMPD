@@ -13,7 +13,7 @@
 
 #include "dist/mongoose/mongoose.h"
 #include "dist/rax/rax.h"
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/json/json_query.h"
