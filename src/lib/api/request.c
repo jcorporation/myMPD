@@ -8,6 +8,7 @@
  * \brief myMPD API request handling
  */
 
+#include "compile_time.h"
 #include "src/lib/api/request.h"
 
 #include "src/lib/json/json_query.h"
@@ -111,12 +112,67 @@ void free_request(struct t_work_request *request) {
  * @param request pointer to the jsonrpc request
  * @param offset pointer to the offset variable
  * @param limit pointer to the limit variable
+ * @param max the maximum value for offset and limit
  * @param parse_error pointer to the parse error struct
  * @return true on success, false on error
  */
 bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
+        unsigned max, struct t_json_parse_error *parse_error)
+{
+    return json_get_uint(request, "$.params.offset", 0, max, offset, parse_error) == true &&
+        json_get_uint(request, "$.params.limit", 1, max, limit, parse_error) == true;
+}
+
+/**
+ * Parses the sticker uri type from the jsonrpc request
+ * @param request pointer to the jsonrpc request
+ * @param uri_min the minimum length of the uri
+ * @param uri pointer to the uri variable
+ * @param type_name pointer to the type name variable
+ * @param type pointer to the type variable
+ * @param parse_error pointer to the parse error struct
+ * @return true on success, false on error
+ */
+bool parse_sticker_uri_type(sds request, size_t uri_min, sds *uri, sds *type_name,
+        enum mympd_sticker_type *type, struct t_json_parse_error *parse_error)
+{
+    if (json_get_string(request, "$.params.uri", uri_min, FILEPATH_LEN_MAX, uri, vcb_isname, parse_error) == false ||
+        json_get_string(request, "$.params.type", 1, NAME_LEN_MAX, type_name, vcb_ismpdstickertype, parse_error) == false)
+    {
+        return false;
+    }
+    *type = mympd_sticker_type_name_parse(*type_name);
+    return true;
+}
+
+/**
+ * Parses the queue position from the jsonrpc request
+ * @param request pointer to the jsonrpc request
+ * @param to pointer to the to variable
+ * @param whence pointer to the whence variable
+ * @param parse_error pointer to the parse error struct
+ * @return true on success, false on error
+ */
+bool parse_queue_position(sds request, unsigned *to, unsigned *whence,
         struct t_json_parse_error *parse_error)
 {
-    return json_get_uint_max(request, "$.params.offset", offset, parse_error) == true &&
-        json_get_uint_max(request, "$.params.limit", limit, parse_error) == true;
+    return json_get_uint(request, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, to, parse_error) == true &&
+        json_get_uint(request, "$.params.whence", 0, 2, whence, parse_error) == true;
+}
+
+/**
+ * Parses the home icon save common parameters from the jsonrpc request
+ * @param request pointer to the jsonrpc request
+ * @param replace pointer to the replace variable
+ * @param oldpos pointer to the oldpos variable
+ * @param name pointer to the name variable
+ * @param parse_error pointer to the parse error struct
+ * @return true on success, false on error
+ */
+bool parse_home_icon_save_common(sds request, bool *replace, unsigned *oldpos, sds *name,
+        struct t_json_parse_error *parse_error)
+{
+    return json_get_bool(request, "$.params.replace", replace, parse_error) == true &&
+        json_get_uint(request, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, oldpos, parse_error) == true &&
+        json_get_string(request, "$.params.name", 1, NAME_LEN_MAX, name, vcb_isname, parse_error) == true;
 }

@@ -108,7 +108,7 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_LIST: {
             if (json_get_bool(request->data, "$.params.all", &bool_buf1, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true)
             {
                 response->data = script_list(&scripts_state->script_list, response->data, request->id, bool_buf1, uint_buf1, uint_buf2);
             }
@@ -172,7 +172,7 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
             break;
         case MYMPD_API_SCRIPT_VAR_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = scripts_vars_list(&scripts_state->var_list, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -208,7 +208,7 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_TMP_LIST:
             script_tmp_list_should_expire(scripts_state);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = scripts_tmp_list(scripts_state->tmp_list, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;

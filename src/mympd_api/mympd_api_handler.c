@@ -109,6 +109,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
     bool bool_buf1;
     bool bool_buf2;
     bool rc;
+    enum mympd_sticker_type sticker_type;
     sds sds_buf0 = NULL;
     sds sds_buf1 = NULL;
     sds sds_buf2 = NULL;
@@ -261,7 +262,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_CHANNEL_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_channel_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -349,9 +350,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             struct t_list options;
             list_init(&options);
-            if (json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
+            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
                 json_get_string(request->data, "$.params.script", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.size", 1, NAME_LEN_MAX, &sds_buf3, vcb_isalnum, &parse_error) == true &&
                 json_get_object_string(request->data, "$.params.arguments", &options, vcb_isname, vcb_isname, 10, &parse_error) == true &&
@@ -374,9 +373,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                         JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
                 break;
             }
-            if (json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
+            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
                 json_get_string(request->data, "$.params.uri", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.size", 1, NAME_LEN_MAX, &sds_buf3, vcb_isalnum, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.refresh", 0, HOME_WIDGET_REFRESH_MAX, &uint_buf2, &parse_error) == true)
@@ -398,9 +395,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 break;
             }
             struct t_sds_array *options = sds_array_new(0);
-            if (json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
+            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
                 json_get_string_max(request->data, "$.params.ligature", &sds_buf2, vcb_isalnum, &parse_error) == true &&
                 json_get_string(request->data, "$.params.bgcolor", 1, 7, &sds_buf3, vcb_ishexcolor, &parse_error) == true &&
                 json_get_string(request->data, "$.params.color", 1, 7, &sds_buf4, vcb_ishexcolor, &parse_error) == true &&
@@ -453,7 +448,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_HOME_ICON_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_home_icon_list(&mympd_state->home_list, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -478,7 +473,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
     // settings
         case MYMPD_API_PICTURE_LIST:
             if (json_get_string(request->data, "$.params.type", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true)
             {
                 response->data = mympd_api_settings_picture_list(mympd_state->config->workdir, response->data, request->id, sds_buf1, uint_buf1, uint_buf2);
             }
@@ -618,7 +613,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_TIMER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_timer_list(&mympd_state->timer_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
             }
             break;
@@ -699,8 +694,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_JUKEBOX_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -744,7 +738,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
     // trigger
         case MYMPD_API_TRIGGER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_trigger_list(&mympd_state->trigger_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
             }
             break;
@@ -813,7 +807,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYER_OUTPUT_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_output_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -915,25 +909,21 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // sticker
         case MYMPD_API_LIKE:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_int(request->data, "$.params.like", STICKER_LIKE_MIN, STICKER_LIKE_MAX, &int_buf1, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = mympd_api_sticker_set_feedback(mympd_state->stickerdb, &mympd_state->trigger_list, partition_state->name, type, sds_buf1, FEEDBACK_LIKE, int_buf1, &error);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = mympd_api_sticker_set_feedback(mympd_state->stickerdb, &mympd_state->trigger_list, partition_state->name, sticker_type, sds_buf1, FEEDBACK_LIKE, int_buf1, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
             break;
         case MYMPD_API_RATING:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_int(request->data, "$.params.rating", STICKER_RATING_MIN, STICKER_RATING_MAX, &int_buf1, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = mympd_api_sticker_set_feedback(mympd_state->stickerdb, &mympd_state->trigger_list, partition_state->name, type, sds_buf1, FEEDBACK_STAR, int_buf1, &error);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = mympd_api_sticker_set_feedback(mympd_state->stickerdb, &mympd_state->trigger_list, partition_state->name, sticker_type, sds_buf1, FEEDBACK_STAR, int_buf1, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
@@ -953,106 +943,89 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_STICKER_DELETE:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = stickerdb_remove(mympd_state->stickerdb, type, sds_buf1, sds_buf3);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = stickerdb_remove(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, "Failed to delete sticker");
             }
             break;
         case MYMPD_API_STICKER_GET:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 response->data = mympd_api_sticker_get(mympd_state->stickerdb, response->data, request->id,
-                        sds_buf1, type, sds_buf3);
+                        sds_buf1, sticker_type, sds_buf3);
             }
             break;
         case MYMPD_API_STICKER_FIND:
-            if (json_get_string(request->data, "$.params.uri", 0, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 0, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_string(request->data, "$.params.op", 1, NAME_LEN_MAX, &sds_buf4, vcb_isstickerop, &parse_error) == true &&
                 json_get_string(request->data, "$.params.value", 0, NAME_LEN_MAX, &sds_buf5, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf6, vcb_isstickersort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", 0, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true)
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 if (sdslen(sds_buf1) == 0) {
                     FREE_SDS(sds_buf1);
                 }
                 enum mpd_sticker_operator op = sticker_oper_parse(sds_buf4);
                 enum mpd_sticker_sort sort = sticker_sort_parse(sds_buf6);
                 response->data = mympd_api_sticker_find(mympd_state->stickerdb, response->data, request->id,
-                        sds_buf1, type, sds_buf3, op, sds_buf5, sort, bool_buf1, uint_buf1, uint_buf2);
+                        sds_buf1, sticker_type, sds_buf3, op, sds_buf5, sort, bool_buf1, uint_buf1, uint_buf2);
             }
             break;
         case MYMPD_API_STICKER_GET_ALL:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true)
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 response->data = mympd_api_sticker_get_all(mympd_state->stickerdb, response->data, request->id,
-                        sds_buf1, type);
+                        sds_buf1, sticker_type);
             }
             break;
         case MYMPD_API_STICKER_SET:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_string(request->data, "$.params.value", 0, NAME_LEN_MAX, &sds_buf4, vcb_isname, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = stickerdb_set(mympd_state->stickerdb, type, sds_buf1, sds_buf3, sds_buf4);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = stickerdb_set(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, sds_buf4);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
             break;
         case MYMPD_API_STICKER_DEC:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_uint_max(request->data, "$.params.value", &uint_buf1, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = stickerdb_dec(mympd_state->stickerdb, type, sds_buf1, sds_buf3, uint_buf1);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = stickerdb_dec(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, uint_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
             break;
         case MYMPD_API_STICKER_INC:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true &&
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_uint_max(request->data, "$.params.value", &uint_buf1, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = stickerdb_inc(mympd_state->stickerdb, type, sds_buf1, sds_buf3, uint_buf1);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = stickerdb_inc(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, uint_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
             break;
         case MYMPD_API_STICKER_PLAYCOUNT:
-            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.type", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdstickertype, &parse_error) == true)
+            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true)
             {
-                enum mympd_sticker_type type = mympd_sticker_type_name_parse(sds_buf2);
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &type);
-                rc = stickerdb_inc_play_count(mympd_state->stickerdb, type, sds_buf1, partition_state->song_start_time);
+                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
+                rc = stickerdb_inc_play_count(mympd_state->stickerdb, sticker_type, sds_buf1, partition_state->song_start_time);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
@@ -1134,8 +1107,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_MOVE_RELATIVE: {
             struct t_int_array *song_ids = int_array_new(0);
             if (json_get_array_uint(request->data, "$.params.songIds", song_ids, MPD_COMMANDS_MAX, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true)
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
                 rc = mympd_api_queue_move_relative(partition_state, song_ids, uint_buf1, uint_buf2, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
@@ -1190,8 +1162,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             list_init(&tags);
             if (json_get_string(request->data, "$.params.uri", 1, URI_LENGTH_MAX, &sds_buf1, vcb_isstreamuri, &parse_error) &&
                 json_get_object_string(request->data, "$.params.tags", &tags, vcb_ismpdtag, vcb_isname, FIELDS_MAX, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert_uri_tags(partition_state, sds_buf1, &tags, uint_buf1, uint_buf2, &error) &&
@@ -1217,8 +1188,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_INSERT_URI_RESUME: {
             if (json_get_string(request->data, "$.params.uri", 1, URI_LENGTH_MAX, &sds_buf1, vcb_isuri, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true)
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert_uri_resume(partition_state, mympd_state->stickerdb, sds_buf1, uint_buf1, uint_buf2, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
@@ -1245,8 +1215,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_INSERT_URIS: {
             struct t_sds_array *uris = sds_array_new(0);
             if (json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_QUEUE_LENGTH_MAX, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert(partition_state, uris, uint_buf1, uint_buf2, &error) &&
@@ -1275,8 +1244,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_INSERT_PLAYLIST_RANGE: {
             if (json_get_string(request->data, "$.params.plist", 1, URI_LENGTH_MAX, &sds_buf1, vcb_isuri, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.start", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf3, &parse_error) == true &&
                 json_get_int(request->data, "$.params.end", -1, MPD_QUEUE_LENGTH_MAX, &int_buf1, &parse_error) == true)
@@ -1307,8 +1275,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_INSERT_PLAYLISTS: {
             struct t_sds_array *plists = sds_array_new(0);
             if (json_get_array_string(request->data, "$.params.plists", plists, vcb_isuri, MPD_COMMANDS_MAX, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert_plists(partition_state, plists, uint_buf1, uint_buf2, &error) &&
@@ -1321,8 +1288,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_INSERT_SEARCH:
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf2, &parse_error) == true)
@@ -1367,8 +1333,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_INSERT_ALBUMS: {
             struct t_sds_array *albumids = sds_array_new(0);
             if (json_get_array_string(request->data, "$.params.albumids", albumids, vcb_isalnum, MPD_COMMANDS_MAX, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert_albums(partition_state, &mympd_state->album_cache, albumids, uint_buf1, uint_buf2, &error) &&
@@ -1400,8 +1365,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.albumid", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_string(request->data, "$.params.tag", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdtag, &parse_error) == true &&
                 json_get_string(request->data, "$.params.value", 1, NAME_LEN_MAX, &sds_buf3, vcb_isname, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
             {
                 enum mpd_tag_type tag = mpd_tag_name_iparse(sds_buf2);
@@ -1430,8 +1394,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
         case MYMPD_API_QUEUE_INSERT_ALBUM_RANGE: {
             if (json_get_string(request->data, "$.params.albumid", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.whence", 0, 2, &uint_buf2, &parse_error) == true &&
+                parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.start", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf3, &parse_error) == true &&
                 json_get_int(request->data, "$.params.end", -1, MPD_QUEUE_LENGTH_MAX, &int_buf1, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf1, &parse_error) == true)
@@ -1458,8 +1421,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.offset", 0, MPD_QUEUE_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", 0, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 if (sdslen(sds_buf1) == 0 &&            // no search expression
@@ -1482,8 +1444,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_LAST_PLAYED_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -1529,8 +1490,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_PLAYLIST_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.type", 0, 2, &uint_buf3, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
@@ -1547,8 +1507,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             struct t_fields tagcols;
             fields_reset(&tagcols);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf2, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -1826,8 +1785,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_DATABASE_FILESYSTEM_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.path", 1, FILEPATH_LEN_MAX, &sds_buf2, vcb_isfilepath, &parse_error) == true &&
                 json_get_string(request->data, "$.params.type", 1, 5, &sds_buf3, vcb_isalnum, &parse_error) == true &&
@@ -1854,8 +1812,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", 0, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 response->data = mympd_api_search_songs(partition_state, mympd_state->stickerdb, response->data, request->id,
@@ -1864,8 +1821,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_DATABASE_TAG_LIST:
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.tag", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdtag_or_any, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
@@ -1877,8 +1833,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_DATABASE_ALBUM_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
@@ -1901,7 +1856,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // partitions
         case MYMPD_API_PARTITION_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_partition_list(mympd_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1935,12 +1890,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // mounts
         case MYMPD_API_MOUNT_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_mounts_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
         case MYMPD_API_MOUNT_NEIGHBOR_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_mounts_neighbor_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1959,7 +1914,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_MOUNT_URLHANDLER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
                 response->data = mympd_api_mounts_urlhandler_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1995,8 +1950,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_WEBRADIODB_SEARCH: {
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_webradio, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_iswebradiosort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
@@ -2008,8 +1962,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // webradio favorites
         case MYMPD_API_WEBRADIO_FAVORITE_SEARCH: {
-            if (json_get_uint(request->data, "$.params.offset", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.limit", MPD_RESULTS_MIN, MPD_RESULTS_MAX, &uint_buf2, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_webradio, &parse_error) == true &&
                 json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_iswebradiosort, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
