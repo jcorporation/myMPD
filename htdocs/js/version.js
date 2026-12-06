@@ -1,2 +1,2 @@
-const myMPDversion = '26.2.0';
+const myMPDversion = '27.0.0';
 const myMPDbuild = '';

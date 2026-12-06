@@ -9,7 +9,7 @@ cmake_policy(SET CMP0003 NEW)
 # myMPD is written in C
 # supported compilers: gcc, clang
 project(mympd
-  VERSION 26.2.0
+  VERSION 27.0.0
   LANGUAGES C
 )
 
@@ -163,7 +163,7 @@ endif()
 
 if(MYMPD_ENABLE_LUA)
   set(LUA_VERSIONS "lua")
-  if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3.0") 
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3.0")
     list(APPEND LUA_VERSIONS "lua5.5")
   endif()
   list(APPEND LUA_VERSIONS "lua5.4")

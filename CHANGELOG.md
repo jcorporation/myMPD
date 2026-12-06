@@ -4,9 +4,11 @@ https://github.com/jcorporation/myMPD/
 
 ***
 
-## myMPD v26.2.0 (not yet released)
+## myMPD v27.0.0 (not yet released)
 
-This is a maintenance release. It removes the `/browse` endpoint, because mongoose has removed the html dir listing support. Pictures are now handled by the `/pics/` endpoint. The files in the MPD music directory are now served by the `/music/` endpoint.
+This is a bigger maintenance release. It removes the `/browse` endpoint, because mongoose has removed the html dir listing support. Pictures are now handled by the `/pics/` endpoint. The files in the MPD music directory are now served by the `/music/` endpoint.
+
+Several API endpoints have been changed and a new api documentation based on OpenRPC has been added.
 
 ### Changelog
 
