@@ -32,10 +32,10 @@ message("CMAKE_EXE_LINKER_FLAGS: ${CMAKE_EXE_LINKER_FLAGS}")
 message("Arch: ${CMAKE_C_LIBRARY_ARCHITECTURE}")
 
 # reset cmake default flags
-set(CMAKE_C_FLAGS_DEBUG "")
-set(CMAKE_C_FLAGS_RELEASE "")
-set(CMAKE_C_FLAGS_RELWITHDEBINFO "")
-set(CMAKE_C_FLAGS_MINSIZEREL "")
+#set(CMAKE_C_FLAGS_DEBUG "")
+#set(CMAKE_C_FLAGS_RELEASE "")
+#set(CMAKE_C_FLAGS_RELWITHDEBINFO "")
+#set(CMAKE_C_FLAGS_MINSIZEREL "")
 
 # default is to deliver the assets from htdocs for Debug
 # and embedded assets for all other build types
@@ -162,14 +162,18 @@ else()
 endif()
 
 if(MYMPD_ENABLE_LUA)
-  set(LUA_VERSIONS "lua")
-  if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3.0")
-    list(APPEND LUA_VERSIONS "lua5.5")
+  if(DEFINED ENV{LUA_DIR})
+    set(LUA_HINTS $ENV{LUA_DIR})
+  else()
+    set(LUA_HINTS "lua")
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL "4.3.0")
+      list(APPEND LUA_HINTS "/usr/lib/lua5.5")
+    endif()
+    list(APPEND LUA_HINTS "/usr/lib/lua5.4")
   endif()
-  list(APPEND LUA_VERSIONS "lua5.4")
-  foreach(LUA_VER IN LISTS LUA_VERSIONS)
-    message("Searching for ${LUA_VER}")
-    set(ENV{LUA_DIR} "/usr/lib/${LUA_VER}")
+  foreach(LUA_HINT IN LISTS LUA_HINTS)
+    message("Searching for ${LUA_HINT}")
+    set(ENV{LUA_DIR} "${LUA_HINT}")
     find_package(Lua)
     if(LUA_FOUND AND LUA_VERSION_STRING VERSION_GREATER_EQUAL "${LUA_MIN_VERSION}")
       break()
@@ -348,17 +352,20 @@ if(MYMPD_ENABLE_IPV6)
 endif()
 
 # Debug defines
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+if(CMAKE_CONFIGURATION_TYPES)
+  add_compile_definitions(
+    "$<$<CONFIG:Debug>:MYMPD_DEBUG=ON>"
+    "$<$<NOT:$<CONFIG:Debug>>:NDEBUG>"
+  )
+elseif(CMAKE_BUILD_TYPE STREQUAL "Debug")
   add_compile_definitions("MYMPD_DEBUG=ON")
 else()
   add_compile_definitions("NDEBUG")
 endif()
 
 # global compile options
-if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
+if(CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
   set(C_OPTS
-    "-D_GLIBCXX_ASSERTIONS"
-    "-D_LIBCXX_ENABLE_ASSERTIONS"
     "-fcf-protection=full"
     "-fdata-sections"
     "-ffunction-sections"
@@ -377,6 +384,12 @@ if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
     "-pedantic"
     "-std=gnu17"
     "-Wall"
+    "-Warray-bounds=2"
+    "-Wstringop-overflow=4"
+    "-Wformat-overflow=2"
+    "-Wformat-truncation=2"
+    "-Wcast-align=strict"
+    "-Wuse-after-free=3"
     "-Werror"
     "-Wextra"
     "-Wformat=2"
@@ -407,12 +420,21 @@ if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
     endif()
   endforeach()
 
-  if(NOT MYMPD_ENABLE_ASAN AND NOT MYMPD_ENABLE_UBSAN)
-    # incompatible with address sanitizers
-    if(NOT CMAKE_C_FLAGS MATCHES "_FORTIFY_SOURCE")
-      add_compile_options(
-        "-D_FORTIFY_SOURCE=2"
-      )
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU"
+      AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
+      AND NOT MYMPD_ENABLE_ASAN
+      AND NOT MYMPD_ENABLE_UBSAN
+      AND NOT MYMPD_ENABLE_TSAN
+      AND (CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE MATCHES "(Release|RelWithDebInfo|MinSizeRel)"))
+    unset(MYMPD_COMPILER_SUPPORTS_FHARDENED CACHE)
+    unset(MYMPD_COMPILER_SUPPORTS_FHARDENED)
+    check_c_compiler_flag("-fhardened" MYMPD_COMPILER_SUPPORTS_FHARDENED)
+    if(MYMPD_COMPILER_SUPPORTS_FHARDENED)
+      if(CMAKE_CONFIGURATION_TYPES)
+        add_compile_options("$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-fhardened>")
+      else()
+        add_compile_options("-fhardened")
+      endif()
     endif()
   endif()
 else()
@@ -480,6 +502,23 @@ elseif(CMAKE_BUILD_TYPE MATCHES "(Release|RelWithDebInfo|MinSizeRel)")
   else()
     message(STATUS "IPO is not supported: ${IPO_OUTPUT}")
   endif()
+elseif(CMAKE_CONFIGURATION_TYPES)
+  add_compile_options(
+    "$<$<CONFIG:Debug>:-ggdb>"
+    "$<$<CONFIG:Debug>:-Og>"
+    "$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-fPIE>"
+    "$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-O2>"
+    "$<$<CONFIG:RelWithDebInfo>:-g>"
+  )
+  check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_OUTPUT)
+  if(IPO_SUPPORTED)
+    message(STATUS "IPO is supported: ${IPO_OUTPUT}")
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO TRUE)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL TRUE)
+  else()
+    message(STATUS "IPO is not supported: ${IPO_OUTPUT}")
+  endif()
 else()
   # if CMAKE_BUILD_TYPE is not Debug, Release, RelWithDebInfo or MinSizeRel
   # do not alter compile options
@@ -494,8 +533,8 @@ elseif(MYMPD_ENABLE_TSAN)
   add_link_options(${TSAN_FLAGS})
 endif()
 
-if(CMAKE_BUILD_TYPE MATCHES "(Release|RelWithDebInfo|MinSizeRel)")
-  add_link_options(
+if(CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE MATCHES "(Release|RelWithDebInfo|MinSizeRel)")
+  set(MYMPD_LINK_HARDENING_FLAGS
     "-pie"
     "-Wl,-z,nodlopen"
     "-Wl,-z,noexecstack"
@@ -505,13 +544,34 @@ if(CMAKE_BUILD_TYPE MATCHES "(Release|RelWithDebInfo|MinSizeRel)")
     "-Wl,--no-copy-dt-needed-entries"
     "-Wl,--gc-sections"
   )
-  if(CMAKE_BUILD_TYPE MATCHES "(Release|MinSizeRel)")
-    message("Generating stripped binary")
-    add_link_options("-s")
+  foreach(FLAG IN ITEMS ${MYMPD_LINK_HARDENING_FLAGS})
+    message("Checking for linker flag ${FLAG}")
+    unset(MYMPD_LINKER_SUPPORTS_FLAG CACHE)
+    unset(MYMPD_LINKER_SUPPORTS_FLAG)
+    check_c_compiler_flag("${FLAG}" MYMPD_LINKER_SUPPORTS_FLAG)
+    if(MYMPD_LINKER_SUPPORTS_FLAG)
+      if(CMAKE_CONFIGURATION_TYPES)
+        add_link_options("$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:${FLAG}>")
+      else()
+        add_link_options("${FLAG}")
+      endif()
+    endif()
+  endforeach()
+
+  if(CMAKE_BUILD_TYPE MATCHES "(Release|MinSizeRel)" OR CMAKE_CONFIGURATION_TYPES)
+    unset(MYMPD_LINKER_SUPPORTS_STRIP CACHE)
+    unset(MYMPD_LINKER_SUPPORTS_STRIP)
+    check_c_compiler_flag("-s" MYMPD_LINKER_SUPPORTS_STRIP)
+    if(MYMPD_LINKER_SUPPORTS_STRIP)
+      if(CMAKE_CONFIGURATION_TYPES)
+        message("Generating stripped binaries for Release and MinSizeRel")
+        add_link_options("$<$<OR:$<CONFIG:Release>,$<CONFIG:MinSizeRel>>:-s>")
+      else()
+        message("Generating stripped binary")
+        add_link_options("-s")
+      endif()
+    endif()
   endif()
-else()
-  # if CMAKE_BUILD_TYPE is not Release, RelWithDebInfo or MinSizeRel
-  # do not alter link options
 endif()
 
 # distributed libraries

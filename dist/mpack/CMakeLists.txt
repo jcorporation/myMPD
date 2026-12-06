@@ -22,5 +22,7 @@ if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
   target_compile_options(mpack
     PRIVATE
       "-Wno-format-nonliteral"
+      "-Wno-cast-align"
+      "-Wno-format-truncation"
   )
 endif()

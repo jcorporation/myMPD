@@ -23,6 +23,7 @@ if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
       "-Wno-redundant-decls"
       "-Wno-unused-parameter"
       "-Wno-deprecated-declarations" # OpenSSL 4.0 compatibility
+      "-Wno-cast-align"
   )
 endif()
 
