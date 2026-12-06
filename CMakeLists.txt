@@ -431,9 +431,15 @@ if(CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWith
     check_c_compiler_flag("-fhardened" MYMPD_COMPILER_SUPPORTS_FHARDENED)
     if(MYMPD_COMPILER_SUPPORTS_FHARDENED)
       if(CMAKE_CONFIGURATION_TYPES)
-        add_compile_options("$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-fhardened>")
+        add_compile_options(
+          "$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-fhardened>"
+          "$<$<OR:$<CONFIG:Release>,$<CONFIG:RelWithDebInfo>,$<CONFIG:MinSizeRel>>:-Wno-error=hardened>"
+        )
       else()
-        add_compile_options("-fhardened")
+        add_compile_options(
+          "-fhardened"
+          "-Wno-error=hardened"
+        )
       endif()
     endif()
   endif()
