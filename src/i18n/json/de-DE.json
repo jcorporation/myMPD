@@ -77,6 +77,7 @@
     "Auto": "Auto",
     "Autodetect": "Automatisch",
     "Autoplay": "Automatische Wiedergabe",
+    "Autoplay blocked by browser": "Autoplay wurde vom Browser blockiert.",
     "Autostart": "Autostart",
     "Available": "Verfügbar",
     "Backend uri": "Einzuhängende URL",

@@ -77,6 +77,7 @@
     "Auto": "Авто",
     "Autodetect": "Автоопределение",
     "Autoplay": "Автовоспроизведение",
+    "Autoplay blocked by browser": "",
     "Autostart": "Автозапуск",
     "Available": "Доступно",
     "Backend uri": "URL",

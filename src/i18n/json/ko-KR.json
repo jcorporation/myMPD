@@ -77,6 +77,7 @@
     "Auto": "자동",
     "Autodetect": "자동 감지",
     "Autoplay": "자동 연주",
+    "Autoplay blocked by browser": "",
     "Autostart": "자동 시작",
     "Available": "사용 가능",
     "Backend uri": "백엔드 URL",
