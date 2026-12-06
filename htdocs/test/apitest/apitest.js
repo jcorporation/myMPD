@@ -341,7 +341,7 @@ async function sendRequest(request, check_callback, description) {
 
     let success = false;
     if (obj === null || typeof obj !== 'object' ||
-        obj.jsonrpc !== '2.0' || obj.id !== request.id ||
+        obj.jsonrpc !== '2.0' || obj.id !== request.id || obj.result.method !== request.method ||
         (!Object.prototype.hasOwnProperty.call(obj, 'result') &&
          !Object.prototype.hasOwnProperty.call(obj, 'error')))
     {
