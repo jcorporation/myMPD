@@ -70,3 +70,10 @@ target_sources(mpdclient
     src/tag.c
     src/stringnormalization.c
 )
+
+if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
+  target_compile_options(mongoose
+    PRIVATE
+      "-Wno-format-truncation"
+  )
+endif()
