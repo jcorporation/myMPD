@@ -62,10 +62,10 @@ function clearAndReload() {
 
 /**
  * Starts the app
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function appInitStart() {
-    getAssets();
+async function appInitStart() {
+    await getAssets();
     //add app routing event handler
     window.addEventListener('hashchange', function() {
         if (app.goto === false) {
@@ -395,17 +395,28 @@ function initNavs() {
     }, false);
 }
 
+/** @type {Promise<void>|null} */
+let assetsPromise = null;
+
 /**
- * Gets the initial assets
- * @returns {void}
+ * Gets the initial assets once and shares the in-flight request with API callers.
+ * @returns {Promise<void>}
  */
 function getAssets() {
-    httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
-        phrasesDefault = obj;
-    }, true);
-    httpGet(subdir + '/assets/ligatures.json', function(obj) {
-        materialIcons = obj;
-    }, true);
+    if (assetsPromise === null) {
+        assetsPromise = (async function() {
+            await httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
+                phrasesDefault = obj;
+            }, true);
+            await httpGet(subdir + '/assets/ligatures.json', function(obj) {
+                materialIcons = obj;
+            }, true);
+            await httpGet(subdir + '/assets/openrpc.json', function(obj) {
+                openRPCschema = obj;
+            }, true);
+        })();
+    }
+    return assetsPromise;
 }
 
 /**

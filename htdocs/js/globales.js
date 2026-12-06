@@ -286,6 +286,9 @@ let phrasesDefault = null;
 /** @type {object} */
 let phrases = null;
 
+/** @type {object} */
+let openRPCschema = null;
+
 /** @type {number} */
 let lastSeekStep = 10;
 

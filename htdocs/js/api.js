@@ -41,6 +41,15 @@ function setJsonRpcError(id, method, error) {
 }
 
 /**
+ * Returns the method definition for a given method name.
+ * @param {string} method myMPD api method
+ * @returns {object|null} The OpenRPC method definition or null if not found.
+ */
+function getMethod(method) {
+    return openRPCschema.methods.find((m) => m.name === method) || null;
+}
+
+/**
  * Sends a JSON-RPC API request and handles the response.
  * @param {string} partition partition endpoint
  * @param {string} method jsonrpc api method
@@ -50,14 +59,16 @@ function setJsonRpcError(id, method, error) {
  * @returns {Promise<void>}
  */
 async function sendAPIpartition(partition, method, params, callback, onerror) {
-    if (APImethods[method] === undefined) {
+    await getAssets();
+    const methodDefinition = getMethod(method);
+    if (methodDefinition === null) {
         logError('Method "' + method + '" is not defined');
         return;
     }
     if (settings.pin === true &&
         session.token === '' &&
         session.timeout < getTimestamp() &&
-        APImethods[method].protected === true)
+        methodDefinition["x-protected"] === true)
     {
         logDebug('Request must be authorized but we have no session');
         enterPin(method, params, callback, onerror);
@@ -131,11 +142,11 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         }
         return;
     }
-    
+
     //successful http response - extend session
     if (settings.pin === true &&
         session.token !== '' &&
-        APImethods[method].protected === true)
+        methodDefinition["x-protected"] === true)
     {
         //session was extended through request
         session.timeout = getTimestamp() + sessionLifetime;

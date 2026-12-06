@@ -296,6 +296,10 @@ createassets() {
   cp -v dist/material-icons/MaterialIcons-Regular.woff2 "$MYMPD_BUILDDIR/htdocs/assets/"
   $ZIPCAT dist/material-icons/ligatures.json > "$MYMPD_BUILDDIR/htdocs/assets/ligatures.json.gz"
 
+  echo "Copy schema"
+  minify json "$STARTPATH/contrib/openrpc/openrpc.json" "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json"
+  $ZIPCAT "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json" > "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json.gz"
+
   [ -z "${MYMPD_ENABLE_LUA+x}" ] && MYMPD_ENABLE_LUA="ON"
   if [ "${MYMPD_ENABLE_LUA}" = "on" ] || [ "${MYMPD_ENABLE_LUA}" = "ON" ]
   then
@@ -422,6 +426,8 @@ copyassets() {
     do
       minify json "$STARTPATH/src/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
     done
+  #OpenRPC schema
+  cp -v "${STARTPATH}/contrib/openrpc/openrpc.json" "${STARTPATH}/htdocs/assets/openrpc.json"
 }
 
 builddebug() {
@@ -511,7 +517,7 @@ check_docs() {
   METHODS=$(grep -v '//' src/lib/api.h | grep 'X(MYMPD' | cut -d\( -f2 | cut -d\) -f1)
   for METHOD in $METHODS
   do
-    if ! grep -q "$METHOD" htdocs/js/apidoc.js
+    if ! grep -q "$METHOD" contrib/openrpc/openrpc.json
     then
       echo_warn "API $METHOD not documented"
       rc=1
@@ -1698,7 +1704,7 @@ case "$ACTION" in
       echo "Could not create lua api documentation"
       exit 1
     fi
-    cp -v htdocs/js/apidoc.js "$2/html/assets/apidoc.js"
+    cp -v contrib/openrpc/openrpc.json "$2/html/assets/openrpc.json"
     cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
   ;;
   doc)

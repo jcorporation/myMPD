@@ -25,6 +25,7 @@
 
 #debug build files
 /htdocs/assets/ligatures.json
+/htdocs/assets/openrpc.json
 /htdocs/assets/MaterialIcons-Regular.woff2
 /htdocs/assets/i18n/
 /htdocs/css/bootstrap.css

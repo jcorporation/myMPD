@@ -33,7 +33,7 @@
     <div class="card">
       <div class="card-header">API Documentation</div>
       <div class="card-body">
-        <form>
+        <form class="mb-3">
           <div class="form-group row">
             <label for="selectMethod" class="col-sm-2 col-form-label">Goto method</label>
             <div class="col-sm-10">
@@ -41,17 +41,12 @@
             </div>
           </div>
         </form>
-        <table class="table">
-          <thead>
-            <tr><th>Method</th><th>Parameters</th></tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
+        <div id="methodList" class="list-group"></div>
       </div>
     </div>
   </main>
   <script src="../../js/apidoc.js"></script>
+  <script src="../../js/bootstrap-native.js"></script>
   <script src="create-apidoc.js"></script>
 </body>
 </html>

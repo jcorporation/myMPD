@@ -17,6 +17,7 @@ This is a maintenance release. It removes the `/browse` endpoint, because mongoo
 - Feat: Add setting to define script widgets for playback, album and playlist detail views.
 - Feat: Reimplement API-Tests
 - Feat: Improve local playback - try recovering from error
+- Feat: Replace custom API documentation with OpenRPC specification.
 - Upd: Hide 'Move an output to this partition' for MPD 0.25 and above.
 - Upd: Improve JSON-RPC response handling for scripts.
 - Upd: Improve documentation for script error and response handling.

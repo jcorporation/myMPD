@@ -163,26 +163,16 @@ function setCat(testName, obj) {
 }
 
 /**
- * Builds example API parameters from the API documentation schema.
- * @param {Object<string, *>} p API parameter definitions.
+ * Builds example API parameters from the OpenRPC method definition.
+ * @param {string} method API method name.
  * @returns {Object<string, *>} Parameters populated with documented examples.
  */
-function apiParamsToObject(p) {
-    let args = {};
-    for (const param in p) {
-        if (p[param].params !== undefined) {
-            args[param] = apiParamsToObject(p[param].params);
-        }
-        else if (p[param].type === APItypes.array ||
-                 p[param].type === APItypes.object)
-        {
-            args[param] = JSON.parse(p[param].example);
-        }
-        else {
-            args[param] = p[param].example;
-        }
+function apiParamsForMethod(method) {
+    const methodDefinition = getOpenRPCMethod(method);
+    if (methodDefinition === null) {
+        throw new Error('Unknown OpenRPC method: ' + method);
     }
-    return args;
+    return apiParamsToObject(methodDefinition.params);
 }
 
 /**
@@ -191,7 +181,7 @@ function apiParamsToObject(p) {
  * @returns {{jsonrpc: string, id: number, method: string, params: Object<string, *>}} Request object.
  */
 function createRequest(method) {
-    return {"jsonrpc": "2.0", "id": generateJsonrpcId(), "method": method, "params": apiParamsToObject(APImethods[method].params)};
+    return {"jsonrpc": "2.0", "id": generateJsonrpcId(), "method": method, "params": apiParamsForMethod(method)};
 }
 
 /**
@@ -273,6 +263,7 @@ function generateJsonrpcId() {
  * @returns {Promise<ApiRequestResult>} Parsed response and success status.
  */
 async function runApiTest(failures, method, params, description, check_callback = null) {
+    await loadOpenRPCschema();
     const request = createRequest(method);
     if (params !== undefined) {
         request.params = params;

@@ -14,52 +14,44 @@ let cmds;
 const subdir = window.location.pathname.replace('/test/fuzzer/index.html', '').replace(/\/$/, '');
 
 function defineCmds() {
-    let newCmds = [];
-    for (const method in APImethods) {
-        if (method === 'MYMPD_API_CONNECTION_SAVE') {
+    const newCmds = [];
+    for (const definition of openRPCschema.methods) {
+        if (definition.name === 'MYMPD_API_CONNECTION_SAVE') {
             continue;
         }
-        let request = {"jsonrpc": "2.0", "id": 0, "method": method, "params": apiParamsToObject(APImethods[method].params)};
-        newCmds.push(request);
+        newCmds.push({
+            "jsonrpc": "2.0",
+            "id": 0,
+            "method": definition.name,
+            "params": fuzzApiParamsToObject(definition.params)
+        });
     }
     return newCmds;
 }
 
-function getRandomByType(t) {
+function getRandomByType(type) {
     if (getRandomBool() === true) {
-        //return value of valid type
-        if (t === APItypes.bool) { return getRandomBool(); }
-        if (t === APItypes.int) { return getRandomInt(); }
-        if (t === APItypes.uint) { return getRandomUint(); }
+        //return value with the schema's type
+        if (type === 'boolean') { return getRandomBool(); }
+        if (type === 'integer' || type === 'number') { return getRandomInt(); }
+        if (type === 'array') { return []; }
+        if (type === 'object') { return {}; }
         return blns[getRandomUint(blns_len)];
     }
-    else {
-        //return value of invalid type
-        const rt = getRandomUint(4);
-        if (rt === 0) { return getRandomBool(); }
-        if (rt === 1) { return getRandomInt(); }
-        if (rt === 2) { return getRandomUint(); }
-        if (rt === 2) { return blns[getRandomUint(blns_len)]; }
-        return '';
-    }
+    //return value with a random type
+    const randomType = getRandomUint(4);
+    if (randomType === 0) { return getRandomBool(); }
+    if (randomType === 1) { return getRandomInt(); }
+    if (randomType === 2) { return getRandomUint(); }
+    return blns[getRandomUint(blns_len)];
 }
 
-function apiParamsToObject(p) {
-    let args = {};
-    for (const param in p) {
-        if (p[param].params !== undefined) {
-            args[param] = apiParamsToObject(p[param].params);
-        }
-        else {
-            if (getRandomBool() === true) {
-                //return valid example value
-                args[param] = p[param].example;
-            }
-            else {
-                //return random value with random type
-                args[param] = getRandomByType(p[param].type);
-            }
-        }
+function fuzzApiParamsToObject(params) {
+    const args = {};
+    for (const parameter of params) {
+        args[parameter.name] = getRandomBool() === true
+            ? getOpenRPCSchemaExample(parameter.schema)
+            : getRandomByType(parameter.schema.type);
     }
     return args;
 }
@@ -97,6 +89,7 @@ function getRandomBool() {
 
 async function sendAPI(id) {
     if (id === 0) {
+        await loadOpenRPCschema();
         cmds = defineCmds();
     }
     const request = cmds[id];

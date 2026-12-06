@@ -5,62 +5,230 @@
  https://github.com/jcorporation/mympd
 */
 
-function init() {
-    const tbody = document.getElementsByTagName('tbody')[0];
-    const methods = Object.keys(APImethods).sort();
+/**
+ * Renders the OpenRPC method documentation list.
+ * @returns {Promise<void>}
+ */
+async function init() {
+    await loadOpenRPCschema();
+    const methodList = document.getElementById('methodList');
+    const methods = openRPCschema.methods.slice().sort((a, b) => a.name.localeCompare(b.name));
     for (const method of methods) {
-        let tr = document.createElement('tr');
-        tr.setAttribute('id', method);
-        tr.innerHTML = '<td>' + method + '<br/><small>' + APImethods[method].desc + '<br/>' +
-            'Protected: ' + (APImethods[method].protected === true ? 'yes' : 'no') + '</small></td><td>' +
-            paramsToString(APImethods[method].params) + '</td></tr>';
-        tbody.appendChild(tr);
-    }
-
-    let options = '<option value="">Show method</option>';
-    for (const method of methods) {
-        options += '<option value="' + method + '">' + method + '</option>';
-    }
-
-    let select = document.getElementById('selectMethod');
-    select.innerHTML = options;
-    select.addEventListener('change', function(event) {
-        const m = event.target.options[this.selectedIndex].value;
-        if (m !== '') {
-            for (const row of tbody.rows) {
-                if (row.getAttribute('id') === m) {
-                    row.classList.remove('d-none');
-                }
-                else {
-                    row.classList.add('d-none');
-                }
-            }
+        const methodItem = document.createElement('article');
+        const methodId = method.name.replace(/[^a-zA-Z0-9_-]/g, '-');
+        const requestTabId = 'apiRequest-' + methodId;
+        const resultTabId = 'apiResult-' + methodId;
+        const requestPaneId = requestTabId + 'Pane';
+        const resultPaneId = resultTabId + 'Pane';
+        methodItem.setAttribute('id', method.name);
+        methodItem.className = 'list-group-item';
+        methodItem.innerHTML = '<div class="d-flex flex-wrap justify-content-between align-items-start">' +
+            '<div><h4 class="h5 mb-1">' + escapeHTML(method.name) + '</h4>' +
+            '<p class="mb-2">' + escapeHTML(method.description || '') + '</p></div>' +
+            '<small>Protected: ' + (method['x-protected'] === true ? 'yes' : 'no') + '</small></div>' +
+            '<ul class="nav nav-tabs" role="tablist">' +
+                '<li class="nav-item" role="presentation"><a id="' + requestTabId + '" class="nav-link active" href="#' + requestPaneId +
+                    '" role="tab" aria-controls="' + requestPaneId + '" aria-selected="true" data-bs-toggle="tab">Request</a></li>' +
+                '<li class="nav-item" role="presentation"><a id="' + resultTabId + '" class="nav-link" href="#' + resultPaneId +
+                    '" role="tab" aria-controls="' + resultPaneId + '" aria-selected="false" data-bs-toggle="tab">Result</a></li>' +
+            '</ul>' +
+            '<div class="tab-content">' +
+                '<div id="' + requestPaneId + '" class="tab-pane fade show active" role="tabpanel" aria-labelledby="' + requestTabId + '">' +
+                    paramsToString(method.params) +
+                '</div>' +
+                '<div id="' + resultPaneId + '" class="tab-pane fade" role="tabpanel" aria-labelledby="' + resultTabId + '">' +
+                    resultSchemaToString(method.result.schema) +
+                '</div>' +
+            '</div>';
+        methodList.appendChild(methodItem);
+        for (const tab of methodItem.querySelectorAll('[data-bs-toggle="tab"]')) {
+            BSN.Tab.init(tab);
         }
-        else {
-            for (const row of tbody.rows) {
-                row.classList.remove('d-none');
-            }
+    }
+
+    const select = document.getElementById('selectMethod');
+    select.innerHTML = '<option value="">Show method</option>' + methods.map((method) =>
+        '<option value="' + escapeHTML(method.name) + '">' + escapeHTML(method.name) + '</option>'
+    ).join('');
+    select.addEventListener('change', function(event) {
+        const method = event.target.options[this.selectedIndex].value;
+        for (const methodItem of methodList.children) {
+            methodItem.classList.toggle('d-none', method !== '' && methodItem.getAttribute('id') !== method);
         }
     }, false);
 }
 
-function paramsToString(p) {
-    let html = '<table class="apiMethodParams">';
-    for (const param in p) {
-        if (p[param].params !== undefined) {
-            html += '<tr class="apiMethodParamsHeading"><td colspan="2">' + param + '</td></tr>' +
-                '<tr><td></td><td>' + paramsToString(p[param].params) +
-                '</td></tr>';
-        }
-        else {
-            html += '<tr class="apiMethodParamsHeading"><td colspan="2">' + param + '</td></tr>' +
-                '<tr><th>Type</th><td>' + p[param].type + '</td></tr>' +
-                '<tr><th>Desc</th><td>' + p[param].desc + '</td></tr>' +
-                '<tr><th>Example</th><td>' + p[param].example + '</td></tr>';
-        }
+/**
+ * Renders the OpenRPC parameter descriptors as a table.
+ * @param {Array<object>} params OpenRPC method parameters.
+ * @returns {string} Parameter table HTML.
+ */
+function paramsToString(params) {
+    let html = '<table class="apiMethodParams"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    for (const parameter of params) {
+        const schema = parameter.schema;
+        const example = getOpenRPCSchemaExample(schema);
+        const exampleText = typeof example === 'string' ? example : JSON.stringify(example);
+        const description = parameter.description || schemaDescription(schema);
+        html += '<tr><th>' + escapeHTML(parameter.name) + (parameter.required === true ? ' <small>(required)</small>' : '') + '</th>' +
+            '<td>' + escapeHTML(schemaTypeLabel(schema)) + schemaConstraints(schema) + '</td>' +
+            '<td>' + escapeHTML(description) + '<br/><small>Example: ' + escapeHTML(exampleText) + '</small></td></tr>';
     }
-    html += '</table';
-    return html;
+    return html + '</tbody></table>';
 }
 
-init();
+/**
+ * Renders a method's composed result schema, including common fields and referenced types.
+ * @param {object} schema OpenRPC result JSON Schema.
+ * @returns {string} Result schema table HTML.
+ */
+function resultSchemaToString(schema) {
+    const properties = {};
+    const required = new Set();
+    const visitedRefs = new Set();
+    collectResultSchema(schema, properties, required, visitedRefs);
+
+    const names = Object.keys(properties);
+    if (names.length === 0) {
+        return '<span>' + escapeHTML(schemaTypeLabel(schema)) + '</span>';
+    }
+
+    let html = '<table class="apiMethodParams"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    for (const name of names) {
+        const property = properties[name];
+        html += '<tr><th>' + escapeHTML(name) + (required.has(name) ? ' <small>(required)</small>' : '') + '</th>' +
+            '<td>' + escapeHTML(schemaTypeLabel(property)) + schemaConstraints(property) + '</td>' +
+            '<td>' + escapeHTML(schemaDescription(property)) + '</td></tr>';
+    }
+    return html + '</tbody></table>';
+}
+
+/**
+ * Collects properties and required fields from allOf and component references.
+ * @param {object} schema JSON Schema node.
+ * @param {{[key: string]: object}} properties Collected properties.
+ * @param {Set<string>} required Collected required property names.
+ * @param {Set<string>} visitedRefs References already expanded.
+ * @returns {void}
+ */
+function collectResultSchema(schema, properties, required, visitedRefs) {
+    if (schema.$ref) {
+        const componentName = componentNameFromRef(schema.$ref);
+        const component = openRPCschema.components.schemas[componentName];
+        if (component && !visitedRefs.has(componentName)) {
+            visitedRefs.add(componentName);
+            collectResultSchema(component, properties, required, visitedRefs);
+        }
+    }
+    if (Array.isArray(schema.allOf)) {
+        for (const branch of schema.allOf) {
+            collectResultSchema(branch, properties, required, visitedRefs);
+        }
+    }
+    if (Array.isArray(schema.required)) {
+        for (const name of schema.required) {
+            required.add(name);
+        }
+    }
+    if (schema.properties) {
+        for (const name of Object.keys(schema.properties)) {
+            properties[name] = Object.assign({}, properties[name] || {}, schema.properties[name]);
+        }
+    }
+}
+
+/**
+ * Gets a readable component name from a local OpenRPC schema reference.
+ * @param {string} reference JSON Schema reference.
+ * @returns {string} Component name.
+ */
+function componentNameFromRef(reference) {
+    const prefix = '#/components/schemas/';
+    return reference.startsWith(prefix)
+        ? reference.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~')
+        : reference;
+}
+
+/**
+ * Formats a JSON Schema type, including array item types and component names.
+ * @param {object} schema JSON Schema node.
+ * @returns {string} Readable type label.
+ */
+function schemaTypeLabel(schema) {
+    if (Object.prototype.hasOwnProperty.call(schema, 'const')) {
+        return 'const ' + JSON.stringify(schema.const);
+    }
+    if (schema.type === 'array') {
+        return 'array of ' + schemaTypeLabel(schema.items || {});
+    }
+    if (schema.$ref) {
+        return componentNameFromRef(schema.$ref);
+    }
+    if (Array.isArray(schema.type)) {
+        return schema.type.join(' | ');
+    }
+    if (schema.type) {
+        return schema.type;
+    }
+    if (Array.isArray(schema.oneOf)) {
+        return schema.oneOf.map(schemaTypeLabel).join(' or ');
+    }
+    if (Array.isArray(schema.anyOf)) {
+        return schema.anyOf.map(schemaTypeLabel).join(' or ');
+    }
+    return 'any';
+}
+
+/**
+ * Gets descriptions from a schema and its directly referenced component/item type.
+ * @param {object} schema JSON Schema node.
+ * @returns {string} Combined description.
+ */
+function schemaDescription(schema) {
+    const descriptions = [];
+    if (schema.description) {
+        descriptions.push(schema.description);
+    }
+    const reference = schema.$ref || (schema.items && schema.items.$ref);
+    if (reference) {
+        const component = openRPCschema.components.schemas[componentNameFromRef(reference)];
+        if (component && component.description) {
+            descriptions.push(component.description);
+        }
+    }
+    return Array.from(new Set(descriptions)).join(' ');
+}
+
+/**
+ * Formats JSON Schema constraints as a short inline note.
+ * @param {object} schema JSON Schema node.
+ * @returns {string} Escaped constraints markup.
+ */
+function schemaConstraints(schema) {
+    const constraints = [];
+    if (Array.isArray(schema.enum)) {
+        constraints.push('enum: ' + schema.enum.map((value) => JSON.stringify(value)).join(', '));
+    }
+    if (schema.minimum !== undefined) {
+        constraints.push('min: ' + schema.minimum);
+    }
+    if (schema.maximum !== undefined) {
+        constraints.push('max: ' + schema.maximum);
+    }
+    if (schema.minLength !== undefined) {
+        constraints.push('min length: ' + schema.minLength);
+    }
+    if (schema.maxLength !== undefined) {
+        constraints.push('max length: ' + schema.maxLength);
+    }
+    if (schema.additionalProperties === true) {
+        constraints.push('additional properties allowed');
+    }
+    return constraints.length > 0
+        ? '<br/><small>' + escapeHTML(constraints.join('; ')) + '</small>'
+        : '';
+}
+
+init().catch(function(error) {
+    console.error('Unable to load the OpenRPC document:', error);
+});

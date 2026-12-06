@@ -87,7 +87,9 @@ export default [
                 "SharedArrayBuffer": "readonly",
                 "BSN": true,
                 "i18n": true,
-                "MediaMetadata": true
+                "MediaMetadata": true,
+                "openRPCschema": true,
+                "ligatures": true
             },
         },
         rules: {
