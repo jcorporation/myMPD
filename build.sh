@@ -448,8 +448,9 @@ builddebug() {
   VERBOSE=1 cmake --build debug
 
   echo "Linking compilation database"
-  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation//g' -e 's/-Wformat-overflow=2//g' -e 's/-fsanitize=bounds-strict//g' \
-    -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
+  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation=2//g' -e 's/-Wformat-overflow=2//g' -e 's/-Warray-bounds=2/-Warray-bounds/g' \
+    -e 's/-Wcast-align=strict/-Wcast-align/g' -e 's/-Wstringop-overflow=4//g' -e 's/-Wuse-after-free=3//g' \
+    -e 's/-fsanitize=bounds-strict//g' -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
     debug/compile_commands.json > src/compile_commands.json
 }
 
@@ -464,8 +465,9 @@ buildtest() {
     .
   VERBOSE=1 cmake --build debug
   echo "Linking compilation database"
-  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation//g' -e 's/-Wformat-overflow=2//g' -e 's/-fsanitize=bounds-strict//g' \
-    -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
+  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation=2//g' -e 's/-Wformat-overflow=2//g' -e 's/-Warray-bounds=2/-Warray-bounds/g' \
+    -e 's/-Wcast-align=strict/-Wcast-align/g' -e 's/-Wstringop-overflow=4//g' -e 's/-Wuse-after-free=3//g' \
+    -e 's/-fsanitize=bounds-strict//g' -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
     debug/compile_commands.json > test/compile_commands.json
 
   echo "Running tests"
