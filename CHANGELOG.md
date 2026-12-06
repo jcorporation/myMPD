@@ -20,6 +20,7 @@ Several API endpoints have been changed and a new api documentation based on Ope
 - Feat: Reimplement API-Tests
 - Feat: Improve local playback - try recovering from error
 - Feat: Replace custom API documentation with OpenRPC specification.
+- Upd: Embedded mpack library
 - Upd: Hide 'Move an output to this partition' for MPD 0.25 and above.
 - Upd: Improve JSON-RPC response handling for scripts.
 - Upd: Improve documentation for script error and response handling.
