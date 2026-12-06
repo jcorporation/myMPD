@@ -221,6 +221,9 @@ function recordFailure(failures, result, description) {
 function recordAssertion(failures, passed, description) {
     if (!passed) {
         failures.push(description);
+        checkError++;
+    } else {
+        checkOk++;
     }
     return passed;
 }
@@ -341,7 +344,8 @@ async function sendRequest(request, check_callback, description) {
 
     let success = false;
     if (obj === null || typeof obj !== 'object' ||
-        obj.jsonrpc !== '2.0' || obj.id !== request.id || obj.result.method !== request.method ||
+        obj.jsonrpc !== '2.0' || obj.id !== request.id ||
+        (obj.result !== undefined && obj.result.method !== request.method) ||
         (!Object.prototype.hasOwnProperty.call(obj, 'result') &&
          !Object.prototype.hasOwnProperty.call(obj, 'error')))
     {
@@ -464,6 +468,7 @@ async function main() {
                 rc: false,
                 msg: 'Unhandled exception: ' + error
             });
+            error++;
         }
     }
 
