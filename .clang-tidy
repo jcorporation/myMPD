@@ -1,6 +1,5 @@
 Checks: '*,
          -altera-*,
-         -android-cloexec-open,
          -bugprone-assignment-in-if-condition,
          -bugprone-easily-swappable-parameters,
          -bugprone-invalid-enum-default-initialization,
