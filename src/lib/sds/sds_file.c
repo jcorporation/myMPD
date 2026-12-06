@@ -116,8 +116,7 @@ sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *n
     if (nr_read > max) {
         nr_read = max;
     }
-    s[nr_read] = '\0';
-    sdssetlen(s, nr_read);
+    sdsIncrLen(s, (ssize_t)nr_read);
 
     if (remove_newline == true) {
         sds_merge_lines(s);
