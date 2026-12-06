@@ -2071,11 +2071,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     if (names->length == 0) {
                         response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "No webradio favorites provided");
-                        break;
                     }
-                    int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, names);
-                    response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, (int_buf1 > 0 ? true : false),
+                    else {
+                        int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, names);
+                        response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, (int_buf1 > 0 ? true : false),
                             JSONRPC_FACILITY_DATABASE, "Could not delete webradio favorite");
+                    }
                 }
                 sds_array_free(names);
                 webradios_release_lock(mympd_state->webradio_favorites);
