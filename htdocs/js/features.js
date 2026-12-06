@@ -75,6 +75,7 @@ function setFeatures() {
         features.featDbAdded = settings.features.featDbAdded;
         features.featStickerAdv  = features.featStickers && settings.features.featStickerAdv;
         features.featStringnormalization = settings.features.featStringnormalization;
+        features.featMoveOutput = settings.features.featMoveOutput && features.featPartitions;
     }
 }
 
