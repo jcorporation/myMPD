@@ -1706,6 +1706,8 @@ case "$ACTION" in
     fi
     cp -v contrib/openrpc/openrpc.json "$2/html/assets/openrpc.json"
     cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
+    cp -v htdocs/test/openrpc.js "$2/html/assets/"
+    cp -v dist/bootstrap-native/bootstrap-native.min.js "$2/html/assets/"
   ;;
   doc)
     if [ -z "${2+x}" ]
