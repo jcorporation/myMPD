@@ -72,7 +72,7 @@ target_sources(mpdclient
 )
 
 if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
-  target_compile_options(mongoose
+  target_compile_options(mpdclient
     PRIVATE
       "-Wno-format-truncation"
   )
