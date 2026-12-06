@@ -73,6 +73,7 @@
 {"term":"Auto"},
 {"term":"Autodetect"},
 {"term":"Autoplay"},
+{"term":"Autoplay blocked by browser"},
 {"term":"Autostart"},
 {"term":"Available"},
 {"term":"Back to album list"},
