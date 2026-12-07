@@ -103,6 +103,7 @@ struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config) {
         add_file(mg_user_data, "/assets/appicon-192.png", "image/png", false, true, appicon_192_png_data, appicon_192_png_size);
         add_file(mg_user_data, "/assets/appicon-512.png", "image/png", false, true, appicon_512_png_data, appicon_512_png_size);
         add_file(mg_user_data, "/assets/ligatures.json", "application/json", true, true, ligatures_json_data, ligatures_json_size);
+        add_file(mg_user_data, "/assets/openrpc.json", "application/json", true, true, openrpc_json_data, openrpc_json_size);
         #ifdef I18N_bg_BG
             add_file(mg_user_data, "/assets/i18n/bg-BG.json", "application/json", true, true, i18n_bg_BG_json_data, i18n_bg_BG_json_size);
         #endif
