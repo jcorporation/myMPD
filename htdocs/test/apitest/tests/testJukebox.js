@@ -17,7 +17,7 @@ async function testJukebox() {
         "name": "default",
         "consume": "0",
         "random": false,
-        "single": "1",
+        "single": "0",
         "repeat": false,
         "replaygain": "off",
         "crossfade": 0,
