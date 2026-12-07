@@ -19,8 +19,9 @@ async function testSong() {
         "sort": "Title",
         "sortdesc": false,
         "fields": ["Artist", "Album", "Title"]
-    }, 'Search for song');
-    recordAssertion(failures, song.obj.result.returnedEntities > 0, 'No songs found');
+    }, 'Search for song', function(obj) {
+        return obj.result.returnedEntities === 1;
+    });
 
     const songUri = song.obj.result.data[0].uri;
 
