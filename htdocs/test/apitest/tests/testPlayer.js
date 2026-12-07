@@ -31,7 +31,8 @@ async function testPlayer() {
         "sortdesc": false,
         "fields": ["Artist", "Album", "Title"]
     }, 'Search for song', function(obj) {
-        return obj.result.returnedEntities === 3;
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities === 3;
     });
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_APPEND_URIS', {
@@ -51,7 +52,8 @@ async function testPlayer() {
         "limit": 50,
         "fields": ["Title"]
     }, 'Check for exactly 3 songs in queue', function(obj) {
-        return obj.result.returnedEntities === 3;
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities === 3;
     });
 
     await runApiTest(failures, 'MYMPD_API_PLAYER_PLAY_SONG', {
