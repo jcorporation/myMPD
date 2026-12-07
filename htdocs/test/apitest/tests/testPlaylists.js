@@ -11,11 +11,31 @@
  */
 async function testPlaylists() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_PLAYLIST_RM",
-        "MYMPD_API_PLAYLIST_CONTENT_CLEAR",
-        "MYMPD_API_PLAYLIST_RENAME",
-    ]);
+
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_RM_ALL', {
+        "plistType": "deleteAllPlaylists"
+    }, 'Delete all playlists');
+
+    const plist1 = await createPlaylist("test-plist", 5, true);
+    failures.push(...plist1.failures);
+
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_RENAME', {
+        "plist": "test-plist",
+        "newName": "test-plist-renamed"
+    }, 'Rename playlist',);
+
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_CLEAR', {
+        "plist": "test-plist-renamed"
+    }, 'Clear playlist',);
+
+    await getPlaylist(failures, "test-plist-renamed", 0);
+
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_RM', {
+        "plists": [
+            "test-plist-renamed"
+        ]
+    }, 'Remove playlist',);
+
     return testResult(failures);
 }
 
