@@ -26,7 +26,7 @@ async function testPlaylistsReset() {
         "sort": "Name",
         "sortdesc": false,
         "fields": ["Type", "Name", "Last-Modified"]
-    }, 'Verify deleting all playlists leaves the list empty', function (obj) {
+    }, 'Verify that all playlists are removed', function (obj) {
         return checkReturnedEntities(obj) &&
             obj.result.data.length === 0;
     });
