@@ -19,8 +19,8 @@
 #include "src/lib/sds/sds_array.h"
 
 #include <stdbool.h>
-
-#define MAX_EMBEDDED_FILES 50  //!< Array size for embedded files
+#ifdef MYMPD_EMBEDDED_ASSETS
+#include <stddef.h>
 
 /**
  * Struct holding embedded file information
@@ -30,9 +30,10 @@ struct t_embedded_file {
     const char *mimetype;       //!< Mime type
     bool compressed;            //!< Data is compressed
     bool cache;                 //!< Add cache header in response
-    const unsigned char *data;  //!< The data
-    unsigned size;              //!< Size of the data
+    const unsigned char *data;     //!< The data
+    const unsigned int *size;      //!< Pointer to the generated data size
 };
+#endif
 
 /**
  * Struct for mg_mgr userdata
@@ -61,9 +62,11 @@ struct t_mg_user_data {
     sds key_content;                         //!< the server key
     struct mg_tls_opts tls_opts;             //!< Server side tls
     struct t_webradios *webradiodb;          //!< Pointer to WebradioDB in mympd_api thread
-    struct t_webradios *webradio_favorites;  //!< Pointer to webradio favorites in mympd_api thread
-    struct t_embedded_file embedded_files[MAX_EMBEDDED_FILES];  //!< Embedded files
-    unsigned embedded_file_index;            //!< Index of last embedded_file
+    struct t_webradios *webradio_favorites;  //!< Pointer to Webradio favorites in mympd_api thread
+#ifdef MYMPD_EMBEDDED_ASSETS
+    const struct t_embedded_file *embedded_files; //!< Immutable embedded assets
+    size_t embedded_file_count;              //!< Number of embedded assets
+#endif
     struct t_lyrics lyrics;                  //!< lyrics settings
     bool doc_local;                          //!< Documentation is locally installed
     struct t_sds_array *proxy_acl;           //!< sds array of proxy acl entries
