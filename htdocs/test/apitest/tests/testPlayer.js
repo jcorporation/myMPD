@@ -65,6 +65,8 @@ async function testPlayer() {
     });
 
     await runApiTest(failures, 'MYMPD_API_PLAYER_PAUSE', {}, 'Pause playback');
+    await runApiTest(failures, 'MYMPD_API_PLAYER_RESUME', {}, 'Resume playback');
+    await runApiTest(failures, 'MYMPD_API_PLAYER_STOP', {}, 'Stop playback');
     await runApiTest(failures, 'MYMPD_API_PLAYER_PLAY', {}, 'Play playback');
     await runApiTest(failures, 'MYMPD_API_PLAYER_SEEK_CURRENT', {
         "seek": 5,
@@ -87,12 +89,6 @@ async function testPlayer() {
         'Get volume', function(obj) {
             return obj.result.volume === 45;
         });
-
-    /**
-    await runApiMethodTests(failures, [
-        "MYMPD_API_PLAYER_RESUME",
-    ]);
-    */
 
     await runApiTest(failures, 'MYMPD_API_PLAYER_STOP', {}, 'Stop playback');
     await runApiTest(failures, 'MYMPD_API_QUEUE_CLEAR', {}, 'Clear playback queue');
