@@ -11,12 +11,28 @@
  */
 async function testOutputs() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_PLAYER_OUTPUT_GET",
-        "MYMPD_API_PLAYER_OUTPUT_LIST",
-        "MYMPD_API_PLAYER_OUTPUT_TOGGLE",
-        "MYMPD_API_PLAYER_OUTPUT_ATTRIBUTES_SET",
-    ]);
+
+    const outputs = await runApiTest(failures, 'MYMPD_API_PLAYER_OUTPUT_LIST', {
+        "offset": 0,
+        "limit": 50
+    }, 'List outputs');
+
+    await runApiTest(failures, 'MYMPD_API_PLAYER_OUTPUT_GET', {
+        "outputName": outputs.obj.result.data[0].name
+    }, 'Get an output');
+
+    await runApiTest(failures, 'MYMPD_API_PLAYER_OUTPUT_TOGGLE', {
+        "outputId": outputs.obj.result.data[0].id,
+        "enabled": true
+    }, 'Get an output');
+
+    await runApiTest(failures, 'MYMPD_API_PLAYER_OUTPUT_ATTRIBUTES_SET', {
+        "outputId": outputs.obj.result.data[0].id,
+        "attributes": {
+            "allowed_formats": ""
+        }
+    }, 'Set output attributes');
+
     return testResult(failures);
 }
 
