@@ -48,3 +48,4 @@ _site/
 #private files
 /.vscode/
 .secrets
+/htdocs/test/apitest/apitest-config.js
