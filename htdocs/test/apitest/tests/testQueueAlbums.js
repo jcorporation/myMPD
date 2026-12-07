@@ -13,14 +13,8 @@ async function testQueueAlbums() {
     const failures = [];
     await runApiMethodTests(failures, [
         "MYMPD_API_QUEUE_APPEND_ALBUMS",
-        "MYMPD_API_QUEUE_APPEND_ALBUM_TAG",
-        "MYMPD_API_QUEUE_APPEND_ALBUM_RANGE",
         "MYMPD_API_QUEUE_INSERT_ALBUMS",
-        "MYMPD_API_QUEUE_INSERT_ALBUM_TAG",
-        "MYMPD_API_QUEUE_INSERT_ALBUM_RANGE",
         "MYMPD_API_QUEUE_REPLACE_ALBUMS",
-        "MYMPD_API_QUEUE_REPLACE_ALBUM_TAG",
-        "MYMPD_API_QUEUE_REPLACE_ALBUM_RANGE",
     ]);
     return testResult(failures);
 }

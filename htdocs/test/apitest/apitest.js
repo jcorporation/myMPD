@@ -32,13 +32,17 @@ const jsonrpcClientIdMax = 999999;
 const jsonrpcClientId = Math.floor(Math.random() * (jsonrpcClientIdMax - jsonrpcClientIdMin + 1) + jsonrpcClientIdMin);
 let jsonrpcRequestId = 0;
 let counter = 0;
-let error = 0;
-let invalid = 0;
-let ok = 0;
+const testStats = {
+    requests: 0,
+    requestOk: 0,
+    requestInvalid: 0,
+    requestErrors: 0,
+    checksPassed: 0,
+    checksFailed: 0,
+    caughtErrors: 0
+};
 let time_start = 0;
 let time_end = 0;
-let checkOk = 0;
-let checkError = 0;
 let currentTest = '';
 let testsRunning = false;
 
@@ -79,7 +83,47 @@ function showDetails(target) {
 }
 
 /**
- * Adds one API request result row and updates the request/check counters.
+ * Refreshes the visible request, check, and caught-error counters.
+ * @returns {void}
+ */
+function updateTestCount() {
+    const checks = testStats.checksPassed + testStats.checksFailed;
+    document.getElementById('testCount').textContent = 'Requests: ' + testStats.requests + ' total (' +
+        testStats.requestOk + ' ok, ' +
+        testStats.requestInvalid + ' invalid, ' +
+        testStats.requestErrors + ' errors), ' +
+        'Checks: ' + checks + ' total (' +
+        testStats.checksPassed + ' passed, ' +
+        testStats.checksFailed + ' failed), ' +
+        'Caught errors: ' + testStats.caughtErrors;
+}
+
+/**
+ * Records one test assertion and refreshes the visible counters.
+ * @param {boolean} passed Whether the check passed.
+ * @returns {void}
+ */
+function recordCheck(passed) {
+    if (passed) {
+        testStats.checksPassed++;
+    }
+    else {
+        testStats.checksFailed++;
+    }
+    updateTestCount();
+}
+
+/**
+ * Records an exception handled by a catch block.
+ * @returns {void}
+ */
+function recordCaughtError() {
+    testStats.caughtErrors++;
+    updateTestCount();
+}
+
+/**
+ * Adds one API request result row and updates the request counters.
  * @param {{method: string}} cmd JSON-RPC request being reported.
  * @param {string} state Request state: "ok", "invalid", or "error".
  * @param {boolean|null} check Optional result of the response check.
@@ -89,42 +133,35 @@ function showDetails(target) {
  */
 function setTest(cmd, state, check, response, description) {
     counter++;
+    testStats.requests++;
     let color;
     if (state === 'ok') {
-        ok++;
+        testStats.requestOk++;
         color = 'green';
     }
     else if (state === 'invalid') {
-        invalid++;
+        testStats.requestInvalid++;
         color = 'yellow';
     }
     else {
-        error++;
+        testStats.requestErrors++;
         color = 'red';
     }
     if (check === true) {
-        checkOk++;
         color = 'green';
     }
     else if (check === false) {
-        checkError++;
         color = 'red';
     }
+    updateTestCount();
     const duration = time_end - time_start;
-
-    document.getElementById('testCount').textContent = 'Requests: ' + ok + ' ok, ' +
-        invalid + ' invalid, ' +
-        error + ' errors, ' +
-        'Checks: ' +
-        checkOk + ' ok, ' +
-        checkError + ' error';
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="counter">' + counter + '</td>' +
         '<td>' + e(currentTest) + ' / ' + e(description || cmd.method) +
             '<small class="d-block">' + cmd.method + '</small><div class="request d-none">' + e(JSON.stringify(cmd)) + '</div></td>' +
         '<td class="text-end">' + duration + '&nbsp;ms</td>' +
         '<td><div class="response responseHide">' + e(response) + '</div></td>';
-    tr.childNodes[2].style.backgroundColor = color;
+    tr.cells[2].style.backgroundColor = color;
     document.getElementsByTagName('tbody')[0].appendChild(tr);
     tr.childNodes[0].addEventListener('click', function(event) {
         showDetails(event.target);
@@ -138,6 +175,8 @@ function setTest(cmd, state, check, response, description) {
  */
 function setCatStart(testName) {
     const tr = document.createElement('tr');
+    tr.classList.add('testCategoryStart');
+    tr.dataset.testName = testName;
     tr.innerHTML = '<td class="testCategoryStart" colspan="4"><h4>' + e(testName) + '</h4></td>';
     document.getElementsByTagName('tbody')[0].appendChild(tr);
 }
@@ -154,6 +193,13 @@ function setCat(testName, obj) {
         color = 'green';
     } else {
         color = 'red';
+    }
+
+    for (const heading of document.querySelectorAll('tr.testCategoryStart')) {
+        if (heading.dataset.testName === testName) {
+            heading.style.backgroundColor = color;
+            break;
+        }
     }
 
     const tr = document.createElement('tr');
@@ -221,10 +267,8 @@ function recordFailure(failures, result, description) {
 function recordAssertion(failures, passed, description) {
     if (!passed) {
         failures.push(description);
-        checkError++;
-    } else {
-        checkOk++;
     }
+    recordCheck(passed);
     return passed;
 }
 
@@ -319,6 +363,7 @@ async function sendRequest(request, check_callback, description) {
     }
     catch(error) {
         time_end = new Date().getTime();
+        recordCaughtError();
         return requestFailure(request, 'error', 'Request failed: ' + error, description);
     }
     time_end = new Date().getTime();
@@ -329,6 +374,7 @@ async function sendRequest(request, check_callback, description) {
             responseText = await response.text();
         }
         catch(error) {
+            recordCaughtError();
             responseText = 'Could not read response: ' + error;
         }
         return requestFailure(request, 'error', 'HTTP ' + response.status + ': ' + responseText, description);
@@ -339,10 +385,10 @@ async function sendRequest(request, check_callback, description) {
         obj = await response.json();
     }
     catch(error) {
+        recordCaughtError();
         return requestFailure(request, 'invalid', 'JSON parse error: ' + error, description);
     }
 
-    let success = false;
     if (obj === null || typeof obj !== 'object' ||
         obj.jsonrpc !== '2.0' || obj.id !== request.id ||
         (obj.result !== undefined && obj.result.method !== request.method) ||
@@ -354,19 +400,21 @@ async function sendRequest(request, check_callback, description) {
     else if (Object.prototype.hasOwnProperty.call(obj, 'error')) {
         return requestFailure(request, 'error', JSON.stringify(obj), description, obj);
     }
-    else {
-        let checkResult = null;
+
+    let checkResult = null;
+    if (check_callback !== null) {
         try {
-            if (check_callback !== null) {
-                checkResult = check_callback(obj);
-            }
-            success = checkResult !== false;
-            setTest(request, 'ok', checkResult, JSON.stringify(obj), description);
+            checkResult = check_callback(obj) !== false;
+            recordCheck(checkResult);
         }
         catch(error) {
+            recordCaughtError();
+            recordCheck(false);
             return requestFailure(request, 'invalid', 'Check failed: ' + error, description, obj, false);
         }
     }
+    const success = checkResult !== false;
+    setTest(request, 'ok', checkResult, JSON.stringify(obj), description);
     return { obj: obj, success: success };
 }
 
@@ -448,12 +496,14 @@ async function main() {
     setTestSelectionEnabled(false);
     document.querySelector('tbody').innerHTML = '';
     counter = 0;
-    error = 0;
-    invalid = 0;
-    ok = 0;
-    checkOk = 0;
-    checkError = 0;
-    document.getElementById('testCount').textContent = '';
+    testStats.requests = 0;
+    testStats.requestOk = 0;
+    testStats.requestInvalid = 0;
+    testStats.requestErrors = 0;
+    testStats.checksPassed = 0;
+    testStats.checksFailed = 0;
+    testStats.caughtErrors = 0;
+    updateTestCount();
     document.getElementById('testRunStatus').textContent = 'Running selected test categories...';
 
     for (const test of selectedTests) {
@@ -463,12 +513,12 @@ async function main() {
             const result = await test();
             setCat(test.name, result);
         }
-        catch(error) {
+        catch(e) {
+            recordCaughtError();
             setCat(test.name, {
                 rc: false,
-                msg: 'Unhandled exception: ' + error
+                msg: 'Unhandled exception: ' + e
             });
-            error++;
         }
     }
 

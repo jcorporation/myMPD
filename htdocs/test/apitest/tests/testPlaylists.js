@@ -12,9 +12,7 @@
 async function testPlaylists() {
     const failures = [];
 
-    await runApiTest(failures, 'MYMPD_API_PLAYLIST_RM_ALL', {
-        "plistType": "deleteAllPlaylists"
-    }, 'Delete all playlists');
+    await deleteAllPlaylists(failures);
 
     const plist1 = await createPlaylist("test-plist", 5, true);
     failures.push(...plist1.failures);

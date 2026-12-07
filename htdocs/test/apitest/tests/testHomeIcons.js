@@ -94,19 +94,19 @@ async function testHomeIcons() {
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 0
     }, 'Verify home icon at position 0', function(obj) {
-            return obj.result.data.name === 'test-iframe-widget';
+        return obj.result.data.name === 'test-iframe-widget';
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 1
     }, 'Verify home icon at position 1', function(obj) {
-            return obj.result.data.name === 'Test-Icon';
+        return obj.result.data.name === 'Test-Icon';
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 2
     }, 'Verify home icon at position 2', function(obj) {
-            return obj.result.data.name === 'test-script-widget';
+        return obj.result.data.name === 'test-script-widget';
     });
 
     // Cleanup

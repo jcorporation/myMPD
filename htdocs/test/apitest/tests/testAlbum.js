@@ -21,7 +21,7 @@ async function testAlbum() {
         "fields": ["AlbumArtist", "Album"]
     }, 'Search for album', function (obj) {
         return checkReturnedEntities(obj) &&
-            obj.result.returnedEntities > 0;
+            obj.result.returnedEntities === 1;
     });
 
     const albumId = album.obj.result.data[0].AlbumId;
