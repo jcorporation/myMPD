@@ -7255,7 +7255,7 @@
     },
     {
       "name": "MYMPD_API_PLAYER_VOLUME_CHANGE",
-      "description": "Changes the volume.",
+      "description": "Changes playback volume by amount.",
       "tags": [
         {
           "name": "player"
@@ -7265,9 +7265,9 @@
       "params": [
         {
           "name": "volume",
-          "description": "Playback volume percentage to apply.",
+          "description": "Playback volume change amount (percentage).",
           "schema": {
-            "description": "Playback volume percentage to apply.",
+            "description": "Playback volume change amount (percentage).",
             "type": "integer",
             "examples": [
               5
@@ -7301,7 +7301,7 @@
     },
     {
       "name": "MYMPD_API_PLAYER_VOLUME_SET",
-      "description": "Sets the volume.",
+      "description": "Sets the absolute volume in percentage.",
       "tags": [
         {
           "name": "player"
