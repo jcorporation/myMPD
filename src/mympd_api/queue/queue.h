@@ -11,8 +11,8 @@
 #ifndef MYMPD_API_QUEUE_H
 #define MYMPD_API_QUEUE_H
 
-#include "src/lib/api/api.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/api/api.h"
 
 bool mympd_api_queue_save(struct t_partition_state *partition_state, sds name, sds mode, sds *error);
 sds mympd_api_queue_list(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,

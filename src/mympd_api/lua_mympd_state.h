@@ -11,8 +11,8 @@
 #ifndef MYMPD_LUA_MYMPD_STATE_H
 #define MYMPD_LUA_MYMPD_STATE_H
 
-#include "src/lib/list/list.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/list/list.h"
 
 #include <stdbool.h>
 

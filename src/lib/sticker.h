@@ -11,8 +11,8 @@
 #ifndef MYMPD_STICKER_H
 #define MYMPD_STICKER_H
 
-#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/list/list.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 
 /**
  * MPD sticker types
