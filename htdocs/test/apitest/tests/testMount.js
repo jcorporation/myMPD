@@ -14,10 +14,20 @@ async function testMount() {
     await runApiMethodTests(failures, [
         "MYMPD_API_MOUNT_LIST",
         "MYMPD_API_MOUNT_NEIGHBOR_LIST",
-        "MYMPD_API_MOUNT_MOUNT",
-        "MYMPD_API_MOUNT_UNMOUNT",
         "MYMPD_API_MOUNT_URLHANDLER_LIST",
     ]);
+
+    if (testConfig.mountURL !== "") {
+        await runApiTest(failures, 'MYMPD_API_MOUNT_MOUNT', {
+            "mountUrl": testConfig.mountURL,
+            "mountPoint": "testMount"
+        }, 'Mount a URL');
+
+        await runApiTest(failures, 'MYMPD_API_MOUNT_UNMOUNT', {
+            "mountPoint": "testMount"
+        }, 'Unmount a URL');
+    }
+
     return testResult(failures);
 }
 
