@@ -128,7 +128,7 @@ bool smartpls_update(const char *playlist) {
  * @return true on success else false
  */
 bool smartpls_update_all(bool force) {
-    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, 0, 0, MYMPD_API_SMARTPLS_UPDATE_ALL, NULL, MPD_PARTITION_DEFAULT);
+    struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, MYMPD_API_SMARTPLS_UPDATE_ALL, NULL, MPD_PARTITION_DEFAULT);
     request->data = tojson_bool(request->data, "force", force, false);
     request->data = jsonrpc_end(request->data);
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
