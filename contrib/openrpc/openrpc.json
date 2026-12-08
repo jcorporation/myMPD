@@ -5999,9 +5999,12 @@
             "type": "array",
             "examples": [
               [
-                "Artist",
-                "Album",
-                "Title"
+                "Type",
+                "Name",
+                "Modified",
+                "Thumbnail",
+                "like",
+                "userDefinedSticker"
               ]
             ],
             "items": {
