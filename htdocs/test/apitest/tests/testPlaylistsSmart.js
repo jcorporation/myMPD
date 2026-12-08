@@ -11,14 +11,54 @@
  */
 async function testPlaylistsSmart() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_SMARTPLS_UPDATE_ALL",
-        "MYMPD_API_SMARTPLS_UPDATE",
-        "MYMPD_API_SMARTPLS_NEWEST_SAVE",
-        "MYMPD_API_SMARTPLS_STICKER_SAVE",
-        "MYMPD_API_SMARTPLS_SEARCH_SAVE",
-        "MYMPD_API_SMARTPLS_GET",
-    ]);
+
+    await deleteAllPlaylists(failures);
+
+    await runApiTest(failures, 'MYMPD_API_SETTINGS_SET', {
+        "smartplsPrefix": "myMPDsmart",
+        "smartpls": true
+    }, 'Enable smart playlists');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_NEWEST_SAVE', {
+        "plist": "myMPDsmart-newest",
+        "timerange": 604800,
+        "sort": "Title",
+        "sortdesc": false,
+        "maxentries": 100
+    }, 'Create smart playlist newest');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_STICKER_SAVE', {
+        "plist": "myMPDsmart-liked",
+        "sticker": "like",
+        "value": "2",
+        "op": "=",
+        "sort": "",
+        "sortdesc": false,
+        "maxentries": 100
+    }, 'Create smart playlist sticker like');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_SEARCH_SAVE', {
+        "plist": "myMPDsmart-search-test",
+        "expression": "((Title contains \"test\"))",
+        "sort": "Title",
+        "sortdesc": false,
+        "maxentries": 100
+    }, 'Create smart playlist search test');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_UPDATE', {
+        "plist": "myMPDsmart-search-test"
+    }, 'Update smartplaylist myMPDsmart-search-test');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_GET', {
+        "plist": "myMPDsmart-liked"
+    }, 'Get smart playlist myMPDsmart-liked');
+
+    await runApiTest(failures, 'MYMPD_API_SMARTPLS_UPDATE_ALL', {
+        "force": true
+    }, 'Update all smart playlists');
+
+    await deleteAllPlaylists(failures);
+
     return testResult(failures);
 }
 
