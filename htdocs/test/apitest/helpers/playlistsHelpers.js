@@ -67,7 +67,7 @@ async function createPlaylist(name, elementCount, shuffle) {
  */
 function comparePlaylists(plist1, plist2, failures) {
     if (!recordAssertion(failures, plist1.length === plist2.length,
-        'Copied playlist entry count differs from the three source playlists'))
+        'Playlist entry count differs'))
     {
         return false;
     }

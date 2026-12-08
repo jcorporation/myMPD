@@ -9,7 +9,7 @@
  * Smoke tests API methods in the playlists category with their documented examples.
  * @returns {Promise<ApiTestCategoryResult>} Test outcome and failure details.
  */
-async function testPlaylistsAlbums() {
+async function testPlaylistContentAlbumTag() {
     const failures = [];
 
     await deleteAllPlaylists(failures);
@@ -30,26 +30,25 @@ async function testPlaylistsAlbums() {
     for (let i=0; i<albums.obj.result.returnedEntities; i++) {
         albumDetails.push(await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_DETAIL', {
             "albumid": albums.obj.result.data[i].AlbumId,
-            "fields": ["AlbumArtist", "Album"]
+            "fields": ["AlbumArtist", "Album", "Disc"]
         }, 'Get details for all albums'));
     }
 
-    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUMS', {
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUM_TAG', {
         "plist": "testAlbum-plist",
-        "albumids": [
-            albums.obj.result.data[0].AlbumId,
-            albums.obj.result.data[1].AlbumId,
-            albums.obj.result.data[2].AlbumId
-        ]
+        "tag": "Disc",
+        "value": "1",
+        "albumid": albums.obj.result.data[0].AlbumId
     }, 'Append album to playlist');
 
-    let expectedPlaylistContent = albumDetails[0].obj.result.data.concat(albumDetails[1].obj.result.data, albumDetails[2].obj.result.data);
+    let joinedAlbums = albumDetails[0].obj.result.data;
+    let expectedPlaylistContent = joinedAlbums.filter(item => item.Disc === "1");
     let actualPlaylistContent = await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_LIST', {
         "plist": "testAlbum-plist",
         "offset": 0,
         "limit": 200,
         "expression": "",
-        "fields": ["Title"]
+        "fields": ["Title", "Disc"]
     }, 'Get playlist content');
 
     recordAssertion(failures,
@@ -63,24 +62,22 @@ async function testPlaylistsAlbums() {
             `Playlist content mismatch at index ${i}`);
     }
 
-    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUMS', {
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUM_TAG', {
         "plist": "testAlbum-plist",
+        "tag": "Disc",
+        "value": "1",
         "to": 0,
-        "albumids": [
-            albums.obj.result.data[3].AlbumId,
-            albums.obj.result.data[4].AlbumId,
-            albums.obj.result.data[5].AlbumId
-        ]
+        "albumid": albums.obj.result.data[1].AlbumId
     }, 'Append album to playlist');
 
-    expectedPlaylistContent = albumDetails[3].obj.result.data.concat(albumDetails[4].obj.result.data, albumDetails[5].obj.result.data,
-        albumDetails[0].obj.result.data, albumDetails[1].obj.result.data, albumDetails[2].obj.result.data);
+    joinedAlbums = albumDetails[1].obj.result.data.concat(albumDetails[0].obj.result.data);
+    expectedPlaylistContent = joinedAlbums.filter(item => item.Disc === "1");
     actualPlaylistContent = await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_LIST', {
         "plist": "testAlbum-plist",
         "offset": 0,
         "limit": 1000,
         "expression": "",
-        "fields": ["Title"]
+        "fields": ["Title", "Disc"]
     }, 'Get playlist content');
 
     recordAssertion(failures,
@@ -94,22 +91,21 @@ async function testPlaylistsAlbums() {
             `Playlist content mismatch at index ${i}`);
     }
 
-    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUMS', {
+    await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUM_TAG', {
         "plist": "testAlbum-plist",
-        "albumids": [
-            albums.obj.result.data[6].AlbumId,
-            albums.obj.result.data[7].AlbumId,
-            albums.obj.result.data[8].AlbumId
-        ]
+        "tag": "Disc",
+        "value": "1",
+        "albumid": albums.obj.result.data[2].AlbumId
     }, 'Replace playlist with albums');
 
-    expectedPlaylistContent = albumDetails[6].obj.result.data.concat(albumDetails[7].obj.result.data, albumDetails[8].obj.result.data);
+    joinedAlbums = albumDetails[2].obj.result.data;
+    expectedPlaylistContent = joinedAlbums.filter(item => item.Disc === "1");
     actualPlaylistContent = await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_LIST', {
         "plist": "testAlbum-plist",
         "offset": 0,
         "limit": 1000,
         "expression": "",
-        "fields": ["Title"]
+        "fields": ["Title", "Disc"]
     }, 'Get playlist content');
 
     recordAssertion(failures,
@@ -128,4 +124,4 @@ async function testPlaylistsAlbums() {
     return testResult(failures);
 }
 
-apiTests.push(testPlaylistsAlbums);
+apiTests.push(testPlaylistContentAlbumTag);
