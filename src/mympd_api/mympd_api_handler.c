@@ -1767,7 +1767,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             if (rc == true) {
                 //update currently saved smart playlist
-                smartpls_update(sds_buf1, request->conn_id, request->id);
+                smartpls_update(sds_buf1);
             }
             break;
         case MYMPD_API_SMARTPLS_GET:
