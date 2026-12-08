@@ -1397,14 +1397,14 @@ const browseFilesystemHistory = {};
 /** @type {Array} */
 const stickerListAll = [
     'like',
-    'rating',
-    'playCount',
-    'lastPlayed'
+    'rating'
 ];
 
 //list of stickers for songs
 /** @type {Array} */
 const stickerListSongs = stickerListAll.concat([
+    'playCount',
+    'lastPlayed',
     'skipCount',
     'lastSkipped',
     'elapsed'
