@@ -44,9 +44,10 @@ async function testPresets() {
         "autoPlay": false
     }, 'Reset player and jukebox options');
 
-    settings = await runApiTest(failures, 'MYMPD_API_SETTINGS_GET', {}, 'Get settings');
-    recordAssertion(failures, settings.obj.result.partition.presets.length > 0,
-        'No presets found');
+    await runApiTest(failures, 'MYMPD_API_SETTINGS_GET', {},
+        'Get settings', function(obj) {
+            return obj.result.partition.presets.length > 0;
+    });
 
     await runApiTest(failures, 'MYMPD_API_PRESET_APPLY', {
         "name": "test-preset"
