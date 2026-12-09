@@ -11,11 +11,125 @@
  */
 async function testQueueAlbums() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_QUEUE_APPEND_ALBUMS",
-        "MYMPD_API_QUEUE_INSERT_ALBUMS",
-        "MYMPD_API_QUEUE_REPLACE_ALBUMS",
-    ]);
+
+    await runApiTest(failures, 'MYMPD_API_PLAYER_STOP', {}, 'Stop playback');
+    await runApiTest(failures, 'MYMPD_API_QUEUE_CLEAR', {}, 'Clear queue');
+
+    const albums = await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_LIST', {
+        "offset": 0,
+        "limit": 10,
+        "expression": "",
+        "sort": "Title",
+        "sortdesc": false,
+        "fields": ["AlbumArtist", "Album"]
+    }, 'Search for album', function (obj) {
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities === 10;
+    });
+
+    const albumDetails = [];
+    for (let i=0; i<albums.obj.result.returnedEntities; i++) {
+        albumDetails.push(await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_DETAIL', {
+            "albumid": albums.obj.result.data[i].AlbumId,
+            "fields": ["AlbumArtist", "Album"]
+        }, 'Get details for all albums'));
+    }
+
+    await runApiTest(failures, 'MYMPD_API_QUEUE_APPEND_ALBUMS', {
+        "albumids": [
+            albums.obj.result.data[0].AlbumId,
+            albums.obj.result.data[1].AlbumId,
+            albums.obj.result.data[2].AlbumId
+        ],
+        "play": false
+    }, 'Append albums to queue');
+
+    let expectedQueueContent = albumDetails[0].obj.result.data.concat(albumDetails[1].obj.result.data, albumDetails[2].obj.result.data);
+    let actualQueueContent = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
+        "expression": "",
+        "sort": "Title",
+        "sortdesc": false,
+        "offset": 0,
+        "limit": 1000,
+        "fields": ["Title"]
+    }, 'Get current queue');
+
+    recordAssertion(failures,
+        actualQueueContent.obj.result.returnedEntities === actualQueueContent.obj.result.data.length,
+        'Returned entity count does not match queue data length');
+    recordAssertion(failures, actualQueueContent.obj.result.data.length === expectedQueueContent.length,
+        'Queue content count mismatch');
+    for (let i = 0; i < Math.min(actualQueueContent.obj.result.data.length, expectedQueueContent.length); i++) {
+        recordAssertion(failures,
+            actualQueueContent.obj.result.data[i].uri === expectedQueueContent[i].uri,
+            `Queue content mismatch at index ${i}`);
+    }
+
+    await runApiTest(failures, 'MYMPD_API_QUEUE_INSERT_ALBUMS', {
+        "to": 0,
+        "whence": 0,
+        "albumids": [
+            albums.obj.result.data[3].AlbumId,
+            albums.obj.result.data[4].AlbumId,
+            albums.obj.result.data[5].AlbumId
+        ],
+        "play": false
+    }, 'Insert album into queue');
+
+    expectedQueueContent = albumDetails[3].obj.result.data.concat(albumDetails[4].obj.result.data, albumDetails[5].obj.result.data,
+        albumDetails[0].obj.result.data, albumDetails[1].obj.result.data, albumDetails[2].obj.result.data);
+    actualQueueContent = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
+        "expression": "",
+        "sort": "Title",
+        "sortdesc": false,
+        "offset": 0,
+        "limit": 1000,
+        "fields": ["Title"]
+    }, 'Get current queue');
+
+    recordAssertion(failures,
+        actualQueueContent.obj.result.returnedEntities === actualQueueContent.obj.result.data.length,
+        'Returned entity count does not match queue data length');
+    recordAssertion(failures, actualQueueContent.obj.result.data.length === expectedQueueContent.length,
+        'Queue content count mismatch');
+    for (let i = 0; i < Math.min(actualQueueContent.obj.result.data.length, expectedQueueContent.length); i++) {
+        recordAssertion(failures,
+            actualQueueContent.obj.result.data[i].uri === expectedQueueContent[i].uri,
+            `Queue content mismatch at index ${i}`);
+    }
+
+    await runApiTest(failures, 'MYMPD_API_QUEUE_REPLACE_ALBUMS', {
+        "albumids": [
+            albums.obj.result.data[6].AlbumId,
+            albums.obj.result.data[7].AlbumId,
+            albums.obj.result.data[8].AlbumId
+        ],
+        "play": false
+    }, 'Replace queue with albums');
+
+    expectedQueueContent = albumDetails[6].obj.result.data.concat(albumDetails[7].obj.result.data, albumDetails[8].obj.result.data);
+    actualQueueContent = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
+        "expression": "",
+        "sort": "Title",
+        "sortdesc": false,
+        "offset": 0,
+        "limit": 1000,
+        "fields": ["Title"]
+    }, 'Get current queue');
+
+    recordAssertion(failures,
+        actualQueueContent.obj.result.returnedEntities === actualQueueContent.obj.result.data.length,
+        'Returned entity count does not match queue data length');
+    recordAssertion(failures, actualQueueContent.obj.result.data.length === expectedQueueContent.length,
+        'Queue content count mismatch');
+    for (let i = 0; i < Math.min(actualQueueContent.obj.result.data.length, expectedQueueContent.length); i++) {
+        recordAssertion(failures,
+            actualQueueContent.obj.result.data[i].uri === expectedQueueContent[i].uri,
+            `Queue content mismatch at index ${i}`);
+    }
+
+    await runApiTest(failures, 'MYMPD_API_QUEUE_CLEAR', {}, 'Clear queue');
+
     return testResult(failures);
 }
 
