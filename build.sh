@@ -931,26 +931,29 @@ updatelibmpdclient() {
 }
 
 updatebootstrapnative() {
-  check_cmd git npm
-  #clone repository
+  check_cmd git pnpm perl
+  BOOTSTRAP_NATIVE_VERSION="${BOOTSTRAP_NATIVE_VERSION:-v5.2.0}"
   TMPDIR=$(mktemp -d)
-  cd "$TMPDIR" || exit 1
-  git clone --depth=1 git@github.com:thednp/bootstrap.native.git
-  cd bootstrap.native
-  npm install vite
-  #copy custom config
+  trap 'rm -rf "$TMPDIR"' EXIT HUP INT TERM
+
+  git clone --depth=1 --branch "$BOOTSTRAP_NATIVE_VERSION" https://github.com/thednp/bootstrap.native.git "$TMPDIR/bootstrap.native"
+  cd "$TMPDIR/bootstrap.native" || exit 1
+  pnpm install --no-frozen-lockfile
+
+  # Apply myMPD's component exports and data API initialization.
   cp "$STARTPATH/dist/bootstrap-native/mympd-config.ts" src/index.ts
-  cp "$STARTPATH/dist/bootstrap-native/mympd-init.ts" src/util/
-  #minified build
-  npm run build-vite
-  grep -v "^//" dist/bootstrap-native.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.min.js"
-  #normal build
-  sed -i 's/sourcemap: true,/sourcemap: true,\nminify: false/' vite.config.mts
-  npm run build-vite
-  grep -v "^//" dist/bootstrap-native.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.js"
-  #cleanup
+  cp "$STARTPATH/dist/bootstrap-native/mympd-init.ts" src/util/mympd-init.ts
+
+  # v5.2.0's IIFE bundle is dist/index.js; preserve both minified and expanded builds.
+  pnpm run build
+  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.min.js"
+  perl -0pi -e 's/minify: true,/minify: false,/' vite.config.ts
+  pnpm run build
+  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.js"
+
   cd "$STARTPATH" || exit 1
   rm -rf "$TMPDIR"
+
   #update debug build
   if [ -d debug ]
   then

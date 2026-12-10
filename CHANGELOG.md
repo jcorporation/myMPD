@@ -27,6 +27,7 @@ Several API endpoints have been changed and a new api documentation based on Ope
 - Upd: Improve song skip detection: A song counts as skipped if it was played for less than half of its total duration.
 - Upd: libmpdclient to current master
 - Upd: Mongoose to 7.24
+- Upd: bootstrap.native v5.2.0 #1604
 - Fix: Add WebradioDB entry to playlist.
 - Fix: Linter warnings
 - Fix: Home icon drag and drop
