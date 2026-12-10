@@ -1,9 +1,15 @@
-const apiTests = [];
-let myMPDsession = '';
+var apiTests = [];
 
 /**
- * The testConfig object can be configured in apitest-config.js
+ * The testConfig object can be configured in apitest-config.js or by the CLI adapter.
  */
-const testConfig = {
-    'mountURL': '',
+var testConfig = {
+    apiURL: '',
+    pin: '',
+    mountURL: ''
 };
+
+Object.assign(globalThis, {
+    apiTests: apiTests,
+    testConfig: testConfig
+});

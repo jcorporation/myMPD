@@ -1,4 +1,5 @@
 "use strict";
+/* global apiTests, runApiTest, setApiTestSession, testConfig, testResult */
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
@@ -12,11 +13,11 @@
 async function testSession() {
     const failures = [];
 
-    const session = await runApiTest(failures, 'MYMPD_API_SESSION_LOGIN', {
-        "pin": ""
+    await runApiTest(failures, 'MYMPD_API_SESSION_LOGIN', {
+        "pin": testConfig.pin
     }, 'Login with pin', function (obj) {
         if (obj.result.session && obj.result.session !== '') {
-            myMPDsession = obj.result.session;
+            setApiTestSession(obj.result.session);
             return true;
         }
         return false;
@@ -26,7 +27,7 @@ async function testSession() {
 
     await runApiTest(failures, 'MYMPD_API_SESSION_LOGOUT', {}, 'Logout');
 
-    myMPDsession = '';
+    setApiTestSession('');
     return testResult(failures);
 }
 

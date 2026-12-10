@@ -1542,6 +1542,11 @@ case "$ACTION" in
   test)
     buildtest
   ;;
+  apitest)
+    check_cmd node
+    shift
+    node "$STARTPATH/htdocs/test/apitest/apitest-cli.mjs" "$@"
+  ;;
   installdeps)
     installdeps
   ;;
@@ -1751,6 +1756,9 @@ case "$ACTION" in
     echo "                    linked with the sanitizer and serves assets from htdocs"
     echo "  test:             builds and runs the unit tests in directory debug"
     echo "                    linked with libasan3"
+    echo "  apitest:          runs API integration tests against a configured disposable instance"
+    echo "                    set MYMPD_API_TEST_URL to a disposable instance"
+    echo "                    use --update-openrpc to merge observed result fields into the schema"
     echo "  installdeps:      installs build and runtime dependencies"
     echo "  createassets:     creates the minfied and compressed dist files"
     echo "                    following environment variables are respected"

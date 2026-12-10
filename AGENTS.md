@@ -1,6 +1,18 @@
 # Agent notes
 
-- Treat all files under `dist/` as read-only. Do not edit or reformat bundled/vendor code there; make project-specific changes in `src/` or configuration instead.
+## Workflow
+
+- Inspect the working tree before editing and preserve user changes; do not revert unrelated modifications.
+- Run the narrowest relevant validation first, then broader checks when appropriate. Available project checks are listed below.
+- Do not run network-dependent dependency updates or refresh vendored assets unless explicitly requested.
+- Treat all files under `dist/` as read-only, including outputs from scripts that normally write there. Do not edit or reformat bundled/vendor code; make project-specific changes in `src/` or configuration instead. If a requested task requires refreshed bundles, ask before writing to `dist/` or use a non-`dist/` output location.
+
+## API and asynchronous work
+
+- Build worker responses from the originating request with `create_response(request)` so the response type, connection ID, and JSON-RPC ID are preserved.
+- Ensure each async request gets at most one client response: an immediate acknowledgement or a final response, never both. Internal follow-up work must not accidentally reuse the original client response.
+- Use `REQUEST_TYPE_DISCARD` for internal work that must not reply to a client.
+- If a worker fails before its API handler runs (for example, during MPD connection or partition setup), return an error for the original request and perform any required internal cleanup notifications.
 - Keep includes minimal and direct: remove unused includes, and in headers prefer forward declarations when only pointers to a struct/type are needed. Do not include libmpdclient headers directly; use `src/lib/mpdclient.h` exclusively as the project entry point for libmpdclient declarations. Its `#include "src/lib/mpdclient_compat.h"` is intentional and must be retained to provide the project’s compatibility declarations.
 - The bundled SDS `sdsnew()` and `sdsdup()` functions abort on allocation failure; they do not return `NULL`. Do not add `NULL` checks to treat allocation failure from these functions as recoverable.
 - The allocation helpers in `src/lib/mem.h` (`malloc_assert`, `malloc_assert_count`, `calloc_assert`, `realloc_assert`, and `realloc_assert_count`) log and abort on allocation failure; they never return `NULL` for that failure. The counted helpers also abort for zero-sized requests and multiplication overflow. Do not add recoverable allocation-failure handling around these helpers. Bundled aliases such as `s_malloc`, `s_realloc`, `rax_malloc`, `rax_realloc`, and `MPACK_MALLOC` use the same fatal helpers.
