@@ -17,7 +17,7 @@ async function testQueueAlbumTag() {
     const albums = await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_LIST', {
         "offset": 0,
         "limit": 10,
-        "expression": "",
+        "expression": "((DiscCount > 1))",
         "sort": "Title",
         "sortdesc": false,
         "fields": ["AlbumArtist", "Album"]
