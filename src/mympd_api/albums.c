@@ -227,7 +227,7 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
     }
 
     //parse mpd search expression
-    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_SONG);
+    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_ALBUM);
     if (expr_list == NULL) {
         buffer = jsonrpc_respond_message(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_WARN, "Invalid search expression");

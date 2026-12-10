@@ -23,6 +23,7 @@
  */
 enum search_type {
     SEARCH_TYPE_SONG,
+    SEARCH_TYPE_ALBUM,
     SEARCH_TYPE_WEBRADIO,
 };
 

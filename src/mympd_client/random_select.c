@@ -99,10 +99,10 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
     //parse mpd search expression
     //invalid search expressions are ignored
     struct t_list *include_expr_list = constraints->filter_include != NULL && constraints->filter_include[0] != '\0'
-        ? search_expression_parse(constraints->filter_include, SEARCH_TYPE_SONG)
+        ? search_expression_parse(constraints->filter_include, SEARCH_TYPE_ALBUM)
         : NULL;
     struct t_list *exclude_expr_list = constraints->filter_exclude != NULL && constraints->filter_exclude[0] != '\0'
-        ? search_expression_parse(constraints->filter_exclude, SEARCH_TYPE_SONG)
+        ? search_expression_parse(constraints->filter_exclude, SEARCH_TYPE_ALBUM)
         : NULL;
 
     sds tag_value = sdsempty();

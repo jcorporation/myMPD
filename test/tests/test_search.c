@@ -9,6 +9,7 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/album.h"
 #include "src/lib/mpdclient.h"
 #include "src/lib/search/search_fuzzy.h"
 #include "src/lib/search/search.h"
@@ -38,6 +39,42 @@ bool search_by_expression(const char *expr_string) {
     search_expression_free(expr_list);
     mpd_song_free(song);
     return rc;
+}
+
+static bool search_album_by_expression(const char *expr_string, unsigned disc_count, unsigned song_count) {
+    struct t_album *album = album_new();
+    album_set_disc_count(album, disc_count);
+    album_set_song_count(album, song_count);
+
+    sds expression = sdsnew(expr_string);
+    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_ALBUM);
+    sdsfree(expression);
+    if (expr_list == NULL) {
+        album_free(album);
+        return false;
+    }
+
+    struct t_mympd_mpd_tags tags;
+    mympd_mpd_tags_reset(&tags);
+    bool rc = search_expression_album(album, expr_list, &tags);
+    search_expression_free(expr_list);
+    album_free(album);
+    return rc;
+}
+
+UTEST(search_local, test_album_count_expressions) {
+    ASSERT_TRUE(search_album_by_expression("((DiscCount > 1))", 2, 10));
+    ASSERT_FALSE(search_album_by_expression("((DiscCount > 1))", 1, 10));
+    ASSERT_TRUE(search_album_by_expression("((DiscCount >= 2))", 2, 10));
+    ASSERT_FALSE(search_album_by_expression("((DiscCount < 2))", 2, 10));
+    ASSERT_TRUE(search_album_by_expression("((DiscCount < 2))", 1, 10));
+    ASSERT_TRUE(search_album_by_expression("((DiscCount <= 2))", 2, 10));
+    ASSERT_FALSE(search_album_by_expression("((DiscCount <= 2))", 3, 10));
+
+    ASSERT_TRUE(search_album_by_expression("((SongCount > 9))", 2, 10));
+    ASSERT_FALSE(search_album_by_expression("((SongCount > 10))", 2, 10));
+    ASSERT_TRUE(search_album_by_expression("((SongCount <= 10))", 2, 10));
+    ASSERT_FALSE(search_album_by_expression("((SongCount <= 9))", 2, 10));
 }
 
 UTEST(search_local, test_search_mpd_song_expression) {
