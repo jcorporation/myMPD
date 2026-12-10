@@ -21,7 +21,7 @@ async function testPlaylistContentSearch() {
         "sort": "Title",
         "sortdesc": false,
         "fields": ["Title"]
-    }, 'Get playlist content');
+    }, 'Get songs from database');
 
     let search2 = await runApiTest(failures, 'MYMPD_API_DATABASE_SEARCH', {
         "offset": 0,
@@ -30,7 +30,7 @@ async function testPlaylistContentSearch() {
         "sort": "Title",
         "sortdesc": false,
         "fields": ["Title"]
-    }, 'Get playlist content');
+    }, 'Get songs from database');
 
     let search3 = await runApiTest(failures, 'MYMPD_API_DATABASE_SEARCH', {
         "offset": 0,
@@ -39,7 +39,7 @@ async function testPlaylistContentSearch() {
         "sort": "Title",
         "sortdesc": false,
         "fields": ["Title"]
-    }, 'Get playlist content');
+    }, 'Get songs from database');
 
     await runApiTest(failures, 'MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH', {
         "plist": "testSearch-plist",

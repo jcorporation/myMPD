@@ -140,17 +140,17 @@ async function testQueue() {
         "fields": ["Title"]
     }, 'Search queue');
 
-    recordAssertion(failures, beforeQueue.obj.result.data[0].uri, afterQueue.obj.result.data[1].uri,
-        'Song uris must be swappws 0-1');
-    recordAssertion(failures, beforeQueue.obj.result.data[1].uri, afterQueue.obj.result.data[0].uri,
-        'Song uris must be swappws 1-0');
+    recordAssertion(failures, beforeQueue.obj.result.data[0].uri === afterQueue.obj.result.data[1].uri,
+        'Song URIs must be swapped: 0 to 1');
+    recordAssertion(failures, beforeQueue.obj.result.data[1].uri === afterQueue.obj.result.data[0].uri,
+        'Song URIs must be swapped: 1 to 0');
 
-    recordAssertion(failures, beforeQueue.obj.result.data[5].uri, afterQueue.obj.result.data[3].uri,
-        'Song uris must be moved from 5 to 3');
-    recordAssertion(failures, beforeQueue.obj.result.data[3].uri, afterQueue.obj.result.data[4].uri,
-        'Song uris must be moved from 5 to 3');
-    recordAssertion(failures, beforeQueue.obj.result.data[4].uri, afterQueue.obj.result.data[5].uri,
-        'Song uris must be moved from 5 to 3');
+    recordAssertion(failures, beforeQueue.obj.result.data[5].uri === afterQueue.obj.result.data[3].uri,
+        'Song URI from position 5 must move to position 3');
+    recordAssertion(failures, beforeQueue.obj.result.data[3].uri === afterQueue.obj.result.data[4].uri,
+        'Song URI from position 3 must move to position 4');
+    recordAssertion(failures, beforeQueue.obj.result.data[4].uri === afterQueue.obj.result.data[5].uri,
+        'Song URI from position 4 must move to position 5');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_RELATIVE', {
         "songIds": [
@@ -171,12 +171,12 @@ async function testQueue() {
         "fields": ["Title"]
     }, 'Search queue');
 
-    recordAssertion(failures, afterQueue.obj.result.data[0].uri, curQueue.obj.result.data[2].uri,
-        'Song uris must be moved from 0 to 2');
-    recordAssertion(failures, afterQueue.obj.result.data[1].uri, curQueue.obj.result.data[3].uri,
-        'Song uris must be moved from 1 to 3');
-    recordAssertion(failures, afterQueue.obj.result.data[2].uri, curQueue.obj.result.data[4].uri,
-        'Song uris must be moved from 2 to 4');
+    recordAssertion(failures, afterQueue.obj.result.data[0].uri === curQueue.obj.result.data[2].uri,
+        'Song URI from position 0 must move to position 2');
+    recordAssertion(failures, afterQueue.obj.result.data[1].uri === curQueue.obj.result.data[3].uri,
+        'Song URI from position 1 must move to position 3');
+    recordAssertion(failures, afterQueue.obj.result.data[2].uri === curQueue.obj.result.data[4].uri,
+        'Song URI from position 2 must move to position 4');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_RELATIVE', {
         "songIds": [
@@ -197,12 +197,12 @@ async function testQueue() {
         "fields": ["Title"]
     }, 'Search queue');
 
-    recordAssertion(failures, curQueue.obj.result.data[5].uri, afterQueue.obj.result.data[0].uri,
-        'Song uris must be moved from 5 to 0');
-    recordAssertion(failures, curQueue.obj.result.data[6].uri, afterQueue.obj.result.data[1].uri,
-        'Song uris must be moved from 6 to 1');
-    recordAssertion(failures, curQueue.obj.result.data[7].uri, afterQueue.obj.result.data[2].uri,
-        'Song uris must be moved from 7 to 2');
+    recordAssertion(failures, curQueue.obj.result.data[5].uri === afterQueue.obj.result.data[0].uri,
+        'Song URI from position 5 must move to position 0');
+    recordAssertion(failures, curQueue.obj.result.data[6].uri === afterQueue.obj.result.data[1].uri,
+        'Song URI from position 6 must move to position 1');
+    recordAssertion(failures, curQueue.obj.result.data[7].uri === afterQueue.obj.result.data[2].uri,
+        'Song URI from position 7 must move to position 2');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_CLEAR', {}, 'Clear queue');
 
