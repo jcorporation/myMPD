@@ -36,7 +36,7 @@ async function testQueue() {
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
@@ -51,7 +51,7 @@ async function testQueue() {
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
@@ -82,7 +82,7 @@ async function testQueue() {
 
     let curQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
@@ -114,7 +114,7 @@ async function testQueue() {
 
     let beforeQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
@@ -123,8 +123,8 @@ async function testQueue() {
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_POSITION', {
         "from": 0,
-        "to": 1
-    }, 'Move song to position up');
+        "to": 2
+    }, 'Move song from position 0 to position 1');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_POSITION', {
         "from": 5,
@@ -133,7 +133,7 @@ async function testQueue() {
 
     let afterQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
@@ -153,56 +153,50 @@ async function testQueue() {
         'Song URI from position 4 must move to position 5');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_RELATIVE', {
-        "songIds": [
-            afterQueue.obj.result.data[0].id,
-            afterQueue.obj.result.data[1].id,
-            afterQueue.obj.result.data[2].id
-        ],
+        "songIds": [afterQueue.obj.result.data[0].id],
         "to": 5,
-        "whence": 0
-    }, 'Move song to position relative up');
-
-    curQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
-        "expression": "",
-        "sort": "Title",
-        "sortdesc": false,
-        "offset": 0,
-        "limit": 100,
-        "fields": ["Title"]
-    }, 'Search queue');
-
-    recordAssertion(failures, afterQueue.obj.result.data[0].uri === curQueue.obj.result.data[2].uri,
-        'Song URI from position 0 must move to position 2');
-    recordAssertion(failures, afterQueue.obj.result.data[1].uri === curQueue.obj.result.data[3].uri,
-        'Song URI from position 1 must move to position 3');
-    recordAssertion(failures, afterQueue.obj.result.data[2].uri === curQueue.obj.result.data[4].uri,
-        'Song URI from position 2 must move to position 4');
-
-    await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_RELATIVE', {
-        "songIds": [
-            afterQueue.obj.result.data[5].id,
-            afterQueue.obj.result.data[6].id,
-            afterQueue.obj.result.data[7].id
-        ],
-        "to": 0,
         "whence": 0
     }, 'Move song to position relative down');
 
-    afterQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
+    curQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 100,
         "fields": ["Title"]
     }, 'Search queue');
+    recordAssertion(failures, afterQueue.obj.result.data[0].uri === curQueue.obj.result.data[5].uri,
+        'Song URI from position 0 must move to position 5');
+    for (let i = 0; i < 5; i++) {
+        recordAssertion(failures, afterQueue.obj.result.data[i + 1].uri === curQueue.obj.result.data[i].uri,
+            `Song URI from position ${i + 1} must shift to position ${i}`);
+    }
+    recordAssertion(failures, afterQueue.obj.result.data.length === curQueue.obj.result.data.length,
+        'Queue length must remain unchanged after moving a song down');
 
-    recordAssertion(failures, curQueue.obj.result.data[5].uri === afterQueue.obj.result.data[0].uri,
-        'Song URI from position 5 must move to position 0');
-    recordAssertion(failures, curQueue.obj.result.data[6].uri === afterQueue.obj.result.data[1].uri,
-        'Song URI from position 6 must move to position 1');
-    recordAssertion(failures, curQueue.obj.result.data[7].uri === afterQueue.obj.result.data[2].uri,
-        'Song URI from position 7 must move to position 2');
+    await runApiTest(failures, 'MYMPD_API_QUEUE_MOVE_RELATIVE', {
+        "songIds": [curQueue.obj.result.data[7].id],
+        "to": 0,
+        "whence": 0
+    }, 'Move song to position relative up');
+
+    afterQueue = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
+        "expression": "",
+        "sort": "Priority",
+        "sortdesc": false,
+        "offset": 0,
+        "limit": 100,
+        "fields": ["Title"]
+    }, 'Search queue');
+    recordAssertion(failures, curQueue.obj.result.data[7].uri === afterQueue.obj.result.data[0].uri,
+        'Song URI from position 7 must move to position 0');
+    for (let i = 0; i < 7; i++) {
+        recordAssertion(failures, curQueue.obj.result.data[i].uri === afterQueue.obj.result.data[i + 1].uri,
+            `Song URI from position ${i} must shift to position ${i + 1}`);
+    }
+    recordAssertion(failures, curQueue.obj.result.data.length === afterQueue.obj.result.data.length,
+        'Queue length must remain unchanged after moving a song up');
 
     await runApiTest(failures, 'MYMPD_API_QUEUE_CLEAR', {}, 'Clear queue');
 

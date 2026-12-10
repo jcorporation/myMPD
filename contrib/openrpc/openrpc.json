@@ -2328,6 +2328,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_INSERT_PLAYLISTS"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -2437,6 +2442,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_INSERT_PLAYLIST_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -2835,6 +2845,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_INSERT_SEARCH"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3152,6 +3167,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_INSERT_ALBUM_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3216,6 +3236,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_APPEND_PLAYLISTS"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3299,6 +3324,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_APPEND_PLAYLIST_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3837,6 +3867,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_APPEND_ALBUM_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3901,6 +3936,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_REPLACE_PLAYLISTS"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -3984,6 +4024,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_REPLACE_PLAYLIST_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -4522,6 +4567,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_QUEUE_REPLACE_ALBUM_RANGE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Observed in successful API test responses; semantic description is provisional."
                 }
               },
               "additionalProperties": true
@@ -18168,44 +18218,7 @@
                 },
                 "alternativeStreams": {
                   "type": "object",
-                  "properties": {
-                    "https___liveradio_swr_de_sw890cl_swr1bw_": {
-                      "type": "object",
-                      "properties": {
-                        "StreamUri": {
-                          "type": "string",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        },
-                        "Codec": {
-                          "type": "string",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        },
-                        "Bitrate": {
-                          "type": "integer",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        }
-                      },
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "https___liveradio_swr_de_sw331ch_swr1bw_": {
-                      "type": "object",
-                      "properties": {
-                        "StreamUri": {
-                          "type": "string",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        },
-                        "Codec": {
-                          "type": "string",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        },
-                        "Bitrate": {
-                          "type": "integer",
-                          "description": "Observed in successful API test responses; semantic description is provisional."
-                        }
-                      },
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    }
-                  },
+                  "properties": {},
                   "additionalProperties": {
                     "type": "object",
                     "properties": {
@@ -19507,6 +19520,13 @@
           },
           "uri": {
             "type": "string",
+            "description": "Observed in successful API test responses; semantic description is provisional."
+          },
+          "Artist": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Observed in successful API test responses; semantic description is provisional."
           }
         },

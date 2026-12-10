@@ -6,11 +6,10 @@
  https://github.com/jcorporation/mympd
 */
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { mergeSuccessfulResponses } from './apitest-openrpc.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '../../..');
@@ -20,12 +19,11 @@ const apiTestDir = path.join(repoRoot, 'htdocs/test/apitest');
 function printUsage() {
     console.log(`Usage:
   node htdocs/test/apitest/apitest-cli.mjs --list
-  MYMPD_API_TEST_URL=https://host/api/default node htdocs/test/apitest/apitest-cli.mjs [--category testName] [--update-openrpc] [--json]
+  MYMPD_API_TEST_URL=https://host/api/default node htdocs/test/apitest/apitest-cli.mjs [--category testName] [--json]
 
 Options:
   --list                 List available test categories without contacting a server.
   --category <name>      Run one category; may be specified more than once.
-  --update-openrpc       Merge observed successful result fields into contrib/openrpc/openrpc.json.
   --json                 Print the summary as JSON.
   --help                 Show this help.
 
@@ -42,16 +40,13 @@ Environment:
  * @returns {object} Parsed options.
  */
 function parseArgs(args) {
-    const options = { list: false, updateOpenRPC: false, json: false, categories: [] };
+    const options = { list: false, json: false, categories: [] };
     for (let i = 0; i < args.length; i++) {
         switch (args[i]) {
             case '--list':
                 options.list = true;
                 break;
 
-            case '--update-openrpc':
-                options.updateOpenRPC = true;
-                break;
             case '--json':
                 options.json = true;
                 break;
@@ -112,8 +107,6 @@ async function createTestContext() {
         setTimeout: setTimeout,
         clearTimeout: clearTimeout
     });
-    context.openRPCDocument = schema;
-    context.openRPCSourceJSON = JSON.stringify(schema);
     await loadClassicScript(context, path.join(apiTestDir, 'apitest-init.js'));
     await loadClassicScript(context, path.join(repoRoot, 'htdocs/test/openrpc.js'));
     await loadClassicScript(context, path.join(repoRoot, 'htdocs/js/apidoc.js'));
@@ -221,37 +214,11 @@ async function main() {
     const summary = await vm.runInContext('runApiTests(selectedApiTests)', Object.assign(context, {
         selectedApiTests: selectedTests
     }));
-    let openRPCUpdate = null;
-    if (options.updateOpenRPC) {
-        openRPCUpdate = mergeSuccessfulResponses(context.openRPCDocument, summary.requests);
-        if (openRPCUpdate.samples === 0) {
-            console.error('No successful JSON-RPC result responses were available; OpenRPC was not changed.');
-            process.exitCode = 1;
-        }
-        else {
-            const schemaPath = path.join(repoRoot, 'contrib/openrpc/openrpc.json');
-            const currentSchema = JSON.parse(await readFile(schemaPath, 'utf8'));
-            if (JSON.stringify(currentSchema) !== context.openRPCSourceJSON) {
-                console.error('OpenRPC changed during the test run; refusing to overwrite it.');
-                process.exitCode = 1;
-            }
-            else if (JSON.stringify(context.openRPCDocument) === context.openRPCSourceJSON) {
-                console.error('Successful responses contained no new result schema information; OpenRPC was not changed.');
-            }
-            else {
-                await writeFile(schemaPath, JSON.stringify(context.openRPCDocument, null, 2) + '\n');
-                console.error('Updated OpenRPC result schemas from ' + openRPCUpdate.samples +
-                    ' successful responses across ' + openRPCUpdate.methods.length + ' methods (' +
-                    openRPCUpdate.addedProperties + ' properties added, ' + openRPCUpdate.typeChanges + ' type changes).');
-            }
-        }
-    }
     if (options.json) {
         console.log(JSON.stringify({
             success: summary.success,
             categories: summary.categories,
-            stats: summary.stats,
-            openRPCUpdate: openRPCUpdate
+            stats: summary.stats
         }));
     }
     else {

@@ -38,7 +38,6 @@ let jsonrpcRequestId = 0;
 let apiSession = '';
 let currentTest = '';
 let activeReporter = {};
-let testRequestResults = [];
 const testStats = {
     requests: 0,
     requestOk: 0,
@@ -223,7 +222,6 @@ function reportRequest(request, state, check, response, description, duration) {
         description: description || request.method,
         duration: duration
     };
-    testRequestResults.push(result);
     if (typeof activeReporter.onRequest === 'function') {
         activeReporter.onRequest(result, testStats);
     }
@@ -330,12 +328,11 @@ async function sendRequest(request, check_callback, description) {
  * Runs the selected API test categories and returns a machine-readable summary.
  * @param {Array<() => Promise<ApiTestCategoryResult>>} selectedTests Test category functions to run.
  * @param {object} [reporter] Optional browser/UI event callbacks.
- * @returns {Promise<{success: boolean, categories: Array<object>, stats: object, requests: Array<object>}>} Run summary.
+ * @returns {Promise<{success: boolean, categories: Array<object>, stats: object}>} Run summary.
  */
 async function runApiTests(selectedTests, reporter = {}) {
     activeReporter = reporter;
     apiSession = '';
-    testRequestResults = [];
     for (const key of Object.keys(testStats)) {
         testStats[key] = 0;
     }
@@ -362,11 +359,10 @@ async function runApiTests(selectedTests, reporter = {}) {
     }
     currentTest = '';
     const stats = { ...testStats };
-    const requests = testRequestResults.slice();
     const success = categories.length > 0 && categories.every((category) => category.rc) &&
         stats.requestInvalid === 0 && stats.requestErrors === 0 && stats.checksFailed === 0 &&
         stats.caughtErrors === 0;
-    const summary = { success: success, categories: categories, stats: stats, requests: requests };
+    const summary = { success: success, categories: categories, stats: stats };
     if (typeof reporter.onComplete === 'function') {
         reporter.onComplete(summary);
     }
