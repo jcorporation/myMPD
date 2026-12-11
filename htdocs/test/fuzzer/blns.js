@@ -1,3 +1,4 @@
+/* exported blns */
 var blns = [
   "4eb8682344893362ad969673ecbd56905da05bc7",
   "95a1213d-3f2c-4b75-8a49-c61bb6e66789",

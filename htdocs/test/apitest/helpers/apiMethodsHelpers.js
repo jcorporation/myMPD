@@ -4,6 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
+/* exported runApiMethodTests */
 
 /**
  * Calls API methods with their documented example parameters.

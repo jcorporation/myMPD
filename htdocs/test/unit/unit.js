@@ -8,11 +8,9 @@
 results.appendChild(
     elCreateText('h4', {}, 'Locale')
 );
-let locale = '';
 const ts = getTimestamp();
 for (const key in i18n) {
-    locale = key;
-    if (locale !== 'default') {
+    if (key !== 'default') {
         results.appendChild(
             elCreateText('p', {}, key + ': ' + fmtDate(ts))
         );

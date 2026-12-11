@@ -20,5 +20,5 @@
 - Use `MYMPD_API_TEST_URL=https://host/api/default ./build.sh apitest` for API integration tests. Only run these against a disposable test instance; the suite mutates server state. Optional credentials/configuration belong in environment variables, never in committed test files.
 - Use `./build.sh debug` to build a debug version of myMPD.
 - Use `./build.sh release` to build a release version of myMPD.
-- Use `./build.sh lint` to lint javascript, html and css files.
+- Use `./build.sh lint` to lint JavaScript (including JSDoc), HTML and CSS files. Run it before and after modifying any frontend file under `htdocs/`; set `MYMPD_BUILDDIR` to a temporary directory when needed to avoid overwriting generated release assets.
 - Use `./build.sh check` to run the static analyzer clang-tidy.

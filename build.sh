@@ -1289,21 +1289,37 @@ run_eslint() {
   createassets
   rc=0
   echo ""
+  echo "Checking JavaScript source files"
+  if ! npx eslint --no-warn-ignored htdocs/js
+  then
+    rc=1
+  fi
+  echo "Checking release files"
   for F in htdocs/sw.js release/htdocs/js/mympd.js
   do
     echo "Linting $F"
-    if ! npx eslint $F
+    if ! npx eslint "$F"
     then
       rc=1
     fi
   done
+  echo "Checking minified release files"
   for F in release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
   do
     echo "Linting $F"
-    if ! npx eslint $F
+    if ! npx eslint "$F"
     then
       rc=1
     fi
+  done
+  echo "Checking test files"
+  JSTEST_FILES=$(find htdocs/test -name "*.js")
+  for F in $JSTEST_FILES
+  do
+      if ! npx eslint "$F"
+      then
+        rc=1
+      fi
   done
   echo "Check for forbidden js functions"
   FORBIDDEN_CMDS="innerHTML outerHTML insertAdjacentHTML innerText getElements"
@@ -1329,16 +1345,17 @@ run_stylelint() {
   then
     return 1
   fi
-  rc=0
-  for F in mympd.css theme-light.css theme-dark.css
+  RC=0
+  HTML_FILES=$(find htdocs/ -name "*.css")
+  for F in $HTML_FILES
   do
-    echo "Linting $F"
-    if ! npx stylelint "htdocs/css/$F"
-    then
-      rc=1
-    fi
+      [ "$F" = "htdocs/css/bootstrap.css" ] && continue
+      if ! npx stylelint "$F"
+      then
+        RC=1
+      fi
   done
-  return "$rc"
+  return "$RC"
 }
 
 run_htmlhint() {
@@ -1346,12 +1363,17 @@ run_htmlhint() {
   then
     return 1
   fi
-  echo "Linting htdocs/index.html"
-  if ! npx htmlhint htdocs/index.html
-  then
-    return 1
-  fi
-  return 0
+  echo "Linting html"
+  RC=0
+  HTML_FILES=$(find htdocs/ -name "*.html")
+  for F in $HTML_FILES
+  do
+      if ! npx htmlhint "$F"
+      then
+        RC=1
+      fi
+  done
+  return "$RC"
 }
 
 run_luacheck() {
@@ -1668,6 +1690,7 @@ case "$ACTION" in
   lint)
     run_htmlhint
     run_eslint
+    run_jsdoc "$MYMPD_BUILDDIR"
     run_stylelint
     #run_tsc
     run_checkjs

@@ -4,6 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
+/* exported loadOpenRPCschema */
 
 /** @type {object|null} */
 let openRPCschema = null;

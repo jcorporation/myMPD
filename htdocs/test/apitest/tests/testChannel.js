@@ -31,7 +31,7 @@ async function testChannel() {
         "channel": "test-channel"
     }, 'Subscribe a channel');
 
-    channels = await runApiTest(failures, 'MYMPD_API_CHANNEL_LIST', {
+    await runApiTest(failures, 'MYMPD_API_CHANNEL_LIST', {
         "offset": 0,
         "limit": 50
     }, 'List channels', function(obj) {
@@ -45,7 +45,7 @@ async function testChannel() {
         "message": "love"
     }, 'Unsubscribe channel');
 
-    channels = await runApiTest(failures, 'MYMPD_API_CHANNEL_MESSAGES_READ', {
+    await runApiTest(failures, 'MYMPD_API_CHANNEL_MESSAGES_READ', {
         "channel": "test-channel"
     }, 'Read channel messages', function(obj) {
             return checkReturnedEntities(obj) &&

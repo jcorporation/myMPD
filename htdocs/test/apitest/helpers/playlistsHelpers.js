@@ -4,6 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
+/* exported createPlaylist, comparePlaylists, deleteAllPlaylists */
 
 /**
  * Retrieves a playlist and checks its entity count.
@@ -30,7 +31,7 @@ async function getPlaylist(failures, name, elementCount) {
  * @param {string} name Playlist name.
  * @param {number} elementCount Number of entries to retain.
  * @param {boolean} shuffle Whether to shuffle the playlist before trimming.
- * @returns {Promise<{obj: *, success: boolean, failures: string[]}>} Creation result and failures.
+ * @returns {Promise<{obj: unknown, success: boolean, failures: string[]}>} Creation result and failures.
  */
 async function createPlaylist(name, elementCount, shuffle) {
     const failures = [];

@@ -48,9 +48,10 @@ function getOpenRPCSchemaExample(schema) {
 /**
  * Builds request parameters from a method's OpenRPC parameter descriptors.
  * @param {Array<object>} params OpenRPC method parameters.
- * @returns {Object<string, *>} Parameters populated with documented examples.
+ * @returns {Record<string, unknown>} Parameters populated with documented examples.
  */
 function apiParamsToObject(params) {
+    /** @type {Record<string, unknown>} */
     const args = {};
     for (const parameter of params) {
         args[parameter.name] = getOpenRPCSchemaExample(parameter.schema);
