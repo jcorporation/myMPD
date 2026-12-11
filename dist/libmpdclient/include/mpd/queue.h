@@ -25,11 +25,6 @@ extern "C" {
 #endif
 
 /**
- * Consult mpd/playlist.h for the rationale on the preference of manipulating
- * song ids over positions in the queue.
- */
-
-/**
  * Sends the "playlistinfo" command: list all songs in the queue
  * including meta information.
  * Use mpd_recv_entity() to receive the songs (#MPD_ENTITY_TYPE_SONG).
@@ -58,11 +53,12 @@ mpd_send_list_queue_range_meta(struct mpd_connection *connection,
 
 /**
  * Requests information (including tags) about one song in the
- * playlist (command "playlistid").
+ * playlist (command "playlistinfo").
  * Use mpd_recv_song() to obtain the song information.
  *
  * @param connection the connection to MPD
  * @param pos the position of the requested song
+ * @return true on success, false on error
  */
 bool
 mpd_send_get_queue_song_pos(struct mpd_connection *connection, unsigned pos);
@@ -85,6 +81,7 @@ mpd_run_get_queue_song_pos(struct mpd_connection *connection, unsigned pos);
  *
  * @param connection the connection to MPD
  * @param id the id of the requested song
+ * @return true on success, false on error
  */
 bool
 mpd_send_get_queue_song_id(struct mpd_connection *connection, unsigned id);
@@ -129,7 +126,7 @@ mpd_send_queue_changes_meta(struct mpd_connection *connection,
  * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *
- * @since libmpdclient 2.12
+ * @since libmpdclient 2.12, MPD 0.20
  */
 bool
 mpd_send_queue_changes_meta_range(struct mpd_connection *connection,
@@ -164,7 +161,7 @@ mpd_send_queue_changes_brief(struct mpd_connection *connection,
  * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *
- * @since libmpdclient 2.12
+ * @since libmpdclient 2.12, MPD 0.20
  */
 bool
 mpd_send_queue_changes_brief_range(struct mpd_connection *connection,
@@ -214,7 +211,7 @@ mpd_run_add(struct mpd_connection *connection, const char *uri);
  * @param whence how to interpret the position parameter
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_send_add_whence(struct mpd_connection *connection, const char *uri,
@@ -229,7 +226,7 @@ mpd_send_add_whence(struct mpd_connection *connection, const char *uri,
  * @param whence how to interpret the position parameter
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_run_add_whence(struct mpd_connection *connection, const char *uri,
@@ -237,7 +234,7 @@ mpd_run_add_whence(struct mpd_connection *connection, const char *uri,
 
 /**
  * Appends a song to the playlist. Call mpd_recv_song_id() for its id.
- * file is always a single file or URL.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri URI of the song to be added
@@ -247,8 +244,9 @@ bool
 mpd_send_add_id(struct mpd_connection *connection, const char *uri);
 
 /**
- * Inserts a song into the playlist for a given position, and returns its id.
- * file is always a single file or URL.
+ * Inserts a song into the playlist for a given position.  Call
+ * mpd_recv_song_id() for its id.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri the URI of the song to be added
@@ -260,16 +258,17 @@ mpd_send_add_id_to(struct mpd_connection *connection, const char *uri,
 		   unsigned to);
 
 /**
- * Inserts a song into the playlist for a given position, and returns its id.
- * file is always a single file or URL.
+ * Inserts a song into the playlist for a given position.  Call
+ * mpd_recv_song_id() for its id.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri the URI of the song to be added
  * @param to the desired position of the song
  * @param whence how to interpret the position parameter
  * @return true on success, false on error
- * 
- * @since libmpdclient 2.20
+ *
+ * @since libmpdclient 2.20, MPD 0.23
  */
 bool
 mpd_send_add_id_whence(struct mpd_connection *connection, const char *uri,
@@ -277,7 +276,7 @@ mpd_send_add_id_whence(struct mpd_connection *connection, const char *uri,
 
 /**
  * Returns the id of the new song in the playlist.  To be called after
- * mpd_send_add_id() or mpd_send_add_id_to().
+ * mpd_send_add_id(), mpd_send_add_id_to() or mpd_send_add_id_whence().
  *
  * @param connection the connection to MPD
  * @return the new song id, -1 on error or if MPD did not send an id
@@ -287,7 +286,7 @@ mpd_recv_song_id(struct mpd_connection *connection);
 
 /**
  * Executes the "addid" command and reads the response.
- * file is always a single file or URL.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri URI of a song to be added
@@ -298,7 +297,7 @@ mpd_run_add_id(struct mpd_connection *connection, const char *uri);
 
 /**
  * Executes the "addid" command and reads the response.
- * file is always a single file or URL.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri the URI of the song to be added
@@ -311,15 +310,15 @@ mpd_run_add_id_to(struct mpd_connection *connection, const char *uri,
 
 /**
  * Executes the "addid" command and reads the response.
- * file is always a single file or URL.
+ * @p uri is always a single file or URL.
  *
  * @param connection the connection to MPD
  * @param uri the URI of the song to be added
  * @param to the desired position of the song
  * @param whence how to interpret the position parameter
  * @return the new song id, -1 on error or if MPD did not send an id
- * 
- * @since libmpdclient 2.20
+ *
+ * @since libmpdclient 2.20, MPD 0.23
  */
 int
 mpd_run_add_id_whence(struct mpd_connection *connection, const char *uri,
@@ -851,8 +850,7 @@ mpd_run_prio_id(struct mpd_connection *connection, unsigned priority,
  * Specify the portion of a song that shall be played.
  * The song is identified by its id and cannot be the currently playing song.
  *
- * The start/end values are offsets in seconds (fractional seconds allowed);
- * both are optional.
+ * The start/end values are offsets in seconds (fractional seconds allowed).
  *
  * @param connection the connection to MPD
  * @param id the id of the song (cannot be the currently playing song)
@@ -861,7 +859,7 @@ mpd_run_prio_id(struct mpd_connection *connection, unsigned priority,
  * value makes the end of the range open
  * @return true on success, false on error
  *
- * @since libmpdclient 2.19, MPD 0.20
+ * @since libmpdclient 2.19, MPD 0.19
  */
 bool
 mpd_send_range_id(struct mpd_connection *connection, unsigned id,
@@ -878,7 +876,7 @@ mpd_send_range_id(struct mpd_connection *connection, unsigned id,
  * value makes the end of the range open
  * @return true on success, false on error
  *
- * @since libmpdclient 2.19, MPD 0.20
+ * @since libmpdclient 2.19, MPD 0.19
  */
 bool
 mpd_run_range_id(struct mpd_connection *connection, unsigned id,

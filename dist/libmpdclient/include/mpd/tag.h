@@ -7,7 +7,9 @@
 /**
  * @since libmpdclient 2.10 added support for #MPD_TAG_MUSICBRAINZ_RELEASETRACKID.
  * @since libmpdclient 2.11 added support for #MPD_TAG_ARTIST_SORT,
-  *                                           #MPD_TAG_ALBUM_ARTIST_SORT.
+ *                                            #MPD_TAG_ALBUM_ARTIST_SORT.
+ * @since libmpdclient 2.12 added support for #MPD_TAG_ALBUM_SORT,
+ *                                            #MPD_TAG_ORIGINAL_DATE.
  * @since libmpdclient 2.17 added support for #MPD_TAG_LABEL,
  *                                            #MPD_TAG_MUSICBRAINZ_WORKID,
  *                                            #MPD_TAG_GROUPING,
@@ -19,7 +21,8 @@
  *                                            #MPD_TAG_MOVEMENTNUMBER,
  *                                            #MPD_TAG_LOCATION.
  * @since libmpdclient 2.21 added support for #MPD_TAG_MOOD,
- *                                            #MPD_TAG_TITLE_SORT.
+ *                                            #MPD_TAG_TITLE_SORT,
+ *                                            #MPD_TAG_MUSICBRAINZ_RELEASEGROUPID.
  * @since libmpdclient 2.23 added support for #MPD_TAG_SHOWMOVEMENT.
  * @since libmpdclient 2.25 added support for #MPD_TAG_DISCSUBTITLE.
  * @since libmpdclient 2.28 added support for #MPD_TAG_RELEASETYPE.

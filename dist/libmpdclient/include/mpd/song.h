@@ -73,10 +73,10 @@ mpd_song_get_tag(const struct mpd_song *song,
 
 /**
  * Returns the "real" URI of the song, the one to be used for opening
- * the resource. If this attribute is nullptr, then #mpd_song_get_uri
+ * the resource. If this attribute is NULL, then mpd_song_get_uri()
  * shall be used.
  *
- * @since libmpdclient 2.25
+ * @since libmpdclient 2.25, MPD 0.25
  */
 mpd_pure
 const char *
@@ -208,8 +208,8 @@ mpd_song_get_audio_format(const struct mpd_song *song);
  * Begins parsing a new song.
  *
  * @param pair the first pair in this song (name must be "file")
- * @return the new #mpd_entity object, or NULL on error (out of
- * memory, or pair name is not "file")
+ * @return the new #mpd_song object, or NULL on error (out of
+ * memory, pair name is not "file", or invalid URI)
  */
 mpd_malloc
 struct mpd_song *

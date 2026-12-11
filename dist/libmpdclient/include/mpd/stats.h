@@ -114,15 +114,15 @@ mpd_pure
 unsigned long mpd_stats_get_db_update_time(const struct mpd_stats *stats);
 
 /**
- * @return the accumulated time MPD was playing music since the
- * process was started, or 0 if unknown
+ * @return the accumulated time (in seconds) MPD was playing music
+ * since the process was started, or 0 if unknown
  */
 mpd_pure
 unsigned long mpd_stats_get_play_time(const struct mpd_stats *stats);
 
 /**
- * @return the accumulated duration of all songs in the database, or 0
- * if unknown
+ * @return the accumulated duration (in seconds) of all songs in the
+ * database, or 0 if unknown
  */
 mpd_pure
 unsigned long mpd_stats_get_db_play_time(const struct mpd_stats *stats);

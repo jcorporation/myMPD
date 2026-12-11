@@ -10,6 +10,11 @@
 #ifndef LIBMPDCLIENT_POSITION_H
 #define LIBMPDCLIENT_POSITION_H
 
+/**
+ * How to interpret a queue position.
+ *
+ * @since libmpdclient 2.20
+ */
 enum mpd_position_whence {
 	/**
 	 * The given number is an absolute position.  0 is the first
@@ -30,12 +35,22 @@ enum mpd_position_whence {
 	MPD_POSITION_BEFORE_CURRENT,
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
  * Looks up the character of the specified whence position.
  *
- * @return the charater, or "" if the whence position is absolute or not valid.
+ * @return the character, or "" if the whence position is absolute or not valid.
+ *
+ * @since libmpdclient 2.20
  */
 const char *
 mpd_position_whence_char(enum mpd_position_whence whence);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -56,8 +56,7 @@ struct mpd_audio_format {
 	uint8_t bits;
 
 	/**
-	 * The number of channels.  Only mono (1) and stereo (2) are
-	 * fully supported currently.
+	 * The number of channels.
 	 *
 	 * The special value 0 means "unknown or unspecified".
 	 */

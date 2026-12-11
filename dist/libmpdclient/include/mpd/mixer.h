@@ -47,7 +47,7 @@ mpd_run_set_volume(struct mpd_connection *connection, unsigned volume);
  * @param relative_volume the relative volume, an integer between -100 and 100
  * @return true on success, false on error
  *
- * @since libmpdclient 2.9
+ * @since MPD 0.18, libmpdclient 2.9
  */
 bool
 mpd_send_change_volume(struct mpd_connection *connection, int relative_volume);
@@ -59,7 +59,7 @@ mpd_send_change_volume(struct mpd_connection *connection, int relative_volume);
  * @param relative_volume the relative volume, an integer between -100 and 100
  * @return true on success, false on error
  *
- * @since libmpdclient 2.9
+ * @since MPD 0.18, libmpdclient 2.9
  */
 bool
 mpd_run_change_volume(struct mpd_connection *connection, int relative_volume);
@@ -81,7 +81,7 @@ mpd_send_get_volume(struct mpd_connection *connection);
  * mpd_response_finish().
  *
  * @param connection a valid and connected #mpd_connection
- * @return volume on success or -1 on error
+ * @return the volume on success, or -1 on error or if there is no mixer
  *
  * @since libmpdclient 2.20, MPD 0.23
  */

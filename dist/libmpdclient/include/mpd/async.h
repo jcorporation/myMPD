@@ -9,8 +9,8 @@
  * specific MPD command.
  *
  * The constructor expects a socket descriptor which is already
- * connected to MPD.  The first thing it does is read the server's
- * handshake code ("OK MPD 0.15.0").
+ * connected to MPD.  The caller must receive the server's welcome
+ * line ("OK MPD 0.15.0") with mpd_async_recv_line().
  */
 
 #ifndef MPD_ASYNC_H
@@ -80,8 +80,7 @@ mpd_async_get_error(const struct mpd_async *async);
 /**
  * If mpd_async_get_error() returns an error code other than #MPD_ERROR_SUCCESS,
  * this function returns the human readable error message which caused this.
- * This message is optional, and may be NULL.  The pointer is invalidated by
- * mpd_async_free().
+ * The pointer is invalidated by mpd_async_free().
  *
  * For #MPD_ERROR_SERVER, the error message is encoded in UTF-8.
  * #MPD_ERROR_SYSTEM obtains its error message from the operating
@@ -156,7 +155,8 @@ mpd_async_io(struct mpd_async *async, enum mpd_async_event events);
  * @param command the command name, followed by arguments, terminated by
  * NULL
  * @param args the list of 'const char *' arguments
- * @return true on success, false if the buffer is full or an error has
+ * @return true on success, false if the buffer is full, an argument
+ * contains a newline or carriage return character, or an error has
  * previously occurred
  */
 bool
@@ -169,7 +169,8 @@ mpd_async_send_command_v(struct mpd_async *async, const char *command,
  * @param async the connection
  * @param command the command name, followed by arguments, terminated by
  * NULL. The arguments should be of type 'const char *'
- * @return true on success, false if the buffer is full or an error has
+ * @return true on success, false if the buffer is full, an argument
+ * contains a newline or carriage return character, or an error has
  * previously occurred
  */
 mpd_sentinel
@@ -184,7 +185,8 @@ mpd_async_send_command(struct mpd_async *async, const char *command, ...);
  * You can use mpd_parser_new() and mpd_parser_feed() for parsing the line.
  *
  * @param async the connection
- * @return a line on success, NULL otherwise
+ * @return a line on success, NULL if no complete line is available
+ * yet or on error (check mpd_async_get_error())
  */
 mpd_malloc
 char *
@@ -196,7 +198,7 @@ mpd_async_recv_line(struct mpd_async *async);
  *
  * @param async the connection
  * @param dest a buffer where this function will copy the data
- * @param length of bytes to consume
+ * @param length the maximum number of bytes to copy
  * @return the number of bytes copied to the destination buffer (may
  * be 0 if the input buffer was empty)
  *

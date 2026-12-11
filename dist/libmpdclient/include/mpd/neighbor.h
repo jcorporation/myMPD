@@ -32,7 +32,7 @@ extern "C" {
 /**
  * Begins parsing a new #mpd_neighbor.
  *
- * @param pair the first pair in this mount point
+ * @param pair the first pair in this neighbor (name must be "neighbor")
  * @return the new #mpd_neighbor object, or NULL on error (out of
  * memory, or wrong pair name)
  *
@@ -56,7 +56,7 @@ bool
 mpd_neighbor_feed(struct mpd_neighbor *neighbor, const struct mpd_pair *pair);
 
 /**
- * Frees a #mpd_neighbor object returned from mpd_recv_neighbor() or 
+ * Frees a #mpd_neighbor object returned from mpd_recv_neighbor() or
  * mpd_neighbor_begin().
  *
  * @since libmpdclient 2.17
@@ -65,7 +65,8 @@ void
 mpd_neighbor_free(struct mpd_neighbor *neighbor);
 
 /**
- * @return the neighbor mount point URI of the specified #mpd_neighbor object
+ * @return the URI of the specified #mpd_neighbor object (a storage
+ * URI which may be passed to mpd_send_mount())
  *
  * @since libmpdclient 2.17
  */
@@ -74,7 +75,8 @@ const char *
 mpd_neighbor_get_uri(const struct mpd_neighbor *neighbor);
 
 /**
- * @return the display name of the specified #mpd_neighbor object;
+ * @return the display name of the specified #mpd_neighbor object, or
+ * NULL if MPD did not send one
  *
  * @since libmpdclient 2.17
  */

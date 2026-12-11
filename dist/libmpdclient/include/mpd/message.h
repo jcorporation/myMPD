@@ -30,7 +30,7 @@ extern "C" {
  * Begins parsing a new message.
  *
  * @param pair the first pair in this message (name must be "channel")
- * @return the new #mpd_entity object, or NULL on error (out of
+ * @return the new #mpd_message object, or NULL on error (out of
  * memory, or pair name is not "channel")
  *
  * @since libmpdclient 2.5
@@ -50,7 +50,7 @@ mpd_message_begin(const struct mpd_pair *pair);
  * @since libmpdclient 2.5
  */
 bool
-mpd_message_feed(struct mpd_message *output, const struct mpd_pair *pair);
+mpd_message_feed(struct mpd_message *message, const struct mpd_pair *pair);
 
 /**
  * Frees a #mpd_message object.
@@ -85,7 +85,7 @@ mpd_message_get_text(const struct mpd_message *message);
  * @param channel the channel name
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_send_subscribe(struct mpd_connection *connection, const char *channel);
@@ -97,7 +97,7 @@ mpd_send_subscribe(struct mpd_connection *connection, const char *channel);
  * @param channel the channel name
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_run_subscribe(struct mpd_connection *connection, const char *channel);
@@ -110,7 +110,7 @@ mpd_run_subscribe(struct mpd_connection *connection, const char *channel);
  * @param channel the channel name
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_send_unsubscribe(struct mpd_connection *connection, const char *channel);
@@ -122,7 +122,7 @@ mpd_send_unsubscribe(struct mpd_connection *connection, const char *channel);
  * @param channel the channel name
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_run_unsubscribe(struct mpd_connection *connection, const char *channel);
@@ -135,7 +135,7 @@ mpd_run_unsubscribe(struct mpd_connection *connection, const char *channel);
  * @param text the message text
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_send_send_message(struct mpd_connection *connection,
@@ -149,19 +149,20 @@ mpd_send_send_message(struct mpd_connection *connection,
  * @param text the message text
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_run_send_message(struct mpd_connection *connection,
 		     const char *channel, const char *text);
 
 /**
- * Sends the "readmessages" command: send a message to a channel.
+ * Sends the "readmessages" command: read messages for this client
+ * (from all subscribed channels).
  *
  * @param connection the connection to MPD
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_send_read_messages(struct mpd_connection *connection);
@@ -173,7 +174,7 @@ mpd_send_read_messages(struct mpd_connection *connection);
  * @return a mpd_message object on success, NULL on error or
  * end-of-response
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 mpd_malloc
 struct mpd_message *
@@ -185,7 +186,7 @@ mpd_recv_message(struct mpd_connection *connection);
  * @param connection the connection to MPD
  * @return true on success
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 bool
 mpd_send_channels(struct mpd_connection *connection);
@@ -200,7 +201,7 @@ mpd_send_channels(struct mpd_connection *connection);
  * @returns a "channel" pair, or NULL on error or if the end of the
  * response is reached
  *
- * @since libmpdclient 2.5
+ * @since libmpdclient 2.5, MPD 0.17
  */
 mpd_malloc
 static inline struct mpd_pair *

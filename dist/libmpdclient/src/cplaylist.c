@@ -223,8 +223,12 @@ mpd_send_save_queue(struct mpd_connection *connection, const char *name,
 		enum mpd_queue_save_mode mode)
 {
 	const char *mode_str = mpd_lookup_queue_save_mode(mode);
-	if (mode_str == NULL)
+	if (mode_str == NULL) {
+		mpd_error_code(&connection->error, MPD_ERROR_ARGUMENT);
+		mpd_error_message(&connection->error, "invalid queue save mode");
 		return false;
+	}
+
 	return mpd_send_command(connection, "save", name, mode_str, NULL);
 }
 

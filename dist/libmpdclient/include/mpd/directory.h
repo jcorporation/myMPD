@@ -66,8 +66,8 @@ mpd_directory_get_last_modified(const struct mpd_directory *directory);
  * Begins parsing a new directory.
  *
  * @param pair the first pair in this directory (name must be "directory")
- * @return the new #mpd_entity object, or NULL on error (out of
- * memory, or pair name is not "directory")
+ * @return the new #mpd_directory object, or NULL on error (out of
+ * memory, pair name is not "directory", or invalid path)
  */
 mpd_malloc
 struct mpd_directory *

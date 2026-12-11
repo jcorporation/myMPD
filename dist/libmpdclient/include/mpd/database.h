@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 /**
- * Get a recursive list of all directories, songs and playlist from
+ * Get a recursive list of all directories, songs and playlists from
  * MPD.  They are returned without metadata.  This is a rather
  * expensive operation, because the response may be large.
  *
@@ -51,7 +51,7 @@ bool
 mpd_send_list_all_meta(struct mpd_connection *connection, const char *path);
 
 /**
- * Get a list of all directories, songs and playlist in a directory
+ * Get a list of all directories, songs and playlists in a directory
  * from MPD, including metadata.
  *
  * To read the response, you may use mpd_recv_entity().
@@ -89,7 +89,7 @@ mpd_send_list_files(struct mpd_connection *connection, const char *uri);
  * directory or an arbitrary file path starting with file:///
  * @return true on success, false on error
  *
- * @since libmpdclient 2.9
+ * @since libmpdclient 2.9, MPD 0.18
  */
 bool
 mpd_send_read_comments(struct mpd_connection *connection, const char *path);
@@ -119,7 +119,7 @@ mpd_send_rescan(struct mpd_connection *connection, const char *path);
 
 /**
  * Receives the id of the update job which was submitted by
- * mpd_send_update().
+ * mpd_send_update() or mpd_send_rescan().
  *
  * @param connection the connection to MPD
  * @return a positive job id on success, 0 on error

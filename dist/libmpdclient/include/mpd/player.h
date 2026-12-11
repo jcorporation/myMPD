@@ -64,7 +64,9 @@ struct mpd_song *
 mpd_run_current_song(struct mpd_connection *connection);
 
 /**
- * Starts playing the current song from the beginning.
+ * Starts playing.  If MPD is paused, playback is resumed; if it is
+ * stopped, the current song (or the first one) is played from the
+ * beginning.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -92,7 +94,7 @@ bool
 mpd_send_play_pos(struct mpd_connection *connection, unsigned song_pos);
 
 /**
- * Shortcut for mpd_send_play() and mpd_response_finish().
+ * Shortcut for mpd_send_play_pos() and mpd_response_finish().
  *
  * @param connection the connection to MPD
  * @param song_pos the position of the song in the queue
@@ -140,8 +142,6 @@ bool
 mpd_run_stop(struct mpd_connection *connection);
 
 /**
- * This function uses a deprecated feature of MPD, you should avoid it.
- *
  * Toggles the pause mode by sending "pause" without arguments.
  *
  * @param connection the connection to MPD
@@ -151,7 +151,6 @@ bool
 mpd_send_toggle_pause(struct mpd_connection *connection);
 
 /**
- * This function uses a deprecated feature of MPD, you should avoid it.
  * Shortcut for mpd_send_toggle_pause() and mpd_response_finish().
  *
  * @param connection the connection to MPD
@@ -272,6 +271,8 @@ mpd_run_seek_id(struct mpd_connection *connection,
  * @param song_id the id of the song
  * @param t the position within the song, in seconds (fractions allowed)
  * @return true on success, false on error
+ *
+ * @since MPD 0.19, libmpdclient 2.12
  */
 bool
 mpd_send_seek_id_float(struct mpd_connection *connection,
@@ -284,6 +285,8 @@ mpd_send_seek_id_float(struct mpd_connection *connection,
  * @param song_id the id of the song
  * @param t the position within the song, in seconds (fractions allowed)
  * @return true on success, false on error
+ *
+ * @since MPD 0.19, libmpdclient 2.12
  */
 bool
 mpd_run_seek_id_float(struct mpd_connection *connection,
@@ -294,7 +297,7 @@ mpd_run_seek_id_float(struct mpd_connection *connection,
  *
  * @param connection the connection to MPD
  * @param t the position within the song, in seconds
- * @param relative true makes #t a relative to the current position
+ * @param relative true makes t relative to the current position
  * @return true on success, false on error
  *
  * @since MPD 0.17, libmpdclient 2.15
@@ -319,9 +322,9 @@ mpd_run_seek_current(struct mpd_connection *connection,
 		     float t, bool relative);
 
 /**
- * Sets repeat on/off for the current song.
- * If mode is true, MPD repeats the song; otherwise, MPD does not repeat the
- * song.
+ * Sets repeat mode on/off for the queue.
+ * If mode is true, MPD repeats the whole queue (or the current song if
+ * single mode is enabled); otherwise, MPD does not repeat.
  *
  * @param connection the connection to MPD
  * @param mode if true: repeat, if false: do not repeat
@@ -334,7 +337,7 @@ mpd_send_repeat(struct mpd_connection *connection, bool mode);
  * Shortcut for mpd_send_repeat() and mpd_response_finish().
  *
  * @param connection the connection to MPD
- * @param mode if true: pause, if false: resume
+ * @param mode if true: repeat, if false: do not repeat
  * @return true on success, false on error
  */
 bool
@@ -367,8 +370,7 @@ mpd_run_random(struct mpd_connection *connection, bool mode);
  * If state is #MPD_SINGLE_ON, MPD enables single mode: playback is stopped
  * after current song, or song is repeated if the repeat mode is enabled.
  *
- * If state is #MPD_SINGLE_OFF, MPD disables single mode: if random mode is
- * enabled, the playlist order is shuffled after it is played completely.
+ * If state is #MPD_SINGLE_OFF, MPD disables single mode.
  *
  * If state is #MPD_SINGLE_ONESHOT, MPD enables single mode temporarily: single
  * mode is disabled (#MPD_SINGLE_OFF) after a song has been played and there is
@@ -405,8 +407,7 @@ mpd_run_single_state(struct mpd_connection *connection,
  * If mode is true, MPD enables single mode: playback is stopped after current
  * song, or song is repeated if the repeat mode is enabled.
  *
- * If mode is false, MPD disables single mode: if random mode is enabled, the
- * playlist order is shuffled after it is played completely.
+ * If mode is false, MPD disables single mode.
  *
  * @param connection the connection to MPD
  * @param mode if true: enable single mode, if false: disable single mode
@@ -471,8 +472,8 @@ mpd_run_consume(struct mpd_connection *connection, bool mode);
  * mode is disabled (#MPD_CONSUME_OFF) after a song has been played.
  *
  * @param connection the connection to MPD
- * @param state the desired single mode state
- * @return true on success, false on error or state is #MPD_SINGLE_UNKNOWN
+ * @param state the desired consume mode state
+ * @return true on success, false on error or state is #MPD_CONSUME_UNKNOWN
  *
  * @since MPD 0.24, libmpdclient 2.21.
  */
@@ -483,8 +484,8 @@ mpd_send_consume_state(struct mpd_connection *connection, enum mpd_consume_state
  * Shortcut for mpd_send_consume_state() and mpd_response_finish().
  *
  * @param connection the connection to MPD
- * @param state the desired single mode state
- * @return true on success, false on error or state is #MPD_SINGLE_UNKNOWN
+ * @param state the desired consume mode state
+ * @return true on success, false on error or state is #MPD_CONSUME_UNKNOWN
  *
  * @since MPD 0.24, libmpdclient 2.21.
  */
@@ -492,8 +493,9 @@ bool
 mpd_run_consume_state(struct mpd_connection *connection, enum mpd_consume_state state);
 
 /**
- * Sets crossfading of seconds between songs on for the playlist.
- * Crossfading only happens when the songs audio format are the same.
+ * Sets the number of seconds of crossfading between songs (0 disables
+ * crossfading).  Crossfading only happens when the songs' audio formats
+ * are the same.
  *
  * @param connection the connection to MPD
  * @param seconds seconds of crossfading between songs

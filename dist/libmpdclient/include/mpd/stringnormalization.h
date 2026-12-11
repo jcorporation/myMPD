@@ -15,11 +15,12 @@
 enum mpd_stringnormalization_option
 {
 	/**
-	 * Special value returned by mpd_stringnormalization_parse() when an
+	 * Special value returned by mpd_stringnormalization_name_parse() when an
 	 * unknown name was passed.
 	 */
 	MPD_STRINGNORMALIZATION_UNKNOWN = -1,
 
+	/** strip diacritics ("strip_diacritics") */
 	MPD_STRINGNORMALIZATION_STRIP_DIACRITICS,
 
 	/* IMPORTANT: the ordering above must be
@@ -35,16 +36,21 @@ extern "C" {
 /**
  * Looks up the name of the specified stringnormalization option.
  *
- * @return the name, or NULL if the tag type is not valid
+ * @return the name, or NULL if the option is not valid
+ *
+ * @since libmpdclient 2.24
  */
 const char *
 mpd_stringnormalization_name(enum mpd_stringnormalization_option option);
 
 /**
- * Parses a stringnormalization option name, and returns its #mpd_protocol_feature value.
+ * Parses a stringnormalization option name, and returns its
+ * #mpd_stringnormalization_option value.
  *
- * @return a #mpd_protocol_feature value, or MPD_FEATURE_UNKNOWN if the name was
- * not recognized
+ * @return a #mpd_stringnormalization_option value, or
+ * #MPD_STRINGNORMALIZATION_UNKNOWN if the name was not recognized
+ *
+ * @since libmpdclient 2.24
  */
 enum mpd_stringnormalization_option
 mpd_stringnormalization_name_parse(const char *name);
@@ -52,7 +58,7 @@ mpd_stringnormalization_name_parse(const char *name);
 /**
  * Requests a list of enabled stringnormalization options.
  * Use mpd_recv_stringnormalization_pair() to obtain the list of
- * "option" pairs.
+ * "stringnormalization" pairs.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -63,9 +69,9 @@ bool
 mpd_send_list_stringnormalization(struct mpd_connection *connection);
 
 /**
- * Requests a list of available protocol features.
+ * Requests a list of available stringnormalization options.
  * Use mpd_recv_stringnormalization_pair() to obtain the list of
- * "stringnormalization option" pairs.
+ * "stringnormalization" pairs.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -82,7 +88,7 @@ mpd_send_list_stringnormalization_available(struct mpd_connection *connection);
  * Free the return value with mpd_return_pair().
  *
  * @param connection a #mpd_connection
- * @returns a "stringnormalization option" pair, or NULL on error or if the end of the
+ * @returns a "stringnormalization" pair, or NULL on error or if the end of the
  * response is reached
  *
  * @since libmpdclient 2.24, MPD 0.25
@@ -95,11 +101,11 @@ mpd_recv_stringnormalization_pair(struct mpd_connection *connection)
 }
 
 /**
- * Disables one or more stringnormalization option from the list of stringnormalization options.
+ * Disables one or more stringnormalization options from the list of stringnormalization options.
  *
  * @param connection the connection to MPD
  * @param options an array of stringnormalization options to disable
- * @param n the number of protocol features in the array
+ * @param n the number of stringnormalization options in the array
  * @return true on success, false on error
  *
  * @since libmpdclient 2.24, MPD 0.25
@@ -123,7 +129,7 @@ mpd_run_disable_stringnormalization(struct mpd_connection *connection,
  *
  * @param connection the connection to MPD
  * @param options an array of stringnormalization options to enable
- * @param n the number of protocol features in the array
+ * @param n the number of stringnormalization options in the array
  * @return true on success, false on error
  *
  * @since libmpdclient 2.24, MPD 0.25

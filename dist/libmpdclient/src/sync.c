@@ -25,8 +25,12 @@ mpd_sync_poll(struct mpd_async *async, struct timeval *tv)
 	enum mpd_async_event events;
 
 	fd = mpd_async_get_fd(async);
+#ifndef _WIN32
+	/* on Windows, FD_SETSIZE limits the number of sockets in an
+	   fd_set, not their values */
 	if (fd >= FD_SETSIZE)
 		return 0;
+#endif
 
 	while (1) {
 		events = mpd_async_events(async);

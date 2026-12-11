@@ -195,7 +195,8 @@ mpd_lookup_single_state(enum mpd_single_state state);
 /**
  * Parse the string to check which single mode it contains.
  *
- * @return the single mode enum
+ * @return the single mode enum, or #MPD_SINGLE_UNKNOWN if the string
+ * was not recognized
  *
  * @since libmpdclient 2.21.
  */
@@ -239,7 +240,8 @@ mpd_lookup_consume_state(enum mpd_consume_state state);
 /**
  * Parse the string to check which consume mode it contains.
  *
- * @return the consume mode enum
+ * @return the consume mode enum, or #MPD_CONSUME_UNKNOWN if the
+ * string was not recognized
  *
  * @since libmpdclient 2.21.
  */
@@ -289,7 +291,7 @@ unsigned
 mpd_status_get_crossfade(const struct mpd_status *status);
 
 /**
- * Returns mixrampdb setting in db. 0 means mixrampdb is disabled.
+ * Returns the MixRamp threshold in dB.
  *
  * @since libmpdclient 2.2
  */
@@ -390,7 +392,8 @@ const struct mpd_audio_format *
 mpd_status_get_audio_format(const struct mpd_status *status);
 
 /**
- * Returns 1 if mpd is updating, 0 otherwise
+ * Returns the id of the current database update job, or 0 if MPD is
+ * not updating.
  */
 mpd_pure
 unsigned
@@ -399,13 +402,25 @@ mpd_status_get_update_id(const struct mpd_status *status);
 /**
  * Returns the name of the current partition or NULL if the server did
  * not send a name.
+ *
+ * @since libmpdclient 2.18, MPD 0.22
  */
 mpd_pure
 const char *
 mpd_status_get_partition(const struct mpd_status *status);
 
 /**
- * Returns the error message
+ * Returns the name of the last loaded stored playlist or NULL if the
+ * server did not send one.
+ *
+ * @since libmpdclient 2.28, MPD 0.24
+ */
+mpd_pure
+const char *
+mpd_status_get_last_loaded_playlist(const struct mpd_status *status);
+
+/**
+ * Returns the error message, or NULL if there is no error.
  */
 mpd_pure
 const char *

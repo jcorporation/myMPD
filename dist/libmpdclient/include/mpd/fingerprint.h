@@ -29,6 +29,8 @@ extern "C" {
 
 /**
  * Parse a #mpd_pair name to check which fingerprint type it contains.
+ *
+ * @since libmpdclient 2.17
  */
 mpd_pure
 enum mpd_fingerprint_type

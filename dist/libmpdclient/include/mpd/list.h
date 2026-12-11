@@ -29,7 +29,7 @@ extern "C" {
  *
  * @param connection the connection to MPD
  * @param discrete_ok tells MPD whether to acknowledge every list
- * command with an "list_OK" response
+ * command with a "list_OK" response
  * @return true on success
  */
 bool

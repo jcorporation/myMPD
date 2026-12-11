@@ -260,6 +260,7 @@ mpd_song_dup(const struct mpd_song *song)
 	ret->pos = song->pos;
 	ret->id = song->id;
 	ret->prio = song->prio;
+	ret->audio_format = song->audio_format;
 
 #ifndef NDEBUG
 	ret->finished = true;

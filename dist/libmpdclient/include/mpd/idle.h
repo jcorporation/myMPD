@@ -46,7 +46,10 @@ enum mpd_idle {
 	/** the volume has been modified */
 	MPD_IDLE_MIXER = 0x10,
 
-	/** an audio output device has been enabled or disabled */
+	/**
+	 * an audio output has been added, removed or modified
+	 * (e.g. renamed, enabled or disabled)
+	 */
 	MPD_IDLE_OUTPUT = 0x20,
 
 	/** options have changed: crossfade, random, repeat, ... */
@@ -64,7 +67,7 @@ enum mpd_idle {
 	/** a message on a subscribed channel was received */
 	MPD_IDLE_MESSAGE = 0x400,
 
-	/** a partition was added or changed */
+	/** a partition was added, removed or changed */
 	MPD_IDLE_PARTITION = 0x800,
 
 	/** a neighbor was found or lost */
