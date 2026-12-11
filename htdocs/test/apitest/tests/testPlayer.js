@@ -46,7 +46,7 @@ async function testPlayer() {
 
     const queueSongs = await runApiTest(failures, 'MYMPD_API_QUEUE_SEARCH', {
         "expression": "",
-        "sort": "Title",
+        "sort": "Priority",
         "sortdesc": false,
         "offset": 0,
         "limit": 50,

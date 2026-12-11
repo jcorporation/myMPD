@@ -11,12 +11,49 @@
  */
 async function testTrigger() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_TRIGGER_LIST",
-        "MYMPD_API_TRIGGER_GET",
-        "MYMPD_API_TRIGGER_SAVE",
-        "MYMPD_API_TRIGGER_RM",
-    ]);
+
+        let triggers = await runApiTest(failures, 'MYMPD_API_TRIGGER_LIST', {
+        "offset": 0,
+        "limit": 1000
+    }, 'List triggers');
+
+    for (const trigger of triggers.obj.result.data) {
+        if (trigger.name === 'api-test-trigger') {
+            await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
+                "id": trigger.id
+            }, 'Delete trigger');
+            break;
+        }
+    }
+
+    await runApiTest(failures, 'MYMPD_API_TRIGGER_SAVE', {
+        "id": -1,
+        "name": "api-test-trigger",
+        "event": 1,
+        "script": "test script",
+        "partition": "default",
+        "arguments": {
+          "argname1": "argvalue1"
+        }
+    }, 'Save trigger');
+
+    triggers = await runApiTest(failures, 'MYMPD_API_TRIGGER_LIST', {
+        "offset": 0,
+        "limit": 1000
+    }, 'List triggers');
+
+    for (const trigger of triggers.obj.result.data) {
+        if (trigger.name === 'api-test-timer') {
+            await runApiTest(failures, 'MYMPD_API_TRIGGER_GET', {
+                "id": trigger.id
+            }, 'Get trigger');
+            await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
+                "id": trigger.id
+            }, 'Delete trigger');
+            break;
+        }
+    }
+
     return testResult(failures);
 }
 

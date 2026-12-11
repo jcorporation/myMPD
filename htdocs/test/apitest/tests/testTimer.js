@@ -11,13 +11,67 @@
  */
 async function testTimer() {
     const failures = [];
-    await runApiMethodTests(failures, [
-        "MYMPD_API_TIMER_SAVE",
-        "MYMPD_API_TIMER_LIST",
-        "MYMPD_API_TIMER_GET",
-        "MYMPD_API_TIMER_RM",
-        "MYMPD_API_TIMER_TOGGLE",
-    ]);
+
+    let timers = await runApiTest(failures, 'MYMPD_API_TIMER_LIST', {
+        "offset": 0,
+        "limit": 1000
+    }, 'List vars');
+
+    for (const timer of timers.obj.result.data) {
+        if (timer.name === 'api-test-timer') {
+            await runApiTest(failures, 'MYMPD_API_TIMER_RM', {
+                "timerid": timer.timerid
+            }, 'Delete timer');
+            break;
+        }
+    }
+
+    await runApiTest(failures, 'MYMPD_API_TIMER_SAVE', {
+        "timerid": 0,
+        "name": "api-test-timer",
+        "interval": 86400,
+        "enabled": true,
+        "startHour": 7,
+        "startMinute": 0,
+        "weekdays": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "action": "player",
+        "subaction": "startplay",
+        "volume": 50,
+        "playlist": "Database",
+        "preset": "default",
+        "arguments": {
+          "arg1": "value1"
+        }
+    }, 'Save var');
+
+    timers = await runApiTest(failures, 'MYMPD_API_TIMER_LIST', {
+        "offset": 0,
+        "limit": 1000
+    }, 'List vars');
+
+    for (const timer of timers.obj.result.data) {
+        if (timer.name === 'api-test-timer') {
+            await runApiTest(failures, 'MYMPD_API_TIMER_GET', {
+                "timerid": timer.timerid
+            }, 'Get timer');
+            await runApiTest(failures, 'MYMPD_API_TIMER_TOGGLE', {
+                "timerid": timer.timerid
+            }, 'Toggle timer');
+            await runApiTest(failures, 'MYMPD_API_TIMER_RM', {
+                "timerid": timer.timerid
+            }, 'Delete timer');
+            break;
+        }
+    }
+
     return testResult(failures);
 }
 
