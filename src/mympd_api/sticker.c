@@ -162,10 +162,10 @@ bool mympd_api_sticker_set_feedback(struct t_stickerdb_state *stickerdb, struct 
     }
     bool rc = feedback_type == FEEDBACK_LIKE
         ? value == 1
-            ? stickerdb_remove(stickerdb, sticker_type, uri, "like")
+            ? stickerdb_remove(stickerdb, sticker_type, uri, "like") || true
             : stickerdb_set_like(stickerdb, sticker_type, uri, (enum sticker_like)value)
         : value == 0
-            ? stickerdb_remove(stickerdb, sticker_type, uri, "rating")
+            ? stickerdb_remove(stickerdb, sticker_type, uri, "rating") || true
             : stickerdb_set_rating(stickerdb, sticker_type, uri, value);
     if (rc == false) {
         *error = sdscat(*error, "Failed to set feedback");
