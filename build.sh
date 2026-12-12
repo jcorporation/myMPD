@@ -507,7 +507,7 @@ cleanup() {
   rm -fr dist/bootstrap/node_modules
 
   #clang tidy
-  rm -f clang-tidy.out
+  rm -f "$STARTPATH/clang-tidy.out"
 }
 
 cleanuposc() {
@@ -578,9 +578,9 @@ check_file() {
   if check_cmd clang-tidy
   then
     echo "Running clang-tidy"
-    rm -f clang-tidy.out
-    clang-tidy --config-file="$STARTPATH/.clang-tidy" "$FILE" > ../clang-tidy.out 2>/dev/null
-    grep -v -E "(/usr/include/|memset|memcpy|_XOPEN_SOURCE|\^)" ../clang-tidy.out
+    rm -f "$STARTPATH/clang-tidy.out"
+    clang-tidy --config-file="$STARTPATH/.clang-tidy" "$FILE" > "$STARTPATH/clang-tidy.out" 2>/dev/null
+    cat "$STARTPATH/clang-tidy.out"
   else
     echo_warn "clang-tidy not found"
   fi
@@ -608,14 +608,13 @@ check() {
   if check_cmd clang-tidy
   then
     echo "Running clang-tidy"
-    rm -f clang-tidy.out
+    rm -f "$STARTPATH/clang-tidy.out"
     cd src || exit 1
     find ./ -name '*.c' -exec clang-tidy \
-      --config-file="$STARTPATH/.clang-tidy" {} \; >> ../clang-tidy.out 2>/dev/null
-    ERRORS=$(grep -v -E "(memset|memcpy|\^)" ../clang-tidy.out)
-    if [ -n "$ERRORS" ]
+      --config-file="$STARTPATH/.clang-tidy" {} + >> "$STARTPATH/clang-tidy.out" 2>/dev/null
+    if [ -s "$STARTPATH/clang-tidy.out" ]
     then
-      echo "$ERRORS"
+      cat "$STARTPATH/clang-tidy.out"
       return 1
     fi
     cd .. || return 1
@@ -1295,32 +1294,20 @@ run_eslint() {
     rc=1
   fi
   echo "Checking release files"
-  for F in htdocs/sw.js release/htdocs/js/mympd.js
-  do
-    echo "Linting $F"
-    if ! npx eslint "$F"
-    then
-      rc=1
-    fi
-  done
+  if ! npx eslint htdocs/sw.js release/htdocs/js/mympd.js
+  then
+    rc=1
+  fi
   echo "Checking minified release files"
-  for F in release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
-  do
-    echo "Linting $F"
-    if ! npx eslint "$F"
-    then
-      rc=1
-    fi
-  done
+  if ! npx eslint release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
+  then
+    rc=1
+  fi
   echo "Checking test files"
-  JSTEST_FILES=$(find htdocs/test -name "*.js")
-  for F in $JSTEST_FILES
-  do
-      if ! npx eslint "$F"
-      then
-        rc=1
-      fi
-  done
+  if ! find htdocs/test -name "*.js" -exec npx eslint {} +
+  then
+    rc=1
+  fi
   echo "Check for forbidden js functions"
   FORBIDDEN_CMDS="innerHTML outerHTML insertAdjacentHTML innerText getElements"
   for F in $FORBIDDEN_CMDS
@@ -1346,15 +1333,10 @@ run_stylelint() {
     return 1
   fi
   RC=0
-  HTML_FILES=$(find htdocs/ -name "*.css")
-  for F in $HTML_FILES
-  do
-      [ "$F" = "htdocs/css/bootstrap.css" ] && continue
-      if ! npx stylelint "$F"
-      then
-        RC=1
-      fi
-  done
+  if ! find htdocs/ -name "*.css" ! -path "htdocs/css/bootstrap.css" -exec npx stylelint {} +
+  then
+    RC=1
+  fi
   return "$RC"
 }
 
@@ -1365,14 +1347,10 @@ run_htmlhint() {
   fi
   echo "Linting html"
   RC=0
-  HTML_FILES=$(find htdocs/ -name "*.html")
-  for F in $HTML_FILES
-  do
-      if ! npx htmlhint "$F"
-      then
-        RC=1
-      fi
-  done
+  if ! find htdocs/ -name "*.html" -exec npx htmlhint {} +
+  then
+    RC=1
+  fi
   return "$RC"
 }
 
