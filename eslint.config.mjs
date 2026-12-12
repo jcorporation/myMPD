@@ -6,6 +6,11 @@ export default [
     pluginJs.configs.recommended,
     pluginJsdoc.configs['flat/recommended-typescript-flavor'],
     {
+        rules: {
+            "jsdoc/ts-ban-ts-comment": "off"
+        }
+    },
+    {
         ignores: [
             "htdocs/js/bootstrap-native.js"
         ]
