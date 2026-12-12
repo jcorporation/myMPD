@@ -9,6 +9,7 @@
 
 ## API and asynchronous work
 
+- All JSON-RPC API methods are documented in `contrib/openrpc/openrpc.json`; keep it in sync when adding or changing API methods.
 - Build worker responses from the originating request with `create_response(request)` so the response type, connection ID, and JSON-RPC ID are preserved.
 - Ensure each async request gets at most one client response: an immediate acknowledgement or a final response, never both. Internal follow-up work must not accidentally reuse the original client response.
 - Use `REQUEST_TYPE_DISCARD` for internal work that must not reply to a client.
