@@ -17,7 +17,12 @@ async function testPlayer() {
         "consume": "0",
         "random": false,
         "single": "0",
-        "jukeboxMode": "off",
+        "jukeboxMode": "off"
+    }, 'Reset player and jukebox options');
+
+    await runApiTest(failures, 'MYMPD_API_SETTINGS_SET', {
+        "volumeMin": 0,
+        "volumeMax": 90,
     }, 'Reset player and jukebox options');
 
     await runApiTest(failures, 'MYMPD_API_PLAYER_STOP', {}, 'Stop playback');
