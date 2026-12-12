@@ -14,8 +14,6 @@
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 
-#include <string.h>
-
 /**
  * Sets mpd_state defaults.
  * @param mpd_state pointer to mpd_state
@@ -101,7 +99,7 @@ void mympd_mpd_state_features_default(struct t_mpd_features *feat) {
  * @param dst destination
  */
 void mympd_mpd_state_features_copy(struct t_mpd_features *src, struct t_mpd_features *dst) {
-    memcpy((void *)dst, (void *)src, sizeof(struct t_mpd_features));
+    *dst = *src;
 }
 
 /**
