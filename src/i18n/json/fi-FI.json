@@ -720,6 +720,7 @@
     "MPD does not support stickers": "",
     "MPD error for command %{cmd}: %{msg}": "",
     "MPD host": "MPD isäntä",
+    "MPD idle transition failed; reconnecting": "",
     "MPD password": "MPD Salasana",
     "MPD port": "MPD Portti",
     "MPD stickers are disabled": "MPD Stickerit pois käytöstä",

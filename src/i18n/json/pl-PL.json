@@ -720,6 +720,7 @@
     "MPD does not support stickers": "MPD nie wspiera naklejek",
     "MPD error for command %{cmd}: %{msg}": "Błąd MPD dla polecenia %{cmd}: %{msg}\n",
     "MPD host": "Nazwa hosta MPD",
+    "MPD idle transition failed; reconnecting": "",
     "MPD password": "Hasło MPD",
     "MPD port": "Port MPD",
     "MPD stickers are disabled": "Wyłączona obsługa naklejek MPD",

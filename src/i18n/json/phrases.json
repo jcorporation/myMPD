@@ -528,6 +528,7 @@
 {"term":"MPD does not support stickers"},
 {"term":"MPD error for command %{cmd}: %{msg}"},
 {"term":"MPD host"},
+{"term":"MPD idle transition failed; reconnecting"},
 {"term":"MPD password"},
 {"term":"MPD port"},
 {"term":"MPD stickers are disabled"},

@@ -720,6 +720,7 @@
     "MPD does not support stickers": "MPD ondersteunt geen stickers",
     "MPD error for command %{cmd}: %{msg}": "MPD Fout bij uitvoeren van %{cmd}: %{msg}",
     "MPD host": "MPD host",
+    "MPD idle transition failed; reconnecting": "",
     "MPD password": "Wachtwoord MPD",
     "MPD port": "MPD-poort",
     "MPD stickers are disabled": "Stickers MPD uitgeschakeld",

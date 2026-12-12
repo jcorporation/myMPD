@@ -720,6 +720,7 @@
     "MPD does not support stickers": "MPD 不支持贴签",
     "MPD error for command %{cmd}: %{msg}": "MPD 命令%{cmd}: %{msg} 错误",
     "MPD host": "MPD 主机",
+    "MPD idle transition failed; reconnecting": "",
     "MPD password": "MPD 密码",
     "MPD port": "MPD 端口",
     "MPD stickers are disabled": "MPD 贴签签已禁用",

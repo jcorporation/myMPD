@@ -720,6 +720,7 @@
     "MPD does not support stickers": "MPD non supporta gli adesivi",
     "MPD error for command %{cmd}: %{msg}": "Errore MPD per il comando %{cmd}: %{msg}",
     "MPD host": "Host MPD",
+    "MPD idle transition failed; reconnecting": "",
     "MPD password": "Password MPD",
     "MPD port": "Porta MPD",
     "MPD stickers are disabled": "Gli adesivi MPD sono disabilitati",
