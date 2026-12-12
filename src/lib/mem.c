@@ -21,7 +21,7 @@
  */
 char *my_strdup(const char *str, size_t len) { 
     char *p = malloc_assert(len + 1);
-    memcpy(p, str, len);
+    memcpy(p, str, len); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     p[len] = '\0';
     return p;
 }
