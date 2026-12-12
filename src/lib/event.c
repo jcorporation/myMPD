@@ -14,7 +14,6 @@
 #include "src/lib/log.h"
 
 #include <errno.h>
-#include <string.h>
 #include <unistd.h>
 
 /**
@@ -22,7 +21,7 @@
  * @param pfds struct to initialize
  */
 void event_pfd_init(struct mympd_pfds *pfds) {
-    memset(pfds, 0, sizeof(struct mympd_pfds));
+    *pfds = (struct mympd_pfds){0};
 }
 
 /**
