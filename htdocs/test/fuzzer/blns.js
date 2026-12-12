@@ -533,5 +533,27 @@ var blns = [
   "జ్ఞ‌ా",
   "گچپژ",
   "{% print 'x' * 64 * 1024**3 %}",
-  "{{ \"\".__class__.__mro__[2].__subclasses__()[40](\"/etc/passwd\").read() }}"
+  "{{ \"\".__class__.__mro__[2].__subclasses__()[40](\"/etc/passwd\").read() }}",
+  // C, JavaScript, HTML, and CSS parsing/escaping edge cases.
+  "\u0000",
+  "prefix\u0000suffix",
+  "line1\r\nline2",
+  "__proto__",
+  "constructor",
+  "prototype",
+  "toString",
+  "valueOf",
+  "${value}",
+  "\ud800",
+  "\udfff",
+  "</script>",
+  "</style>",
+  "<!-- marker -->",
+  "<tag attr=\"value\">text &amp; more</tag>",
+  "&#0; &#x0;",
+  "/* comment */",
+  "url()",
+  "@import",
+  "var(--custom-property)",
+  "\\3c"
 ];
