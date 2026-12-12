@@ -244,7 +244,7 @@ static bool read_certs(struct t_mg_user_data *mg_user_data, struct t_config *con
         FREE_SDS(ca_filename);
         FREE_SDS(ca_content);
     }
-    memset(&mg_user_data->tls_opts, 0, sizeof(mg_user_data->tls_opts));
+    mg_user_data->tls_opts = (struct mg_tls_opts){0};
     mg_user_data->tls_opts.cert = mg_str(mg_user_data->cert_content);
     mg_user_data->tls_opts.key = mg_str(mg_user_data->key_content);
     return true;
