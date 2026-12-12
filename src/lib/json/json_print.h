@@ -20,6 +20,7 @@ struct t_sds_array;
 
 sds json_comma(sds buffer);
 sds tojson_raw(sds buffer, const char *key, const char *value, bool comma);
+sds tojson_raw_sds(sds buffer, const char *key, sds value, bool comma);
 sds tojson_sds(sds buffer, const char *key, sds value, bool comma);
 sds tojson_char(sds buffer, const char *key, const char *value, bool comma);
 sds tojson_char_len(sds buffer, const char *key, const char *value, size_t len, bool comma);

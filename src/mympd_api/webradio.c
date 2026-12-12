@@ -248,7 +248,7 @@ sds mympd_api_webradio_radio_get_by_name(struct t_webradios *webradios, sds buff
         enum mympd_cmd_ids cmd_id, sds name)
 {
     void *data;
-    if (raxFind(webradios->db, (unsigned char *)name, strlen(name), &data) == 0) {
+    if (raxFind(webradios->db, (unsigned char *)name, sdslen(name), &data) == 0) {
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Webradio entry not found");
     }
@@ -272,7 +272,7 @@ sds mympd_api_webradio_radio_get_by_uri(struct t_webradios *webradios, sds buffe
         enum mympd_cmd_ids cmd_id, sds uri)
 {
     void *data;
-    if (raxFind(webradios->idx_uris, (unsigned char *)uri, strlen(uri), &data) == 0) {
+    if (raxFind(webradios->idx_uris, (unsigned char *)uri, sdslen(uri), &data) == 0) {
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Webradio entry not found");
     }

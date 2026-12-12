@@ -709,7 +709,7 @@ static sds print_timer_node(sds buffer, unsigned timer_id, struct t_timer_node *
     buffer = tojson_sds(buffer, "subaction", current->definition->subaction, true);
     buffer = tojson_uint(buffer, "volume", current->definition->volume, true);
     buffer = tojson_sds(buffer, "playlist", current->definition->playlist, true);
-    buffer = tojson_char(buffer, "preset", current->definition->preset, true);
+    buffer = tojson_sds(buffer, "preset", current->definition->preset, true);
     buffer = sdscat(buffer, "\"weekdays\":[");
     for (int i = 0; i < 7; i++) {
         if (i > 0) {

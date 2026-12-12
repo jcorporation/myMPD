@@ -23,7 +23,7 @@
 
 //privat definitions
 static bool smartpls_save(sds workdir, const char *smartpltype, const char *playlist,
-        const char *fields, const char *sort, bool sortdesc, int max_entries);
+        sds fields, const char *sort, bool sortdesc, int max_entries);
 
 //public functions
 
@@ -153,11 +153,11 @@ bool smartpls_update_all(bool force) {
  * @return true on success else false
  */
 static bool smartpls_save(sds workdir, const char *smartpltype, const char *playlist,
-        const char *fields, const char *sort, bool sortdesc, int max_entries)
+        sds fields, const char *sort, bool sortdesc, int max_entries)
 {
     sds line = sdscatlen(sdsempty(), "{", 1);
     line = tojson_char(line, "type", smartpltype, true);
-    line = sdscat(line, fields);
+    line = sdscatsds(line, fields);
     line = tojson_int(line, "maxentries", max_entries, true);
     line = tojson_char(line, "sort", sort, true);
     line = tojson_bool(line, "sortdesc", sortdesc, false);

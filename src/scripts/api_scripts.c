@@ -135,8 +135,8 @@ sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, boo
                     buffer = sdscatlen(buffer, ",", 1);
                 }
                 buffer = sdscatlen(buffer, "{", 1);
-                buffer = tojson_char(buffer, "name", current->key, true);
-                buffer = tojson_raw(buffer, "metadata", current->value_p, false);
+                buffer = tojson_sds(buffer, "name", current->key, true);
+                buffer = tojson_raw_sds(buffer, "metadata", current->value_p, false);
                 buffer = sdscatlen(buffer, "}", 1);
                 returned_entities++;
             }
@@ -191,7 +191,7 @@ bool script_save(struct t_scripts_state *scripts_state, sds scriptname, sds olds
     metadata = tojson_int(metadata, "order", order, true);
     metadata = tojson_sds(metadata, "file", file, true);
     metadata = tojson_int(metadata, "version", version, true);
-    metadata = tojson_raw(metadata, "arguments", argstr, false);
+    metadata = tojson_raw_sds(metadata, "arguments", argstr, false);
     metadata = sdscatlen(metadata, "}", 1);
     sds scriptfile_content = sdscatfmt(sdsempty(), "-- %S\n%S", metadata, content);
     bool rc = write_data_to_file(filepath, scriptfile_content, sdslen(scriptfile_content));
@@ -243,7 +243,7 @@ sds script_get(struct t_list *script_list, sds buffer, unsigned request_id, sds 
 
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = tojson_sds(buffer, "script", scriptname, true);
-    buffer = tojson_raw(buffer, "metadata", script->value_p, true);
+    buffer = tojson_raw_sds(buffer, "metadata", script->value_p, true);
     buffer = tojson_sds(buffer, "content", data->script, false);
     buffer = jsonrpc_end(buffer);
     return buffer;

@@ -190,7 +190,8 @@ sds get_search_expression_album_tag(sds buffer, enum mpd_tag_type tag_albumartis
  */
 sds escape_mpd_search_expression(sds buffer, const char *tag, const char *operator, const char *value) {
     buffer = sdscatfmt(buffer, "(%s %s '", tag, operator);
-    for (size_t i = 0;  i < strlen(value); i++) {
+    size_t value_len = strlen(value);
+    for (size_t i = 0; i < value_len; i++) {
         if (value[i] == '\\' || value[i] == '\'') {
             buffer = sdscatlen(buffer, "\\", 1);
         }

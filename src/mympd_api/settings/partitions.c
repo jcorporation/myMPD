@@ -81,7 +81,7 @@ bool mympd_api_settings_partition_set(const char *path, sds key, sds value, enum
         return false;
     }
     sds state_filename = camel_to_snake(key);
-    bool rc = state_file_write(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
+    bool rc = state_file_write_sds(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
     FREE_SDS(state_filename);
     return rc;
 }

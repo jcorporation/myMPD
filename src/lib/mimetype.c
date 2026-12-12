@@ -111,11 +111,13 @@ const char *get_mime_type_by_magic_stream(sds stream) {
             continue;
         }
         char *tmp_buffer = hex_buffer;
-        if (p->skip > 0 && sdslen(hex_buffer) > p->skip) {
+        size_t tmp_buffer_len = sdslen(hex_buffer);
+        if (p->skip > 0 && tmp_buffer_len > p->skip) {
             tmp_buffer += p->skip;
+            tmp_buffer_len -= p->skip;
         }
         size_t magic_bytes_len = strlen(p->magic_bytes);
-        if (strlen(tmp_buffer) >= magic_bytes_len &&
+        if (tmp_buffer_len >= magic_bytes_len &&
             strncmp(tmp_buffer, p->magic_bytes, magic_bytes_len) == 0)
         {
             MYMPD_LOG_DEBUG(NULL, "Matched magic bytes for mime_type: %s", p->mime_type);

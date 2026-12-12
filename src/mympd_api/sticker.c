@@ -94,9 +94,9 @@ sds mympd_api_sticker_find(struct t_stickerdb_state *stickerdb, sds buffer, unsi
             buffer= sdscatlen(buffer, ",", 1);
         }
         buffer = sdscatlen(buffer, "{", 1);
-        buffer = tojson_char(buffer, "uri", current->key, true);
+        buffer = tojson_sds(buffer, "uri", current->key, true);
         buffer = tojson_char(buffer, "name", name, true);
-        buffer = tojson_char(buffer, "value", current->value_p, false);
+        buffer = tojson_sds(buffer, "value", current->value_p, false);
         buffer = sdscatlen(buffer, "}", 1);
         list_node_free(current);
     }
@@ -250,7 +250,7 @@ sds mympd_api_sticker_print(sds buffer, struct t_sticker *sticker, const struct 
         buffer = sdscat(buffer, "\"sticker\":{");
         struct t_list_node *current = sticker->user.head;
         while (current != NULL) {
-            buffer = tojson_char(buffer, current->key, current->value_p, false);
+            buffer = tojson_sds(buffer, current->key, current->value_p, false);
             current = current->next;
             if (current != NULL) {
                 buffer = sdscatlen(buffer, ",", 1);

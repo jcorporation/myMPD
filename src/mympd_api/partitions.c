@@ -49,8 +49,8 @@ sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsi
                 buffer = sdscatlen(buffer, ",", 1);
             }
             buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_char(buffer, "name", partition_state->name, true);
-            buffer = tojson_char(buffer, "highlightColor", partition_state->highlight_color, false);
+            buffer = tojson_sds(buffer, "name", partition_state->name, true);
+            buffer = tojson_sds(buffer, "highlightColor", partition_state->highlight_color, false);
             buffer = sdscatlen(buffer, "}", 1);
             returned_entities++;
         }

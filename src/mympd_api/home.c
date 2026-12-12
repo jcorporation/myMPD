@@ -118,7 +118,7 @@ bool mympd_api_home_widget_save(struct t_list *home_list, bool replace, unsigned
             if (i++) {
                 key = sdscatlen(key, ",", 1);
             }
-            key = tojson_char(key, current->key, current->value_p, false);
+            key = tojson_sds(key, current->key, current->value_p, false);
             current = current->next;
         }
         key = sdscatlen(key, "}", 1);

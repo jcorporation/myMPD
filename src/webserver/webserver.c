@@ -236,15 +236,15 @@ static bool parse_internal_message(struct t_work_response *response, struct t_mg
 
         //coverimage names
         sds_array_free(mg_user_data->image_names_sm);
-        mg_user_data->image_names_sm = sds_array_split(new_mg_user_data->image_names_sm, strlen(new_mg_user_data->image_names_sm), ",", 1, true);
+        mg_user_data->image_names_sm = sds_array_split(new_mg_user_data->image_names_sm, sdslen(new_mg_user_data->image_names_sm), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_sm);
 
         sds_array_free(mg_user_data->image_names_md);
-        mg_user_data->image_names_md = sds_array_split(new_mg_user_data->image_names_md, strlen(new_mg_user_data->image_names_md), ",", 1, true);
+        mg_user_data->image_names_md = sds_array_split(new_mg_user_data->image_names_md, sdslen(new_mg_user_data->image_names_md), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_md);
 
         sds_array_free(mg_user_data->image_names_lg);
-        mg_user_data->image_names_lg = sds_array_split(new_mg_user_data->image_names_lg, strlen(new_mg_user_data->image_names_lg), ",", 1, true);
+        mg_user_data->image_names_lg = sds_array_split(new_mg_user_data->image_names_lg, sdslen(new_mg_user_data->image_names_lg), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_lg);
 
         // Lyrics

@@ -93,7 +93,7 @@ bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, s
         return false;
     }
     sds view_name = camel_to_snake(view);
-    bool rc = state_file_write(mympd_state->config->workdir, DIR_WORK_STATE, view_name, def);
+    bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, view_name, def);
     FREE_SDS(view_name);
     FREE_SDS(def);
     return rc;

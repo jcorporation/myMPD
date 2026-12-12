@@ -136,7 +136,7 @@ struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config) {
     mg_user_data->image_names_sm = sds_array_split(MYMPD_IMAGE_NAMES_SM, strlen(MYMPD_IMAGE_NAMES_SM), ",", 1, true);
     mg_user_data->image_names_md = sds_array_split(MYMPD_IMAGE_NAMES_MD, strlen(MYMPD_IMAGE_NAMES_MD), ",", 1, true);
     mg_user_data->image_names_lg = sds_array_split(MYMPD_IMAGE_NAMES_LG, strlen(MYMPD_IMAGE_NAMES_LG), ",", 1, true);
-    mg_user_data->proxy_acl = sds_array_split(config->proxy_acl, strlen(config->proxy_acl), ",", 1, true);
+    mg_user_data->proxy_acl = sds_array_split(config->proxy_acl, sdslen(config->proxy_acl), ",", 1, true);
     mg_user_data->lyrics.uslt_ext = sdsempty();
     mg_user_data->lyrics.sylt_ext = sdsempty();
     mg_user_data->lyrics.vorbis_uslt = sdsempty();

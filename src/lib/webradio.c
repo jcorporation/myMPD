@@ -544,11 +544,12 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
             sdsclear(uri);
             sdsclear(codec);
         }
-        if (sdslen(data->name) == 0) {
+        size_t data_name_len = sdslen(data->name);
+        if (data_name_len == 0) {
             MYMPD_LOG_ERROR(NULL, "Failure reading webradio entry");
             webradio_data_free(data);
         }
-        else if (raxTryInsert(webradios->db, (unsigned char *)data->name, strlen(data->name), data, NULL) == 1) {
+        else if (raxTryInsert(webradios->db, (unsigned char *)data->name, data_name_len, data, NULL) == 1) {
             // write uri index
             struct t_list_node *current = data->uris.head;
             while (current != NULL) {

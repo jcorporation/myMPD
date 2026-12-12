@@ -248,7 +248,7 @@ bool mympd_api_settings_set(const char *path, sds key, sds value, enum json_vtyp
         return false;
     }
     sds state_filename = camel_to_snake(key);
-    bool rc = state_file_write(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
+    bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
     FREE_SDS(state_filename);
     return rc;
 }

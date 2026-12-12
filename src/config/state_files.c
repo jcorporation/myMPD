@@ -240,22 +240,47 @@ unsigned state_file_rw_uint(sds workdir, const char *dir, const char *name, unsi
 }
 
 /**
- * Writes the statefile
+ * Writes the statefile using a value and its length.
  * @param workdir mympd working directory
- * @param subdir subdir
+ * @param subdir subdirectory
  * @param filename filename to write
- * @param value value to write fo file
- * @return true on success else false
+ * @param value value to write to file
+ * @param value_len length of value
+ * @return true on success, else false
  */
-bool state_file_write(sds workdir, const char *subdir, const char *filename, const char *value) {
+static bool state_file_write_len(sds workdir, const char *subdir, const char *filename, const char *value, size_t value_len) {
     sds state_dir = sdscatfmt(sdsempty(), "%S/%s", workdir, subdir);
     bool rc = false;
     if (testdir(subdir, state_dir, true, true) < 2) {
         //dir exists or was created, write state file
         sds filepath = sdscatfmt(sdsempty(), "%S/%s", state_dir, filename);
-        rc = write_data_to_file(filepath, value, strlen(value));
+        rc = write_data_to_file(filepath, value, value_len);
         FREE_SDS(filepath);
     }
     FREE_SDS(state_dir);
     return rc;
+}
+
+/**
+ * Writes a NUL-terminated C-string value to a state file.
+ * @param workdir mympd working directory
+ * @param subdir subdirectory
+ * @param filename filename to write
+ * @param value C-string value to write to file
+ * @return true on success, else false
+ */
+bool state_file_write(sds workdir, const char *subdir, const char *filename, const char *value) {
+    return state_file_write_len(workdir, subdir, filename, value, strlen(value));
+}
+
+/**
+ * Writes an SDS value to a state file.
+ * @param workdir mympd working directory
+ * @param subdir subdirectory
+ * @param filename filename to write
+ * @param value SDS value to write to file
+ * @return true on success, else false
+ */
+bool state_file_write_sds(sds workdir, const char *subdir, const char *filename, sds value) {
+    return state_file_write_len(workdir, subdir, filename, value, sdslen(value));
 }

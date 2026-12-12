@@ -25,5 +25,6 @@ int state_file_rw_int(sds workdir, const char *dir, const char *name, int def_va
 unsigned state_file_rw_uint(sds workdir, const char *dir, const char *name, unsigned def_value, unsigned min, unsigned max, bool write);
 enum mpd_tag_type state_file_rw_tag(sds workdir, const char *dir, const char *name, enum mpd_tag_type def_value, bool write);
 bool state_file_write(sds workdir, const char *subdir, const char *filename, const char *value);
+bool state_file_write_sds(sds workdir, const char *subdir, const char *filename, sds value);
 sds camel_to_snake(sds text);
 #endif

@@ -192,7 +192,7 @@ bool mympd_api_settings_connection_save(const char *path, sds key, sds value, en
     }
 
     sds state_filename = camel_to_snake(key);
-    bool rc = state_file_write(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
+    bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
     FREE_SDS(state_filename);
 
     return rc;
@@ -446,7 +446,7 @@ bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, en
     }
     if (write_state_file == true) {
         sds state_filename = camel_to_snake(key);
-        rc = state_file_write(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
+        rc = state_file_write_sds(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
         FREE_SDS(state_filename);
     }
     return rc;

@@ -64,7 +64,7 @@ bool pin_set(sds workdir) {
     if (sdslen(pin) > 0) {
         pin = sds_hash_sha256_sds(pin);
     }
-    bool rc = state_file_write(workdir, "config", "pin_hash", pin);
+    bool rc = state_file_write_sds(workdir, "config", "pin_hash", pin);
 
     printf("\n");
     if (rc == true) {

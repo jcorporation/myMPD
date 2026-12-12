@@ -115,3 +115,17 @@ UTEST(state_files, test_state_file_write) {
 
     clean_testenv();
 }
+
+UTEST(state_files, test_state_file_write_sds) {
+    init_testenv();
+
+    sds value = sdsnew("blub");
+    bool rc = state_file_write_sds(workdir, "state", "test", value);
+    ASSERT_TRUE(rc);
+    sds content = get_file_content();
+    ASSERT_STREQ(value, content);
+    sdsfree(content);
+    sdsfree(value);
+
+    clean_testenv();
+}
