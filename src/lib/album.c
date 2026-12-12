@@ -475,7 +475,7 @@ bool album_copy_tags(struct t_album *album, enum mpd_tag_type src, enum mpd_tag_
 void album_set_uri(struct t_album *album, const char *uri) {
     size_t len = strlen(uri);
     album->uri = realloc_assert(album->uri, len + 1);
-    memcpy(album->uri, uri, len);
+    memcpy(album->uri, uri, len); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     album->uri[len] = '\0';
 }
 
