@@ -226,7 +226,11 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
                             album_copy_tags(album, MPD_TAG_ARTIST, MPD_TAG_ALBUM_ARTIST);
                         }
                         if (raxTryInsert(album_cache, (unsigned char *)key, sdslen(key), (void *)album, NULL) == 0) {
-                            MYMPD_LOG_ERROR(NULL, "Duplicate album id for AlbumArtist: \"%s\", Album: \"%s\"", album_get_tag(album, MPD_TAG_ALBUM_ARTIST, 0), album_get_tag(album, MPD_TAG_ALBUM, 0));
+                            const char *album_artist = album_get_tag(album, MPD_TAG_ALBUM_ARTIST, 0);
+                            const char *album_name = album_get_tag(album, MPD_TAG_ALBUM, 0);
+                            MYMPD_LOG_ERROR(NULL, "Duplicate album id for AlbumArtist: \"%s\", Album: \"%s\"",
+                                album_artist != NULL ? album_artist : "",
+                                album_name != NULL ? album_name : "");
                             album_free(album);
                             skip_count++;
                         }

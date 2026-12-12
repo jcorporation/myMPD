@@ -92,7 +92,9 @@ sds mympd_api_webradio_search(struct t_webradios *webradios, sds buffer, unsigne
                     break;
                 default: {
                     const char *sort_value = webradio_get_tag(webradio_data, sort_tag, 0);
-                    key = sdscat(key, sort_value);
+                    if (sort_value != NULL) {
+                        key = sdscat(key, sort_value);
+                    }
                 }
             }
             if (sort_tag != WEBRADIO_TAG_NAME) {

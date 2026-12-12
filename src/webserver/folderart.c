@@ -34,6 +34,12 @@
 bool request_handler_folderart(struct mg_connection *nc, struct mg_http_message *hm) {
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *) nc->mgr->userdata;
     sds path = get_uri_param(&hm->query, "path=");
+    if (path == NULL) {
+        webserver_send_error(nc, 400, "Invalid path");
+        nc->is_draining = 1;
+        return false;
+    }
+
     if (sdslen(mg_user_data->music_directory) > 0) {
         if (path == NULL ||
             sdslen(path) == 0 ||

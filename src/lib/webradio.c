@@ -246,13 +246,19 @@ sds webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_t
  * @return Pointer to buffer
  */
 sds webradio_to_extm3u(const struct t_webradio_data *webradio, sds buffer, const char *uri) {
+    if (uri == NULL) {
+        if (webradio->uris.head == NULL) {
+            return sdscat(buffer, "Webradio has no streams");
+        }
+        uri = webradio->uris.head->key;
+    }
     return sdscatfmt(buffer, "#EXTM3U\n"
         "#EXTINF:-1,%s\n"
         "#PLAYLIST:%s\n"
         "%s\n",
         webradio->name,
         webradio->name,
-        (uri == NULL ? webradio->uris.head->key : uri));
+        uri);
 }
 
 /**
@@ -545,7 +551,7 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
             sdsclear(codec);
         }
         size_t data_name_len = sdslen(data->name);
-        if (data_name_len == 0) {
+        if (data_name_len == 0 || data->uris.head == NULL) {
             MYMPD_LOG_ERROR(NULL, "Failure reading webradio entry");
             webradio_data_free(data);
         }

@@ -111,6 +111,12 @@ int lua_caches_images_write(lua_State *lua_vm) {
     const char *mime_type = lua_isstring(lua_vm, 4) == 1
         ? lua_tostring(lua_vm, 4)
         : get_mime_type_by_magic_file(src);
+    if (mime_type == NULL) {
+        lua_pop(lua_vm, n);
+        lua_pushnumber(lua_vm, 1);
+        lua_pushstring(lua_vm, "Unknown filetype");
+        return 2;
+    }
     const char *ext = get_ext_by_mime_type(mime_type);
     if (ext == NULL) {
         lua_pop(lua_vm, n);

@@ -15,6 +15,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/utility.h"
 
+#include <assert.h>
 #include <errno.h>
 #include <string.h>
 
@@ -79,9 +80,10 @@ const char *get_mime_type_by_ext(const char *filename) {
 /**
  * Gets the extension by mime type
  * @param mime_type Mime type to get the extension for
- * @return the extension
+ * @return the extension or NULL if not found
  */
 const char *get_ext_by_mime_type(const char *mime_type) {
+    assert(mime_type);
     const struct t_mime_type_entry *p = NULL;
     for (p = mime_entries; p->extension != NULL; p++) {
         if (strcasecmp(mime_type, p->mime_type) == 0) {

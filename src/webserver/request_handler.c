@@ -305,15 +305,14 @@ void request_handler_extm3u(struct mg_connection *nc, struct mg_http_message *hm
         struct t_mg_user_data *mg_user_data)
 {
     sds uri = get_uri_param(&hm->query, "uri=");
-    MYMPD_LOG_INFO(NULL, "EXTM3U for %s requested", uri);
-    if (uri != NULL) {
-        sds buffer = webserver_webradio_get_extm3u(mg_user_data->webradio_favorites, mg_user_data->webradiodb, sdsempty(), uri);
-        webserver_send_data(nc, buffer, sdslen(buffer), "Content-Type: audio/mpegurl\r\n");
-        FREE_SDS(buffer);
-    }
-    else {
+    if (uri == NULL) {
         webserver_send_error(nc, 400, "Invalid uri");
         nc->is_draining = 1;
+        return;
     }
+    MYMPD_LOG_INFO(NULL, "EXTM3U for %s requested", uri);
+    sds buffer = webserver_webradio_get_extm3u(mg_user_data->webradio_favorites, mg_user_data->webradiodb, sdsempty(), uri);
+    webserver_send_data(nc, buffer, sdslen(buffer), "Content-Type: audio/mpegurl\r\n");
+    FREE_SDS(buffer);
     FREE_SDS(uri);
 }
