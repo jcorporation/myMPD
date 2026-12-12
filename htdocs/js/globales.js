@@ -985,7 +985,8 @@ const settingsWebuiFields = {
             "Browse/Database": "Database",
             "Browse/Playlist": "Playlists",
             "Browse/Filesystem": "Filesystem",
-            "Browse/Radio": "Webradios",
+            "Browse/Radio/Favorites": "Webradio Favorites",
+            "Browse/Radio/Webradiodb": "WebradioDB",
             "Search": "Search"
         },
         "inputType": "select",
