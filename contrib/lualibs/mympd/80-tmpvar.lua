@@ -1,6 +1,6 @@
----
---- myMPD tmp var functions
----
+--
+-- myMPD tmp var functions
+--
 
 --- Sets a temporary variable
 -- @param key Variable name

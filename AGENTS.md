@@ -23,3 +23,4 @@
 - Use `./build.sh release` to build a release version of myMPD.
 - Use `./build.sh lint` to lint JavaScript (including JSDoc), HTML and CSS files. Run it before and after modifying any frontend file under `htdocs/`; set `MYMPD_BUILDDIR` to a temporary directory when needed to avoid overwriting generated release assets.
 - Use `./build.sh check` to run the static analyzer clang-tidy.
+- After editing C source files, run `./build.sh api_doc <temporary-destination>` to validate the Doxygen documentation; keep generated output outside `dist/`.

@@ -49,6 +49,7 @@ static bool inc_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_
 static bool remove_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name);
 static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb);
 static bool check_sticker_support(struct t_stickerdb_state *stickerdb);
+
 #ifdef MYMPD_DEBUG
 static void assert_stickerdb_command_mode(const struct t_stickerdb_state *stickerdb);
 
@@ -59,6 +60,7 @@ static void assert_stickerdb_command_mode(const struct t_stickerdb_state *sticke
     (void)stickerdb;
 }
 #else
+/** No-op when MYMPD_DEBUG is disabled. */
 #define assert_stickerdb_command_mode(stickerdb) ((void)0)
 #endif
 

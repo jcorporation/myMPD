@@ -10639,7 +10639,7 @@
                 },
                 "debugMode": {
                   "type": "boolean",
-                  "description": "Whether debug mode is enabled or applicable."
+                  "description": "Whether myMPD is compiled in debug mode."
                 },
                 "scriptsUri": {
                   "type": "string",
@@ -10940,7 +10940,7 @@
                     "mode": {
                       "type": "string",
                       "enum": [
-                        "grid"
+                        "table"
                       ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },

@@ -1,6 +1,6 @@
----
---- myMPD string functions
----
+--
+-- myMPD string functions
+--
 
 --- Trims a string
 -- @param str String to trim

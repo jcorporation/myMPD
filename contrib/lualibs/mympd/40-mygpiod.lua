@@ -1,7 +1,7 @@
----
---- myGPIOd integration functions
---- This functions requires a running myGPIOd REST-API service.
----
+--
+-- myGPIOd integration functions
+-- This functions requires a running myGPIOd REST-API service.
+--
 
 -- luacheck: no unused
 
