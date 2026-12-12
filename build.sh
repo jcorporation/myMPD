@@ -1547,6 +1547,11 @@ case "$ACTION" in
     shift
     node "$STARTPATH/htdocs/test/apitest/apitest-cli.mjs" "$@"
   ;;
+  fuzzer)
+    check_cmd node
+    shift
+    node "$STARTPATH/htdocs/test/fuzzer/fuzzer-cli.mjs" "$@"
+  ;;
   installdeps)
     installdeps
   ;;
@@ -1759,6 +1764,8 @@ case "$ACTION" in
     echo "                    linked with libasan3"
     echo "  apitest:          runs API integration tests against a configured disposable instance"
     echo "                    set MYMPD_API_TEST_URL to a disposable instance"
+    echo "  fuzzer:           fuzzes API methods against a disposable instance"
+    echo "                    set MYMPD_FUZZER_URL; use './build.sh fuzzer --help' for options"
     echo "  installdeps:      installs build and runtime dependencies"
     echo "  createassets:     creates the minfied and compressed dist files"
     echo "                    following environment variables are respected"

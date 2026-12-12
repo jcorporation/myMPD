@@ -10134,7 +10134,7 @@
     },
     {
       "name": "MYMPD_API_STICKER_SET_PLAYED",
-      "description": "Increments playCount and sets lastPlayed to now.",
+      "description": "Increments playCount and sets lastPlayed to now for a local library track. Stream URLs are not accepted.",
       "tags": [
         {
           "name": "sticker"
@@ -10144,9 +10144,9 @@
       "params": [
         {
           "name": "uri",
-          "description": "Song URI relative to the configured music directory.",
+          "description": "Local library track path relative to the configured music directory; stream URLs are not accepted.",
           "schema": {
-            "description": "Song URI relative to the configured music directory.",
+            "description": "Local library track path relative to the configured music directory; stream URLs are not accepted.",
             "type": "string",
             "examples": [
               "Alben/Einstürzende_Neubauten/Ende_Neu/01.Was_ist_ist.mp3"
@@ -10185,7 +10185,7 @@
     },
     {
       "name": "MYMPD_API_STICKER_RESET_PLAYED",
-      "description": "Removes all playback related stickers.",
+      "description": "Removes all playback-related stickers for a local library track. Stream URLs are not accepted.",
       "tags": [
         {
           "name": "sticker"
@@ -10195,9 +10195,9 @@
       "params": [
         {
           "name": "uri",
-          "description": "Song URI relative to the configured music directory.",
+          "description": "Local library track path relative to the configured music directory; stream URLs are not accepted.",
           "schema": {
-            "description": "Song URI relative to the configured music directory.",
+            "description": "Local library track path relative to the configured music directory; stream URLs are not accepted.",
             "type": "string",
             "examples": [
               "Alben/Einstürzende_Neubauten/Ende_Neu/01.Was_ist_ist.mp3"

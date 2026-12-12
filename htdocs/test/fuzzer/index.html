@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>myMPD: API Test</title>
+  <title>myMPD: API Fuzzer</title>
   <link href="../../css/bootstrap.css" rel="stylesheet"/>
   <link href="../../css/mympd.css" rel="stylesheet"/>
   <link href="../../css/theme-dark.css" rel="stylesheet"/>
@@ -31,12 +31,21 @@
   </header>
   <main role="main" class="container-fluid text-break">
     <div class="card">
-      <div class="card-header">Fuzzer<span class="float-end" id="testCount"></span></div>
+      <div class="card-header">API Fuzzer<span class="float-end" id="testCount"></span></div>
       <div class="card-body">
-        <h5></h5>
+        <p id="fuzzerInfo" class="text-warning"></p>
+        <div class="mb-2">
+          <label class="form-label me-2" for="requestLimit">Max requests</label>
+          <input id="requestLimit" class="form-control w-auto d-inline-block me-2" type="number" min="1" value="100"/>
+          <label class="form-label me-2" for="fuzzerSeed">Seed</label>
+          <input id="fuzzerSeed" class="form-control w-auto d-inline-block me-2" type="number" min="0" max="4294967295" placeholder="random"/>
+          <button id="startFuzzer" class="btn btn-success" type="button">Start</button>
+          <button id="stopFuzzer" class="btn btn-secondary" type="button" disabled="disabled">Stop</button>
+        </div>
+        <h5 id="fuzzerStatus"></h5>
         <table class="table table-sm">
           <thead>
-            <tr><th>#</th><th class="w30prct">Request</th><th>Response</th></tr>
+            <tr><th>#</th><th>Status</th><th class="w30prct">Request</th><th>Response</th></tr>
           </thead>
           <tbody>
           </tbody>
@@ -48,5 +57,6 @@
   <script src="../openrpc.js"></script>
   <script src="../../js/apidoc.js"></script>
   <script src="fuzzer.js"></script>
+  <script src="fuzzer-ui.js"></script>
 </body>
 </html>
