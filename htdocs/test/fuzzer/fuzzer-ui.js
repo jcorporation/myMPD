@@ -109,8 +109,8 @@ async function startFuzzer() {
     document.getElementById('stopFuzzer').disabled = false;
     setFuzzerStatus('Loading API schema...', 'text-info');
     const reporter = {
-        onRequestStart: (request, index, total) => {
-            setFuzzerStatus('Fuzzing ' + request.method + ' (' + index + '/' + total + ')', 'text-info');
+        onRequestStart: (request) => {
+            setFuzzerStatus('Fuzzing ' + request.method, 'text-info');
         },
         onRequest: renderFuzzResult,
         onStats: updateFuzzStats,
@@ -118,8 +118,7 @@ async function startFuzzer() {
             const message = summary.stopped
                 ? 'Stopped after ' + summary.stats.requests + ' requests. ' + summary.stopReason
                 : 'Finished ' + summary.stats.requests + ' requests.';
-            const color = summary.success ? (summary.stopped ? 'text-warning' : 'text-success') : 'text-danger';
-            setFuzzerStatus(message + ' Seed: ' + summary.seed + '.', color);
+            setFuzzerStatus(message + ' Seed: ' + summary.seed + '.', 'text-info');
         }
     };
     try {
