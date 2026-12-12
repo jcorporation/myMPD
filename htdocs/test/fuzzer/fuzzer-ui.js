@@ -163,8 +163,6 @@ function updateFuzzerLimit() {
     }
     const info = document.getElementById('fuzzerInfo');
     info.textContent = 'All API methods except MYMPD_API_CONNECTION_SAVE are eligible. Fuzzing may modify server state; use only a disposable instance. Requests are spaced 100 ms apart and capped at 10000.';
-    info.classList.remove('text-info');
-    info.classList.add('text-warning');
 }
 
 /**

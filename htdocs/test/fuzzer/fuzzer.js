@@ -1,5 +1,5 @@
 "use strict";
-/* global AbortSignal, blns, fetch, getOpenRPCSchemaExample, loadOpenRPCschema, openRPCschema, setTimeout */
+/* global AbortController, AbortSignal, blns, fetch, getOpenRPCSchemaExample, loadOpenRPCschema, openRPCschema, setTimeout */
 /* exported getFuzzerMethods, runFuzzer, stopFuzzer */
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
@@ -10,6 +10,9 @@
 var fuzzerConfig = { apiURL: '', session: '' };
 let stopRequested = false;
 let stopReason = '';
+let activeRequestController = null;
+let activeDelayTimeout = null;
+let activeDelayResolver = null;
 let randomState = 0;
 let currentSeed = 0;
 
@@ -212,12 +215,24 @@ function getRandomBool() {
 }
 
 /**
- * Requests that the current fuzz run stop after its in-flight request finishes.
+ * Stops the current run and aborts its in-flight request, if possible.
  * @returns {void}
  */
 function stopFuzzer() {
     stopRequested = true;
     stopReason = 'Stop requested.';
+    if (activeRequestController !== null) {
+        activeRequestController.abort();
+    }
+    if (activeDelayTimeout !== null) {
+        clearTimeout(activeDelayTimeout);
+        activeDelayTimeout = null;
+    }
+    if (activeDelayResolver !== null) {
+        const resolveDelay = activeDelayResolver;
+        activeDelayResolver = null;
+        resolveDelay();
+    }
 }
 
 /**
@@ -225,9 +240,10 @@ function stopFuzzer() {
  * @param {object} request JSON-RPC request to send.
  * @param {string} apiURL API endpoint URL.
  * @param {string} session Optional session token.
+ * @param {AbortSignal} signal Request cancellation signal.
  * @returns {Promise<{state: string, response: string}>} Classified response.
  */
-async function sendFuzzRequest(request, apiURL, session) {
+async function sendFuzzRequest(request, apiURL, session, signal) {
     let response;
     const init = {
         method: 'POST',
@@ -240,14 +256,20 @@ async function sendFuzzRequest(request, apiURL, session) {
         },
         body: JSON.stringify(request)
     };
-    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    if (signal !== undefined) {
+        init.signal = signal;
+    }
+    else if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
         init.signal = AbortSignal.timeout(30000);
     }
     try {
         response = await fetch(apiURL, init);
     }
     catch(error) {
-        return { state: 'error', response: 'Request failed: ' + error };
+        return {
+            state: stopRequested ? 'stopped' : 'error',
+            response: stopRequested ? 'Request aborted by user.' : 'Request failed: ' + error
+        };
     }
 
     let text;
@@ -255,7 +277,10 @@ async function sendFuzzRequest(request, apiURL, session) {
         text = await response.text();
     }
     catch(error) {
-        return { state: 'error', response: 'Could not read response: ' + error };
+        return {
+            state: stopRequested ? 'stopped' : 'error',
+            response: stopRequested ? 'Request aborted by user.' : 'Could not read response: ' + error
+        };
     }
     if (response.ok === false) {
         return { state: 'error', response: 'HTTP ' + response.status + ': ' + text };
@@ -287,7 +312,6 @@ async function sendFuzzRequest(request, apiURL, session) {
  * @param {number|null} [options.maxRequests] Maximum requests; null uses all methods times BLNS entries.
  * @param {number} [options.delayMs] Delay between requests in milliseconds.
  * @param {number} [options.seed] Unsigned 32-bit seed for deterministic generation.
-
  * @param {Array<string>} [options.methodNames] Restrict the methods to fuzz.
  * @param {Array<object>} [options.requests] Replay these JSON-RPC requests instead of generating requests.
  * @param {object} [options.reporter] Optional progress and result callbacks.
@@ -350,8 +374,26 @@ async function runFuzzer(options = {}) {
         if (typeof reporter.onRequestStart === 'function') {
             await reporter.onRequestStart(request, index + 1, maxRequests);
         }
+        if (stopRequested === true) {
+            break;
+        }
+        const requestController = typeof AbortController === 'function' ? new AbortController() : null;
+        activeRequestController = requestController;
+        const timeoutId = requestController === null
+            ? null
+            : setTimeout(() => requestController.abort(), 200000);
         const startedAt = Date.now();
-        const result = await sendFuzzRequest(request, apiURL, session);
+        let result;
+        try {
+            result = await sendFuzzRequest(request, apiURL, session,
+                requestController === null ? undefined : requestController.signal);
+        }
+        finally {
+            if (timeoutId !== null) {
+                clearTimeout(timeoutId);
+            }
+            activeRequestController = null;
+        }
         const duration = Date.now() - startedAt;
         stats.requests++;
         if (result.state === 'ok') {
@@ -364,7 +406,7 @@ async function runFuzzer(options = {}) {
         else if (result.state === 'invalid') {
             stats.invalidResponses++;
         }
-        else {
+        else if (result.state !== 'stopped') {
             stats.requestErrors++;
             stopRequested = true;
             stopReason = 'Transport error; stopping to avoid further load.';
@@ -384,7 +426,14 @@ async function runFuzzer(options = {}) {
             await reporter.onStats(stats);
         }
         if (delayMs > 0 && index + 1 < maxRequests && stopRequested === false) {
-            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            await new Promise((resolve) => {
+                activeDelayResolver = resolve;
+                activeDelayTimeout = setTimeout(() => {
+                    activeDelayTimeout = null;
+                    activeDelayResolver = null;
+                    resolve();
+                }, delayMs);
+            });
         }
     }
 

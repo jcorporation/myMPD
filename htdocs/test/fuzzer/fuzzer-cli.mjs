@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* global AbortSignal, URL, clearTimeout, console, process, setTimeout */
+/* global AbortController, AbortSignal, URL, clearTimeout, console, process, setTimeout */
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
@@ -283,6 +283,7 @@ async function createFuzzerContext() {
         });
     };
     const context = vm.createContext({
+        AbortController: AbortController,
         AbortSignal: AbortSignal,
         URL: URL,
         clearTimeout: clearTimeout,
@@ -397,16 +398,33 @@ async function main() {
         console.error('Configured inter-request delays add about ' + pacingMinutes + ' minute(s), plus response time.');
     }
 
-    const summary = await vm.runInContext('runFuzzer(runOptions)', Object.assign(context, {
-        runOptions: {
-            maxRequests: options.maxRequests,
-            delayMs: options.delayMs,
-            seed: replayRequests === null ? seed : undefined,
-            methodNames: replayMethodNames,
-            requests: replayRequests === null ? undefined : replayRequests,
-            reporter: createProgressReporter(requestLimit, failures)
+    let interruptReceived = false;
+    const handleInterrupt = () => {
+        if (interruptReceived) {
+            process.stderr.write('\nSecond interrupt; exiting immediately.\n');
+            process.exit(130);
         }
-    }));
+        interruptReceived = true;
+        process.stderr.write('\nInterrupt received; aborting the in-flight request. Press Ctrl+C again to force exit.\n');
+        context.stopFuzzer();
+    };
+    process.on('SIGINT', handleInterrupt);
+    let summary;
+    try {
+        summary = await vm.runInContext('runFuzzer(runOptions)', Object.assign(context, {
+            runOptions: {
+                maxRequests: options.maxRequests,
+                delayMs: options.delayMs,
+                seed: replayRequests === null ? seed : undefined,
+                methodNames: replayMethodNames,
+                requests: replayRequests === null ? undefined : replayRequests,
+                reporter: createProgressReporter(requestLimit, failures)
+            }
+        }));
+    }
+    finally {
+        process.off('SIGINT', handleInterrupt);
+    }
     if (options.recordFailures !== null) {
         const records = failures.map((failure) => JSON.stringify({ ...failure, seed: summary.seed })).join('\n');
         await writeFile(options.recordFailures, records === '' ? '' : records + '\n', { flag: 'wx', mode: 0o600 });
@@ -427,6 +445,9 @@ async function main() {
     }
     if (!summary.success) {
         process.exitCode = 1;
+    }
+    else if (interruptReceived) {
+        process.exitCode = 130;
     }
 }
 
