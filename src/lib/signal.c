@@ -20,7 +20,6 @@
 #include <errno.h>
 #include <pthread.h>
 #include <signal.h>
-#include <string.h>
 #include <sys/eventfd.h>
 #include <unistd.h>
 
@@ -47,15 +46,13 @@ bool signal_eventfd_init(void) {
     }
 
     // Install signal handlers for SIGTERM, SIGINT, and SIGHUP
-    struct sigaction sa;
-    memset(&sa, 0, sizeof(sa));
+    struct sigaction sa = {0};
     sa.sa_handler = signal_handler;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = SA_RESTART; // Restart functions if interrupted by handler
 
     // Ignore SIGPIPE to prevent termination when writing to closed sockets
-    struct sigaction sa_ignore;
-    memset(&sa_ignore, 0, sizeof(sa_ignore));
+    struct sigaction sa_ignore = {0};
     sa_ignore.sa_handler = SIG_IGN;
     sigemptyset(&sa_ignore.sa_mask);
     sa_ignore.sa_flags = SA_RESTART; // Restart functions if interrupted by handler
