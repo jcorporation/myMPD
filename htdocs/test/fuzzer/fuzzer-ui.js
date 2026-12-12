@@ -155,14 +155,14 @@ function requestFuzzerStop() {
 function updateFuzzerLimit() {
     const methods = getFuzzerMethods();
     const totalRequests = methods.length * blns.length;
-    maxRequestCount = Math.min(totalRequests, 10000);
+    maxRequestCount = Math.min(totalRequests, 100000);
     const requestLimit = document.getElementById('requestLimit');
     requestLimit.max = maxRequestCount;
     if (Number(requestLimit.value) > maxRequestCount) {
         requestLimit.value = maxRequestCount;
     }
     const info = document.getElementById('fuzzerInfo');
-    info.textContent = 'All API methods except MYMPD_API_CONNECTION_SAVE are eligible. Fuzzing may modify server state; use only a disposable instance. Requests are spaced 100 ms apart and capped at 10000.';
+    info.textContent = 'All API methods except MYMPD_API_CONNECTION_SAVE are eligible. Fuzzing may modify server state; use only a disposable instance. Requests are spaced 100 ms apart and capped at 100000.';
 }
 
 /**

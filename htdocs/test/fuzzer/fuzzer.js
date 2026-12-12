@@ -343,8 +343,8 @@ async function runFuzzer(options = {}) {
     const maxRequests = replayRequests === null
         ? (options.maxRequests == null ? defaultRequestCount : options.maxRequests)
         : replayRequests.length;
-    if (!Number.isSafeInteger(maxRequests) || maxRequests < 0 || maxRequests > 10000) {
-        throw new Error('maxRequests must be a non-negative safe integer up to 10000.');
+    if (!Number.isSafeInteger(maxRequests) || maxRequests < 0 || maxRequests > 100000) {
+        throw new Error('maxRequests must be a non-negative safe integer up to 100000.');
     }
     const delayMs = options.delayMs === undefined ? 100 : options.delayMs;
     if (!Number.isSafeInteger(delayMs) || delayMs < 0) {

@@ -24,7 +24,7 @@ function printUsage() {
 
 Options:
   --list                 List API methods that can be fuzzed.
-  --requests <count>     Maximum requests to send (default: 100, hard cap: 10000).
+  --requests <count>     Maximum requests to send (default: 100, hard cap: 100000).
   --all                  Run a full-length pass over all eligible API methods.
   --delay <ms>           Delay between requests (default: 100).
   --seed <uint32>        Reproducible random seed (default: generated and reported).
@@ -39,7 +39,7 @@ Environment:
   MYMPD_FUZZER_SESSION   Optional existing myMPD session token.
 
 Fuzzing may modify server state; use only a disposable instance. All API methods are
-included except MYMPD_API_CONNECTION_SAVE. Request limits are capped at 10000. Failure
+included except MYMPD_API_CONNECTION_SAVE. Request limits are capped at 100000. Failure
 records can contain server responses; protect the files.
 `);
 }
@@ -105,8 +105,8 @@ function parseArgs(args) {
                     throw new Error(option + ' requires a non-negative integer');
                 }
                 const value = Number(args[i]);
-                if (!Number.isSafeInteger(value) || value < 0 || (option === '--requests' && (value === 0 || value > 10000))) {
-                    throw new Error(option + ' requires a valid ' + (option === '--requests' ? 'positive integer up to 10000' : 'non-negative integer'));
+                if (!Number.isSafeInteger(value) || value < 0 || (option === '--requests' && (value === 0 || value > 100000))) {
+                    throw new Error(option + ' requires a valid ' + (option === '--requests' ? 'positive integer up to 100000' : 'non-negative integer'));
                 }
                 if (option === '--requests') {
                     options.maxRequests = value;
@@ -143,8 +143,8 @@ function parseArgs(args) {
 async function loadReplayRequests(filename) {
     const contents = await readFile(filename, 'utf8');
     const lines = contents.split(/\r?\n/).filter((line) => line.trim() !== '');
-    if (lines.length === 0 || lines.length > 10000) {
-        throw new Error('Replay file must contain between 1 and 10000 requests.');
+    if (lines.length === 0 || lines.length > 100000) {
+        throw new Error('Replay file must contain between 1 and 100000 requests.');
     }
     return lines.map((line, index) => {
         let entry;
@@ -382,8 +382,8 @@ async function main() {
     const requestLimit = replayRequests !== null
         ? replayRequests.length
         : (options.maxRequests == null ? methods.length * context.blns.length : options.maxRequests);
-    if (requestLimit > 10000) {
-        console.error('This run would send more than 10000 requests; reduce the request count or select fewer methods.');
+    if (requestLimit > 100000) {
+        console.error('This run would send more than 100000 requests; reduce the request count or select fewer methods.');
         process.exitCode = 2;
         return;
     }
