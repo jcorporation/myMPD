@@ -80,7 +80,7 @@ bool array_sort_by_callback(struct t_array *array, enum array_sort_direction dir
             }
             left = end;
         }
-        memcpy(array->nodes, buffer, length * sizeof(*buffer));
+        memcpy(array->nodes, buffer, length * sizeof(*buffer)); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
         if (width > length / 2) {
             break;
         }
