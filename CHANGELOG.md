@@ -6,9 +6,13 @@ https://github.com/jcorporation/myMPD/
 
 ## myMPD v27.0.0 (not yet released)
 
-This is a bigger maintenance release. It removes the `/browse` endpoint, because mongoose has removed the html dir listing support. Pictures are now handled by the `/pics/` endpoint. The files in the MPD music directory are now served by the `/music/` endpoint.
+This release brings major API and webserver changes. The `/browse` endpoint is removed because Mongoose no longer supports HTML directory listings. Use `/pics/` for pictures and `/music/` for files in the MPD music directory.
 
-Several API endpoints have been changed and a new api documentation based on OpenRPC has been added.
+### API changes
+
+- Several endpoints were reworked for consistency, with improved asynchronous response handling.
+- OpenRPC replaces the custom API documentation.
+- API tests were reworked and expanded to cover sessions, queues, playlists, player, partitions, outputs and mounts.
 
 ### Changelog
 
@@ -17,10 +21,13 @@ Several API endpoints have been changed and a new api documentation based on Ope
 - Feat: Add option to configure timezone.
 - Feat: Add 'Mark as played' and 'Reset playback stickers' to context menu of songs.
 - Feat: Add setting to define script widgets for playback, album and playlist detail views.
-- Feat: Reimplement API-Tests
-- Feat: Improve local playback - try recovering from error
+- Feat: Rework API tests and expand coverage for sessions, queues, playlists, player, partitions, outputs and mounts.
+- Feat: Improve local playback - try recovering from error.
+- Feat: Support JXL images.
 - Feat: Replace custom API documentation with OpenRPC specification.
-- Upd: Improve search for albums, add DiscCount and SongCount to searchable fields
+- Upd: Improve search for albums, add DiscCount and SongCount to searchable fields.
+- Upd: Use SDS strings and dynamic arrays for album/tag data; simplify initialization and improve lint workflows.
+- Upd: Improve playlist validation and insertion ordering; tighten async API response handling.
 - Upd: Embedded mpack library
 - Upd: Hide 'Move an output to this partition' for MPD 0.25 and above.
 - Upd: Improve JSON-RPC response handling for scripts.
@@ -29,7 +36,9 @@ Several API endpoints have been changed and a new api documentation based on Ope
 - Upd: libmpdclient to current master
 - Upd: Mongoose to 7.24
 - Upd: bootstrap.native v5.2.0 #1604
-- Fix: Add WebradioDB entry to playlist.
+- Fix: Add WebradioDB entry to playlist
+- Fix: Allow login when no PIN is configured.
+- Fix: Harden input and bounds handling, add NULL guards, and correct sticker/API error handling.
 - Fix: Linter warnings
 - Fix: Home icon drag and drop
 
