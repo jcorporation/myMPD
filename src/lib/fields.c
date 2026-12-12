@@ -18,7 +18,7 @@
  * @param dst_fields destination
  */
 void fields_clone(struct t_fields *src_fields, struct t_fields *dst_fields) {
-    memcpy((void *)dst_fields, (void *)src_fields, sizeof(struct t_fields));
+    *dst_fields = *src_fields;
 }
 
 /**
@@ -36,7 +36,7 @@ void fields_reset(struct t_fields *fields) {
  */
 void stickers_reset(struct t_stickers *stickers) {
     stickers->len = 0;
-    memset(stickers->stickers, 0, sizeof(stickers->stickers));
+    memset(stickers->stickers, 0, sizeof(stickers->stickers)); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     stickers->user_defined = false;
 }
 
@@ -67,7 +67,7 @@ void stickers_enable_all(struct t_stickers *stickers, enum mympd_sticker_type st
  */
 void mympd_mpd_tags_reset(struct t_mympd_mpd_tags *mpd_tags) {
     mpd_tags->len = 0;
-    memset(mpd_tags->tags, 0, sizeof(mpd_tags->tags));
+    memset(mpd_tags->tags, 0, sizeof(mpd_tags->tags)); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
 }
 
 /**
@@ -76,5 +76,5 @@ void mympd_mpd_tags_reset(struct t_mympd_mpd_tags *mpd_tags) {
  * @param dst_mympd_mpd_tags destination
  */
 void mympd_mpd_tags_clone(struct t_mympd_mpd_tags *src_mpd_tags, struct t_mympd_mpd_tags *dst_mympd_mpd_tags) {
-    memcpy((void *)dst_mympd_mpd_tags, (void *)src_mpd_tags, sizeof(struct t_mympd_mpd_tags));
+    *dst_mympd_mpd_tags = *src_mpd_tags;
 }
