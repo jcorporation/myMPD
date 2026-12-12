@@ -2,7 +2,7 @@
   "openrpc": "1.4.0",
   "info": {
     "title": "myMPD JSON-RPC API",
-    "version": "26.2.0",
+    "version": "27.0.0",
     "description": "OpenRPC description generated from htdocs/js/apidoc.js. Parameters include the documented examples. All request parameters are required. The x-protected extension preserves the source protected flag; true indicates methods requiring an authenticated myMPD session."
   },
   "servers": [
@@ -735,7 +735,9 @@
                 },
                 "like": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 2,
+                  "description": "0 = dislike, 1 = neutral, 2 = like."
                 },
                 "rating": {
                   "type": "integer",
@@ -1256,7 +1258,9 @@
                 },
                 "like": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 2,
+                  "description": "0 = dislike, 1 = neutral, 2 = like."
                 },
                 "lastPlayed": {
                   "type": "integer",
@@ -6797,7 +6801,9 @@
                 },
                 "like": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 2,
+                  "description": "0 = dislike, 1 = neutral, 2 = like."
                 },
                 "rating": {
                   "type": "integer",
@@ -8739,7 +8745,9 @@
                 },
                 "like": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 2,
+                  "description": "0 = dislike, 1 = neutral, 2 = like."
                 },
                 "lastPlayed": {
                   "type": "integer",
@@ -8943,6 +8951,7 @@
             "description": "0 = dislike, 1 = neutral, 2 = like",
             "type": "integer",
             "minimum": 0,
+            "maximum": 2,
             "examples": [
               1
             ]
@@ -8975,6 +8984,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_LIKE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -9050,7 +9064,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -9125,7 +9139,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -9436,293 +9450,39 @@
                 },
                 "playCount": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "How often the song was played."
                 },
                 "skipCount": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "How often the song was skipped."
                 },
                 "like": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 2,
+                  "description": "0 = dislike, 1 = neutral, 2 = like."
                 },
                 "lastPlayed": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Last played time of song as unix timestamp."
                 },
                 "lastSkipped": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Last skipped time of song as unix timestamp.."
                 },
                 "elapsed": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Recent song position in seconds."
                 },
                 "rating": {
                   "type": "integer",
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "minimum": 0,
+                  "maximum": 10,
+                  "description": "5 Stars rating with half star precision."
                 },
                 "sticker": {
                   "type": "object",
-                  "properties": {
-                    "\"''''\"'\"": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "\"><script>alert(123)</script>": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "%@": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "() { _; } >_[$($())] { touch /tmp/blns.shellshock2.fail; }": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "(｡◕ ∀ ◕｡)": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "+++ATH0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "-,": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "--": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "--version": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "-0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "../../../../../../../../../../../etc/passwd%00": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "/": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "0.0/0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "0.0/0.0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "00˙Ɩ$-": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1 000 000.00": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1#SNAN": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1,0/0,0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1,000,000.00": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1.00": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "1E02": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "2.2250738585072011e-308": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "4eb8682344893362ad969673ecbd56905da05bc7": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    ";alert(123);": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "<>?:\"{}|_+": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "<IMG \"\"\"><SCRIPT>alert(\"XSS\")</SCRIPT>\">": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "><script>alert(123)</script>": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Arsenal canal": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Artist": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "CLOCK$": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "DCC SEND STARTKEYLOGGER 0 0 0": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Database": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Dick Van Dyke": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "JavaSCript:alert(123)": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "NIL": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "None": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "PRN": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Penistone Community Church": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "RomansInSussex.co.uk": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "System(\"ls -al /\")": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "Testfiles": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "`touch /tmp/blns.fail`": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "medieval erection of parapets": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "mocha": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "queue": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "tabula": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "true": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "ÅÍÎÏ˝ÓÔÒÚÆ☃": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "בְּרֵאשִׁית, בָּרָא אֱלֹהִים, אֵת הַשָּׁמַיִם, וְאֵת הָאָרֶץ": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "٠١٢٣٤٥٦٧٨٩": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "‪‪test‪": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "‫test‫": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "₀₁₂": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "✋🏿 💪🏿 👐🏿 🙌🏿 👏🏿 🙏🏿": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "和製漢語": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "表ポあA鷗ŒéＢ逍Üßªąñ丂㐀𠀀": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "部落格": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "울란바토르": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "﻿": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "𝐓𝐡𝐞 𝐪𝐮𝐢𝐜𝐤 𝐛𝐫𝐨𝐰𝐧 𝐟𝐨𝐱 𝐣𝐮𝐦𝐩𝐬 𝐨𝐯𝐞𝐫 𝐭𝐡𝐞 𝐥𝐚𝐳𝐲 𝐝𝐨𝐠": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "𝕿𝖍𝖊 𝖖𝖚𝖎𝖈𝖐 𝖇𝖗𝖔𝖜𝖓 𝖋𝖔𝖝 𝖏𝖚𝖒𝖕𝖘 𝖔𝖛𝖊𝖗 𝖙𝖍𝖊 𝖑𝖆𝖟𝖞 𝖉𝖔𝖌": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "🏳0🌈️": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "👨‍🦰 👨🏿‍🦰 👨‍🦱 👨🏿‍🦱 🦹🏿‍♂️": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    },
-                    "𠜎𠜱𠝹𠱓𠱸𠲖𠳏": {
-                      "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
-                    }
-                  },
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "User defined sticker values."
                 }
               },
               "additionalProperties": true
@@ -9882,7 +9642,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -9970,7 +9730,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10058,7 +9818,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10121,7 +9881,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10172,7 +9932,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10223,7 +9983,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10782,7 +10542,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -10981,7 +10741,12 @@
                   "properties": {
                     "mode": {
                       "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
+                      "description": "Home page display mode: table, grid, or list."
                     },
                     "fields": {
                       "type": "array",
@@ -10998,7 +10763,12 @@
                   "properties": {
                     "mode": {
                       "type": "string",
-                      "description": "Observed in successful API test responses; semantic description is provisional."
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
+                      "description": "Search display mode: table, grid, or list."
                     },
                     "fields": {
                       "type": "array",
@@ -11015,6 +10785,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11032,6 +10807,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11049,6 +10829,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11066,6 +10851,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11083,6 +10873,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11100,6 +10895,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11117,6 +10917,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11134,6 +10939,9 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "grid"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11151,6 +10959,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11168,6 +10981,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11185,6 +11003,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11202,6 +11025,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11219,6 +11047,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11236,6 +11069,11 @@
                   "properties": {
                     "mode": {
                       "type": "string",
+                      "enum": [
+                        "table",
+                        "grid",
+                        "list"
+                      ],
                       "description": "Observed in successful API test responses; semantic description is provisional."
                     },
                     "fields": {
@@ -11587,6 +11425,19 @@
                     "startupView": {
                       "description": "Startup view",
                       "type": "string",
+                      "enum": [
+                        "Home",
+                        "Playback",
+                        "Queue/Current",
+                        "Queue/LastPlayed",
+                        "Queue/Jukebox",
+                        "Browse/Database",
+                        "Browse/Playlist",
+                        "Browse/Filesystem",
+                        "Browse/Radio/Favorites",
+                        "Browse/Radio/Webradiodb",
+                        "Search"
+                      ],
                       "examples": [
                         "Home"
                       ]
@@ -12474,6 +12325,19 @@
               "startupView": {
                 "description": "Startup view",
                 "type": "string",
+                "enum": [
+                  "Home",
+                  "Playback",
+                  "Queue/Current",
+                  "Queue/LastPlayed",
+                  "Queue/Jukebox",
+                  "Browse/Database",
+                  "Browse/Playlist",
+                  "Browse/Filesystem",
+                  "Browse/Radio/Favorites",
+                  "Browse/Radio/Webradiodb",
+                  "Search"
+                ],
                 "examples": [
                   "Home"
                 ]
@@ -12604,6 +12468,11 @@
           "schema": {
             "description": "MPD consume mode: \"0\", \"1\", \"oneshot\"",
             "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "oneshot"
+            ],
             "examples": [
               "1"
             ]
@@ -12628,6 +12497,11 @@
           "schema": {
             "description": "MPD single mode: \"0\", \"1\", \"oneshot\"",
             "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "oneshot"
+            ],
             "examples": [
               "1"
             ]
@@ -12652,6 +12526,12 @@
           "schema": {
             "description": "MPD replaygain mode: \"off\", \"auto\", \"track\", \"album\"",
             "type": "string",
+            "enum": [
+              "off",
+              "auto",
+              "track",
+              "album"
+            ],
             "examples": [
               "off"
             ]
@@ -12701,6 +12581,11 @@
           "schema": {
             "description": "Jukebox modes: \"off\", \"song\", \"album\"",
             "type": "string",
+            "enum": [
+              "off",
+              "song",
+              "album"
+            ],
             "examples": [
               "off"
             ]
@@ -12848,7 +12733,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -12871,9 +12756,9 @@
       "params": [
         {
           "name": "name",
-          "description": "Name of the saved preset to retrieve, apply, or assign.",
+          "description": "Name of the saved preset to delete.",
           "schema": {
-            "description": "Name of the saved preset to retrieve, apply, or assign.",
+            "description": "Name of the saved preset to delete.",
             "type": "string",
             "examples": [
               "default"
@@ -12922,9 +12807,9 @@
       "params": [
         {
           "name": "name",
-          "description": "Name of the saved preset to retrieve, apply, or assign.",
+          "description": "Name of the saved preset to apply.",
           "schema": {
-            "description": "Name of the saved preset to retrieve, apply, or assign.",
+            "description": "Name of the saved preset to apply.",
             "type": "string",
             "examples": [
               "default"
@@ -12950,7 +12835,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -12973,10 +12858,24 @@
       "params": [
         {
           "name": "view",
-          "description": "Valid values: viewQueueCurrent, viewQueueLastPlayed, viewSearch, viewBrowseDatabaseAlbumDetail, viewBrowseDatabaseAlbumList, viewBrowsePlaylistDetail, viewBrowseFilesystem, viewPlayback, viewQueueJukeboxAlbum, viewQueueJukeboxSong, viewBrowseRadioFavorites, viewBrowseRadioWebradiodb",
+          "description": "View to save.",
           "schema": {
-            "description": "Valid values: viewQueueCurrent, viewQueueLastPlayed, viewSearch, viewBrowseDatabaseAlbumDetail, viewBrowseDatabaseAlbumList, viewBrowsePlaylistDetail, viewBrowseFilesystem, viewPlayback, viewQueueJukeboxAlbum, viewQueueJukeboxSong, viewBrowseRadioFavorites, viewBrowseRadioWebradiodb",
+            "description": "View to save.",
             "type": "string",
+            "enum": [
+              "viewQueueCurrent",
+              "viewQueueLastPlayed",
+              "viewSearch",
+              "viewBrowseDatabaseAlbumDetail",
+              "viewBrowseDatabaseAlbumList",
+              "viewBrowsePlaylistDetail",
+              "viewBrowseFilesystem",
+              "viewPlayback",
+              "viewQueueJukeboxAlbum",
+              "viewQueueJukeboxSong",
+              "viewBrowseRadioFavorites",
+              "viewBrowseRadioWebradiodb"
+            ],
             "examples": [
               "viewQueueCurrent"
             ]
@@ -12989,6 +12888,11 @@
           "schema": {
             "description": "View mode: table, grid or list",
             "type": "string",
+            "enum": [
+              "table",
+              "grid",
+              "list"
+            ],
             "examples": [
               "table"
             ]
@@ -13248,7 +13152,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -13476,6 +13380,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_TIMER_RM"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -13523,6 +13432,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_TIMER_TOGGLE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -14257,7 +14171,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -14339,6 +14253,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_SCRIPT_EXECUTE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -14596,6 +14515,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_SCRIPT_VERIFY_SIG"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -17139,7 +17063,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -17162,13 +17086,22 @@
       "params": [
         {
           "name": "loglevel",
-          "description": "https://jcorporation.github.io/myMPD/020-configuration/logging.html",
+          "description": "myMPD loglevel, syslog severity: 0 = emerg, 1 = alert, 2 = crit, 3 = err, 4 = warning, 5 = notice, 6 = info, 7 = debug",
           "schema": {
-            "description": "https://jcorporation.github.io/myMPD/020-configuration/logging.html",
+            "description": "myMPD loglevel, syslog severity: 0 = emerg, 1 = alert, 2 = crit, 3 = err, 4 = warning, 5 = notice, 6 = info, 7 = debug",
             "type": "integer",
-            "minimum": 0,
-            "examples": [
+            "enum": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
               7
+            ],
+            "examples": [
+              6
             ]
           },
           "required": true
@@ -17508,6 +17441,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_WEBRADIO_FAVORITE_SAVE"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -17815,6 +17753,11 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_WEBRADIO_FAVORITE_RM"
+                },
+                "data": {
+                  "type": "object",
+                  "properties": {},
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -17865,7 +17808,7 @@
                 "data": {
                   "type": "object",
                   "properties": {},
-                  "description": "Observed in successful API test responses; semantic description is provisional."
+                  "description": "Empty object."
                 }
               },
               "additionalProperties": true
@@ -18276,6 +18219,22 @@
           },
           "facility": {
             "type": "string",
+            "enum": [
+              "database",
+              "general",
+              "home",
+              "jukebox",
+              "lyrics",
+              "mpd",
+              "playlist",
+              "player",
+              "queue",
+              "session",
+              "script",
+              "sticker",
+              "timer",
+              "trigger"
+            ],
             "description": "myMPD response facility."
           },
           "severity": {
@@ -18297,6 +18256,9 @@
             "description": "Human-readable result or status message."
           }
         },
+        "required": [
+          "method"
+        ],
         "additionalProperties": true
       },
       "MyMPDSong": {
