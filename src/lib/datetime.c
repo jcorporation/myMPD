@@ -13,16 +13,13 @@
 #include "src/lib/datetime.h"
 #include "src/lib/log.h"
 
-#include <string.h>
-
 /**
  * Parses a YYYY-MM-DD string to a unix timestamp
  * @param str string to parse
  * @return time_t unix timestamp
  */
 time_t parse_date(const char *str) {
-    struct tm tm;
-    memset(&tm, '\0', sizeof (tm));
+    struct tm tm = {0};
     if (strptime(str, "%Y-%m-%d", &tm) == NULL) {
         MYMPD_LOG_ERROR(NULL, "Can not parse date string: \"%s\"", str);
         return 0;
