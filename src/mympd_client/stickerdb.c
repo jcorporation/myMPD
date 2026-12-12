@@ -23,6 +23,9 @@
 #include "src/lib/utility.h"
 #include "src/mympd_api/requests.h"
 
+#ifdef MYMPD_DEBUG
+#include <assert.h>
+#endif
 #include <inttypes.h>
 #include <limits.h>
 #include <poll.h>
@@ -46,6 +49,18 @@ static bool inc_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_
 static bool remove_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name);
 static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb);
 static bool check_sticker_support(struct t_stickerdb_state *stickerdb);
+#ifdef MYMPD_DEBUG
+static void assert_stickerdb_command_mode(const struct t_stickerdb_state *stickerdb);
+
+static void assert_stickerdb_command_mode(const struct t_stickerdb_state *stickerdb) {
+    assert(stickerdb->conn != NULL);
+    assert(stickerdb->conn_state == MPD_CONNECTED);
+    assert(stickerdb->in_idle == false);
+    (void)stickerdb;
+}
+#else
+#define assert_stickerdb_command_mode(stickerdb) ((void)0)
+#endif
 
 // Public functions
 
@@ -56,6 +71,14 @@ static bool check_sticker_support(struct t_stickerdb_state *stickerdb);
  * @return true on success, else false
  */
 bool stickerdb_connect(struct t_stickerdb_state *stickerdb) {
+#ifdef MYMPD_DEBUG
+    assert(stickerdb->conn_state != MPD_CONNECTED || stickerdb->conn != NULL);
+    assert(stickerdb->conn_state != MPD_DISCONNECTED || stickerdb->conn == NULL);
+    // MPD_FAILURE may be set to defer disconnect until this next stickerdb call.
+    assert(stickerdb->in_idle == false ||
+        (stickerdb->conn != NULL &&
+         (stickerdb->conn_state == MPD_CONNECTED || stickerdb->conn_state == MPD_FAILURE)));
+#endif
     if (stickerdb->config->stickers == false) {
         MYMPD_LOG_WARN("stickerdb", "Stickers are disabled by config");
         return false;
@@ -67,7 +90,12 @@ bool stickerdb_connect(struct t_stickerdb_state *stickerdb) {
     if (stickerdb->conn_state == MPD_CONNECTED) {
         // already connected
         MYMPD_LOG_DEBUG("stickerdb", "Connected, leaving idle mode");
+#ifdef MYMPD_DEBUG
+        assert(stickerdb->in_idle == true);
+        if (stickerdb->in_idle == true && stickerdb_exit_idle(stickerdb) == true) {
+#else
         if (stickerdb_exit_idle(stickerdb) == true) {
+#endif
             return true;
         }
         // stickerdb connection broken
@@ -77,6 +105,7 @@ bool stickerdb_connect(struct t_stickerdb_state *stickerdb) {
     MYMPD_LOG_INFO(stickerdb->name, "Creating mpd connection for %s", stickerdb->name);
     if (stickerdb_connect_mpd(stickerdb) == false) {
         MYMPD_LOG_DEBUG("stickerdb", "Connecting to MPD");
+        stickerdb_disconnect(stickerdb);
         return false;
     }
     // check version
@@ -105,7 +134,10 @@ bool stickerdb_connect(struct t_stickerdb_state *stickerdb) {
         MYMPD_LOG_INFO(stickerdb->name, "Disabling advanced sticker commands");
         stickerdb->mpd_state->feat.advsticker = false;
     }
-    get_sticker_types(stickerdb);
+    if (get_sticker_types(stickerdb) == false) {
+        stickerdb_disconnect(stickerdb);
+        return false;
+    }
     mympd_api_request_sticker_features(stickerdb->mpd_state->feat.stickers,
         stickerdb->mpd_state->feat.advsticker);
     *stickerdb->repopulate_pfds = true;
@@ -124,6 +156,12 @@ void stickerdb_disconnect(struct t_stickerdb_state *stickerdb) {
     }
     stickerdb->conn = NULL;
     stickerdb->conn_state = MPD_DISCONNECTED;
+#ifdef MYMPD_DEBUG
+    stickerdb->in_idle = false;
+    assert(stickerdb->conn == NULL);
+    assert(stickerdb->conn_state == MPD_DISCONNECTED);
+    assert(stickerdb->in_idle == false);
+#endif
     *stickerdb->repopulate_pfds = true;
 }
 
@@ -136,8 +174,11 @@ void stickerdb_disconnect(struct t_stickerdb_state *stickerdb) {
 bool stickerdb_idle(struct t_stickerdb_state *stickerdb) {
     MYMPD_LOG_DEBUG("stickerdb", "Discarding idle events");
     mympd_api_request_trigger_event_emit(TRIGGER_MPD_STICKER, MPD_PARTITION_DEFAULT, NULL, 0);
-    return stickerdb_exit_idle(stickerdb) &&
-        stickerdb_enter_idle(stickerdb);
+    if (stickerdb_exit_idle(stickerdb) == false) {
+        stickerdb_disconnect(stickerdb);
+        return false;
+    }
+    return stickerdb_enter_idle(stickerdb);
 }
 
 /**
@@ -147,12 +188,33 @@ bool stickerdb_idle(struct t_stickerdb_state *stickerdb) {
  */
 bool stickerdb_enter_idle(struct t_stickerdb_state *stickerdb) {
     MYMPD_LOG_DEBUG("stickerdb", "Entering idle mode");
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+#ifdef MYMPD_DEBUG
+        assert(stickerdb->in_idle == false);
+#endif
+        stickerdb_disconnect(stickerdb);
+        return false;
+    }
+#ifdef MYMPD_DEBUG
+    assert(stickerdb->in_idle == false);
+    if (stickerdb->in_idle == true) {
+        stickerdb_disconnect(stickerdb);
+        return false;
+    }
+#endif
+    assert_stickerdb_command_mode(stickerdb);
     // the idle events are discarded in the mympd api loop
     if (mpd_send_idle_mask(stickerdb->conn, MPD_IDLE_STICKER) == false) {
         MYMPD_LOG_ERROR("stickerdb", "Error entering idle mode");
         stickerdb_disconnect(stickerdb);
         return false;
     }
+#ifdef MYMPD_DEBUG
+    stickerdb->in_idle = true;
+    assert(stickerdb->conn != NULL);
+    assert(stickerdb->conn_state == MPD_CONNECTED);
+    assert(stickerdb->in_idle == true);
+#endif
     return true;
 }
 
@@ -163,10 +225,37 @@ bool stickerdb_enter_idle(struct t_stickerdb_state *stickerdb) {
  */
 bool stickerdb_exit_idle(struct t_stickerdb_state *stickerdb) {
     MYMPD_LOG_DEBUG("stickerdb", "Exiting idle mode");
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+#ifdef MYMPD_DEBUG
+        assert(stickerdb->in_idle == false);
+#endif
+        return false;
+    }
+#ifdef MYMPD_DEBUG
+    assert(stickerdb->in_idle == true);
+    if (stickerdb->in_idle == false) {
+        MYMPD_LOG_ERROR("stickerdb", "Cannot exit idle mode: idle command is not pending");
+        stickerdb->conn_state = MPD_FAILURE;
+        return false;
+    }
+#endif
     if (mpd_send_noidle(stickerdb->conn) == false) {
         MYMPD_LOG_ERROR("stickerdb", "Error exiting idle mode");
+#ifdef MYMPD_DEBUG
+        stickerdb->in_idle = false;
+#endif
+        stickerdb->conn_state = MPD_FAILURE;
+        return false;
     }
-    return stickerdb_check_error_and_recover(stickerdb, "mpd_send_noidle");
+#ifdef MYMPD_DEBUG
+    stickerdb->in_idle = false;
+#endif
+    if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_noidle") == false) {
+        stickerdb->conn_state = MPD_FAILURE;
+        return false;
+    }
+    assert_stickerdb_command_mode(stickerdb);
+    return true;
 }
 
 /**
@@ -178,8 +267,12 @@ bool stickerdb_exit_idle(struct t_stickerdb_state *stickerdb) {
 bool stickerdb_check_error_and_recover(struct t_stickerdb_state *stickerdb, const char *command) {
     if (stickerdb->conn == NULL) {
         stickerdb->conn_state = MPD_FAILURE;
+#ifdef MYMPD_DEBUG
+        stickerdb->in_idle = false;
+#endif
         return false;
     }
+    assert_stickerdb_command_mode(stickerdb);
     if (mpd_response_finish(stickerdb->conn) == true) {
         return true;
     }
@@ -198,6 +291,9 @@ bool stickerdb_check_error_and_recover(struct t_stickerdb_state *stickerdb, cons
     {
         MYMPD_LOG_ERROR(stickerdb->name, "Unrecoverable MPD error");
         stickerdb->conn_state = MPD_FAILURE;
+#ifdef MYMPD_DEBUG
+        stickerdb->in_idle = false;
+#endif
     }
     else {
         MYMPD_LOG_WARN(stickerdb->name, "Recovered from MPD error");
@@ -297,6 +393,7 @@ bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
+    assert_stickerdb_command_mode(stickerdb);
     bool array_error = false;
     if (mpd_send_stickernamestypes(stickerdb->conn, type_name)) {
         while ((pair = mpd_recv_pair(stickerdb->conn)) != NULL) {
@@ -380,8 +477,10 @@ rax *stickerdb_find_stickers_by_name_value(struct t_stickerdb_state *stickerdb, 
     if (stickerdb_connect(stickerdb) == false) {
         return NULL;
     }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
+        stickerdb_enter_idle(stickerdb);
         return NULL;
     }
     rax *stickers = raxNew();
@@ -391,6 +490,7 @@ rax *stickerdb_find_stickers_by_name_value(struct t_stickerdb_state *stickerdb, 
         sticker_search_add_value_constraint(stickerdb, op, value) == false)
     {
         mpd_sticker_search_cancel(stickerdb->conn);
+        stickerdb_enter_idle(stickerdb);
         stickerdb_free_find_result(stickers);
         return NULL;
     }
@@ -409,10 +509,9 @@ rax *stickerdb_find_stickers_by_name_value(struct t_stickerdb_state *stickerdb, 
         }
     }
     FREE_SDS(file);
-    if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list") == true) {
-        stickerdb_enter_idle(stickerdb);
-    }
-    else {
+    bool rc = stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    stickerdb_enter_idle(stickerdb);
+    if (rc == false) {
         stickerdb_free_find_result(stickers);
         return NULL;
     }
@@ -442,8 +541,10 @@ struct t_list *stickerdb_find_stickers_sorted(struct t_stickerdb_state *stickerd
     if (stickerdb_connect(stickerdb) == false) {
         return NULL;
     }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
+        stickerdb_enter_idle(stickerdb);
         return NULL;
     }
     struct mpd_pair *pair;
@@ -454,6 +555,7 @@ struct t_list *stickerdb_find_stickers_sorted(struct t_stickerdb_state *stickerd
         sticker_search_add_window(stickerdb, start, end) == false)
     {
         mpd_sticker_search_cancel(stickerdb->conn);
+        stickerdb_enter_idle(stickerdb);
         return NULL;
     }
     struct t_list *stickers = list_new();
@@ -473,10 +575,9 @@ struct t_list *stickerdb_find_stickers_sorted(struct t_stickerdb_state *stickerd
         }
     }
     FREE_SDS(key);
-    if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list") == true) {
-        stickerdb_enter_idle(stickerdb);
-    }
-    else {
+    bool rc = stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    stickerdb_enter_idle(stickerdb);
+    if (rc == false) {
         list_free(stickers);
         return NULL;
     }
@@ -645,6 +746,7 @@ bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri) 
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
+    assert_stickerdb_command_mode(stickerdb);
 
     time_t duration = 0;
     if (mpd_send_list_meta(stickerdb->conn, uri)) {
@@ -655,6 +757,7 @@ bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri) 
         }
     }
     if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_list_meta") == false) {
+        stickerdb_enter_idle(stickerdb);
         return false;
     }
 
@@ -677,6 +780,7 @@ bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
+    assert_stickerdb_command_mode(stickerdb);
     enum mympd_sticker_names names[] = {
         STICKER_PLAY_COUNT,
         STICKER_SKIP_COUNT,
@@ -781,6 +885,7 @@ bool check_get_sticker(bool featSticker, const struct t_stickers *stickers) {
  * @return true on success, else false
  */
 static bool get_sticker_types(struct t_stickerdb_state *stickerdb) {
+    assert_stickerdb_command_mode(stickerdb);
     list_clear(&stickerdb->mpd_state->sticker_types);
     if (stickerdb->mpd_state->feat.advsticker == false) {
         list_push(&stickerdb->mpd_state->sticker_types, "song", 0, NULL, NULL);
@@ -793,8 +898,7 @@ static bool get_sticker_types(struct t_stickerdb_state *stickerdb) {
             mpd_return_pair(stickerdb->conn, pair);
         }
     }
-    stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickertypes");
-    return true;
+    return stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickertypes");
 }
 
 /**
@@ -856,6 +960,10 @@ static struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, en
 {
     struct mpd_pair *pair;
     sticker_struct_init(sticker);
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return sticker;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
         return sticker;
@@ -891,6 +999,10 @@ static struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, en
 static sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name) {
     struct mpd_pair *pair;
     sds value = sdsempty();
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return value;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
         return value;
@@ -918,6 +1030,10 @@ static sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sti
 int64_t get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name) {
     struct mpd_pair *pair;
     int64_t value = 0;
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return value;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
         return value;
@@ -944,6 +1060,10 @@ int64_t get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticke
  * @return true on success, else false
  */
 static bool set_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, const char *value) {
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
         return false;
@@ -993,6 +1113,10 @@ static bool set_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_st
  * @return true on success, else false
  */
 static bool dec_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, unsigned value) {
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     if (stickerdb->mpd_state->feat.advsticker == true) {
         const char *type_name = mympd_sticker_type_name_lookup(type);
         if (type_name == NULL) {
@@ -1021,6 +1145,10 @@ static bool dec_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_
  * @return true on success, else false
  */
 static bool inc_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, unsigned value) {
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     if (stickerdb->mpd_state->feat.advsticker == true) {
         const char *type_name = mympd_sticker_type_name_lookup(type);
         if (type_name == NULL) {
@@ -1048,6 +1176,10 @@ static bool inc_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_
  * @return true on success, else false
  */
 static bool remove_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name) {
+    if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+    assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
         return false;
@@ -1063,6 +1195,9 @@ static bool remove_sticker(struct t_stickerdb_state *stickerdb, enum mympd_stick
  * @return true on success, else false
  */
 static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb) {
+#ifdef MYMPD_DEBUG
+    stickerdb->in_idle = false;
+#endif
     if (stickerdb->mpd_state->mpd_host[0] == '/') {
         MYMPD_LOG_NOTICE(stickerdb->name, "Connecting to socket \"%s\"", stickerdb->mpd_state->mpd_host);
     }
@@ -1110,6 +1245,10 @@ static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb) {
 
     MYMPD_LOG_NOTICE(stickerdb->name, "Connected to MPD");
     stickerdb->conn_state = MPD_CONNECTED;
+#ifdef MYMPD_DEBUG
+    stickerdb->in_idle = false;
+#endif
+    assert_stickerdb_command_mode(stickerdb);
     return true;
 }
 
@@ -1119,6 +1258,7 @@ static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb) {
  * @return true if stickers are supported, else false
  */
 static bool check_sticker_support(struct t_stickerdb_state *stickerdb) {
+    assert_stickerdb_command_mode(stickerdb);
     bool supported = false;
     if (mpd_send_allowed_commands(stickerdb->conn) == true) {
         struct mpd_pair *pair;

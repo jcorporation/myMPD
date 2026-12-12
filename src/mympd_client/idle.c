@@ -43,6 +43,8 @@
 
 static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
         struct t_work_request *request);
+static void mympd_client_idle_transition_failure(struct t_partition_state *partition_state,
+        struct t_work_request *request, const char *message);
 static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, unsigned idle_bitmask);
 
 /**
@@ -178,10 +180,21 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     }
 
     MYMPD_LOG_DEBUG(partition_state->name, "Leaving mpd idle mode");
-    if (mpd_send_noidle(partition_state->conn) == false) {
-        mympd_check_error_and_recover(partition_state, NULL, "mpd_send_noidle");
+#ifdef MYMPD_DEBUG
+    assert(partition_state->in_idle == true);
+    if (partition_state->in_idle == false) {
+        mympd_client_idle_transition_failure(partition_state, request, "MPD idle mode was not active");
         return;
     }
+#endif
+    if (mpd_send_noidle(partition_state->conn) == false) {
+        mympd_client_idle_transition_failure(partition_state, request, "Failure leaving MPD idle mode");
+        return;
+    }
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+    assert(partition_state->in_idle == false);
+#endif
     if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
         // Handle MPD idle events
         MYMPD_LOG_DEBUG(partition_state->name, "Checking for idle events");
@@ -229,9 +242,44 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     // Re-enter idle mode
     if (partition_state->conn_state == MPD_CONNECTED) {
         MYMPD_LOG_DEBUG(partition_state->name, "Entering mpd idle mode");
+#ifdef MYMPD_DEBUG
+        assert(partition_state->in_idle == false);
+#endif
         if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
-            mympd_check_error_and_recover(partition_state, NULL, "mpd_send_idle_mask");
+            mympd_client_idle_transition_failure(partition_state, NULL, "Failure entering MPD idle mode");
+            return;
         }
+#ifdef MYMPD_DEBUG
+        partition_state->in_idle = true;
+        assert(partition_state->conn != NULL);
+        assert(partition_state->conn_state == MPD_CONNECTED);
+        assert(partition_state->in_idle == true);
+#endif
+    }
+}
+
+/**
+ * Disconnects a partition after an idle transition failure and responds to a pending API request.
+ * @param partition_state pointer to the partition state
+ * @param request API request that could not be handled, or NULL
+ * @param message error message to log
+ */
+static void mympd_client_idle_transition_failure(struct t_partition_state *partition_state,
+        struct t_work_request *request, const char *message)
+{
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+#endif
+    mympd_set_mpd_failure(partition_state, message);
+    if (request != NULL) {
+        if (request->type != REQUEST_TYPE_DISCARD) {
+            struct t_work_response *response = create_response(request);
+            response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
+                JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "MPD idle transition failed; reconnecting");
+            push_response(response);
+        }
+        free_request(request);
+        partition_state->waiting_events &= ~(unsigned)PFD_TYPE_QUEUE;
     }
 }
 

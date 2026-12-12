@@ -58,6 +58,9 @@ struct t_partition_state {
     struct t_partition_state *next;        //!< pointer to next partition;
     bool is_default;                       //!< flag for the mpd default partition
     enum mpd_idle idle_mask;               //!< mpd idle mask
+#ifdef MYMPD_DEBUG
+    bool in_idle;                          //!< whether an MPD idle command is pending
+#endif
     bool set_conn_options;                 //!< true if mpd connection options should be changed
     //local playback
     unsigned mpd_stream_port;              //!< mpd http stream port setting

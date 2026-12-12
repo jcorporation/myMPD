@@ -112,10 +112,22 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
     }
 
     // enter idle mode
+#ifdef MYMPD_DEBUG
+    assert(partition_state->in_idle == false);
+#endif
     if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
-        mympd_check_error_and_recover(partition_state, NULL, "mpd_send_idle_mask");
+#ifdef MYMPD_DEBUG
+        partition_state->in_idle = false;
+#endif
+        mympd_set_mpd_failure(partition_state, "Failure entering MPD idle mode");
         return false;
     }
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = true;
+    assert(partition_state->conn != NULL);
+    assert(partition_state->conn_state == MPD_CONNECTED);
+    assert(partition_state->in_idle == true);
+#endif
 
     send_jsonrpc_event(JSONRPC_EVENT_MPD_CONNECTED, partition_state->name);
     mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_CONNECTED, partition_state->name, NULL);

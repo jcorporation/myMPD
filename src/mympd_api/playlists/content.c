@@ -337,6 +337,9 @@ sds mympd_api_playlist_content_search(struct t_partition_state *partition_state,
             sdsclear(buffer);
             buffer = jsonrpc_respond_message(buffer, cmd_id, request_id,
                 JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Invalid search expression");
+            if (print_stickers == true) {
+                stickerdb_enter_idle(stickerdb);
+            }
             return buffer;
         }
         if (mpd_send_list_playlist_meta(partition_state->conn, plist)) {

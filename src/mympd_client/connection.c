@@ -189,6 +189,12 @@ void mympd_client_disconnect_silent(struct t_partition_state *partition_state) {
     }
     partition_state->conn = NULL;
     partition_state->conn_state = MPD_DISCONNECTED;
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+    assert(partition_state->conn == NULL);
+    assert(partition_state->conn_state == MPD_DISCONNECTED);
+    assert(partition_state->in_idle == false);
+#endif
     if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
         MYMPD_LOG_WARN(partition_state->name, "Clear pending mpd idle events");
         partition_state->waiting_events &= ~(unsigned)PFD_TYPE_PARTITION;

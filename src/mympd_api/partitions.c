@@ -25,6 +25,7 @@
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/shortcuts.h"
 
+#include <assert.h>
 #include <string.h>
 
 /**
@@ -133,8 +134,27 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         return buffer;
     }
     //get assigned outputs
-    mpd_send_noidle(partition_to_remove->conn);
+#ifdef MYMPD_DEBUG
+    assert(partition_to_remove->in_idle == true);
+#endif
+    if (mpd_send_noidle(partition_to_remove->conn) == false) {
+#ifdef MYMPD_DEBUG
+        partition_to_remove->in_idle = false;
+#endif
+        mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle");
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure leaving MPD idle mode during partition removal");
+        }
+        return buffer;
+    }
+#ifdef MYMPD_DEBUG
+    partition_to_remove->in_idle = false;
+    assert(partition_to_remove->in_idle == false);
+#endif
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle") == false) {
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure leaving MPD idle mode during partition removal");
+        }
         return buffer;
     }
     struct t_sds_array *outputs = sds_array_new(4);
@@ -152,10 +172,14 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     }
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_outputs") == false) {
         sds_array_free(outputs);
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure during partition removal; reconnecting partition");
+        }
         return buffer;
     }
     if (output_error == true) {
         sds_array_free(outputs);
+        mympd_set_mpd_failure(partition_to_remove, "Could not store partition outputs; reconnecting partition");
         return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_MPD,
                 JSONRPC_SEVERITY_ERROR, "Could not store partition outputs");
     }

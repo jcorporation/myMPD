@@ -24,6 +24,9 @@ struct t_stickerdb_state {
     //mpd connection
     struct mpd_connection *conn;           //!< mpd connection object from libmpdclient
     enum mympd_mpd_conn_states conn_state; //!< mpd connection state
+#ifdef MYMPD_DEBUG
+    bool in_idle;                          //!< whether an MPD idle command is pending
+#endif
     sds name;                              //!< name for logging
     bool *repopulate_pfds;                 //!< Pointer to repopulate state in mympd_state struct
 };
