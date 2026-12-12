@@ -150,6 +150,12 @@ UTEST(validate, test_validate_ispathfilename) {
     data = sdscat(data, "/dir/dir2/file/");
     ASSERT_FALSE(vcb_ispathfilename(data));
     sdsclear(data);
+    data = sdscat(data, "https://example.com/track.mp3");
+    ASSERT_FALSE(vcb_ispathfilename(data));
+    sdsclear(data);
+    data = sdscat(data, "../../../../../../etc/hosts");
+    ASSERT_FALSE(vcb_ispathfilename(data));
+    sdsclear(data);
     data = sdscat(data, "asdfs\bfdjl");
     ASSERT_FALSE(vcb_ispathfilename(data));
     sdsclear(data);
@@ -168,6 +174,9 @@ UTEST(validate, test_validate_isuri) {
     sdsclear(data);
     data = sdscat(data, "/asdfsfdjl/sdf");
     ASSERT_TRUE(vcb_isuri(data));
+    sdsclear(data);
+    data = sdscat(data, "../../../../../../etc/hosts");
+    ASSERT_FALSE(vcb_isuri(data));
     sdsfree(data);
 }
 
