@@ -28,14 +28,23 @@ function showDetails(target) {
  */
 function updateTestCount(stats) {
     const checks = stats.checksPassed + stats.checksFailed;
-    document.getElementById('testCount').textContent = 'Requests: ' + stats.requests + ' total (' +
-        stats.requestOk + ' ok, ' +
-        stats.requestInvalid + ' invalid, ' +
-        stats.requestErrors + ' errors), ' +
-        'Checks: ' + checks + ' total (' +
-        stats.checksPassed + ' passed, ' +
-        stats.checksFailed + ' failed), ' +
-        'Caught errors: ' + stats.caughtErrors;
+    const summary = document.getElementById('testCount');
+    summary.replaceChildren();
+    const counters = [
+        ['Requests: ' + stats.requests, 'text-bg-secondary'],
+        ['Valid: ' + stats.requestOk, 'text-bg-success'],
+        ['Invalid: ' + stats.requestInvalid, 'text-bg-warning'],
+        ['Errors: ' + stats.requestErrors, 'text-bg-danger'],
+        ['Checks: ' + checks, 'text-bg-secondary'],
+        ['Passed: ' + stats.checksPassed, 'text-bg-success'],
+        ['Failed: ' + stats.checksFailed, 'text-bg-danger'],
+    ];
+    for (const [label, color] of counters) {
+        const badge = document.createElement('span');
+        badge.classList.add('badge', color, 'me-1');
+        badge.textContent = label;
+        summary.appendChild(badge);
+    }
 }
 
 /**
