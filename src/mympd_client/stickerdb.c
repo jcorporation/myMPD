@@ -636,15 +636,12 @@ bool stickerdb_inc_play_count(struct t_stickerdb_state *stickerdb, enum mympd_st
 }
 
 /**
- * Removes a sticker
+ * Sets the played status stickers for a song
  * @param stickerdb pointer to the stickerdb state
  * @param uri sticker uri
  * @return bool true on success, else false
  */
 bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri) {
-    if (is_streamuri(uri) == true) {
-        return true;
-    }
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
@@ -671,15 +668,12 @@ bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri) 
 }
 
 /**
- * Removes a sticker
+ * Removes the played status stickers for a song
  * @param stickerdb pointer to the stickerdb state
  * @param uri sticker uri
  * @return bool true on success, else false
  */
 bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri) {
-    if (is_streamuri(uri) == true) {
-        return true;
-    }
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
