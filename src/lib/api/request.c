@@ -136,7 +136,7 @@ bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
 bool parse_sticker_uri_type(sds request, size_t uri_min, sds *uri, sds *type_name,
         enum mympd_sticker_type *type, struct t_json_parse_error *parse_error)
 {
-    if (json_get_string(request, "$.params.uri", uri_min, FILEPATH_LEN_MAX, uri, vcb_isname, parse_error) == false ||
+    if (json_get_string(request, "$.params.uri", uri_min, FILEPATH_LEN_MAX, uri, vcb_isuri, parse_error) == false ||
         json_get_string(request, "$.params.type", 1, NAME_LEN_MAX, type_name, vcb_ismpdstickertype, parse_error) == false)
     {
         return false;
