@@ -17,7 +17,8 @@
 #include "src/mympd_api/sticker.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
 /**
@@ -56,7 +57,7 @@ sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_s
     }
 
     unsigned entities_returned = 0;
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(stickerdb);
     }

@@ -20,7 +20,8 @@
 #include "src/lib/utf8_wrapper.h"
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <string.h>
 

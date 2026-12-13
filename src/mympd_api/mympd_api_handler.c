@@ -82,7 +82,8 @@
 #include "src/mympd_client/presets.h"
 #include "src/mympd_client/queue.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_worker/mympd_worker.h"
 
 #ifdef MYMPD_ENABLE_LUA

@@ -15,7 +15,8 @@
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/queue.h"
 #include "src/mympd_client/shortcuts.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <limits.h>
 

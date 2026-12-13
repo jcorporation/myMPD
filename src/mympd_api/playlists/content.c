@@ -25,7 +25,8 @@
 #include "src/mympd_client/playlists.h"
 #include "src/mympd_client/search.h"
 #include "src/mympd_client/shortcuts.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <string.h>
 
@@ -275,7 +276,7 @@ sds mympd_api_playlist_content_search(struct t_partition_state *partition_state,
     sds last_played_song_uri = sdsempty();
     sds last_played_song_title = sdsempty();
     unsigned last_played_pos = 0;
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(stickerdb);
     }

@@ -23,7 +23,8 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/thread.h"
 #include "src/mympd_client/connection.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_worker/api.h"
 
 #include <pthread.h>

@@ -28,7 +28,8 @@
 #include "src/mympd_client/playlists.h"
 #include "src/mympd_client/search.h"
 #include "src/mympd_client/shortcuts.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
 #include <dirent.h>
@@ -162,7 +163,7 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer,"\"data\":[");
 
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(stickerdb);
     }

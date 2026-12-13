@@ -23,13 +23,6 @@ struct t_sds_array;
 struct t_stickerdb_state;
 struct t_stickers;
 
-bool stickerdb_connect(struct t_stickerdb_state *stickerdb);
-void stickerdb_disconnect(struct t_stickerdb_state *stickerdb);
-bool stickerdb_idle(struct t_stickerdb_state *stickerdb);
-bool stickerdb_enter_idle(struct t_stickerdb_state *stickerdb);
-bool stickerdb_exit_idle(struct t_stickerdb_state *stickerdb);
-bool stickerdb_check_error_and_recover(struct t_stickerdb_state *stickerdb, const char *command);
-
 sds stickerdb_get(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name);
 int64_t stickerdb_get_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name);
 struct t_sticker *stickerdb_get_all(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, struct t_sticker *sticker, bool user_defined);
@@ -66,6 +59,6 @@ bool stickerdb_set_played(struct t_stickerdb_state *stickerdb, const char *uri);
 bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri);
 
 bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, struct t_sds_array *sticker_names);
-bool check_get_sticker(bool featSticker, const struct t_stickers *stickers);
+bool stickerdb_check_get_sticker(bool featSticker, const struct t_stickers *stickers);
 
 #endif

@@ -19,7 +19,8 @@
 #include "src/mympd_client/queue.h"
 #include "src/mympd_client/search.h"
 #include "src/mympd_client/shortcuts.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
 #include <limits.h>
@@ -152,7 +153,7 @@ sds mympd_api_queue_list(struct t_mympd_state *mympd_state, struct t_partition_s
     }
 
     //list the queue
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(mympd_state->stickerdb);
     }
@@ -222,7 +223,7 @@ sds mympd_api_queue_search(struct t_mympd_state *mympd_state, struct t_partition
             JSONRPC_SEVERITY_ERROR, "Error creating MPD search queue command");
     }
     FREE_SDS(real_expression);
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(mympd_state->stickerdb);
     }

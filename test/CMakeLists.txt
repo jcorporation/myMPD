@@ -82,7 +82,10 @@ set(TEST_SOURCES
   ../src/mympd_client/random_select.c
   ../src/mympd_client/search.c
   ../src/mympd_client/shortcuts.c
-  ../src/mympd_client/stickerdb.c
+  ../src/mympd_client/stickerdb/connection.c
+  ../src/mympd_client/stickerdb/errorhandler.c
+  ../src/mympd_client/stickerdb/internal.c
+  ../src/mympd_client/stickerdb/stickerdb.c
   ../src/mympd_client/tags.c
   ../src/mympd_client/jukebox.c
   ../src/mympd_client/volume.c

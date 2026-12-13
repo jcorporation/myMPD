@@ -32,7 +32,8 @@
 #include "src/mympd_client/jukebox.h"
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/queue.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <assert.h>
 #include <string.h>

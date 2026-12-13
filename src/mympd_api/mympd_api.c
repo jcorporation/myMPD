@@ -37,7 +37,8 @@
 #include "src/mympd_client/connection.h"
 #include "src/mympd_client/idle.h"
 #include "src/mympd_client/partitions.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <errno.h>
 

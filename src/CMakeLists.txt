@@ -124,7 +124,10 @@ target_sources(mympd
     mympd_client/presets.c
     mympd_client/random_select.c
     mympd_client/search.c
-    mympd_client/stickerdb.c
+    mympd_client/stickerdb/connection.c
+    mympd_client/stickerdb/errorhandler.c
+    mympd_client/stickerdb/internal.c
+    mympd_client/stickerdb/stickerdb.c
     mympd_client/shortcuts.c
     mympd_client/tags.c
     mympd_client/volume.c
