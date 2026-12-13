@@ -1,5 +1,5 @@
 "use strict";
-/* global resolveOpenRPCParameterDescriptor */
+/* global resolveOpenRPCParameterDescriptor, resolveOpenRPCSchemaRef */
 /*
  SPDX-License-Identifier: GPL-2.0-or-later
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
@@ -123,7 +123,7 @@ function resultSchemaToString(schema) {
 }
 
 /**
- * Collects properties and required fields from allOf and component references.
+ * Collects properties and required fields from schema compositions and component references.
  * @param {object} schema JSON Schema node.
  * @param {{[key: string]: object}} properties Collected properties.
  * @param {Set<string>} required Collected required property names.
@@ -139,9 +139,11 @@ function collectResultSchema(schema, properties, required, visitedRefs) {
             collectResultSchema(component, properties, required, visitedRefs);
         }
     }
-    if (Array.isArray(schema.allOf)) {
-        for (const branch of schema.allOf) {
-            collectResultSchema(branch, properties, required, visitedRefs);
+    for (const composition of ['allOf', 'anyOf', 'oneOf']) {
+        if (Array.isArray(schema[composition])) {
+            for (const branch of schema[composition]) {
+                collectResultSchema(branch, properties, required, visitedRefs);
+            }
         }
     }
     if (Array.isArray(schema.required)) {
@@ -181,7 +183,10 @@ function schemaTypeLabel(schema) {
         return 'array of ' + schemaTypeLabel(schema.items || {});
     }
     if (schema.$ref) {
-        return componentNameFromRef(schema.$ref);
+        const referencedSchema = resolveOpenRPCSchemaRef(schema.$ref);
+        return referencedSchema !== null && referencedSchema.type !== 'object'
+            ? schemaTypeLabel(referencedSchema)
+            : componentNameFromRef(schema.$ref);
     }
     if (Array.isArray(schema.type)) {
         return schema.type.join(' | ');
@@ -224,23 +229,29 @@ function schemaDescription(schema) {
  * @returns {string} Escaped constraints markup.
  */
 function schemaConstraints(schema) {
+    const referencedSchema = typeof schema.$ref === 'string'
+        ? resolveOpenRPCSchemaRef(schema.$ref)
+        : null;
+    const constraintsSchema = referencedSchema === null
+        ? schema
+        : Object.assign({}, referencedSchema, schema);
     const constraints = [];
-    if (Array.isArray(schema.enum)) {
-        constraints.push('enum: ' + schema.enum.map((value) => JSON.stringify(value)).join(', '));
+    if (Array.isArray(constraintsSchema.enum)) {
+        constraints.push('enum: ' + constraintsSchema.enum.map((value) => JSON.stringify(value)).join(', '));
     }
-    if (schema.minimum !== undefined) {
-        constraints.push('min: ' + schema.minimum);
+    if (constraintsSchema.minimum !== undefined) {
+        constraints.push('min: ' + constraintsSchema.minimum);
     }
-    if (schema.maximum !== undefined) {
-        constraints.push('max: ' + schema.maximum);
+    if (constraintsSchema.maximum !== undefined) {
+        constraints.push('max: ' + constraintsSchema.maximum);
     }
-    if (schema.minLength !== undefined) {
-        constraints.push('min length: ' + schema.minLength);
+    if (constraintsSchema.minLength !== undefined) {
+        constraints.push('min length: ' + constraintsSchema.minLength);
     }
-    if (schema.maxLength !== undefined) {
-        constraints.push('max length: ' + schema.maxLength);
+    if (constraintsSchema.maxLength !== undefined) {
+        constraints.push('max length: ' + constraintsSchema.maxLength);
     }
-    if (schema.additionalProperties === true) {
+    if (constraintsSchema.additionalProperties === true) {
         constraints.push('additional properties allowed');
     }
     return constraints.length > 0

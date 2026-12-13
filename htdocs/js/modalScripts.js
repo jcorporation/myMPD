@@ -178,12 +178,31 @@ function exploreAPIparamsToForm(params, key) {
             );
         }
         else {
-            const example = Array.isArray(schema.examples) && schema.examples.length > 0
-                ? schema.examples[0]
-                : '';
-            const value = typeof example === 'object' && example !== null
-                ? JSON.stringify(example)
-                : example;
+            const id = 'exploreAPIparam' + key + descriptor.name;
+            let input;
+            if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+                input = elCreateEmpty('select', {'class': ['form-select'], 'id': id});
+                for (const enumValue of schema.enum) {
+                    const value = JSON.stringify(enumValue);
+                    const label = typeof enumValue === 'string' ? enumValue : value;
+                    input.appendChild(elCreateText('option', {'value': value}, label));
+                }
+                if (Array.isArray(schema.examples) && schema.examples.length > 0) {
+                    const example = JSON.stringify(schema.examples[0]);
+                    if (schema.enum.some((enumValue) => JSON.stringify(enumValue) === example)) {
+                        input.value = example;
+                    }
+                }
+            }
+            else {
+                const example = Array.isArray(schema.examples) && schema.examples.length > 0
+                    ? schema.examples[0]
+                    : '';
+                const value = typeof example === 'object' && example !== null
+                    ? JSON.stringify(example)
+                    : example;
+                input = elCreateEmpty('input', {'class': ['form-control'], 'id': id, 'value': value});
+            }
             form.appendChild(
                 elCreateNodes('div', {'class': ['form-group', 'row']}, [
                     elCreateNodes('label', {'class': ['col-sm-4', 'col-form-label']}, [
@@ -191,7 +210,7 @@ function exploreAPIparamsToForm(params, key) {
                         elCreateText('small', {}, ' (' + (schema.type || 'any') + ')')
                     ]),
                     elCreateNodes('col', {'class': ['col-sm-8']}, [
-                        elCreateEmpty('input', {'class': ['form-control'], 'id': 'exploreAPIparam' + key + descriptor.name, 'value': value}),
+                        input,
                         elCreateText('small', {}, descriptor.description || schema.description || '')
                     ])
                 ])
@@ -221,8 +240,12 @@ function exploreAPIFormToParams(params, key) {
             request[descriptor.name] = exploreAPIFormToParams(nestedParams, key + descriptor.name);
             continue;
         }
-        const value = document.getElementById('exploreAPIparam' + key + descriptor.name).value;
-        if (value === '') {
+        const input = document.getElementById('exploreAPIparam' + key + descriptor.name);
+        const value = input.value;
+        if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+            request[descriptor.name] = JSON.parse(value);
+        }
+        else if (value === '') {
             request[descriptor.name] = value;
         }
         else if (value.charAt(0) === '{' || value.charAt(0) === '[') {

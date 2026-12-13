@@ -28,3 +28,17 @@ function resolveOpenRPCParameterDescriptor(parameter) {
     }
     return descriptor;
 }
+
+/**
+ * Resolves a local JSON Pointer to an OpenRPC component schema.
+ * @param {string} ref Local JSON Pointer.
+ * @returns {object|null} Resolved schema, or null if the pointer is unsupported.
+ */
+function resolveOpenRPCSchemaRef(ref) {
+    const prefix = '#/components/schemas/';
+    if (typeof ref !== 'string' || ref.startsWith(prefix) === false) {
+        return null;
+    }
+    const name = ref.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~');
+    return openRPCschema.components?.schemas?.[name] || null;
+}
