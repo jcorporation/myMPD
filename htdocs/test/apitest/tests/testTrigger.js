@@ -12,7 +12,7 @@
 async function testTrigger() {
     const failures = [];
 
-        let triggers = await runApiTest(failures, 'MYMPD_API_TRIGGER_LIST', {
+    let triggers = await runApiTest(failures, 'MYMPD_API_TRIGGER_LIST', {
         "offset": 0,
         "limit": 1000
     }, 'List triggers');
@@ -40,15 +40,12 @@ async function testTrigger() {
     }, 'List triggers');
 
     for (const trigger of triggers.obj.result.data) {
-        if (trigger.name === 'api-test-timer') {
-            await runApiTest(failures, 'MYMPD_API_TRIGGER_GET', {
-                "id": trigger.id
-            }, 'Get trigger');
-            await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
-                "id": trigger.id
-            }, 'Delete trigger');
-            break;
-        }
+        await runApiTest(failures, 'MYMPD_API_TRIGGER_GET', {
+            "id": trigger.id
+        }, 'Get trigger');
+        await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
+            "id": trigger.id
+        }, 'Delete trigger');
     }
 
     return testResult(failures);

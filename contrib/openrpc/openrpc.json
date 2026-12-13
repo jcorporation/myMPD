@@ -271,126 +271,55 @@
               "$ref": "#/components/schemas/MyMPDResult"
             },
             {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "method": {
-                      "const": "MYMPD_API_DATABASE_FILESYSTEM_LIST"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/MyMPDFileSystemEntry"
-                      },
-                      "description": "Payload emitted by this method’s C response serializer."
-                    },
-                    "bookletPath": {
-                      "type": "string",
-                      "description": "Resolved path or URI of the associated booklet."
-                    },
-                    "infoTxtPath": {
-                      "type": "string",
-                      "description": "Resolved path or URI of the associated information text."
-                    },
-                    "images": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "description": "Image filenames associated with the media item."
-                    },
-                    "embeddedImageCount": {
-                      "type": "integer",
-                      "description": "Number of embedded images in the media file."
-                    },
-                    "totalEntities": {
-                      "$ref": "#/components/schemas/MyMPDTotalEntities"
-                    },
-                    "returnedEntities": {
-                      "$ref": "#/components/schemas/MyMPDReturnedEntities"
-                    },
-                    "offset": {
-                      "$ref": "#/components/schemas/MyMPDResultOffset"
-                    },
-                    "search": {
-                      "type": "string",
-                      "description": "Search string used by the filesystem browser."
-                    },
-                    "limit": {
-                      "$ref": "#/components/schemas/MyMPDResultLimit"
-                    }
-                  },
-                  "additionalProperties": true
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "MYMPD_API_DATABASE_FILESYSTEM_LIST"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "method": {
-                      "const": "MYMPD_API_PLAYLIST_CONTENT_LIST"
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/MyMPDPlaylistContentEntry"
-                      },
-                      "description": "Payload emitted by this method’s C response serializer."
-                    },
-                    "totalEntities": {
-                      "$ref": "#/components/schemas/MyMPDTotalEntities"
-                    },
-                    "totalTime": {
-                      "type": "integer",
-                      "description": "Combined duration of the returned media, in seconds."
-                    },
-                    "returnedEntities": {
-                      "$ref": "#/components/schemas/MyMPDReturnedEntities"
-                    },
-                    "offset": {
-                      "$ref": "#/components/schemas/MyMPDResultOffset"
-                    },
-                    "expression": {
-                      "type": "string",
-                      "description": "Search expression used to select matching entries."
-                    },
-                    "plist": {
-                      "type": "string",
-                      "description": "Name of the playlist processed."
-                    },
-                    "smartpls": {
-                      "type": "boolean",
-                      "description": "smartpls"
-                    },
-                    "pics": {
-                      "type": "boolean",
-                      "description": "Whether a corresponding picture directory is available."
-                    },
-                    "lastPlayedSong": {
-                      "type": "object",
-                      "properties": {
-                        "uri": {
-                          "type": "string"
-                        },
-                        "title": {
-                          "type": "string"
-                        },
-                        "pos": {
-                          "type": "integer"
-                        },
-                        "time": {
-                          "type": "integer"
-                        }
-                      },
-                      "additionalProperties": true,
-                      "description": "Most recently played song in the playlist."
-                    },
-                    "limit": {
-                      "$ref": "#/components/schemas/MyMPDResultLimit"
-                    }
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMPDFileSystemEntry"
                   },
-                  "additionalProperties": true
+                  "description": "Payload emitted by this method’s C response serializer."
+                },
+                "bookletPath": {
+                  "type": "string",
+                  "description": "Resolved path or URI of the associated booklet."
+                },
+                "infoTxtPath": {
+                  "type": "string",
+                  "description": "Resolved path or URI of the associated information text."
+                },
+                "images": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Image filenames associated with the media item."
+                },
+                "embeddedImageCount": {
+                  "type": "integer",
+                  "description": "Number of embedded images in the media file."
+                },
+                "totalEntities": {
+                  "$ref": "#/components/schemas/MyMPDTotalEntities"
+                },
+                "returnedEntities": {
+                  "$ref": "#/components/schemas/MyMPDReturnedEntities"
+                },
+                "offset": {
+                  "$ref": "#/components/schemas/MyMPDResultOffset"
+                },
+                "search": {
+                  "type": "string",
+                  "description": "Search string used by the filesystem browser."
+                },
+                "limit": {
+                  "$ref": "#/components/schemas/MyMPDResultLimit"
                 }
-              ]
+              },
+              "additionalProperties": true
             }
           ]
         }
@@ -8993,6 +8922,9 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_VIEW_SAVE"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
                 }
               },
               "additionalProperties": true
@@ -12060,6 +11992,9 @@
               "properties": {
                 "method": {
                   "const": "MYMPD_API_LOGLEVEL"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
                 }
               },
               "additionalProperties": true

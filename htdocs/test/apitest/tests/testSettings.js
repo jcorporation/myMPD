@@ -32,6 +32,16 @@ async function testSettings() {
         }, 'Save connection settings');
     }
 
+    await runApiTest(failures, 'MYMPD_API_LOGLEVEL', {
+        "loglevel": 7
+    }, "Set log level");
+
+    await runApiTest(failures, 'MYMPD_API_VIEW_SAVE', {
+        "view": "viewQueueCurrent",
+        "mode": "table",
+        "fields": ["Artist","Album","Title"]
+    }, "Save view");
+
     return testResult(failures);
 }
 
