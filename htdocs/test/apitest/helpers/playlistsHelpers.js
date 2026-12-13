@@ -4,7 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
-/* exported createPlaylist, comparePlaylists, deleteAllPlaylists */
+/* exported getPlaylist, createPlaylist, comparePlaylists, deleteAllPlaylists */
 
 /**
  * Retrieves a playlist and checks its entity count.
