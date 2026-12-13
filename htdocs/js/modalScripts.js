@@ -131,23 +131,23 @@ function initModalScriptAPItab() {
         modalScriptAPIcmdsInput.appendChild(elCreateText('option',{'value': method}, method));
     }
     modalScriptAPIcmdsInput.addEventListener('change', function() {
-        document.getElementById('modalScriptAPIparams').textContent = '';
+        elClearId('modalScriptAPIparams');
         const method = this.options[this.selectedIndex].value;
         const methodDefinition = method !== '' ? getMethod(method) : null;
         if (methodDefinition !== null && methodDefinition.params.length > 0) {
             elGetById('modalScriptAPIparams').appendChild(exploreAPIparamsToForm(methodDefinition.params, ''));
-            document.getElementById('modalScriptAPIdesc').textContent = methodDefinition.description || '';
+            elGetById('modalScriptAPIdesc').textContent = methodDefinition.description || '';
         }
         else {
-            document.getElementById('modalScriptAPIdesc').textContent = methodDefinition !== null
+            elGetById('modalScriptAPIdesc').textContent = methodDefinition !== null
                 ? methodDefinition.description || ''
                 : '';
         }
-        document.getElementById('modalScriptAPIresultState').textContent = tn('Result');
-        document.getElementById('modalScriptAPIresultText').textContent = '';
+        elGetById('modalScriptAPIresultState').textContent = tn('Result');
+        elClearId('modalScriptAPIresultText');
         elHideId('modalScriptAPIresult');
     }, false);
-    document.getElementById('modalScriptAPISubmitBtn').addEventListener('click', function(event) {
+    elGetById('modalScriptAPISubmitBtn').addEventListener('click', function(event) {
         event.preventDefault();
         exploreAPIsendRequest();
     }, false);
@@ -240,7 +240,7 @@ function exploreAPIFormToParams(params, key) {
             request[descriptor.name] = exploreAPIFormToParams(nestedParams, key + descriptor.name);
             continue;
         }
-        const input = document.getElementById('exploreAPIparam' + key + descriptor.name);
+        const input = elGetById('exploreAPIparam' + key + descriptor.name);
         const value = input.value;
         if (Array.isArray(schema.enum) && schema.enum.length > 0) {
             request[descriptor.name] = JSON.parse(value);
@@ -272,8 +272,8 @@ function exploreAPIFormToParams(params, key) {
  * @returns {void}
  */
 function exploreAPIsendRequest() {
-    document.getElementById('modalScriptAPIresultState').textContent = tn('Sending');
-    document.getElementById('modalScriptAPIresultText').textContent = '';
+    elGetById('modalScriptAPIresultState').textContent = tn('Sending');
+    elClearId('modalScriptAPIresultText');
     const method = getSelectValueId('modalScriptAPIcmdsInput');
     const methodDefinition = getMethod(method);
     const params = methodDefinition !== null
