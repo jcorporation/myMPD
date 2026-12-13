@@ -53,8 +53,7 @@ async function testScript() {
 
     await runApiTest(failures, 'MYMPD_API_SCRIPT_EXECUTE', {
         "script": "api-test-script",
-        "event": "user",
-        "arguments": []
+        "arguments": {}
     }, 'Get script');
 
     const sig =

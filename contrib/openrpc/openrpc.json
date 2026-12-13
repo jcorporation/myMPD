@@ -9874,25 +9874,6 @@
           "$ref": "#/components/contentDescriptors/Script"
         },
         {
-          "name": "event",
-          "description": "Event that triggered the script execution.",
-          "schema": {
-            "description": "Event that triggered the script execution.",
-            "type": "string",
-            "enum": [
-              "extern",
-              "http",
-              "timer",
-              "trigger",
-              "user"
-            ],
-            "examples": [
-              "user"
-            ]
-          },
-          "required": true
-        },
-        {
           "$ref": "#/components/contentDescriptors/NamedScriptArguments"
         }
       ],

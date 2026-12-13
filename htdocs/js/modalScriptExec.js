@@ -96,7 +96,6 @@ function execScript(cmd) {
     if (cmd.arguments.length === 0) {
         sendAPI("MYMPD_API_SCRIPT_EXECUTE", {
             "script": cmd.script,
-            "event": "user",
             "arguments": {}
         }, null, false);
     }
@@ -267,7 +266,6 @@ function execScriptArgs(target) {
     setTimeout(function() {
         sendAPI("MYMPD_API_SCRIPT_EXECUTE", {
             "script": script,
-            "event": "user",
             "arguments": args
         }, null, true);
     }, 250);

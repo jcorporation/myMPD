@@ -10,6 +10,7 @@ This release brings major API and webserver changes. The `/browse` endpoint is r
 
 ### API changes
 
+- `MYMPD_API_SCRIPT_EXECUTE` does not require an event parameter.
 - Several endpoints were reworked for consistency, with improved asynchronous response handling.
 - OpenRPC replaces the custom API documentation.
 - API tests were reworked and expanded to cover sessions, queues, playlists, player, partitions, outputs and mounts.

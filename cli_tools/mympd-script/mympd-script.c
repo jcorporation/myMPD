@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
         post_data = sds_catjson(post_data, argv[3 + arg_offset], strlen(argv[3 + arg_offset]));
         post_data = sdscat(post_data, ",\"arguments\":{");
         post_data = parse_arguments(post_data, argv, argc, arg_offset);
-        post_data = sdscat(post_data, "},\"event\":\"user\"}");
+        post_data = sdscat(post_data, "}}");
     }
 
     struct mg_client_request_t request = {

@@ -127,15 +127,10 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             struct t_list arguments;
             list_init(&arguments);
             if (json_get_string(request->data, "$.params.script", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_string(request->data, "$.params.event", 0, FILENAME_LEN_MAX, &sds_buf2, vcb_isfilename, &parse_error) == true &&
                 json_get_object_string(request->data, "$.params.arguments", &arguments, vcb_isname, vcb_isname, 10, &parse_error) == true)
             {
-                enum script_start_events script_event = script_start_event_parse(sds_buf2);
-                if (script_event == SCRIPT_START_HTTP) {
-                    respond = false;
-                }
                 rc = script_start(scripts_state, sds_buf1, &arguments, request->partition,
-                    true, script_event, response->id, request->conn_id, &error);
+                    true, SCRIPT_START_USER, response->id, request->conn_id, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_SCRIPT, error);
             }

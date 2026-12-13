@@ -116,20 +116,11 @@ void timer_handler_select(unsigned timer_id, struct t_timer_definition *definiti
     }
 #ifdef MYMPD_ENABLE_LUA
     else if (strcmp(definition->action, "script") == 0) {
-        struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, MYMPD_API_SCRIPT_EXECUTE, NULL, definition->partition);
-        request->data = tojson_sds(request->data, "script", definition->subaction, true);
-        request->data = tojson_char(request->data, "event", script_start_event_name(SCRIPT_START_TIMER), true);
-        request->data = sdscat(request->data, "\"arguments\":{");
-        struct t_list_node *argument = definition->arguments.head;
-        int i = 0;
-        while (argument != NULL) {
-            if (i++) {
-                request->data = sdscatlen(request->data, ",", 1);
-            }
-            request->data = tojson_sds(request->data, argument->key, argument->value_p, false);
-            argument = argument->next;
-        }
-        request->data = sdscatlen(request->data, "}}}", 3);
+        struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_SCRIPT_EXECUTE, "", definition->partition);
+        struct t_script_execute_data *extra = script_execute_data_new(definition->subaction, SCRIPT_START_TIMER);
+        extra->arguments = list_dup(&definition->arguments);
+        request->extra = extra;
+        request->extra_free = script_execute_data_free_void;
         push_request(request, 0);
     }
 #endif
