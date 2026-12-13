@@ -54,7 +54,22 @@ function apiParamsToObject(params) {
     /** @type {Record<string, unknown>} */
     const args = {};
     for (const parameter of params) {
-        args[parameter.name] = getOpenRPCSchemaExample(parameter.schema);
+        let descriptor = parameter;
+        if (typeof parameter.$ref === 'string') {
+            const prefix = '#/components/contentDescriptors/';
+            if (parameter.$ref.startsWith(prefix) === false) {
+                throw new Error('Unsupported OpenRPC parameter reference: ' + parameter.$ref);
+            }
+            const name = parameter.$ref.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~');
+            descriptor = openRPCschema.components?.contentDescriptors?.[name] || null;
+            if (descriptor === null) {
+                throw new Error('Unresolved OpenRPC content descriptor: ' + parameter.$ref);
+            }
+        }
+        if (typeof descriptor.name !== 'string' || descriptor.schema === undefined) {
+            throw new Error('Invalid OpenRPC parameter descriptor: ' + JSON.stringify(descriptor));
+        }
+        args[descriptor.name] = getOpenRPCSchemaExample(descriptor.schema);
     }
     return args;
 }
