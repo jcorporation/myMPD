@@ -12,18 +12,15 @@
 async function testScriptTmp() {
     const failures = [];
 
-    let scripts = await runApiTest(failures, 'MYMPD_API_SCRIPT_TMP_LIST', {
+    let tmpVars = await runApiTest(failures, 'MYMPD_API_SCRIPT_TMP_LIST', {
         "offset": 0,
         "limit": 1000
     }, 'List tmp vars');
 
-    for (const script of scripts.obj.result.data) {
-        if (script.name === 'api-test-tmp') {
-            await runApiTest(failures, 'MYMPD_API_SCRIPT_TMP_DELETE', {
-                "key": "api-test-tmp"
-            }, 'Delete tmp var');
-            break;
-        }
+    for (const tmpVar of tmpVars.obj.result.data) {
+        await runApiTest(failures, 'MYMPD_API_SCRIPT_TMP_DELETE', {
+            "key": tmpVar.key
+        }, 'Delete tmp var');
     }
 
     await runApiTest(failures, 'MYMPD_API_SCRIPT_TMP_SET', {

@@ -15,15 +15,12 @@ async function testTimer() {
     let timers = await runApiTest(failures, 'MYMPD_API_TIMER_LIST', {
         "offset": 0,
         "limit": 1000
-    }, 'List vars');
+    }, 'List timers');
 
     for (const timer of timers.obj.result.data) {
-        if (timer.name === 'api-test-timer') {
-            await runApiTest(failures, 'MYMPD_API_TIMER_RM', {
-                "timerid": timer.timerid
-            }, 'Delete timer');
-            break;
-        }
+        await runApiTest(failures, 'MYMPD_API_TIMER_RM', {
+            "timerid": timer.timerid
+        }, 'Delete timer');
     }
 
     await runApiTest(failures, 'MYMPD_API_TIMER_SAVE', {
@@ -50,12 +47,12 @@ async function testTimer() {
         "arguments": {
           "arg1": "value1"
         }
-    }, 'Save var');
+    }, 'Save timer');
 
     timers = await runApiTest(failures, 'MYMPD_API_TIMER_LIST', {
         "offset": 0,
         "limit": 1000
-    }, 'List vars');
+    }, 'List timers');
 
     for (const timer of timers.obj.result.data) {
         if (timer.name === 'api-test-timer') {

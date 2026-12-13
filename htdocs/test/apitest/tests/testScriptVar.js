@@ -12,18 +12,16 @@
 async function testScriptVar() {
     const failures = [];
 
-    let scripts = await runApiTest(failures, 'MYMPD_API_SCRIPT_VAR_LIST', {
+    let scriptVars = await runApiTest(failures, 'MYMPD_API_SCRIPT_VAR_LIST', {
         "offset": 0,
         "limit": 1000
     }, 'List vars');
 
-    for (const script of scripts.obj.result.data) {
-        if (script.name === 'api-test-tmp') {
-            await runApiTest(failures, 'MYMPD_API_SCRIPT_VAR_DELETE', {
-                "key": "api-test-tmp"
-            }, 'Delete var');
-            break;
-        }
+    for (const scriptVar of scriptVars.obj.result.data) {
+        await runApiTest(failures, 'MYMPD_API_SCRIPT_VAR_DELETE', {
+            "key": scriptVar.key
+        }, 'Delete var');
+        break;
     }
 
     await runApiTest(failures, 'MYMPD_API_SCRIPT_VAR_SET', {

@@ -20,7 +20,8 @@ async function testSong() {
         "sortdesc": false,
         "fields": ["Artist", "Album", "Title"]
     }, 'Search for song', function(obj) {
-        return obj.result.returnedEntities === 1;
+        return checkReturnedEntities(obj) &&
+            obj.result.returnedEntities === 1;
     });
 
     const songUri = song.obj.result.data[0].uri;

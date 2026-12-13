@@ -15,7 +15,7 @@ async function testHomeIcons() {
     // Clear home icons
     let result = await runApiTest(failures, 'MYMPD_API_HOME_ICON_LIST', {
         "offset": 0,
-        "limit": 50
+        "limit": 1000
     }, 'List home icons before cleanup', function(obj) {
         return checkReturnedEntities(obj);
     });

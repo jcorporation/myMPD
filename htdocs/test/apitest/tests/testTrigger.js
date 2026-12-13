@@ -18,12 +18,9 @@ async function testTrigger() {
     }, 'List triggers');
 
     for (const trigger of triggers.obj.result.data) {
-        if (trigger.name === 'api-test-trigger') {
-            await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
-                "id": trigger.id
-            }, 'Delete trigger');
-            break;
-        }
+        await runApiTest(failures, 'MYMPD_API_TRIGGER_RM', {
+            "id": trigger.id
+        }, 'Delete trigger');
     }
 
     await runApiTest(failures, 'MYMPD_API_TRIGGER_SAVE', {
