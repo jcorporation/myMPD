@@ -97,7 +97,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDSong"
                   },
-                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -281,7 +281,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDFileSystemEntry"
                   },
-                  "description": "Payload emitted by this method’s C response serializer."
+                  "description": "List of songs, playlists and directories in the specified directory."
                 },
                 "bookletPath": {
                   "type": "string",
@@ -341,7 +341,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "Details of the album and a list of its songs with configured MPD tags and stickers.",
         "schema": {
           "allOf": [
             {
@@ -358,7 +358,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDSong"
                   },
-                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields."
                 },
                 "bookletPath": {
                   "type": "string",
@@ -463,7 +463,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDAlbum"
                   },
-                  "description": "Result payload containing album entry printed by myMPD. Configured album tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing album entry printed by myMPD. Configured album tags and stickers are additional fields."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -533,7 +533,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "List of tag values for the specified tag.",
         "schema": {
           "allOf": [
             {
@@ -550,7 +550,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDTagValue"
                   },
-                  "description": "Result payload containing a tag value item. entries for this method."
+                  "description": "Result payload containing a tag value item."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -1230,7 +1230,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "List of tracks in the queue with configured MPD tags and stickers.",
         "schema": {
           "allOf": [
             {
@@ -1247,7 +1247,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDQueueEntry"
                   },
-                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields."
                 },
                 "totalTime": {
                   "type": "integer",
@@ -2726,7 +2726,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDSong"
                   },
-                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -3803,7 +3803,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDPlaylist"
                   },
-                  "description": "Result payload containing playlist entry with optional sticker fields. entries for this method."
+                  "description": "Result payload containing playlist entry with optional sticker fields."
                 },
                 "searchstr": {
                   "type": "string",
@@ -3874,7 +3874,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDPlaylistContentEntry"
                   },
-                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields. entries for this method."
+                  "description": "Result payload containing song entry printed by myMPD. Configured MPD tags and stickers are additional fields."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -5159,7 +5159,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDOutput"
                   },
-                  "description": "Result payload containing mPD audio output. entries for this method."
+                  "description": "Result payload containing MPD audio output."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -5748,7 +5748,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDStickerMatch"
                   },
-                  "description": "Result payload containing sticker search result. entries for this method."
+                  "description": "Result payload containing sticker search result."
                 },
                 "offset": {
                   "$ref": "#/components/schemas/MyMPDResultOffset"
@@ -6179,7 +6179,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDMount"
                   },
-                  "description": "Result payload containing mPD mount point. entries for this method."
+                  "description": "Result payload containing MPD mount point."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -6233,7 +6233,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDNeighbor"
                   },
-                  "description": "Result payload containing mPD neighbor. entries for this method."
+                  "description": "Result payload containing MPD neighbor."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -9160,7 +9160,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDTimer"
                   },
-                  "description": "Result payload containing user timer definition. entries for this method."
+                  "description": "Result payload containing user timer definition."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -9529,7 +9529,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDChannelMessage"
                   },
-                  "description": "Result payload containing message read from an MPD channel. entries for this method."
+                  "description": "Result payload containing message read from an MPD channel."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -9715,7 +9715,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "List of myMPD scripts.",
         "schema": {
           "allOf": [
             {
@@ -9732,7 +9732,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDScriptListEntry"
                   },
-                  "description": "Payload emitted by this method’s C response serializer."
+                  "description": "Script metadata."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -9971,7 +9971,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "Lift of all variables for scripts.",
         "schema": {
           "allOf": [
             {
@@ -9988,7 +9988,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDScriptVariable"
                   },
-                  "description": "Payload emitted by this method’s C response serializer."
+                  "description": "List of variables."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -10203,7 +10203,7 @@
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "List of all temporary variables.",
         "schema": {
           "allOf": [
             {
@@ -10220,7 +10220,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDScriptTemporaryVariable"
                   },
-                  "description": "Payload emitted by this method’s C response serializer."
+                  "description": "List of all temporary variables."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -10333,7 +10333,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDPartition"
                   },
-                  "description": "Result payload containing myMPD partition summary. entries for this method."
+                  "description": "Result payload containing myMPD partition summary."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -10576,7 +10576,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDTrigger"
                   },
-                  "description": "Result payload containing script trigger definition. entries for this method."
+                  "description": "Result payload containing script trigger definition."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -10864,7 +10864,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDHomeItem"
                   },
-                  "description": "Result payload containing home icon or widget definition. entries for this method."
+                  "description": "Result payload containing home icon or widget definition."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -11002,7 +11002,7 @@
                 },
                 "data": {
                   "$ref": "#/components/schemas/MyMPDHomeItem",
-                  "description": "Result payload containing home icon or widget definition. entries for this method."
+                  "description": "Result payload containing home icon or widget definition."
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -12045,7 +12045,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDWebradio"
                   },
-                  "description": "Result payload containing webradio record returned by favorite and directory APIs. entries for this method."
+                  "description": "Webradio metadata."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
@@ -12628,7 +12628,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MyMPDWebradio"
                   },
-                  "description": "Result payload containing webradio record returned by favorite and directory APIs. entries for this method."
+                  "description": "Webradio metadata."
                 },
                 "totalEntities": {
                   "$ref": "#/components/schemas/MyMPDTotalEntities"
