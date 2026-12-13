@@ -32,11 +32,11 @@ function setFuzzerStatus(message, color) {
 function renderFuzzResult(result) {
     resultCount++;
     const row = document.createElement('tr');
-    const countCell = document.createElement('td');
-    countCell.textContent = String(resultCount);
     const requestCell = document.createElement('td');
     requestCell.textContent = JSON.stringify(result.request);
     const statusCell = document.createElement('td');
+    const countDiv = document.createElement('div');
+    countDiv.textContent = String(resultCount);
     const statusBadge = document.createElement('span');
     statusBadge.classList.add('badge');
     const stateStyles = {
@@ -48,10 +48,11 @@ function renderFuzzResult(result) {
     const stateStyle = stateStyles[result.state] || { label: 'Unknown', badge: 'text-bg-secondary', row: 'table-secondary' };
     statusBadge.classList.add(stateStyle.badge);
     statusBadge.textContent = stateStyle.label;
+    statusCell.appendChild(countDiv);
     statusCell.appendChild(statusBadge);
     const responseCell = document.createElement('td');
     responseCell.textContent = result.response;
-    row.append(countCell, statusCell, requestCell, responseCell);
+    row.append(statusCell, requestCell, responseCell);
     row.classList.add(stateStyle.row);
     const tbody = document.querySelector('tbody');
     tbody.appendChild(row);
