@@ -81,30 +81,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "expression",
@@ -329,30 +309,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "searchstr",
@@ -470,7 +430,6 @@
                     },
                     "limit": {
                       "type": "integer",
-                      "minimum": 0,
                       "description": "Maximum number of results requested."
                     }
                   },
@@ -768,30 +727,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "expression",
@@ -922,30 +861,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "searchstr",
@@ -1892,30 +1811,10 @@
           "required": true
         },
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "fields",
@@ -4762,30 +4661,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "fields",
@@ -6486,30 +6365,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "searchstr",
@@ -6661,30 +6520,10 @@
           "required": true
         },
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "expression",
@@ -8477,30 +8316,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -8960,10 +8779,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9036,10 +8873,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9099,10 +8954,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9174,10 +9047,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9248,10 +9139,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9276,6 +9185,16 @@
           "schema": {
             "description": "Compare operator: =, <, >, eq, gt, lt, contains, starts_with",
             "type": "string",
+            "enum": [
+              "=",
+              "<",
+              ">",
+              "eq",
+              "gt",
+              "lt",
+              "contains",
+              "starts_with"
+            ],
             "examples": [
               "contains"
             ]
@@ -9319,30 +9238,10 @@
           "required": true
         },
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -9415,10 +9314,28 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9505,10 +9422,28 @@
       "params": [
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
+            "enum": [
+              "mympd_album",
+              "song",
+              "playlist",
+              "filter",
+              "Title",
+              "Album",
+              "Artist",
+              "AlbumArtist",
+              "Genre",
+              "Composer",
+              "Performer",
+              "Conductor",
+              "Work",
+              "Ensemble",
+              "Location",
+              "Label"
+            ],
             "examples": [
               "song"
             ]
@@ -9590,9 +9525,9 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
             "examples": [
               "song"
@@ -9677,9 +9612,9 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
             "examples": [
               "song"
@@ -9765,9 +9700,9 @@
         },
         {
           "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+          "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
           "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
+            "description": "MPD sticker type, one of: mympd_album, song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
             "type": "string",
             "examples": [
               "song"
@@ -9831,7 +9766,7 @@
     },
     {
       "name": "MYMPD_API_STICKER_PLAYCOUNT",
-      "description": "Increments playCount and sets lastPlayed.",
+      "description": "Increments playCount and sets lastPlayed. Stream URLs are not accepted.",
       "tags": [
         {
           "name": "sticker"
@@ -9847,18 +9782,6 @@
             "type": "string",
             "examples": [
               "Alben/Einstürzende_Neubauten/Ende_Neu/01.Was_ist_ist.mp3"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "type",
-          "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
-          "schema": {
-            "description": "MPD sticker type, one of: song, playlist, filter, Title, Album, Artist, AlbumArtist, Genre, Composer, Performer, Conductor, Work, Ensemble, Location, Label",
-            "type": "string",
-            "examples": [
-              "song"
             ]
           },
           "required": true
@@ -10005,30 +9928,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -10090,30 +9993,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -10279,30 +10162,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -13174,30 +13037,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -13458,30 +13301,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -13949,30 +13772,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "all",
@@ -14330,30 +14133,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -14646,30 +14429,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -14806,30 +14569,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -15126,30 +14869,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -15531,30 +15254,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         }
       ],
       "result": {
@@ -16188,30 +15891,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "type",
@@ -16378,30 +16061,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "fields",
@@ -17141,30 +16804,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "expression",
@@ -17830,30 +17473,10 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "offset",
-          "description": "Zero-based index of the first result to include in the response.",
-          "schema": {
-            "description": "Zero-based index of the first result to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Offset"
         },
         {
-          "name": "limit",
-          "description": "Maximum number of results to include in the response.",
-          "schema": {
-            "description": "Maximum number of results to include in the response.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              50
-            ]
-          },
-          "required": true
+          "$ref": "#/components/contentDescriptors/Limit"
         },
         {
           "name": "expression",
@@ -18208,6 +17831,34 @@
     }
   ],
   "components": {
+    "contentDescriptors": {
+      "Limit": {
+        "name": "limit",
+        "description": "Maximum number of results to include in the response.",
+        "schema": {
+          "description": "Maximum number of results to include in the response.",
+          "type": "integer",
+          "minimum": 1,
+          "examples": [
+            50
+          ]
+        },
+        "required": true
+      },
+      "Offset": {
+        "name": "offset",
+        "description": "Zero-based index of the first result to include in the response.",
+        "schema": {
+          "description": "Zero-based index of the first result to include in the response.",
+          "type": "integer",
+          "minimum": 0,
+          "examples": [
+            0
+          ]
+        },
+        "required": true
+      }
+    },
     "schemas": {
       "MyMPDResult": {
         "type": "object",

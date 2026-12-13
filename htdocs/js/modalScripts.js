@@ -162,7 +162,8 @@ function initModalScriptAPItab() {
 function exploreAPIparamsToForm(params, key) {
     const form = elCreateEmpty('div', {});
     for (const parameter of params) {
-        const schema = parameter.schema;
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        const schema = descriptor.schema;
         if (schema.type === 'object' && Object.keys(schema.properties || {}).length > 0) {
             const nestedParams = Object.keys(schema.properties).map((name) => ({
                 name: name,
@@ -171,8 +172,8 @@ function exploreAPIparamsToForm(params, key) {
             }));
             form.appendChild(
                 elCreateNodes('div', {'class': ['form-group', 'row']}, [
-                    elCreateText('label', {'class': ['col-sm-4', 'col-form-label']}, parameter.name),
-                    elCreateNode('col', {'class': ['col-sm-8']}, exploreAPIparamsToForm(nestedParams, key + parameter.name))
+                    elCreateText('label', {'class': ['col-sm-4', 'col-form-label']}, descriptor.name),
+                    elCreateNode('col', {'class': ['col-sm-8']}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
                 ])
             );
         }
@@ -186,12 +187,12 @@ function exploreAPIparamsToForm(params, key) {
             form.appendChild(
                 elCreateNodes('div', {'class': ['form-group', 'row']}, [
                     elCreateNodes('label', {'class': ['col-sm-4', 'col-form-label']}, [
-                        document.createTextNode(parameter.name),
+                        document.createTextNode(descriptor.name),
                         elCreateText('small', {}, ' (' + (schema.type || 'any') + ')')
                     ]),
                     elCreateNodes('col', {'class': ['col-sm-8']}, [
-                        elCreateEmpty('input', {'class': ['form-control'], 'id': 'exploreAPIparam' + key + parameter.name, 'value': value}),
-                        elCreateText('small', {}, parameter.description || schema.description || '')
+                        elCreateEmpty('input', {'class': ['form-control'], 'id': 'exploreAPIparam' + key + descriptor.name, 'value': value}),
+                        elCreateText('small', {}, descriptor.description || schema.description || '')
                     ])
                 ])
             );
@@ -209,34 +210,35 @@ function exploreAPIparamsToForm(params, key) {
 function exploreAPIFormToParams(params, key) {
     const request = {};
     for (const parameter of params) {
-        const schema = parameter.schema;
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        const schema = descriptor.schema;
         if (schema.type === 'object' && Object.keys(schema.properties || {}).length > 0) {
             const nestedParams = Object.keys(schema.properties).map((name) => ({
                 name: name,
                 description: schema.properties[name].description || '',
                 schema: schema.properties[name]
             }));
-            request[parameter.name] = exploreAPIFormToParams(nestedParams, key + parameter.name);
+            request[descriptor.name] = exploreAPIFormToParams(nestedParams, key + descriptor.name);
             continue;
         }
-        const value = document.getElementById('exploreAPIparam' + key + parameter.name).value;
+        const value = document.getElementById('exploreAPIparam' + key + descriptor.name).value;
         if (value === '') {
-            continue;
+            request[descriptor.name] = value;
         }
-        if (value.charAt(0) === '{' || value.charAt(0) === '[') {
-            request[parameter.name] = JSON.parse(value);
+        else if (value.charAt(0) === '{' || value.charAt(0) === '[') {
+            request[descriptor.name] = JSON.parse(value);
         }
         else if (value === 'true') {
-            request[parameter.name] = true;
+            request[descriptor.name] = true;
         }
         else if (value === 'false') {
-            request[parameter.name] = false;
+            request[descriptor.name] = false;
         }
         else if (!isNaN(value)) {
-            request[parameter.name] = Number(value);
+            request[descriptor.name] = Number(value);
         }
         else {
-            request[parameter.name] = value;
+            request[descriptor.name] = value;
         }
     }
     return request;

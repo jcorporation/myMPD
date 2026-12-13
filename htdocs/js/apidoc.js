@@ -15,6 +15,30 @@ function getOpenRPCMethod(method) {
 }
 
 /**
+ * Resolves an OpenRPC parameter content-descriptor reference.
+ * @param {object} parameter OpenRPC parameter descriptor or reference.
+ * @returns {object} Resolved parameter descriptor.
+ */
+function resolveOpenRPCParameterDescriptor(parameter) {
+    if (typeof parameter.$ref !== 'string') {
+        return parameter;
+    }
+    const prefix = '#/components/contentDescriptors/';
+    if (parameter.$ref.startsWith(prefix) === false) {
+        throw new Error('Unsupported OpenRPC parameter reference: ' + parameter.$ref);
+    }
+    const name = parameter.$ref.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~');
+    const descriptor = openRPCschema.components?.contentDescriptors?.[name];
+    if (descriptor === undefined) {
+        throw new Error('Unresolved OpenRPC content descriptor: ' + parameter.$ref);
+    }
+    if (typeof descriptor.name !== 'string' || descriptor.schema === undefined) {
+        throw new Error('Invalid OpenRPC parameter descriptor: ' + JSON.stringify(descriptor));
+    }
+    return descriptor;
+}
+
+/**
  * Gets the first documented example for a JSON Schema, with a simple type fallback.
  * @param {object} schema JSON Schema.
  * @returns {*} Example value.
@@ -54,21 +78,7 @@ function apiParamsToObject(params) {
     /** @type {Record<string, unknown>} */
     const args = {};
     for (const parameter of params) {
-        let descriptor = parameter;
-        if (typeof parameter.$ref === 'string') {
-            const prefix = '#/components/contentDescriptors/';
-            if (parameter.$ref.startsWith(prefix) === false) {
-                throw new Error('Unsupported OpenRPC parameter reference: ' + parameter.$ref);
-            }
-            const name = parameter.$ref.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~');
-            descriptor = openRPCschema.components?.contentDescriptors?.[name] || null;
-            if (descriptor === null) {
-                throw new Error('Unresolved OpenRPC content descriptor: ' + parameter.$ref);
-            }
-        }
-        if (typeof descriptor.name !== 'string' || descriptor.schema === undefined) {
-            throw new Error('Invalid OpenRPC parameter descriptor: ' + JSON.stringify(descriptor));
-        }
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
         args[descriptor.name] = getOpenRPCSchemaExample(descriptor.schema);
     }
     return args;
