@@ -36,7 +36,7 @@ struct t_timer_definition {
  * Struct for timers containing a t_list with t_timer_nodes
  */
 struct t_timer_list {
-    unsigned last_id;                   //!< highest timer id in the list
+    unsigned last_id;                   //!< cursor for automatic user-defined timer ID allocation
     int active;                         //!< number of enabled timers
     struct t_list list;                 //!< timer definition
     bool *repopulate_pfds;              //!< Pointer to repopulate state in mympd_state struct

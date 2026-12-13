@@ -36,6 +36,7 @@ This release brings major API and webserver changes. The `/browse` endpoint is r
 - Upd: libmpdclient to current master
 - Upd: Mongoose to 7.24
 - Upd: bootstrap.native v5.2.0 #1604
+- Fix: Too many timers defined
 - Fix: Add WebradioDB entry to playlist
 - Fix: Allow login when no PIN is configured.
 - Fix: Harden input and bounds handling, add NULL guards, and correct sticker/API error handling.

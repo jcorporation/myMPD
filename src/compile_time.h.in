@@ -373,7 +373,7 @@
 #define LIST_TIMER_MAX 99
 #define USER_TIMER_ID_START 100
 #define USER_TIMER_ID_MIN 101
-#define USER_TIMER_ID_MAX 200
+#define USER_TIMER_ID_MAX 200 // upper bound for automatically assigned ids
 #define JUKEBOX_QUEUE_MIN 0
 #define JUKEBOX_QUEUE_MAX 999
 #define JUKEBOX_LAST_PLAYED_MIN 0

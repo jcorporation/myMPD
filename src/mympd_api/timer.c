@@ -37,6 +37,7 @@
 static void mympd_api_timer_free_node(struct t_list_node *node);
 static struct t_list_node *get_timer_from_fd(struct t_timer_list *l, int fd);
 static sds print_timer_node(sds buffer, unsigned timer_id, struct t_timer_node *current);
+static unsigned get_next_user_timer_id(struct t_timer_list *timer_list);
 
 /**
  * Public functions
@@ -107,6 +108,34 @@ bool mympd_api_timer_check(int fd, struct t_timer_list *timer_list, struct t_mym
 }
 
 /**
+ * Finds the next unused id in the automatically assigned timer range.
+ * @param timer_list pointer to timer list
+ * @return available timer id, or 0 if the range is full
+ */
+static unsigned get_next_user_timer_id(struct t_timer_list *timer_list) {
+    unsigned timer_id = timer_list->last_id;
+    unsigned num_ids = USER_TIMER_ID_MAX - USER_TIMER_ID_MIN + 1;
+    for (unsigned i = 0; i < num_ids; i++) {
+        timer_id = timer_id < USER_TIMER_ID_MIN || timer_id >= USER_TIMER_ID_MAX
+            ? USER_TIMER_ID_MIN
+            : timer_id + 1;
+        bool in_use = false;
+        struct t_list_node *current = timer_list->list.head;
+        while (current != NULL) {
+            if (current->value_i == (int64_t)timer_id) {
+                in_use = true;
+                break;
+            }
+            current = current->next;
+        }
+        if (in_use == false) {
+            return timer_id;
+        }
+    }
+    return 0;
+}
+
+/**
  * Saves a new or existing timer
  * @param partition_state pointer to partition state
  * @param timer_list pointer to timer list
@@ -120,10 +149,7 @@ bool mympd_api_timer_save(struct t_partition_state *partition_state, struct t_ti
         struct t_timer_definition *timer_def, sds *error)
 {
     bool new = timerid == 0;
-    if (new == true &&
-        (timer_list->list.length > LIST_TIMER_MAX ||
-         timer_list->last_id >= USER_TIMER_ID_MAX))
-    {
+    if (new == true && timer_list->list.length > LIST_TIMER_MAX) {
         *error = sdscat(*error, "Too many timers defined");
         return false;
     }
@@ -136,7 +162,11 @@ bool mympd_api_timer_save(struct t_partition_state *partition_state, struct t_ti
         return false;
     }
     if (new == true) {
-        timerid = timer_list->last_id + 1;
+        timerid = get_next_user_timer_id(timer_list);
+        if (timerid == 0) {
+            *error = sdscat(*error, "Too many timers defined");
+            return false;
+        }
     }
     else if (timerid < USER_TIMER_ID_MIN) {
         //existing timer
