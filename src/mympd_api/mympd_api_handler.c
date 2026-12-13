@@ -1022,15 +1022,15 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_STICKER_PLAYCOUNT:
-            if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true)
-            {
-                sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
-                rc = stickerdb_inc_play_count(mympd_state->stickerdb, sticker_type, sds_buf1, partition_state->song_start_time);
+            // Only for songs
+            if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
+                rc = stickerdb_inc_play_count(mympd_state->stickerdb, sds_buf1, partition_state->song_start_time);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_STICKER, error);
             }
             break;
         case MYMPD_API_STICKER_RESET_PLAYED:
+            // Only for songs
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
                 rc = stickerdb_reset_played(mympd_state->stickerdb, sds_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
@@ -1038,6 +1038,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_STICKER_SET_PLAYED:
+            // Only for songs
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
                 rc = stickerdb_set_played(mympd_state->stickerdb, sds_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,

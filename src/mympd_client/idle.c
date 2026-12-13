@@ -117,7 +117,7 @@ void mympd_client_scrobble(struct t_mympd_state *mympd_state, struct t_partition
     mympd_api_last_played_add_song(partition_state, mympd_state->last_played_count);
     // set stickers
     if (partition_state->mpd_state->feat.stickers == true) {
-        stickerdb_inc_play_count(mympd_state->stickerdb, STICKER_TYPE_SONG,
+        stickerdb_inc_play_count(mympd_state->stickerdb,
             mpd_song_get_uri(partition_state->song), partition_state->song_start_time);
     }
     // Scrobble event
@@ -366,7 +366,7 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                         if (elapsed <= 5) {
                             elapsed = 0;
                         }
-                        stickerdb_set_elapsed(mympd_state->stickerdb, STICKER_TYPE_SONG, mpd_song_get_uri(partition_state->song), elapsed);
+                        stickerdb_set_elapsed(mympd_state->stickerdb, mpd_song_get_uri(partition_state->song), elapsed);
                     }
                     //get and put mpd state
                     buffer = mympd_api_status_get(partition_state, &mympd_state->album_cache, buffer, 0, RESPONSE_TYPE_JSONRPC_NOTIFY);
@@ -384,7 +384,7 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                         {
                             MYMPD_LOG_DEBUG(partition_state->name, "Song \"%s\" skipped", mpd_song_get_uri(partition_state->last_song));
                             if (partition_state->mpd_state->feat.stickers == true) {
-                                stickerdb_inc_skip_count(mympd_state->stickerdb, STICKER_TYPE_SONG, mpd_song_get_uri(partition_state->last_song));
+                                stickerdb_inc_skip_count(mympd_state->stickerdb, mpd_song_get_uri(partition_state->last_song));
                             }
                             partition_state->last_skipped_id = partition_state->last_song_id;
                             mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_SKIPPED, partition_state->name, NULL);

@@ -690,15 +690,14 @@ bool stickerdb_inc(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type 
 }
 
 /**
- * Sets the myMPD elapsed timestamp sticker
+ * Sets the myMPD elapsed timestamp sticker for songs.
  * @param stickerdb pointer to the stickerdb state
- * @param type MPD sticker type
  * @param uri sticker uri
  * @param elapsed timestamp
  * @return true on success, else false
  */
-bool stickerdb_set_elapsed(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, time_t elapsed) {
-    return stickerdb_set_int64(stickerdb, type, uri, sticker_name_lookup(STICKER_ELAPSED), (int64_t)elapsed);
+bool stickerdb_set_elapsed(struct t_stickerdb_state *stickerdb, const char *uri, time_t elapsed) {
+    return stickerdb_set_int64(stickerdb, STICKER_TYPE_SONG, uri, sticker_name_lookup(STICKER_ELAPSED), (int64_t)elapsed);
 }
 
 /**
@@ -729,13 +728,12 @@ bool stickerdb_inc_set(struct t_stickerdb_state *stickerdb, enum mympd_sticker_t
 /**
  * Increments the myMPD play count and sets the last played time
  * @param stickerdb pointer to the stickerdb state
- * @param type MPD sticker type
  * @param uri sticker uri
  * @param timestamp timestamp to set
  * @return true on success, else false
  */
-bool stickerdb_inc_play_count(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, time_t timestamp) {
-    return stickerdb_inc_set(stickerdb, type, uri, STICKER_PLAY_COUNT, STICKER_LAST_PLAYED, timestamp);
+bool stickerdb_inc_play_count(struct t_stickerdb_state *stickerdb, const char *uri, time_t timestamp) {
+    return stickerdb_inc_set(stickerdb, STICKER_TYPE_SONG, uri, STICKER_PLAY_COUNT, STICKER_LAST_PLAYED, timestamp);
 }
 
 /**
@@ -805,13 +803,12 @@ bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri
 /**
  * Increments the myMPD skip count and sets the last skipped time
  * @param stickerdb pointer to the stickerdb state
- * @param type MPD sticker type
  * @param uri sticker uri
  * @return true on success, else false
  */
-bool stickerdb_inc_skip_count(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri) {
+bool stickerdb_inc_skip_count(struct t_stickerdb_state *stickerdb, const char *uri) {
     time_t timestamp = time(NULL);
-    return stickerdb_inc_set(stickerdb, type, uri, STICKER_SKIP_COUNT, STICKER_LAST_SKIPPED, timestamp);
+    return stickerdb_inc_set(stickerdb, STICKER_TYPE_SONG, uri, STICKER_SKIP_COUNT, STICKER_LAST_SKIPPED, timestamp);
 }
 
 /**
