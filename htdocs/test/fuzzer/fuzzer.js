@@ -1,5 +1,5 @@
 "use strict";
-/* global AbortController, AbortSignal, blns, fetch, getOpenRPCSchemaExample, loadOpenRPCschema, openRPCschema, setTimeout */
+/* global AbortController, AbortSignal, blns, fetch, getOpenRPCSchemaExample, loadOpenRPCschema, openRPCschema, resolveOpenRPCParameterDescriptor, setTimeout */
 /* exported getFuzzerMethods, runFuzzer, stopFuzzer */
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
@@ -31,7 +31,10 @@ function getFuzzerMethods(options = {}) {
     return openRPCschema.methods.filter((definition) =>
         !fuzzerNeverRunMethods.has(definition.name) &&
         (methodNames === null || methodNames.has(definition.name))
-    );
+    ).map((definition) => ({
+        ...definition,
+        params: (definition.params || []).map(resolveOpenRPCParameterDescriptor)
+    }));
 }
 
 /**

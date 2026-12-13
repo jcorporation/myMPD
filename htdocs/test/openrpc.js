@@ -4,7 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
-/* exported loadOpenRPCschema */
+/* exported loadOpenRPCschema, getOpenRPCMethod, getOpenRPCSchemaExample */
 
 /** @type {object|null} */
 let openRPCschema = null;
@@ -31,4 +31,44 @@ function loadOpenRPCschema() {
         });
     }
     return openRPCschemaPromise;
+}
+
+/**
+ * Returns the OpenRPC method definition for a method name.
+ * @param {string} method API method name.
+ * @returns {object|null} Method definition, or null when not found.
+ */
+function getOpenRPCMethod(method) {
+    return openRPCschema.methods.find((definition) => definition.name === method) || null;
+}
+
+/**
+ * Gets the first documented example for a JSON Schema, with a simple type fallback.
+ * @param {object} schema JSON Schema.
+ * @returns {object} Example value.
+ */
+function getOpenRPCSchemaExample(schema) {
+    if (Array.isArray(schema.examples) && schema.examples.length > 0) {
+        return schema.examples[0];
+    }
+    if (Object.prototype.hasOwnProperty.call(schema, 'default')) {
+        return schema.default;
+    }
+    if (schema.type === 'object') {
+        const value = {};
+        for (const name of Object.keys(schema.properties || {})) {
+            value[name] = getOpenRPCSchemaExample(schema.properties[name]);
+        }
+        return value;
+    }
+    if (schema.type === 'array') {
+        return [];
+    }
+    if (schema.type === 'boolean') {
+        return false;
+    }
+    if (schema.type === 'integer' || schema.type === 'number') {
+        return 0;
+    }
+    return '';
 }

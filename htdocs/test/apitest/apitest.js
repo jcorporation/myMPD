@@ -1,5 +1,5 @@
 "use strict";
-/* global window, fetch, testConfig, getOpenRPCMethod, apiParamsToObject, loadOpenRPCschema */
+/* global window, fetch, testConfig, loadOpenRPCschema, getOpenRPCMethod, resolveOpenRPCParameterDescriptor */
 
 /*
  SPDX-License-Identifier: GPL-3.0-or-later
@@ -47,6 +47,21 @@ const testStats = {
     checksFailed: 0,
     caughtErrors: 0
 };
+
+/**
+ * Builds request parameters from a method's OpenRPC parameter descriptors.
+ * @param {Array<object>} params OpenRPC method parameters.
+ * @returns {Record<string, unknown>} Parameters populated with documented examples.
+ */
+function apiParamsToObject(params) {
+    /** @type {Record<string, unknown>} */
+    const args = {};
+    for (const parameter of params) {
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        args[descriptor.name] = getOpenRPCSchemaExample(descriptor.schema);
+    }
+    return args;
+}
 
 /**
  * Sets the session token used for subsequent API requests.

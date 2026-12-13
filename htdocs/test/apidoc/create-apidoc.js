@@ -1,9 +1,27 @@
 "use strict";
+/* global resolveOpenRPCParameterDescriptor */
 /*
  SPDX-License-Identifier: GPL-2.0-or-later
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
+
+/**
+ * Escapes text before it is inserted into generated HTML.
+ * @param {string} value Value to escape.
+ * @returns {string} Escaped text.
+ */
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(character) {
+        switch (character) {
+            case '&': return '&amp;';
+            case '<': return '&lt;';
+            case '>': return '&gt;';
+            case '"': return '&quot;';
+            default: return '&#39;';
+        }
+    });
+}
 
 /**
  * Renders the OpenRPC method documentation list.
@@ -66,11 +84,12 @@ async function init() {
 function paramsToString(params) {
     let html = '<table class="apiMethodParams"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
     for (const parameter of params) {
-        const schema = parameter.schema;
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        const schema = descriptor.schema;
         const example = getOpenRPCSchemaExample(schema);
         const exampleText = typeof example === 'string' ? example : JSON.stringify(example);
-        const description = parameter.description || schemaDescription(schema);
-        html += '<tr><th>' + escapeHTML(parameter.name) + (parameter.required === true ? ' <small>(required)</small>' : '') + '</th>' +
+        const description = descriptor.description || schemaDescription(schema);
+        html += '<tr><th>' + escapeHTML(descriptor.name) + (descriptor.required === true ? ' <small>(required)</small>' : '') + '</th>' +
             '<td>' + escapeHTML(schemaTypeLabel(schema)) + schemaConstraints(schema) + '</td>' +
             '<td>' + escapeHTML(description) + '<br/><small>Example: ' + escapeHTML(exampleText) + '</small></td></tr>';
     }
