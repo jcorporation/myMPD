@@ -4,7 +4,7 @@
  myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
  https://github.com/jcorporation/mympd
 */
-/* exported loadOpenRPCschema, getOpenRPCMethod, getOpenRPCSchemaExample */
+/* exported loadOpenRPCschema, getOpenRPCMethod, getOpenRPCSchemaExample, resolveOpenRPCSchemaRef */
 
 /** @type {object|null} */
 let openRPCschema = null;
@@ -71,4 +71,18 @@ function getOpenRPCSchemaExample(schema) {
         return 0;
     }
     return '';
+}
+
+/**
+ * Resolves a local JSON Pointer to an OpenRPC component schema.
+ * @param {string} ref Local JSON Pointer.
+ * @returns {object|null} Resolved schema, or null if the pointer is unsupported.
+ */
+function resolveOpenRPCSchemaRef(ref) {
+    const prefix = '#/components/schemas/';
+    if (typeof ref !== 'string' || ref.startsWith(prefix) === false) {
+        return null;
+    }
+    const name = ref.slice(prefix.length).replace(/~1/g, '/').replace(/~0/g, '~');
+    return openRPCschema.components?.schemas?.[name] || null;
 }

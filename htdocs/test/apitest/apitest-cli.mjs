@@ -6,6 +6,7 @@
  https://github.com/jcorporation/mympd
 */
 
+import { appendFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,12 +20,14 @@ const apiTestDir = path.join(repoRoot, 'htdocs/test/apitest');
 function printUsage() {
     console.log(`Usage:
   node htdocs/test/apitest/apitest-cli.mjs --list
-  MYMPD_API_TEST_URL=https://host/api/default node htdocs/test/apitest/apitest-cli.mjs [--category testName] [--json]
+  MYMPD_API_TEST_URL=https://host/api/default node htdocs/test/apitest/apitest-cli.mjs [--category testName] [--json] [--record file]
 
 Options:
   --list                 List available test categories without contacting a server.
   --category <name>      Run one category; may be specified more than once.
   --json                 Print the summary as JSON.
+  --record <file>        Record each request and response as a JSONL entry.
+                         The new file is created with owner-only permissions.
   --help                 Show this help.
 
 Environment:
@@ -40,7 +43,7 @@ Environment:
  * @returns {object} Parsed options.
  */
 function parseArgs(args) {
-    const options = { list: false, json: false, categories: [] };
+    const options = { list: false, json: false, record: null, categories: [] };
     for (let i = 0; i < args.length; i++) {
         switch (args[i]) {
             case '--list':
@@ -49,6 +52,13 @@ function parseArgs(args) {
 
             case '--json':
                 options.json = true;
+                break;
+            case '--record':
+                i++;
+                if (args[i] === undefined || args[i].startsWith('--')) {
+                    throw new Error('--record requires an output filename');
+                }
+                options.record = args[i];
                 break;
             case '--category':
                 i++;
@@ -142,6 +152,26 @@ function printTextSummary(summary) {
         stats.caughtErrors);
 }
 
+/**
+ * Redacts credential-bearing fields before writing an opt-in API recording.
+ * @param {unknown} value Value to redact.
+ * @returns {unknown} A recursively copied value with sensitive fields redacted.
+ */
+function redactSensitiveFields(value) {
+    if (Array.isArray(value)) {
+        return value.map(redactSensitiveFields);
+    }
+    if (value !== null && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+            key,
+            /pass|pin|session|token|secret|authorization/i.test(key)
+                ? '[REDACTED]'
+                : redactSensitiveFields(item)
+        ]));
+    }
+    return value;
+}
+
 /** Validates the target configuration and executes selected API categories. */
 async function main() {
     let options;
@@ -211,9 +241,60 @@ async function main() {
     context.testConfig.mountURL = process.env.MYMPD_API_TEST_MOUNT_URL || '';
     console.error('Running mutating API tests against ' + endpointUrl.origin + '; ensure this is a disposable instance.');
 
-    const summary = await vm.runInContext('runApiTests(selectedApiTests)', Object.assign(context, {
-        selectedApiTests: selectedTests
+    let recordPath = null;
+    if (options.record !== null) {
+        recordPath = path.resolve(process.cwd(), options.record);
+        try {
+            writeFileSync(recordPath, '', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+        }
+        catch(error) {
+            console.error('Could not create API recording file ' + recordPath + ': ' + error.message);
+            process.exitCode = 2;
+            return;
+        }
+        console.error('Recording request/response JSONL to ' + recordPath + '; sensitive fields are redacted.');
+    }
+
+    let recordingError = null;
+    const reporter = recordPath === null ? {} : {
+        onRequest(result) {
+            if (recordingError !== null) return;
+            try {
+                let response = result.response;
+                if (typeof response === 'string') {
+                    try {
+                        response = JSON.parse(response);
+                    }
+                    catch {
+                        // Keep non-JSON HTTP/error text as a string.
+                    }
+                }
+                const entry = redactSensitiveFields({
+                    timestamp: new Date().toISOString(),
+                    test: result.test,
+                    description: result.description,
+                    state: result.state,
+                    check: result.check,
+                    durationMs: result.duration,
+                    request: result.request,
+                    response: response
+                });
+                appendFileSync(recordPath, JSON.stringify(entry) + '\n', { encoding: 'utf8' });
+            }
+            catch(error) {
+                recordingError = error;
+                console.error('API request recording failed: ' + error.message);
+            }
+        }
+    };
+
+    const summary = await vm.runInContext('runApiTests(selectedApiTests, reporter)', Object.assign(context, {
+        selectedApiTests: selectedTests,
+        reporter: reporter
     }));
+    if (recordingError !== null) {
+        process.exitCode = 1;
+    }
     if (options.json) {
         console.log(JSON.stringify({
             success: summary.success,
