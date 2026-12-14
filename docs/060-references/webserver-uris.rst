@@ -39,7 +39,7 @@ Reference of all webserver uris.
 |                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/proxy?uri=<uri>``                                            | Generic proxy to fetch ressources. URLs are limited by the `proxy_acl`                 |
-|                                                                 | :doc:`configuration /020-configuration/configuration-files`                            |
+|                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/script/<partition>/<script>``                                | Executes a script (Script must return a valid http response)                           |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
