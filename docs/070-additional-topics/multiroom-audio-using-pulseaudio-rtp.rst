@@ -22,7 +22,7 @@ low-powered devices.
 You then get on the central myMPD interface the option to select to
 which output your player will be outputting: |image|
 
-In this case, you could can either stream to all rooms using the
+In this case, you can either stream to all rooms using the
 “Multiroom” output, which then uses pulseaudio rtp multicast output to
 stream a single synchronized audio flow to all receivers, or output to a
 single room, which then uses pulseaudio rtp unicast output to stream to
@@ -31,7 +31,7 @@ the selected receiver.
 Please note that perfect audio synchronisation with multiple audio
 receivers can only be achieved using a multicast output.
 
-If you want to play different audio/playlists to differents zones, just
+If you want to play different audio/playlists to different zones, just
 create a new partition |image1|
 
 Move the outputs you want to link to that partition: |image2|
@@ -60,15 +60,15 @@ Room       RTP Sink Streaming Destination Address
 ========== ======== =============================
 All        rtp      239.0.0.100 (MultiCast)
 Multimedia rtpm     192.168.0.11
-Saloon     rtps     192.198.0.12
-Attic      rtpa     192.198.0.13
-Bathroom   rtpb     192.198.0.14
+Saloon     rtps     192.168.0.12
+Attic      rtpa     192.168.0.13
+Bathroom   rtpb     192.168.0.14
 ========== ======== =============================
 
 PulseAudio needs to run as system service on all devices:
 
 - the emitter (NAS)
-- and the receivers (Raspberry pis or orther low powered receiver
+- and the receivers (Raspberry Pis or other low-powered receiver
   device).
 
 MPD and myMPD will only run on the NAS.

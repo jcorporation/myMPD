@@ -53,4 +53,4 @@ Building in full OpenWrt buildroot
 
 --------------
 
-Thanks goes to `tmn505 <https://github.com/tmn505>`__ for the OpenWrt support.
+Thanks go to `tmn505 <https://github.com/tmn505>`__ for the OpenWrt support.

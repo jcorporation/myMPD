@@ -12,9 +12,9 @@ List of myMPD specific Lua functions.
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | FUNCTION                                          | DESCRIPTION                                                                       |
 +===================================================+===================================================================================+
-| :doc:`json.decode <json>`                         | Parses a Json string to a Lua table.                                              |
+| :doc:`json.decode <json>`                         | Parses a JSON string to a Lua table.                                              |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
-| :doc:`json.encode <json>`                         | Encodes a Lua table as Json string.                                               |
+| :doc:`json.encode <json>`                         | Encodes a Lua table as JSON string.                                               |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | :doc:`mympd.api <mympd_api>`                      | Access to the myMPD API.                                                          |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
@@ -28,9 +28,9 @@ List of myMPD specific Lua functions.
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | :doc:`mympd.check_arguments <util>`               | Checks arguments from the mympd_arguments global variable.                        |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
-| :doc:`mympd.dialog <mympd_dialog>`                | Returns an Jsonrpc response for a script dialog.                                  |
+| :doc:`mympd.dialog <mympd_dialog>`                | Returns a JSON-RPC response for a script dialog.                                  |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
-| :doc:`mympd.firstTableValue <string>`             | Return the first table value if it exists.                                        |
+| :doc:`mympd.firstTableValue <string>`             | Returns the first table value if it exists.                                       |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | :doc:`mympd.gpio_blink <mygpiod>`                 | Connects to myGPIOd and blinks a GPIO with given timeout and interval.            |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
@@ -82,9 +82,9 @@ List of myMPD specific Lua functions.
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | :doc:`mympd.notify_partition <util>`              | Sends a notification to all clients in a partition.                               |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
-| :doc:`mympd.os_capture <system_command>`          | Executes a system command and capture its output.                                 |
+| :doc:`mympd.os_capture <system_command>`          | Executes a system command and captures its output.                                |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
-| :doc:`mympd.read_file <util>`                     | Read an ascii file.                                                               |
+| :doc:`mympd.read_file <util>`                     | Reads an ASCII file.                                                              |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+
 | :doc:`mympd.remove_file <util>`                   | Deletes a file or empty directory.                                                |
 +---------------------------------------------------+-----------------------------------------------------------------------------------+

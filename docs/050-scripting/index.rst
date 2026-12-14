@@ -10,11 +10,11 @@ Scripting
 
 myMPD integrates `Lua <http://www.lua.org>`__ for scripting purposes. Scripts are executed asynchronously and can not block the main thread of myMPD. There are two types of scripts.
 
-The first type of scripts are executed by triggers, timers or manual through the web ui. The script output is printed to STDOUT and the return value is broadcasted to all connected clients in the current partition. This scripts should return a plain string or an JSON-RPC response.
+The first type of scripts are executed by triggers, timers or manually through the web UI. The script output is printed to STDOUT and the return value is broadcast to all connected clients in the current partition. These scripts should return a plain string or a JSON-RPC response.
 
 - :doc:`Triggers </060-references/trigger>`
 
-The second type of script are called by http requests (``/script/<partition>/<script>``), special triggers and widgets. This scripts should return a valid http response including status code, headers and body.
+The second type of script is called by HTTP requests (``/script/<partition>/<script>``), special triggers and widgets. These scripts should return a valid HTTP response including status code, headers and body.
 
 - :doc:`Widgets <widgets>`
 
@@ -89,7 +89,7 @@ Arguments can be defined as simple names (text input field) or with typical html
 myMPD state
 ~~~~~~~~~~~
 
-The mympd_state global lua table is NOT populates automatically. You must call ``mympd.init()`` to populate it.
+The mympd_state global Lua table is NOT populated automatically. You must call ``mympd.init()`` to populate it.
 
 - :doc:`mympd.init <functions/mympd_init>`
 
@@ -108,20 +108,20 @@ Lua manual
 Error handling and return value
 -------------------------------
 
-Lua errors are catched by myMPD, logged and displayed in the web interface. Use ``pcall`` to handle the errors yourself.
+Lua errors are caught by myMPD, logged and displayed in the web interface. Use ``pcall`` to handle the errors yourself.
 
 Return value handling:
 
 - If the script does not return any value a generic ``executed successfully`` message is displayed (LOG_INFO severity).
 - If the script returns a string, the string is displayed (LOG_INFO severity).
-- If the script return string starts with a curly brace ``{`` it is interpreted as a JSON-RPC response message. This messages can be created with ``mympd.jsonrpc_error`` for example.
+- If the script's return string starts with a curly brace ``{`` it is interpreted as a JSON-RPC response message. These messages can be created with ``mympd.jsonrpc_error`` for example.
 
 .. code-block:: lua
 
    -- Return JSON-RPC error
    return mympd.jsonrpc_error("Error message")
 
-   -- Return JSON-RPC warnning
+   -- Return JSON-RPC warning
    return mympd.jsonrpc_warn("Warning message")
 
    -- Return info message
@@ -143,7 +143,7 @@ Complete scripts that can be imported are in the `mympd-scripts repository <http
    end
 
    -- load a playlist
-   rc, result = mympd.api("MYMPD_API_QUEUE_REPLACE_PLAYLIST", {play = false, plists = { mympd_arguments.playlist }}
+   rc, result = mympd.api("MYMPD_API_QUEUE_REPLACE_PLAYLIST", {play = false, plists = { mympd_arguments.playlist }})
    if rc == 0 then
       -- start playing
       mympd.api("MYMPD_API_PLAYER_PLAY")
@@ -168,19 +168,19 @@ comment as json object.
 Metadata
 ~~~~~~~~
 
-+--------------+-----------------------------------------------------------------------------+
-| KEY          | DESCRIPTION                                                                 |
-+==============+=============================================================================+
-| name         | Friendly name of the script (for importing scripts).                        |
-+--------------+-----------------------------------------------------------------------------+
-| file         | Script filename in the mympd-scripts repository.                            |
-+--------------+-----------------------------------------------------------------------------+
-| version      | Version number of the script.                                               |
-+--------------+-----------------------------------------------------------------------------+
-| desc         | A short description.                                                        |
-+--------------+-----------------------------------------------------------------------------+
-| order        | Sort order of the script, 0 disables listing in main menu.                  |
-+--------------+-----------------------------------------------------------------------------+
-| arguments    | Name of the keys for the script arguments, the gui asks for this arguments. |
-|              | Arguments are populated in a lua table called ``mympd_arguments``.          |
-+--------------+-----------------------------------------------------------------------------+
++--------------+------------------------------------------------------------------------------+
+| KEY          | DESCRIPTION                                                                  |
++==============+==============================================================================+
+| name         | Friendly name of the script (for importing scripts).                         |
++--------------+------------------------------------------------------------------------------+
+| file         | Script filename in the mympd-scripts repository.                             |
++--------------+------------------------------------------------------------------------------+
+| version      | Version number of the script.                                                |
++--------------+------------------------------------------------------------------------------+
+| desc         | A short description.                                                         |
++--------------+------------------------------------------------------------------------------+
+| order        | Sort order of the script, 0 disables listing in main menu.                   |
++--------------+------------------------------------------------------------------------------+
+| arguments    | Name of the keys for the script arguments, the GUI asks for these arguments. |
+|              | Arguments are populated in a lua table called ``mympd_arguments``.           |
++--------------+------------------------------------------------------------------------------+

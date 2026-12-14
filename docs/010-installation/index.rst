@@ -1,7 +1,7 @@
 Installation
 ============
 
-myMPD should run on all current linux distributions. There are four ways to install myMPD:
+myMPD should run on all current linux distributions. There are five ways to install myMPD:
 
 .. toctree::
    :titlesonly:

@@ -39,8 +39,8 @@ PARAMETER TYPE   DESCRIPTION
 str       string Multiline string to split.
 ========= ====== ==========================
 
-Triming strings
----------------
+Trimming strings
+----------------
 
 Removes beginning and ending whitespaces from a string.
 

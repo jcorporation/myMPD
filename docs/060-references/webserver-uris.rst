@@ -38,7 +38,7 @@ Reference of all webserver uris.
 | ``/proxy-covercache?uri=<uri>``                                 | Proxy for images, that are cached. URLs are limited by the `proxy_acl`                 |
 |                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
-| ``/proxy?uri=<uri>``                                            | Generic proxy to fetch ressources. URLs are limited by the `proxy_acl`                 |
+| ``/proxy?uri=<uri>``                                            | Generic proxy to fetch resources. URLs are limited by the `proxy_acl`                  |
 |                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/script/<partition>/<script>``                                | Executes a script (Script must return a valid http response)                           |

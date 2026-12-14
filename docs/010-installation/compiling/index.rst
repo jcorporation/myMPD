@@ -9,7 +9,7 @@ Releases
 +===================+==========+=====================================================================================+
 | `latest release`_ | stable   | The latest stable release, this is the preferred image for daily, hassle-free usage |
 +-------------------+----------+-------------------------------------------------------------------------------------+
-| `master`_         | stable   | the latest releas is created from the master branch                                 |
+| `master`_         | stable   | the latest release is created from the master branch                                |
 +-------------------+----------+-------------------------------------------------------------------------------------+
 | `devel`_          | unstable | this branch is for the next bugfix release                                          |
 +-------------------+----------+-------------------------------------------------------------------------------------+
@@ -20,7 +20,7 @@ Releases
 .. _master: https://github.com/jcorporation/myMPD/tree/master
 .. _devel: https://github.com/jcorporation/myMPD/tree/devel
 
-Get the appropriated tarball or clone the git repository and checkout the wanted branch.
+Get the appropriate tarball or clone the git repository and checkout the wanted branch.
 
 .. code-block:: sh
    :caption: `Example: Clone and use devel branch`

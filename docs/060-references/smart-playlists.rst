@@ -6,15 +6,15 @@ In the default configuration there are no smart playlists. You can add smart pla
 Playlist rule
 -------------
 
-myMPD can generate smart playlists per tag value, e.g.one playlist for each genre. You can configure the rule in the settings dialog under ``General -> Smart playlists``.
+myMPD can generate smart playlists per tag value, e.g. one playlist for each genre. You can configure the rule in the settings dialog under ``General -> Smart playlists``.
 
-- myMPD creates only smart playlists per tag value if there are more then `smartpls_per_tag_value` different tag values.
+- myMPD creates only smart playlists per tag value if there are more than `smartpls_per_tag_value` different tag values.
 - The max number of playlist entries is `plist_len_max`.
 
 Smart playlists
 ---------------
 
-Smart playlists are saved in the folder ``/var/lib/mympd/smartpls`` (one JSON file per smart playlist). myMPD creates from this definitions normal MPD playlists on startup, after database changes and a specified interval. You can also enforce an update of all smart playlists in the maintenance dialog in the gui.
+Smart playlists are saved in the folder ``/var/lib/mympd/smartpls`` (one JSON file per smart playlist). myMPD creates from these definitions normal MPD playlists on startup, after database changes and a specified interval. You can also enforce an update of all smart playlists in the maintenance dialog in the gui.
 
 +------------+--------------------+--------------------------------------------------------------------------+
 | KEY        | TYPE               | DESCRIPTION                                                              |

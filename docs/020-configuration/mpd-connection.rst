@@ -1,7 +1,7 @@
 MPD connection
 ==============
 
-myMPD uses libmpdclient to connect to MPD. The fastet and easiest setup
+myMPD uses libmpdclient to connect to MPD. The fastest and easiest setup
 is to run myMPD on the same host as MPD, but myMPD can also connect to a
 remote MPD server.
 
@@ -23,7 +23,7 @@ myMPD tries to autodetect the mpd connection only at first start (if no
 mpd_host file is found in the ``state`` directory).
 
 1. Uses the default MPD environment variables
-2. Searches for a mpd socket
+2. Searches for an MPD socket
 
    - ``$XDG_RUNTIME_DIR/mpd/socket``
    - ``/run/mpd/socket``

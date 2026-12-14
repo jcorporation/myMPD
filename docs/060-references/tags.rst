@@ -15,7 +15,7 @@ Following tags should be enabled for the best user experience:
 - Title
 - Track
 
-If you want use ListenBrainz for scrobbling you should enable additional tags:
+If you want to use ListenBrainz for scrobbling you should enable additional tags:
 
 - MUSICBRAINZ_ALBUMARTISTID
 - MUSICBRAINZ_ARTISTID
@@ -29,9 +29,9 @@ Important notes
 
 - Disable the AlbumArtist tag if your music files are not tagged with it.
 - If the AlbumArtist tag is not enabled, myMPD falls back to the Artist tag.
-- If the AlbumArtist tag is empty, MPD and myMPD falls back to Artist tag for filters.
+- If the AlbumArtist tag is empty, MPD and myMPD fall back to the Artist tag for filters.
 - If no tags are enabled, myMPD uses the basename of the filename as title.
-- ID3 tags with multiple values works only for ID3v2.4, older versions uses a separator for values in one tag and that is not supported by MPD.
+- ID3 tags with multiple values work only for ID3v2.4. Older versions use a separator for values in one tag, which MPD does not support.
 - MPD does not support multi-value MusicBrainz ID tags: `MPD issue <https://github.com/MusicPlayerDaemon/MPD/issues/687>`__. myMPD implements a workaround and splits the MUSICBRAINZ_ARTISTID and MUSICBRAINZ_ALBUMARTISTID tags by semicolon.
 
 Albums

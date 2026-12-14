@@ -1,7 +1,7 @@
 Behind a reverse proxy
 ======================
 
-myMPD could be hosted behind a reverse proxy to add features like http2
+myMPD can be hosted behind a reverse proxy to add features like http2
 and authentication.
 
 Configure myMPD to disable ssl and listen on localhost on port 8080.
@@ -18,7 +18,7 @@ The reverse proxy should be configured to:
 - rewrite location headers
 - support websockets for the ``/ws/*`` urls
 
-In this examples myMPD is proxied behind the path ``/mympd``.
+In this example myMPD is proxied behind the path ``/mympd``.
 
 Nginx
 -----
@@ -42,7 +42,7 @@ To access mympd behind apache2 enable following modules, e.g. with
 - proxy
 - proxy_wstunnel
 
-Add the following to a existing or a new virtual host:
+Add the following to an existing or a new virtual host:
 
 .. code:: text
 
@@ -98,7 +98,7 @@ information.
 Simple Access Control
 ~~~~~~~~~~~~~~~~~~~~~
 
-To limit acces to mympd to the local network, add the following to the
+To limit access to mympd to the local network, add the following to the
 location directive adjusting for your own network:
 
 .. code:: text

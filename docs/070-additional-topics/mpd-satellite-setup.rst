@@ -1,7 +1,7 @@
 MPD satellite setup
 ===================
 
-The mpd satellite setup consists of following components:
+The mpd satellite setup consists of the following components:
 
 - A central server hosting:
 
@@ -32,7 +32,7 @@ Setup the central server
 
 - Name: central.lan
 
-Setting up the central server involves following steps:
+Setting up the central server involves the following steps:
 
 1. Configure MPD
 2. Export directories for
@@ -80,7 +80,7 @@ Create directories for central myMPD images.
 Setup a satellite
 -----------------
 
-Setting up the satellite involves following steps:
+Setting up the satellite involves the following steps:
 
 1. Mount the exported directories
 2. Configure MPD
@@ -89,8 +89,8 @@ Setting up the satellite involves following steps:
 1. Mount
 ~~~~~~~~
 
-We mount the exported directories at the os level. myMPD requires access
-to the music directory also. Ths music directory path should be the same
+We mount the exported directories at the OS level. myMPD requires access
+to the music directory also. This music directory path should be the same
 on the central server and on the satellite.
 
 /etc/fstab
@@ -163,6 +163,6 @@ setup.
 
 - Shared smart playlists across all myMPD instances
 
-  - At the moment each myMPD instance creates it’s MPD playlists and
+  - At the moment each myMPD instance creates its MPD playlists and
     could overwrite MPD playlists from other instances. To prevent this
     set a different smart playlist prefix on each myMPD instance.

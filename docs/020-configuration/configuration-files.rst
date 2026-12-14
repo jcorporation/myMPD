@@ -6,11 +6,11 @@ You can configure myMPD in different ways:
 1. With environment variables
 
    1. Set environment variables as described below
-   2. Start myMPD. myMPD grabs the environment variables and writes it's configuration files accordingly.
+   2. Start myMPD. myMPD grabs the environment variables and writes its configuration files accordingly.
 
 2. Use ``mympd-config``
 
-   1. Type ``mympd-config`` to configure myMPD with a ncurses based interface.
+   1. Type ``mympd-config`` to configure myMPD with an ncurses-based interface.
    2. Start myMPD.
 
    .. hint::
@@ -47,7 +47,7 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_cover_keep_days                || number  || ``31``         || How long to keep images in the cover cache:          |
 || MYMPD_CACHE_COVER_KEEP_DAYS          ||         ||                || 0 = disable the cache                                |
-||                                      ||         ||                || -1 =o disable pruning of the cache                   |
+||                                      ||         ||                || -1 = disable pruning of the cache                    |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_http_keep_days                 || number  || ``31``         || How long to keep successful responses in the http    |
 || MYMPD_CACHE_HTTP_KEEP_DAYS           ||         ||                || client cache:                                        |
@@ -56,7 +56,7 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_lyrics_keep_days               || number  || ``31``         || How long to keep lyrics in the lyrics cache:         |
 || MYMPD_CACHE_LYRICS_KEEP_DAYS         ||         ||                || 0 = disable the cache                                |
-||                                      ||         ||                || -1 = disable pruning of thecache                     |
+||                                      ||         ||                || -1 = disable pruning of the cache                    |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_misc_keep_days                 || number  || ``1``          || How long to keep files in the misc cache.            |
 || MYMPD_CACHE_MISC_KEEP_DAYS           ||         ||                ||                                                      |
@@ -126,7 +126,7 @@ General options
 .. [1] If http_port is disabled: The MPD curl plugin must trust the myMPD CA or certificate checking must be disabled.
        MPD fetches webradio playlists with http(s) from myMPD webserver.
 
-.. [2] myMPD checks following locations for the ca cert store file:
+.. [2] myMPD checks the following locations for the ca cert store file:
 
    - ``/etc/ssl/certs/ca-certificates.crt``
    - ``/etc/ssl/certs/ca-bundle.crt``
@@ -151,7 +151,7 @@ SSL options
 +--------------------------------------+---------+-----------+--------------------------------------------------------+
 | FILE / ENVIRONMENT                   | TYPE    | DEFAULT   | DESCRIPTION                                            |
 +======================================+=========+===========+========================================================+
-|| ssl                                 | boolean | ``true``  | ``true``` = enable listening on ssl_port, enables also |
+|| ssl                                 | boolean | ``true``  | ``true`` = enable listening on ssl_port, enables also  |
 || MYMPD_SSL                           |         |           | the redirection from http_port to ssl_port.            |
 +--------------------------------------+---------+-----------+--------------------------------------------------------+
 || ssl_port                            | number  | ``8443``  | Port to listen for https requests.                     |
