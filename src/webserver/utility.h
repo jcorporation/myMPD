@@ -29,7 +29,6 @@ struct t_frontend_nc_data {
     time_t last_ws_ping;               //!< last websocket ping from client
 };
 
-bool webserver_enforce_acl(struct mg_connection *nc, sds acl);
 bool webserver_enforce_conn_limit(struct mg_connection *nc, int connection_count);
 struct mg_connection *get_nc_by_id(struct mg_mgr *mgr, unsigned long id);
 sds print_ip(sds s, struct mg_addr *addr);

@@ -14,7 +14,6 @@ Restrict access
 
 myMPD should not be directly accessible from the internet. It is designed to run inside a relatively secure intranet.
 
-- There is no ACL support for IPv6.
 - The pin setting only secures some :doc:`api calls <060-references/api/methods>`.
 - The MPD music directory is exposed via the ``/music`` endpoint.
 - The ``/proxy``, ``/proxy-covercache`` endpoints are only limited by an ACL for destination URIs

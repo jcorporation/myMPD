@@ -54,7 +54,6 @@ static int mympd_luaopen(lua_State *lua_vm, const char *lualib);
  * @param scriptname Script name to execute
  * @param arguments Script arguments
  * @param partition MPD Partition
- * @param localscript Script is saved locally?
  * @param start_event Event starting the script
  * @param request_id Jsonrpc ID
  * @param conn_id Mongoose request id
@@ -62,7 +61,7 @@ static int mympd_luaopen(lua_State *lua_vm, const char *lualib);
  * @return true on success, else false
  */
 bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct t_list *arguments,
-        const char *partition, bool localscript, enum script_start_events start_event,
+        const char *partition, enum script_start_events start_event,
         unsigned request_id, unsigned long conn_id, sds *error)
 {
     if (script_worker_threads > MAX_SCRIPT_WORKER_THREADS) {
@@ -84,45 +83,40 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     script_arg->lua_vm = NULL;
     bool rc;
 
-    if (localscript == true) {
-        script_arg->script_name = sdsdup(scriptname);
-        // Load script from list
-        struct t_list_node *script = list_get_node(&scripts_state->script_list, scriptname);
-        if (script != NULL) {
-            #ifdef MYMPD_DEBUG
-                MEASURE_INIT
-                MEASURE_START
-            #endif
-            struct t_script_list_data *data = (struct t_script_list_data *)script->user_data;
-            if (data->bytecode == NULL) {
-                MYMPD_LOG_DEBUG(partition, "Compiling lua script");
-                rc = script_load(script_arg, data->script);
-                if (rc == true) {
-                    if (save_bytecode(script_arg->lua_vm, data) == 0) {
-                        MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
-                    }
-                    else {
-                        MYMPD_LOG_ERROR(partition, "Error caching lua bytecode");
-                    }
+    script_arg->script_name = sdsdup(scriptname);
+    // Load script from list
+    struct t_list_node *script = list_get_node(&scripts_state->script_list, scriptname);
+    if (script != NULL) {
+        #ifdef MYMPD_DEBUG
+            MEASURE_INIT
+            MEASURE_START
+        #endif
+        struct t_script_list_data *data = (struct t_script_list_data *)script->user_data;
+        if (data->bytecode == NULL) {
+            MYMPD_LOG_DEBUG(partition, "Compiling lua script");
+            rc = script_load(script_arg, data->script);
+            if (rc == true) {
+                if (save_bytecode(script_arg->lua_vm, data) == 0) {
+                    MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
+                }
+                else {
+                    MYMPD_LOG_ERROR(partition, "Error caching lua bytecode");
                 }
             }
-            else {
-                MYMPD_LOG_DEBUG(partition, "Loading cached lua bytecode");
-                rc = script_load_bytecode(script_arg, data->bytecode);
-            }
-            #ifdef MYMPD_DEBUG
-                MEASURE_END
-                MEASURE_PRINT(partition, "SCRIPT_START")
-            #endif
         }
         else {
-            rc = false;
+            MYMPD_LOG_DEBUG(partition, "Loading cached lua bytecode");
+            rc = script_load_bytecode(script_arg, data->bytecode);
         }
+        #ifdef MYMPD_DEBUG
+            MEASURE_END
+            MEASURE_PRINT(partition, "SCRIPT_START")
+        #endif
     }
     else {
-        script_arg->script_name = sdsnew("user_defined");
-        rc = script_load(script_arg, scriptname);
+        rc = false;
     }
+
 
     if (script_arg->lua_vm == NULL) {
         if (start_event == SCRIPT_START_HTTP) {

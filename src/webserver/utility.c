@@ -25,40 +25,6 @@
  */
 
 /**
- * Matches the acl against the client ip and
- * sends an error response / drains the connection if acl is not matched
- * @param nc mongoose connection
- * @param acl acl string to check
- * @return true if acl matches, else false
- */
-bool webserver_enforce_acl(struct mg_connection *nc, sds acl) {
-    if (sdslen(acl) == 0) {
-        return true;
-    }
-    if (nc->rem.is_ip6 == true) {
-        //acls for ipv6 is not implemented in mongoose
-        return true;
-    }
-    int acl_result = mg_check_ip_acl(mg_str(acl), &nc->rem);
-    MYMPD_LOG_DEBUG(NULL, "Check against acl \"%s\": %d", acl, acl_result);
-    if (acl_result == 1) {
-        return true;
-    }
-    if (acl_result < 0) {
-        MYMPD_LOG_ERROR(NULL, "Malformed acl \"%s\"", acl);
-        return false;
-    }
-
-    sds ip = print_ip(sdsempty(), &nc->rem);
-    MYMPD_LOG_ERROR(NULL, "Connection from \"%s\" blocked by ACL", ip);
-    nc->data[2] = 'C';
-    webserver_send_error(nc, 403, "Request blocked by ACL");
-    FREE_SDS(ip);
-
-    return false;
-}
-
-/**
  * Enforces the connection limit
  * @param nc mongoose connection
  * @param connection_count connection count

@@ -138,58 +138,6 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
 }
 
 /**
- * Request handler for script api requests /api/script
- * @param nc mongoose connection
- * @param body http body (jsonrpc request)
- * @return true on success, else false
- */
-bool request_handler_script_api(struct mg_connection *nc, sds body) {
-    struct t_frontend_nc_data *frontend_nc_data = (struct t_frontend_nc_data *)nc->fn_data;
-
-    MYMPD_LOG_DEBUG(frontend_nc_data->partition, "Script API request (%lu): %s", nc->id, body);
-
-    //first check if request is valid json string
-    if (validate_json_object(body) == false) {
-        return false;
-    }
-
-    sds cmd = NULL;
-    sds jsonrpc = NULL;
-    unsigned request_id = 0;
-
-    if (json_get_string_cmp(body, "$.jsonrpc", 3, 3, "2.0", &jsonrpc, NULL) == false ||
-        json_get_string_max(body, "$.method", &cmd, vcb_isalnum, NULL) == false ||
-        json_get_uint_max(body, "$.id", &request_id, NULL) == false)
-    {
-        MYMPD_LOG_ERROR(frontend_nc_data->partition, "Invalid jsonrpc2 request");
-        FREE_SDS(cmd);
-        FREE_SDS(jsonrpc);
-        return false;
-    }
-
-    MYMPD_LOG_INFO(frontend_nc_data->partition, "Script API request (%lu): %s", nc->id, cmd);
-
-    enum mympd_cmd_ids cmd_id = get_cmd_id(cmd);
-    if (cmd_id != INTERNAL_API_SCRIPT_POST_EXECUTE) {
-        MYMPD_LOG_ERROR(frontend_nc_data->partition, "API method %s is invalid for this uri", cmd);
-        FREE_SDS(cmd);
-        FREE_SDS(jsonrpc);
-        return false;
-    }
-    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, nc->id, request_id, cmd_id, body, frontend_nc_data->partition);
-    if (push_request(request, 0) == false) {
-        MYMPD_LOG_ERROR(frontend_nc_data->partition, "Failure pushing request to script api handler for %s", cmd);
-        FREE_SDS(cmd);
-        FREE_SDS(jsonrpc);
-        return false;
-    }
-
-    FREE_SDS(cmd);
-    FREE_SDS(jsonrpc);
-    return true;
-}
-
-/**
  * Request handler for proxy connections /proxy
  * @param nc mongoose connection
  * @param hm http body

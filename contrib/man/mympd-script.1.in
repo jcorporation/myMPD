@@ -20,7 +20,7 @@ myMPD listening uri, e.g. "https://localhost"
 MPD partition, e.g. "default"
 .TP
 \fBscriptname\fR
-script to execute, use "-" to read the script from stdin.
+script to execute.
 .TP
 \fBarguments\fR
 optional space separated key=value pairs to fill the arguments table in the Lua script.

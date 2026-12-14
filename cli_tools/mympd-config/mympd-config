@@ -109,7 +109,6 @@ read_config() {
     else
         echo "Reading configuration from $CONFIG_DIR"
     fi
-    [ -f "${CONFIG_DIR}/acl" ] && read -r MYMPD_ACL < "${CONFIG_DIR}/acl"
     [ -f "${CONFIG_DIR}/album_group_tag" ] && read -r MYMPD_ALBUM_GROUP_TAG < "${CONFIG_DIR}/album_group_tag"
     [ -f "${CONFIG_DIR}/album_mode" ] && read -r MYMPD_ALBUM_MODE < "${CONFIG_DIR}/album_mode"
     [ -f "${CONFIG_DIR}/album_unknown" ] && read -r MYMPD_ALBUM_UNKNOWN < "${CONFIG_DIR}/album_unknown"
@@ -120,8 +119,6 @@ read_config() {
     [ -f "${CONFIG_DIR}/cache_thumbs_keep_days" ] && read -r MYMPD_CACHE_THUMBS_KEEP_DAYS < "${CONFIG_DIR}/cache_thumbs_keep_days"
     [ -f "${CONFIG_DIR}/loglevel" ] && read -r MYMPD_LOGLEVEL < "${CONFIG_DIR}/loglevel"
     [ -f "${CONFIG_DIR}/mympd_uri" ] && read -r MYMPD_MYMPD_URI < "${CONFIG_DIR}/mympd_uri"
-    [ -f "${CONFIG_DIR}/scriptacl" ] && read -r MYMPD_SCRIPTACL < "${CONFIG_DIR}/scriptacl"
-    [ -f "${CONFIG_DIR}/scripts_external" ] && read -r MYMPD_SCRIPTS_EXTERNAL < "${CONFIG_DIR}/scripts_external"
     [ -f "${CONFIG_DIR}/stickers" ] && read -r MYMPD_STICKERS < "${CONFIG_DIR}/stickers"
     [ -f "${CONFIG_DIR}/stickers_pad_int" ] && read -r MYMPD_STICKERS_PAD_INT < "${CONFIG_DIR}/stickers_pad_int"
     [ -f "${CONFIG_DIR}/http_host" ] && read -r MYMPD_HTTP_HOST < "${CONFIG_DIR}/http_host"
@@ -151,7 +148,6 @@ apply_config() {
     if [ "$MYMPD_SYSTEMD" -eq 1 ]
     then
         systemd-run -p DynamicUser=yes -p StateDirectory=mympd -p CacheDirectory=mympd \
-            -E MYMPD_ACL="$MYMPD_ACL" \
             -E MYMPD_ALBUM_GROUP_TAG="$MYMPD_ALBUM_GROUP_TAG" \
             -E MYMPD_ALBUM_MODE="$MYMPD_ALBUM_MODE" \
             -E MYMPD_ALBUM_UNKNOWN="$MYMPD_ALBUM_UNKNOWN" \
@@ -162,8 +158,6 @@ apply_config() {
             -E MYMPD_CACHE_THUMBS_KEEP_DAYS="$MYMPD_CACHE_THUMBS_KEEP_DAYS" \
             -E MYMPD_LOGLEVEL="$MYMPD_LOGLEVEL" \
             -E MYMPD_MYMPD_URI="$MYMPD_MYMPD_URI" \
-            -E MYMPD_SCRIPTACL="$MYMPD_SCRIPTACL" \
-            -E MYMPD_SCRIPTS_EXTERNAL="$MYMPD_SCRIPTS_EXTERNAL" \
             -E MYMPD_STICKERS="$MYMPD_STICKERS" \
             -E MYMPD_STICKERS_PAD_INT="$MYMPD_STICKERS_PAD_INT" \
             -E MYMPD_HTTP_HOST="$MYMPD_HTTP_HOST" \
@@ -189,7 +183,6 @@ apply_config() {
             -E MYMPD_PROXY_ACL="$MYMPD_PROXY_ACL" \
             $MYMPD_BIN -c
     else
-        export MYMPD_ACL
         export MYMPD_ALBUM_GROUP_TAG
         export MYMPD_ALBUM_MODE
         export MYMPD_ALBUM_UNKNOWN
@@ -200,8 +193,6 @@ apply_config() {
         export MYMPD_CACHE_THUMBS_KEEP_DAYS
         export MYMPD_LOGLEVEL
         export MYMPD_MYMPD_URI
-        export MYMPD_SCRIPTACL
-        export MYMPD_SCRIPTS_EXTERNAL
         export MYMPD_STICKERS
         export MYMPD_STICKERS_PAD_INT
         export MYMPD_HTTP_HOST
@@ -262,9 +253,6 @@ menu_webserver() {
     SELECT=$(whiptail --clear --cancel-button "Back" --backtitle "$BACKTITLE" --menu "Webserver" 0 "$MENU_WIDTH" 0 -- \
         "Listening IP" "$MYMPD_HTTP_HOST" \
         "HTTP" "$MYMPD_HTTP" \
-        "ACL" "$MYMPD_ACL" \
-        "Script ACL" "$MYMPD_SCRIPTACL" \
-        "Scripts External" "$MYMPD_SCRIPTS_EXTERNAL" \
         "HTTP Port" "$MYMPD_HTTP_PORT" \
         "SSL" "$MYMPD_SSL" \
         "SSL Port" "$MYMPD_SSL_PORT" \
@@ -280,9 +268,6 @@ menu_webserver() {
     case "$SELECT" in
         "Listening IP") MYMPD_HTTP_HOST=$(get_input "$SELECT" "$MYMPD_HTTP_HOST") ;;
         "HTTP") MYMPD_HTTP=$(toggle_bool "$MYMPD_HTTP") ;;
-        "ACL") MYMPD_ACL=$(toggle_bool "$MYMPD_ACL") ;;
-        "Script ACL") MYMPD_SCRIPTACL=$(get_input "$SELECT" "$MYMPD_SCRIPTACL") ;;
-        "Scripts External") MYMPD_SCRIPTS_EXTERNAL=$(toggle_bool "$MYMPD_SCRIPTS_EXTERNAL") ;;
         "HTTP Port") MYMPD_HTTP_PORT=$(get_input "$SELECT" "$MYMPD_HTTP_PORT") ;;
         "SSL") MYMPD_SSL=$(toggle_bool "$MYMPD_SSL") ;;
         "SSL Port") MYMPD_SSL_PORT=$(get_input "$SELECT" "$MYMPD_SSL_PORT") ;;
@@ -408,7 +393,6 @@ parse_options() {
     while [ "$#" -ge 2 ]
     do
         case "$1" in
-            MYMPD_ACL) MYMPD_ACL="$2" ;;
             MYMPD_ALBUM_GROUP_TAG) MYMPD_ALBUM_GROUP_TAG="$2" ;;
             MYMPD_ALBUM_MODE) MYMPD_ALBUM_MODE="$2" ;;
             MYMPD_ALBUM_UNKNOWN) MYMPD_ALBUM_UNKNOWN="$2" ;;
@@ -419,8 +403,6 @@ parse_options() {
             MYMPD_CACHE_THUMBS_KEEP_DAYS) MYMPD_CACHE_THUMBS_KEEP_DAYS="$2" ;;
             MYMPD_LOGLEVEL) MYMPD_LOGLEVEL="$2" ;;
             MYMPD_MYMPD_URI) MYMPD_MYMPD_URI="$2" ;;
-            MYMPD_SCRIPTACL) MYMPD_SCRIPTACL="$2" ;;
-            MYMPD_SCRIPTS_EXTERNAL) MYMPD_SCRIPTS_EXTERNAL="$2" ;;
             MYMPD_STICKERS) MYMPD_STICKERS="$2" ;;
             MYMPD_STICKERS_PAD_INT) MYMPD_STICKERS_PAD_INT="$2" ;;
             MYMPD_HTTP_HOST) MYMPD_HTTP_HOST="$2" ;;

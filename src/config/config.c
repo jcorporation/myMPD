@@ -31,8 +31,7 @@
  * Config items
  */
 enum config_item {
-    CI_ACL = 0,
-    CI_ALBUM_GROUP_TAG,
+    CI_ALBUM_GROUP_TAG = 0,
     CI_ALBUM_MODE,
     CI_ALBUM_UNKNOWN,
     CI_CA_CERT_STORE,
@@ -56,8 +55,6 @@ enum config_item {
     CI_MYMPD_URI,
     CI_PIN_HASH,
     CI_PLIST_LEN_MAX,
-    CI_SCRIPTACL,
-    CI_SCRIPTS_EXTERNAL,
     CI_SMARTPLS_PER_TAG_VALUE_MAX,
     CI_SSL,
     CI_SSL_CERT,
@@ -121,7 +118,6 @@ struct t_config_default {
  * Default config definition
  */
 static const struct t_config_default config_default[] = {
-    [CI_ACL]                            = {"acl",                            {.t = CIT_S, .s = ""},             0, 0, vcb_isname},
     [CI_ALBUM_MODE]                     = {"album_mode",                     {.t = CIT_S, .s = "adv"},          0, 0, vcb_isalnum},
     [CI_ALBUM_GROUP_TAG]                = {"album_group_tag",                {.t = CIT_S, .s = "Date"},         0, 0, vcb_isalnum},
     [CI_ALBUM_UNKNOWN]                  = {"album_unknown",                  {.t = CIT_B, .b = false},           0, 0, NULL},
@@ -146,8 +142,6 @@ static const struct t_config_default config_default[] = {
     [CI_MYMPD_URI]                      = {"mympd_uri",                      {.t = CIT_S, .s = "auto"},         0, 0, vcb_isname},
     [CI_PIN_HASH]                       = {"pin_hash",                       {.t = CIT_S, .s = ""},             0, 0, vcb_isalnum},
     [CI_PLIST_LEN_MAX]                  = {"plist_len_max",                  {.t = CIT_I, .i = MPD_PLIST_LENGTH}, 0, MPD_PLIST_LENGTH_MAX, NULL},
-    [CI_SCRIPTACL]                      = {"scriptacl",                      {.t = CIT_S, .s = "+127.0.0.0/8"}, 0, 0, vcb_isname},
-    [CI_SCRIPTS_EXTERNAL]               = {"scripts_external",               {.t = CIT_B, .b = false},          0, 0, NULL},
     [CI_SMARTPLS_PER_TAG_VALUE_MAX]     = {"smartpls_per_tag_value_max",     {.t = CIT_I, .i = CFG_SMARTPLS_TAG}, 0, CFG_SMARTPLS_TAG_MAX, NULL},
     [CI_SSL]                            = {"ssl",                            {.t = CIT_B, .b = true},           0, 0, NULL},
     [CI_SSL_CERT]                       = {"ssl_cert",                       {.t = CIT_S, .s = ""},             0, 0, vcb_isfilepath},
@@ -177,7 +171,6 @@ void mympd_config_free(struct t_config *config) {
     FREE_SDS(config->cachedir);
     FREE_SDS(config->workdir);
     // Configuration
-    FREE_SDS(config->acl);
     FREE_SDS(config->ca_certs);
     FREE_SDS(config->ca_cert_store);
     FREE_SDS(config->custom_css);
@@ -185,7 +178,6 @@ void mympd_config_free(struct t_config *config) {
     FREE_SDS(config->http_host);
     FREE_SDS(config->mympd_uri);
     FREE_SDS(config->pin_hash);
-    FREE_SDS(config->scriptacl);
     FREE_SDS(config->ssl_cert);
     FREE_SDS(config->ssl_key);
     FREE_SDS(config->ssl_san);
@@ -208,7 +200,6 @@ void mympd_config_defaults_initial(struct t_config *config) {
     config->bootstrap = false;
     config->startup_time = time(NULL);
     //set all other sds strings to NULL
-    config->acl = NULL;
     config->ca_certs = NULL;
     config->ca_cert_store = NULL;
     config->custom_css = NULL;
@@ -216,7 +207,6 @@ void mympd_config_defaults_initial(struct t_config *config) {
     config->http_host = NULL;
     config->mympd_uri = NULL;
     config->pin_hash = NULL;
-    config->scriptacl = NULL;
     config->ssl_cert = NULL;
     config->ssl_key = NULL;
     config->ssl_san = NULL;
@@ -231,10 +221,6 @@ void mympd_config_defaults_initial(struct t_config *config) {
  */
 static void set_config(struct t_config *config, enum config_item ci, struct t_config_value *value) {
     switch (ci) {
-        case CI_ACL:
-            assert(value->t == CIT_S);
-            config->acl = value->s;
-            break;
         case CI_ALBUM_MODE:
             assert(value->t == CIT_S);
             config->albums.mode = parse_album_mode(value->s);
@@ -332,14 +318,6 @@ static void set_config(struct t_config *config, enum config_item ci, struct t_co
         case CI_PLIST_LEN_MAX:
             assert(value->t == CIT_I);
             config->plist_len_max = (unsigned)value->i;
-            break;
-        case CI_SCRIPTACL:
-            assert(value->t == CIT_S);
-            config->scriptacl = value->s;
-            break;
-        case CI_SCRIPTS_EXTERNAL:
-            assert(value->t == CIT_B);
-            config->scripts_external = value->b;
             break;
         case CI_SMARTPLS_PER_TAG_VALUE_MAX:
             assert(value->t == CIT_I);

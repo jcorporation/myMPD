@@ -24,7 +24,6 @@ static void print_usage(char **argv) {
         "  -k:           Disable certificate checking\n"
         "  <uri>:        myMPD listening uri, e.g. \"https://localhost:8443\"\n"
         "  <partition>:  MPD partition, e.g. \"default\"\n"
-        "  <scriptname>: script to execute, use \"-\" to read the script from stdin.\n"
         "  <arguments>:  optional space separated key=value pairs for script arguments.\n"
         "\n"
         "For further details look at https://jcorporation.github.io/myMPD/050-scripting/mympd-script/\n\n",
@@ -74,28 +73,12 @@ int main(int argc, char **argv) {
     sds uri = sdsempty();
     sds post_data = sdsempty();
 
-    if (strlen(argv[3 + arg_offset]) == 1 && argv[3 + arg_offset][0] == '-') {
-        uri = sdscatfmt(uri, "%s/script-api/%s", argv[1 + arg_offset], argv[2 + arg_offset]);
-        int c;
-        sds script_data = sdsempty();
-        while ((c = getchar()) != EOF) {
-            script_data = sdscatlen(script_data, &c, 1);
-        }
-        post_data = sdscat(post_data, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"INTERNAL_API_SCRIPT_POST_EXECUTE\",\"params\":{\"script\":");
-        post_data = sds_catjson(post_data, script_data, sdslen(script_data));
-        post_data = sdscat(post_data, ",\"arguments\":{");
-        post_data = parse_arguments(post_data, argv, argc, arg_offset);
-        post_data = sdscat(post_data, "},\"event\":\"extern\"}");
-        sdsfree(script_data);
-    }
-    else {
-        uri = sdscatfmt(uri, "%s/api/%s", argv[1 + arg_offset], argv[2 + arg_offset]);
-        post_data = sdscat(post_data, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"MYMPD_API_SCRIPT_EXECUTE\",\"params\":{\"script\":");
-        post_data = sds_catjson(post_data, argv[3 + arg_offset], strlen(argv[3 + arg_offset]));
-        post_data = sdscat(post_data, ",\"arguments\":{");
-        post_data = parse_arguments(post_data, argv, argc, arg_offset);
-        post_data = sdscat(post_data, "}}");
-    }
+    uri = sdscatfmt(uri, "%s/api/%s", argv[1 + arg_offset], argv[2 + arg_offset]);
+    post_data = sdscat(post_data, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"MYMPD_API_SCRIPT_EXECUTE\",\"params\":{\"script\":");
+    post_data = sds_catjson(post_data, argv[3 + arg_offset], strlen(argv[3 + arg_offset]));
+    post_data = sdscat(post_data, ",\"arguments\":{");
+    post_data = parse_arguments(post_data, argv, argc, arg_offset);
+    post_data = sdscat(post_data, "}}");
 
     struct mg_client_request_t request = {
         .method = "POST",

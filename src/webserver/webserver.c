@@ -459,13 +459,7 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                 mg_tls_init(nc, &mg_user_data->tls_opts);
             }
             //enforce connection limit
-            if (webserver_enforce_conn_limit(nc, mg_user_data->connection_count) == false) {
-                break;
-            }
-            //enforce acl
-            if (webserver_enforce_acl(nc, config->acl) == false) {
-                break;
-            }
+            webserver_enforce_conn_limit(nc, mg_user_data->connection_count);
             break;
         case MG_EV_WS_OPEN: {
             break;
@@ -673,28 +667,6 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                 webserver_handle_connection_close(nc);
             }
         #ifdef MYMPD_ENABLE_LUA
-            else if (mg_match(hm->uri, mg_str("/script-api/*"), NULL)) {
-                if (config->scripts_external == false) {
-                    MYMPD_LOG_ERROR(frontend_nc_data->partition, "External scripts are disabled");
-                    webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "External scripts are disabled");
-                    break;
-                }
-                //enforce script acl
-                if (webserver_enforce_acl(nc, config->scriptacl) == false) {
-                    break;
-                }
-                //check partition
-                if (get_partition_from_uri(nc, hm, frontend_nc_data) == false) {
-                    break;
-                }
-                sds body = sdsnewlen(hm->body.buf, hm->body.len);
-                bool rc = request_handler_script_api(nc, body);
-                FREE_SDS(body);
-                if (rc == false) {
-                    MYMPD_LOG_ERROR(frontend_nc_data->partition, "Invalid script API request");
-                    webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "Invalid script API request");
-                }
-            }
             else if (mg_match(hm->uri, mg_str("/script/*/*"), NULL)) {
                 script_execute_http(nc, hm, config);
             }
@@ -783,13 +755,7 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
             break;
         case MG_EV_ACCEPT:
             //enforce connection limit
-            if (webserver_enforce_conn_limit(nc, mg_user_data->connection_count) == false) {
-                break;
-            }
-            //enforce acl
-            if (webserver_enforce_acl(nc, config->acl) == false) {
-                break;
-            }
+            webserver_enforce_conn_limit(nc, mg_user_data->connection_count);
             break;
         case MG_EV_HTTP_MSG: {
             struct mg_http_message *hm = (struct mg_http_message *) ev_data;

@@ -8,12 +8,14 @@ https://github.com/jcorporation/myMPD/
 
 This release brings major API and webserver changes. The `/browse` endpoint is removed because Mongoose no longer supports HTML directory listings. Use `/pics/` for pictures and `/music/` for files in the MPD music directory.
 
-### API changes
+### Breaking changes
 
 - `MYMPD_API_SCRIPT_EXECUTE` does not require an event parameter.
 - Several endpoints were reworked for consistency, with improved asynchronous response handling.
 - OpenRPC replaces the custom API documentation.
 - API tests were reworked and expanded to cover sessions, queues, playlists, player, partitions, outputs and mounts.
+- Removed the `/api/script` endpoint.
+- Removed the acl settings as they are only for IPv4 and not for IPv6 and Dual-Stack.
 
 ### Changelog
 

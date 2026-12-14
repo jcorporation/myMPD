@@ -24,7 +24,6 @@ Other setting that are not configurable in the web-ui:
 .. toctree::
    :titlesonly:
 
-   acl.rst
    logging.rst
    ssl.rst
    pin-protection.rst

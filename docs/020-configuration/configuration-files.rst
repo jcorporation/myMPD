@@ -36,9 +36,6 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 | FILE / ENVIRONMENT                    | TYPE     | DEFAULT         | DESCRIPTION                                           |
 +=======================================+==========+=================+=======================================================+
-|| acl                                  || string  ||                || ACL to access the myMPD webserver: :doc:`ACL <acl>`, |
-|| MYMPD_ACL                            ||         ||                || allows all hosts in the default configuration.       |
-+---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || album_group_tag                      || string  || ``Date``       || Additional tag to group albums                       |
 || MYMPD_ALBUM_GROUP_TAG                ||         ||                ||                                                      |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
@@ -109,12 +106,6 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || proxy_acl                            || string  || [3]_           || URI ACL for the proxy endpoints.                     |
 || MYMPD_PROXY_ACL                      ||         ||                ||                                                      |
-+---------------------------------------+----------+-----------------+-------------------------------------------------------+
-|| scriptacl                            || string  || ``+127.0.0.1`` || ACL for the myMPD script backend: :doc:`ACL <acl>`,  |
-|| MYMPD_SCRIPTACL                      ||         ||                || The general acl above must also grant access.        |
-+---------------------------------------+----------+-----------------+-------------------------------------------------------+
-|| scripts_external                     || boolean || ``false``      || Allow myMPD to execute external scripts vie the      |
-|| MYMPD_SCRIPTS_EXTERNAL               ||         ||                || `/script-api`-Endpoint.                              |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || smartpls_per_tag_value_max           || number  || ``1000``       || Maximum number of tag values for automatic           |
 || MYMPD_SMARTPLS_PER_TAG_VALUE_MAX     ||         ||                || smartpls creation.                                   |
