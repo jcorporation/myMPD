@@ -13,5 +13,6 @@ API Methods
     </form>
     <div id="methodList" class="list-group"></div>
    <script src="../../assets/openrpc.js"></script>
+   <script src="../../assets/apidoc.js"></script>
    <script src="../../assets/bootstrap-native.min.js"></script>
    <script src="../../assets/create-apidoc.js"></script>

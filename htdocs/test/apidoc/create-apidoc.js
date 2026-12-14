@@ -39,7 +39,7 @@ async function init() {
         const requestPaneId = requestTabId + 'Pane';
         const resultPaneId = resultTabId + 'Pane';
         methodItem.setAttribute('id', method.name);
-        methodItem.className = 'list-group-item';
+        methodItem.classList.add('list-group-item', 'd-none');
         methodItem.innerHTML = '<div class="d-flex flex-wrap justify-content-between align-items-start">' +
             '<div><h4 class="h5 mb-1">' + escapeHTML(method.name) + '</h4>' +
             '<p class="mb-2">' + escapeHTML(method.description || '') + '</p></div>' +
@@ -65,7 +65,7 @@ async function init() {
     }
 
     const select = document.getElementById('selectMethod');
-    select.innerHTML = '<option value="">Show method</option>' + methods.map((method) =>
+    select.innerHTML = '<option value="">Select method</option>' + methods.map((method) =>
         '<option value="' + escapeHTML(method.name) + '">' + escapeHTML(method.name) + '</option>'
     ).join('');
     select.addEventListener('change', function(event) {
@@ -82,8 +82,10 @@ async function init() {
  * @returns {string} Parameter table HTML.
  */
 function paramsToString(params) {
-    let html = '<table class="apiMethodParams"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    let html = '<table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    let i = 0;
     for (const parameter of params) {
+        i++;
         const descriptor = resolveOpenRPCParameterDescriptor(parameter);
         const schema = descriptor.schema;
         const example = getOpenRPCSchemaExample(schema);
@@ -93,7 +95,11 @@ function paramsToString(params) {
             '<td>' + escapeHTML(schemaTypeLabel(schema)) + schemaConstraints(schema) + '</td>' +
             '<td>' + escapeHTML(description) + '<br/><small>Example: ' + escapeHTML(exampleText) + '</small></td></tr>';
     }
-    return html + '</tbody></table>';
+    html += '</tbody></table>';
+    if (i === 0) {
+        html = '<p class="text-muted p-3">No parameters.</p>';
+    }
+    return html;
 }
 
 /**
@@ -112,7 +118,7 @@ function resultSchemaToString(schema) {
         return '<span>' + escapeHTML(schemaTypeLabel(schema)) + '</span>';
     }
 
-    let html = '<table class="apiMethodParams"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    let html = '<table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
     for (const name of names) {
         const property = properties[name];
         html += '<tr><th>' + escapeHTML(name) + (required.has(name) ? ' <small>(required)</small>' : '') + '</th>' +
