@@ -134,7 +134,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     //execute script
     pthread_t scripts_worker_thread;
     pthread_attr_t attr;
-    const char *thread_error = "Can not create script worker thread";
+    const char *thread_error = "Can not create script worker thread.";
     int thread_rc = pthread_attr_init(&attr);
     if (thread_rc == 0) {
         thread_rc = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
@@ -142,14 +142,14 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
             thread_rc = pthread_create(&scripts_worker_thread, &attr, script_run, script_arg);
         }
         else {
-            thread_error = "Can not set script worker thread to detached";
+            thread_error = "Can not set script worker thread to detached.";
         }
         if (pthread_attr_destroy(&attr) != 0) {
             MYMPD_LOG_ERROR(NULL, "Can not destroy script thread attributes");
         }
     }
     else {
-        thread_error = "Can not initialize script worker thread attributes";
+        thread_error = "Can not initialize script worker thread attributes.";
     }
     if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "%s", thread_error);

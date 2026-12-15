@@ -15,7 +15,6 @@ Browse
 Browser default
 Browser has no MediaSession support
 Can not find script in repository.
-Can not parse script arguments
 Can not parse script metadata.
 Click album play button
 clickcount
@@ -78,13 +77,6 @@ Ensemble
 Equal (==)
 error
 Error
-Error executing script %{script}
-Error executing script %{script}: Can not open or read script file
-Error executing script %{script}: Error in garbage collector
-Error executing script %{script}: Error while running the message handler
-Error executing script %{script}: Memory allocation error
-Error executing script %{script}: Runtime error
-Error executing script %{script}: Syntax error during precompilation
 Facilities
 fifo
 Fileformat
@@ -118,9 +110,9 @@ icon-toggle
 Image
 info
 Info
-Invalid json value type: MJSON_TOK_INVALID
-Invalid json value type: MJSON_TOK_NULL
-Invalid json value type: MJSON_TOK_UNKNOWN
+Invalid json value type: JSON_TOK_INVALID
+Invalid json value type: JSON_TOK_NULL
+Invalid json value type: JSON_TOK_UNKNOWN
 Invalid response
 jack
 Jukebox Queue
@@ -296,9 +288,9 @@ Update directory
 URI
 url_resolved
 userDefinedSticker
+Value (Number)
 Value length for JSON path \"$.params.newName\" is too short
 Value length for JSON path \"$.params.plist\" is too short
-Value (Number)
 View
 View playlist
 Volume level
@@ -311,3 +303,10 @@ Warning
 wasapi
 Web notifications
 Work
+Too many script worker threads already running.
+Script not found.
+Memory allocation error creating Lua instance.
+Error creating Lua instance.
+Can not create script worker thread.
+Can not set script worker thread to detached.
+Can not initialize script worker thread attributes.
