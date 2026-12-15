@@ -25,7 +25,6 @@
  * @return NULL
  */
 void *script_run(void *script_thread_arg) {
-    script_worker_threads++;
     thread_logname = sdscatprintf(sdsempty(), "runscript%02d", mympd_worker_threads);
     set_threadname(thread_logname);
     thread_logline = sdsempty();
@@ -33,7 +32,7 @@ void *script_run(void *script_thread_arg) {
     struct t_script_thread_arg *script_arg = (struct t_script_thread_arg *) script_thread_arg;
 
     MYMPD_LOG_DEBUG(NULL, "Start script");
-    bool rc = lua_pcall(script_arg->lua_vm, 0, 1, 0);
+    int rc = lua_pcall(script_arg->lua_vm, 0, 1, 0);
     MYMPD_LOG_DEBUG(NULL, "End script");
 
     sds result = script_get_result(script_arg->lua_vm, rc);
@@ -79,7 +78,7 @@ void *script_run(void *script_thread_arg) {
     }
     else {
         if (script_arg->start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(script_arg->conn_id, script_arg->partition, "Error executing script");
+            send_script_raw_error(script_arg->conn_id, script_arg->partition, result);
         }
         else {
             sds buffer = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_SCRIPT,

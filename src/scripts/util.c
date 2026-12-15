@@ -95,13 +95,20 @@ sds script_get_result(lua_State *lua_vm, int rc) {
     //it should be only one value on the stack
     int nr_return = lua_gettop(lua_vm);
     MYMPD_LOG_DEBUG(NULL, "Lua script returns %d values", nr_return);
-    if (rc == 0 &&
-        nr_return == 1)
-    {
+    if (rc == 0) {
+        if (nr_return != 1) {
+            lua_settop(lua_vm, 0);
+            return sdsempty();
+        }
         //success
-        sds script_return_data = lua_type(lua_vm, 1) == LUA_TLIGHTUSERDATA
-            ? (sds)lua_touserdata(lua_vm, 1)
-            : sdsnew(lua_tostring(lua_vm, 1));
+        sds script_return_data;
+        if (lua_type(lua_vm, 1) == LUA_TLIGHTUSERDATA) {
+            script_return_data = (sds)lua_touserdata(lua_vm, 1);
+        }
+        else {
+            const char *return_text = lua_tostring(lua_vm, 1);
+            script_return_data = return_text != NULL ? sdsnew(return_text) : sdsempty();
+        }
         if (script_return_data == NULL) {
             script_return_data = sdsempty();
         }

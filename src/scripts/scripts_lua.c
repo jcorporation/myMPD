@@ -12,6 +12,7 @@
 #include "src/scripts/scripts_lua.h"
 
 #include "src/config/config_def.h"
+#include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
@@ -28,6 +29,7 @@
 #include "src/scripts/interface_util.h"
 #include "src/scripts/scripts_worker.h"
 
+#include <stdatomic.h>
 #include <string.h>
 
 #ifdef MYMPD_EMBEDDED_ASSETS
@@ -37,9 +39,12 @@
 
 // Private definitions
 
-static bool create_lua_vm(struct t_script_thread_arg *script_arg);
-static bool script_load(struct t_script_thread_arg *script_arg, const char *script);
-static bool script_load_bytecode(struct t_script_thread_arg *script_arg, sds bytecode);
+static int create_lua_vm(struct t_script_thread_arg *script_arg);
+static int script_load(struct t_script_thread_arg *script_arg, const char *script);
+static int script_load_bytecode(struct t_script_thread_arg *script_arg, sds bytecode);
+static bool script_worker_reserve(void);
+static void script_start_error(enum script_start_events start_event, unsigned long conn_id,
+        const char *partition, const char *message, sds *error);
 static int save_bytecode(lua_State *lua_vm, struct t_script_list_data *data);
 static void populate_lua_global_vars(struct t_scripts_state *scripts_state,
         struct t_script_thread_arg *script_arg, struct t_list *arguments);
@@ -64,13 +69,9 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         const char *partition, enum script_start_events start_event,
         unsigned request_id, unsigned long conn_id, sds *error)
 {
-    if (script_worker_threads > MAX_SCRIPT_WORKER_THREADS) {
-        if (start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(conn_id, partition, "Too many script worker threads already running.");
-        }
-        else {
-            *error = sdscat(*error, "Too many script worker threads already running.");
-        }
+    if (script_worker_reserve() == false) {
+        script_start_error(start_event, conn_id, partition,
+                "Too many script worker threads already running.", error);
         return false;
     }
 
@@ -78,12 +79,8 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     struct t_list_node *script = list_get_node(&scripts_state->script_list, scriptname);
     if (script == NULL) {
         MYMPD_LOG_ERROR(partition, "Script not found: \"%s\"", scriptname);
-        if (start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(conn_id, partition, "Script not found.");
-        }
-        else {
-            *error = sdscat(*error, "Script not found.");
-        }
+        script_start_error(start_event, conn_id, partition, "Script not found.", error);
+        atomic_fetch_sub(&script_worker_threads, 1);
         return false;
     }
 
@@ -95,7 +92,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     script_arg->config = scripts_state->config;
     script_arg->lua_vm = NULL;
     script_arg->script_name = sdsdup(scriptname);
-    bool rc;
+    int rc;
 
     #ifdef MYMPD_DEBUG
         MEASURE_INIT
@@ -105,7 +102,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     if (data->bytecode == NULL) {
         MYMPD_LOG_DEBUG(partition, "Compiling lua script");
         rc = script_load(script_arg, data->script);
-        if (rc == true) {
+        if (rc == 0) {
             if (save_bytecode(script_arg->lua_vm, data) == 0) {
                 MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
             }
@@ -123,19 +120,15 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         MEASURE_PRINT(partition, "SCRIPT_START")
     #endif
 
-    if (rc == false || script_arg->lua_vm == NULL) {
+    if (rc != 0 || script_arg->lua_vm == NULL) {
         sds result = script_arg->lua_vm == NULL
-            ? sdscat(sdsempty(), "Error creating Lua instance.")
+            ? sdscat(sdsempty(), rc == LUA_ERRMEM ? "Memory allocation error creating Lua instance." : "Error creating Lua instance.")
             : script_get_result(script_arg->lua_vm, rc);
-        MYMPD_LOG_ERROR(script_arg->partition, "Error executing script %s: %s", script_arg->script_name, result);
-        if (start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(conn_id, partition, result);
-        }
-        else {
-            *error = sdscat(*error, result);
-        }
+        MYMPD_LOG_ERROR(script_arg->partition, "Error loading script %s: %s", script_arg->script_name, result);
+        script_start_error(start_event, conn_id, partition, result, error);
         FREE_SDS(result);
         free_t_script_thread_arg(script_arg);
+        atomic_fetch_sub(&script_worker_threads, 1);
         return false;
     }
 
@@ -144,25 +137,28 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     //execute script
     pthread_t scripts_worker_thread;
     pthread_attr_t attr;
+    const char *thread_error = "Can not create script worker thread";
     int thread_rc = pthread_attr_init(&attr);
     if (thread_rc == 0) {
         thread_rc = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
         if (thread_rc == 0) {
             thread_rc = pthread_create(&scripts_worker_thread, &attr, script_run, script_arg);
         }
+        else {
+            thread_error = "Can not set script worker thread to detached";
+        }
         if (pthread_attr_destroy(&attr) != 0) {
             MYMPD_LOG_ERROR(NULL, "Can not destroy script thread attributes");
         }
     }
+    else {
+        thread_error = "Can not initialize script worker thread attributes";
+    }
     if (thread_rc != 0) {
-        MYMPD_LOG_ERROR(NULL, "Can not create script worker thread");
-        if (start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(conn_id, partition, "Can not create script worker thread");
-        }
-        else {
-            *error = sdscat(*error, "Can not create script worker thread");
-        }
+        MYMPD_LOG_ERROR(NULL, "%s", thread_error);
+        script_start_error(start_event, conn_id, partition, thread_error, error);
         free_t_script_thread_arg(script_arg);
+        atomic_fetch_sub(&script_worker_threads, 1);
         return false;
     }
     mympd_queue_expire_age(script_worker_queue, 120);
@@ -178,20 +174,20 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
  * @return true on success, else false
  */
 bool script_validate(struct t_config *config, sds scriptname, sds script, sds *error) {
-    struct t_script_thread_arg script_arg;
+    struct t_script_thread_arg script_arg = {0};
     script_arg.script_name = scriptname;
-    script_arg.partition = NULL;
     script_arg.config = config;
-    script_arg.request_id = 0;
 
-    bool rc = script_load(&script_arg, script);
+    int rc = script_load(&script_arg, script);
     if (script_arg.lua_vm == NULL) {
-        *error = sdscat(*error, "Error creating Lua instance.");
+        *error = sdscat(*error, rc == LUA_ERRMEM
+            ? "Memory allocation error creating Lua instance."
+            : "Error creating Lua instance.");
         return false;
     }
     sds result = script_get_result(script_arg.lua_vm, rc);
     lua_close(script_arg.lua_vm);
-    if (rc == true) {
+    if (rc == 0) {
         FREE_SDS(result);
         return true;
     }
@@ -207,35 +203,37 @@ bool script_validate(struct t_config *config, sds scriptname, sds script, sds *e
 /**
  * Creates the lua instance and opens the standard and myMPD libraries
  * @param script_arg
- * @return true on success, else false
+ * @return 0 on success, else a Lua error status
  */
-static bool create_lua_vm(struct t_script_thread_arg *script_arg) {
+static int create_lua_vm(struct t_script_thread_arg *script_arg) {
     script_arg->lua_vm = luaL_newstate();
     if (script_arg->lua_vm == NULL) {
         MYMPD_LOG_ERROR(script_arg->partition, "Memory allocation error in luaL_newstate");
-        return false;
+        return LUA_ERRMEM;
     }
     luaL_openlibs(script_arg->lua_vm);
-    if (mympd_luaopen(script_arg->lua_vm, "json") == 1 ||
-        mympd_luaopen(script_arg->lua_vm, "mympd") == 1)
-    {
-        lua_close(script_arg->lua_vm);
-        script_arg->lua_vm = NULL;
-        return false;
+    int rc = mympd_luaopen(script_arg->lua_vm, "json");
+    if (rc == 0) {
+        rc = mympd_luaopen(script_arg->lua_vm, "mympd");
+    }
+    if (rc != 0) {
+        return rc;
     }
     register_lua_functions(script_arg->lua_vm);
-    return true;
+    return 0;
 }
 
 /**
  * Loads the script from a string
  * @param script_arg pointer to t_script_thread_arg struct
  * @param script script to load
- * @return 0 on success, else 1
+ * @return Lua status code, 0 on success
  */
-static bool script_load(struct t_script_thread_arg *script_arg, const char *script) {
-    return create_lua_vm(script_arg) &&
-        luaL_loadstring(script_arg->lua_vm, script) == 0;
+static int script_load(struct t_script_thread_arg *script_arg, const char *script) {
+    int rc = create_lua_vm(script_arg);
+    return rc == 0
+        ? luaL_loadstring(script_arg->lua_vm, script)
+        : rc;
 }
 
 /**
@@ -243,11 +241,13 @@ static bool script_load(struct t_script_thread_arg *script_arg, const char *scri
  * This should be faster than compiling the script on each execution.
  * @param script_arg pointer to t_script_thread_arg struct
  * @param bytecode compiled lua script
- * @return 0 on success, else 1
+ * @return Lua status code, 0 on success
  */
-static bool script_load_bytecode(struct t_script_thread_arg *script_arg, sds bytecode) {
-    return create_lua_vm(script_arg) &&
-        luaL_loadbuffer(script_arg->lua_vm, bytecode, sdslen(bytecode), script_arg->script_name) == 0;
+static int script_load_bytecode(struct t_script_thread_arg *script_arg, sds bytecode) {
+    int rc = create_lua_vm(script_arg);
+    return rc == 0
+        ? luaL_loadbuffer(script_arg->lua_vm, bytecode, sdslen(bytecode), script_arg->script_name)
+        : rc;
 }
 
 /**
@@ -337,13 +337,48 @@ static void populate_lua_global_vars(struct t_scripts_state *scripts_state,
 }
 
 /**
+ * Reserves a slot for a script being initialized or executed.
+ * @return true if a slot was reserved, else false
+ */
+static bool script_worker_reserve(void) {
+    int active = atomic_fetch_add(&script_worker_threads, 1);
+    if (active <= MAX_SCRIPT_WORKER_THREADS) {
+        return true;
+    }
+    atomic_fetch_sub(&script_worker_threads, 1);
+    return false;
+}
+
+/**
+ * Routes an error to the caller or notifies the client for asynchronous events.
+ * @param start_event Event starting the script
+ * @param conn_id Mongoose connection id
+ * @param partition MPD partition
+ * @param message Error message
+ * @param error Error output for synchronous API requests
+ */
+static void script_start_error(enum script_start_events start_event, unsigned long conn_id,
+        const char *partition, const char *message, sds *error)
+{
+    if (start_event == SCRIPT_START_HTTP) {
+        send_script_raw_error(conn_id, partition, message);
+    }
+    else if (start_event == SCRIPT_START_TIMER || start_event == SCRIPT_START_TRIGGER) {
+        send_jsonrpc_notify(JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, partition, message);
+    }
+    else {
+        *error = sdscat(*error, message);
+    }
+}
+
+/**
  * Loads a lua library from filesystem or embedded in release
  * @param lua_vm lua instance
  * @param lualib lua library to load
- * @return true on success, else false
+ * @return Lua status code, 0 on success
  */
 static int mympd_luaopen(lua_State *lua_vm, const char *lualib) {
-    MYMPD_LOG_DEBUG(NULL, "Loading embedded lua library %s", lualib);
+    MYMPD_LOG_DEBUG(NULL, "Loading lua library %s", lualib);
     #ifdef MYMPD_EMBEDDED_ASSETS
         int rc;
         if (strcmp(lualib, "json") == 0) {
@@ -353,7 +388,8 @@ static int mympd_luaopen(lua_State *lua_vm, const char *lualib) {
             rc = luaL_loadbuffer(lua_vm, (const char *)mympd_lua_data, mympd_lua_size, lualib);
         }
         else {
-            return false;
+            lua_pushfstring(lua_vm, "Unknown Lua library: %s", lualib);
+            return LUA_ERRRUN;
         }
         if (rc == 0) {
             rc = lua_pcall(lua_vm, 0, 1, 0);
@@ -365,15 +401,14 @@ static int mympd_luaopen(lua_State *lua_vm, const char *lualib) {
     #endif
     int nr_return = lua_gettop(lua_vm);
     MYMPD_LOG_DEBUG(NULL, "Lua library returns %d values", nr_return);
-    for (int i = 1; i <= nr_return; i++) {
-        if (lua_isnil(lua_vm, 1) == 0 &&
-            lua_istable(lua_vm, 1) == 0)
-        {
-            MYMPD_LOG_ERROR(NULL, "Error loading library \"%s\": \"%s\"", lualib, lua_tostring(lua_vm, 1));
-        }
-        lua_pop(lua_vm, 1);
+    if (rc != 0) {
+        const char *error = lua_tostring(lua_vm, -1);
+        MYMPD_LOG_ERROR(NULL, "Error loading library \"%s\": \"%s\"", lualib,
+            error != NULL ? error : "Unknown Lua error");
+        return rc;
     }
-    return rc;
+    lua_settop(lua_vm, 0);
+    return 0;
 }
 
 /**
