@@ -15,14 +15,14 @@ my $desc;
 my @langs = ();
 
 #get translation files
-opendir my $dir, "src/i18n/json" or die "Can't open directory \"src/i18n/json\": $!";
+opendir my $dir, "i18n/json" or die "Can't open directory \"i18n/json\": $!";
 while (my $entry = readdir $dir) {
     push @langs, $1 if $entry =~ /^(\w+\-\w+)\.json$/;
 }
 closedir $dir;
 
 #extra phrases
-open my $file, "src/i18n/extra_phrases.txt" or die "Can't open file \"src/i18n/extra_phrases.txt\": $!";
+open my $file, "i18n/extra_phrases.txt" or die "Can't open file \"i18n/extra_phrases.txt\": $!";
 while (my $line = <$file>) {
     chomp($line);
     $phrases->{$line}->{"en-US"} = $line;
@@ -30,7 +30,7 @@ while (my $line = <$file>) {
 close $file;
 
 #ignore phrases
-open $file, "src/i18n/ignore_phrases.txt" or die "Can't open file \"src/i18n/ignore_phrases.txt\": $!";
+open $file, "i18n/ignore_phrases.txt" or die "Can't open file \"i18n/ignore_phrases.txt\": $!";
 while (my $line = <$file>) {
     chomp($line);
     $ignore->{$line} = 1;
@@ -127,7 +127,7 @@ for my $filename (@files) {
 #Read translations
 my $i = 0;
 for my $lang (sort @langs) {
-    open my $file, "src/i18n/json/".$lang.".json" or die "Can't open file \"".$lang.".json\": $!";
+    open my $file, "i18n/json/".$lang.".json" or die "Can't open file \"".$lang.".json\": $!";
     while (my $line = <$file>) {
         if ($line =~ /^\s+\"(.+)\":\s+\"(.+)\",?$/) {
             $i18n->{$1}->{$lang} = $2;
@@ -153,7 +153,7 @@ for my $lang (@langs) {
 }
 
 #read language descriptions
-open my $descfile, "src/i18n/i18n.txt"  or die "Can not open src/i18n/i18n.txt: $!";
+open my $descfile, "i18n/i18n.txt"  or die "Can not open i18n/i18n.txt: $!";
 while (my $line = <$descfile>) {
     if ($line =~ /^[\w+-]+:(\w+-\w+):(.*)$/) {
         $desc->{$1} = $2;
@@ -163,7 +163,7 @@ close $descfile;
 
 #Write i18n.json
 open my $docfile, ">docs/_includes/translating_status.md" or die "Can not open \"docs/_includes/translating_status.md\": $!";
-open my $i18nfile, ">src/i18n/json/i18n.json" or die "Can not open \"src/i18n/json/i18n.json\": $!";
+open my $i18nfile, ">i18n/json/i18n.json" or die "Can not open \"i18n/json/i18n.json\": $!";
 print $i18nfile "{\n";
 print $i18nfile "    \"default\": {\"desc\":\"Browser default\", \"missingPhrases\": 0},\n";
 $i = 0;
@@ -205,7 +205,7 @@ for my $key (sort keys %$i18n) {
     }
 }
 
-open my $phrasesfile, ">src/i18n/json/phrases.json" or die "Can not open \"src/i18n/json/phrases.json\": $!";
+open my $phrasesfile, ">i18n/json/phrases.json" or die "Can not open \"i18n/json/phrases.json\": $!";
 print $phrasesfile "[\n";
 $i = 0;
 for my $key (sort keys %$phrases) {

@@ -271,10 +271,10 @@ createassets() {
   $ZIP "$MYMPD_BUILDDIR/htdocs/css/combined.css"
 
   echo "Compressing i18n json"
-  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default" | \
+  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default" | \
     while read -r CODE
     do
-      minify json "$STARTPATH/src/i18n/json/${CODE}.json" "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json"
+      minify json "$STARTPATH/i18n/json/${CODE}.json" "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json"
       $ZIPCAT "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json" > "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.json.gz"
     done
 
@@ -421,10 +421,10 @@ copyassets() {
   cp -v "$MYMPD_BUILDDIR/htdocs/js/i18n.js" "$STARTPATH/htdocs/js/i18n.js"
   rm -fr "$STARTPATH/htdocs/assets/i18n/"
   install -d "$STARTPATH/htdocs/assets/i18n"
-  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default" | \
+  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default" | \
     while read -r CODE
     do
-      minify json "$STARTPATH/src/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
+      minify json "$STARTPATH/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
     done
   #OpenRPC schema
   cp -v "${STARTPATH}/contrib/openrpc/openrpc.json" "${STARTPATH}/htdocs/assets/openrpc.json"
@@ -1055,7 +1055,7 @@ purge() {
 check_phrases() {
   check_cmd jq
   echo "Validating translation phrases"
-  for F in "src/i18n/json/"*.json
+  for F in "i18n/json/"*.json
   do
     if ! jq "." "$F" > /dev/null
     then
@@ -1097,20 +1097,20 @@ createi18n() {
   check_cmd perl
   install -d "$MYMPD_BUILDDIR/htdocs/js"
   echo "Creating i18n json"
-  if ! perl ./src/i18n/translate.pl
+  if ! perl ./i18n/translate.pl
   then
     echo "Error creating translation files"
     exit 1
   fi
   #json to js
   printf "const i18n = " > "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
-  BYTES=$(wc -c < src/i18n/json/i18n.json)
+  BYTES=$(wc -c < i18n/json/i18n.json)
   BYTES=$((BYTES-1))
-  head -c "$BYTES" "src/i18n/json/i18n.json" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
+  head -c "$BYTES" "i18n/json/i18n.json" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
   echo ";" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
   #Update serviceworker
   TO_CACHE=""
-  for CODE in $(jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default")
+  for CODE in $(jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default")
   do
     TO_CACHE="${TO_CACHE}\nsubdir + '/assets/i18n/${CODE}.json',"
   done
@@ -1452,9 +1452,9 @@ translation_import() {
     URL=$(echo "$RESPONSE" | jq -r ".result.url")
     if [ "$URL" != "null" ]
     then
-      if curl -s -f --show-error "$URL" -o "src/i18n/json/$LANG_CODE.tmp"
+      if curl -s -f --show-error "$URL" -o "i18n/json/$LANG_CODE.tmp"
       then
-        mv "src/i18n/json/$LANG_CODE.tmp" "src/i18n/json/$LANG_CODE.json"
+        mv "i18n/json/$LANG_CODE.tmp" "i18n/json/$LANG_CODE.json"
         return 0
       fi
     else
@@ -1478,7 +1478,7 @@ translation_import_all() {
     [ "$LANG_CODE" = "en-US" ] && continue
     echo "$LANG_SHORT: $LANG_DESC"
     translation_import "$LANG_SHORT" "$LANG_CODE"
-  done < src/i18n/i18n.txt
+  done < i18n/i18n.txt
 }
 
 terms_export() {
@@ -1494,7 +1494,7 @@ terms_export() {
     -F id="550213" \
     -F updating="terms" \
     -F sync_terms="1" \
-    -F file=@"src/i18n/json/phrases.json"
+    -F file=@"i18n/json/phrases.json"
   echo ""
 }
 
@@ -1624,7 +1624,7 @@ case "$ACTION" in
     if [ -z "${2+x}" ] || [ -z "${3+x}" ]
     then
       echo "Usage: $0 $1 <code short> <file>"
-      echo "  e.g. $0 $1 de src/i18n/json/de-DE.json"
+      echo "  e.g. $0 $1 de i18n/json/de-DE.json"
       exit 1
     fi
     translation_export  "$2" "$3"
@@ -1642,10 +1642,10 @@ case "$ACTION" in
     translation_import_all
   ;;
   translate)
-    src/i18n/translate.pl verbose
+    i18n/translate.pl verbose
   ;;
   transstatus)
-    src/i18n/translate.pl
+    i18n/translate.pl
   ;;
   materialicons)
     materialicons
