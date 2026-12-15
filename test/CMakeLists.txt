@@ -251,6 +251,10 @@ list(APPEND test_categories
   "webserver_parser"
 )
 
+if(MYMPD_ENABLE_LUA)
+  list(APPEND test_categories "scripts")
+endif()
+
 if(LIBID3TAG_FOUND)
   list(APPEND test_categories "lyrics_id3")
 endif()

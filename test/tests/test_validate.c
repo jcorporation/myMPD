@@ -32,6 +32,35 @@ UTEST(validate, test_validate_array) {
     sdsfree(data);
 }
 
+UTEST(validate, test_validate_isbase64) {
+    sds data = sdsnew("TWFu");
+    ASSERT_TRUE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TWE=");
+    ASSERT_TRUE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TQ==");
+    ASSERT_TRUE(vcb_isbase64(data));
+
+    sdsclear(data);
+    ASSERT_FALSE(vcb_isbase64(data));
+    data = sdscat(data, "TWF");
+    ASSERT_FALSE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "T=Fu");
+    ASSERT_FALSE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TW$u");
+    ASSERT_FALSE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TQ===");
+    ASSERT_FALSE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TWFu\n");
+    ASSERT_FALSE(vcb_isbase64(data));
+    sdsfree(data);
+}
+
 UTEST(validate, test_validate_isalnum) {
     //valid
     sds data = sdsnew("asdfdsf12312_");

@@ -93,6 +93,37 @@ bool validate_json_array(sds data) {
 }
 
 /**
+ * Checks if string is valid base64 encoded
+ * @param data sds string to check
+ * @return true on success else false
+ */
+bool vcb_isbase64(sds data) {
+    size_t len = sdslen(data);
+    if (len == 0 || len % 4 != 0) {
+        return false;
+    }
+
+    size_t padding = 0;
+    if (data[len - 1] == '=') {
+        padding++;
+        if (len > 1 && data[len - 2] == '=') {
+            padding++;
+        }
+    }
+    for (size_t i = 0; i < len - padding; i++) {
+        unsigned char c = (unsigned char)data[i];
+        if (!((c >= 'A' && c <= 'Z') ||
+              (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') ||
+              c == '+' || c == '/'))
+        {
+            return false;
+        }
+    }
+    return len - padding > 0;
+}
+
+/**
  * Checks if string is alphanumeric, including chars "_-"
  * @param data sds string to check
  * @return true on success else false
