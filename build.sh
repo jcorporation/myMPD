@@ -99,7 +99,7 @@ setversion() {
   for F in contrib/packaging/alpine/APKBUILD contrib/packaging/arch/PKGBUILD \
       contrib/packaging/rpm/mympd.spec contrib/packaging/debian/changelog \
       contrib/packaging/openwrt/Makefile contrib/man/mympd.1 contrib/man/mympd-config.1 \
-      contrib/man/mympd-script.1 contrib/packaging/freebsd/multimedia/mympd/Makefile
+      contrib/packaging/freebsd/multimedia/mympd/Makefile
   do
     echo "$F"
     sed -e "s/__VERSION__/${VERSION}/g" -e "s/__DATE_F1__/$DATE_F1/g" -e "s/__DATE_F2__/$DATE_F2/g" \
@@ -988,16 +988,12 @@ uninstall() {
   [ -z "${DESTDIR+x}" ] && DESTDIR=""
   #CMAKE_INSTALL_PREFIX="/usr"
   rm -f "$DESTDIR/usr/bin/mympd"
-  rm -f "$DESTDIR/usr/bin/mympd-script"
   rm -rf "$DESTDIR/usr/share/doc/mympd"
   rm -f "$DESTDIR/usr/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/usr/local"
   rm -f "$DESTDIR/usr/local/bin/mympd"
-  rm -f "$DESTDIR/usr/local/bin/mympd-script"
   rm -rf "$DESTDIR/usr/local/share/doc/mympd"
   rm -f "$DESTDIR/usr/local/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/local/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/opt/mympd/"
   rm -rf "$DESTDIR/opt/mympd"
   #systemd
@@ -1022,7 +1018,6 @@ purge() {
   rm -f "$DESTDIR/etc/init.d/mympd"
   rm -rf "$DESTDIR/usr/share/doc/mympd"
   rm -f "$DESTDIR/usr/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/opt/mympd/"
   rm -rf "$DESTDIR/var/opt/mympd"
   #remove user

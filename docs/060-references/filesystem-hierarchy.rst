@@ -14,8 +14,6 @@ myMPD uses GNU standard installation directories.
 +--------------------------------------+-----------------------------------------------------------+
 | /usr/bin/mympd                       | myMPD executable                                          |
 +--------------------------------------+-----------------------------------------------------------+
-| /usr/bin/mympd-script                | Executable to trigger and post myMPD scripts              |
-+--------------------------------------+-----------------------------------------------------------+
 | /var/cache/mympd/                    | myMPD cache directory                                     |
 +--------------------------------------+-----------------------------------------------------------+
 | /var/cache/mympd/cover/              | Directory for caching embedded coverart                   |

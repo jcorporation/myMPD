@@ -586,9 +586,6 @@ add_subdirectory("dist")
 # the main mympd target
 add_subdirectory("src")
 
-# command line utilities
-add_subdirectory("cli_tools")
-
 # link all together
 target_link_libraries(mympd
   mpack

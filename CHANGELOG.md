@@ -16,6 +16,7 @@ This release brings major API and webserver changes. The `/browse` endpoint is r
 - API tests were reworked and expanded to cover sessions, queues, playlists, player, partitions, outputs and mounts.
 - Removed the `/api/script` endpoint.
 - Removed the acl settings as they are only for IPv4 and not for IPv6 and Dual-Stack.
+- Removed the `mympd-script` executable.
 
 ### Changelog
 

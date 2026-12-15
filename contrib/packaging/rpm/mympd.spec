@@ -53,12 +53,10 @@ fi
 %doc README.md
 /usr/bin/mympd
 /usr/bin/mympd-config
-/usr/bin/mympd-script
 /usr/lib/systemd/system/mympd.service
 /usr/lib/systemd/user/mympd.service
 %{_mandir}/man1/mympd.1.gz
 %{_mandir}/man1/mympd-config.1.gz
-%{_mandir}/man1/mympd-script.1.gz
 %{_defaultdocdir}/mympd/CHANGELOG.md
 %{_defaultdocdir}/mympd/LICENSE.md
 %{_defaultdocdir}/mympd/README.md

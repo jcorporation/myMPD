@@ -33,8 +33,7 @@ RDEPEND="
     dev-libs/libutf8proc"
 
 QA_PRESTRIPPED="
-    usr/bin/mympd
-    usr/bin/mympd-script"
+    usr/bin/mympd"
 
 S="${WORKDIR}/${MY_PN}-${PV}"
 
@@ -53,9 +52,6 @@ src_install() {
     cd release
     dobin bin/mympd
     dobin ../cli_tools/mympd-config/mympd-config
-    if use lua; then
-        dobin bin/mympd-script
-    fi
     newinitd "contrib/initscripts/mympd.openrc" "${PN}"
     if use systemd; then
         systemd_newunit contrib/initscripts/system/mympd.service mympd.service
