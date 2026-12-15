@@ -42,8 +42,6 @@ myMPD specific cmake options
 +-----------------------------+---------+-----------------------------------------------------------+
 | MYMPD_ENABLE_LUA            | ON      | Enables lua support                                       |
 +-----------------------------+---------+-----------------------------------------------------------+
-| MYMPD_ENABLE_MYGPIOD        | ON      | Enables myGPIOd support                                   |
-+-----------------------------+---------+-----------------------------------------------------------+
 | MYMPD_ENABLE_TSAN           | OFF     | Enables build with thread sanitizer                       |
 +-----------------------------+---------+-----------------------------------------------------------+
 | MYMPD_ENABLE_UBSAN          | OFF     | Enables build with undefined behavior sanitizer           |

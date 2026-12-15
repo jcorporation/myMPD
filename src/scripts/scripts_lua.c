@@ -22,9 +22,6 @@
 #include "src/scripts/interface.h"
 #include "src/scripts/interface_caches.h"
 #include "src/scripts/interface_http.h"
-#ifdef MYMPD_ENABLE_MYGPIOD
-    #include "src/scripts/interface_mygpio.h"
-#endif
 #include "src/scripts/interface_mympd_api.h"
 #include "src/scripts/interface_util.h"
 #include "src/scripts/scripts_worker.h"
@@ -431,10 +428,4 @@ static void register_lua_functions(lua_State *lua_vm) {
     lua_register(lua_vm, "mympd_caches_lyrics_write", lua_caches_lyrics_write);
     lua_register(lua_vm, "mympd_caches_update_mtime", lua_caches_update_mtime);
     lua_register(lua_vm, "mympd_caches_tmp_file", lua_caches_tmp_file);
-    #ifdef MYMPD_ENABLE_MYGPIOD
-        lua_register(lua_vm, "mygpio_gpio_blink", lua_mygpio_gpio_blink);
-        lua_register(lua_vm, "mygpio_gpio_get", lua_mygpio_gpio_get);
-        lua_register(lua_vm, "mygpio_gpio_set", lua_mygpio_gpio_set);
-        lua_register(lua_vm, "mygpio_gpio_toggle", lua_mygpio_gpio_toggle);
-    #endif
 }
