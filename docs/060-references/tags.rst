@@ -15,12 +15,7 @@ Following tags should be enabled for the best user experience:
 - Title
 - Track
 
-ListenBrainz scrobbling
------------------------
-
-myMPD uses a Lua script for ListenBrainz scrobbling. Import the `ListenBrainz Scrobbler <https://github.com/jcorporation/mympd-scripts/blob/main/ListenBrainz/ListenBrainz-Scrobbler.lua>`__ and assign it to ``TRIGGER_MYMPD_SCROBBLE``. The trigger fires after half the track duration or four minutes, whichever comes first; see :doc:`Triggers <trigger>`.
-
-Enable these tags in MPD and myMPD for MusicBrainz metadata:
+If you want use ListenBrainz for scrobbling you should enable additional tags:
 
 - MUSICBRAINZ_ALBUMARTISTID
 - MUSICBRAINZ_ARTISTID
