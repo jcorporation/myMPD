@@ -61,6 +61,9 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
     }
     if (pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not set mympd_worker thread to detached");
+        if (pthread_attr_destroy(&attr) != 0) {
+            MYMPD_LOG_ERROR(NULL, "Can not destroy mympd_worker thread attributes");
+        }
         return false;
     }
     //create mpd worker state from mympd_state
@@ -109,7 +112,11 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
     }
 
     //create the worker thread
-    if (pthread_create(&mympd_worker_thread, &attr, mympd_worker_run, mympd_worker_state) != 0) {
+    int thread_rc = pthread_create(&mympd_worker_thread, &attr, mympd_worker_run, mympd_worker_state);
+    if (pthread_attr_destroy(&attr) != 0) {
+        MYMPD_LOG_ERROR(NULL, "Can not destroy mympd_worker thread attributes");
+    }
+    if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not create mympd_worker thread");
         mympd_worker_state_free(mympd_worker_state);
         return false;

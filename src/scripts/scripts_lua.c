@@ -74,6 +74,19 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         return false;
     }
 
+    // Load script from list
+    struct t_list_node *script = list_get_node(&scripts_state->script_list, scriptname);
+    if (script == NULL) {
+        MYMPD_LOG_ERROR(partition, "Script not found: \"%s\"", scriptname);
+        if (start_event == SCRIPT_START_HTTP) {
+            send_script_raw_error(conn_id, partition, "Script not found.");
+        }
+        else {
+            *error = sdscat(*error, "Script not found.");
+        }
+        return false;
+    }
+
     struct t_script_thread_arg *script_arg = malloc_assert(sizeof(struct t_script_thread_arg));
     script_arg->partition = sdsnew(partition);
     script_arg->start_event = start_event;
@@ -81,62 +94,46 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     script_arg->request_id = request_id;
     script_arg->config = scripts_state->config;
     script_arg->lua_vm = NULL;
+    script_arg->script_name = sdsdup(scriptname);
     bool rc;
 
-    script_arg->script_name = sdsdup(scriptname);
-    // Load script from list
-    struct t_list_node *script = list_get_node(&scripts_state->script_list, scriptname);
-    if (script != NULL) {
-        #ifdef MYMPD_DEBUG
-            MEASURE_INIT
-            MEASURE_START
-        #endif
-        struct t_script_list_data *data = (struct t_script_list_data *)script->user_data;
-        if (data->bytecode == NULL) {
-            MYMPD_LOG_DEBUG(partition, "Compiling lua script");
-            rc = script_load(script_arg, data->script);
-            if (rc == true) {
-                if (save_bytecode(script_arg->lua_vm, data) == 0) {
-                    MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
-                }
-                else {
-                    MYMPD_LOG_ERROR(partition, "Error caching lua bytecode");
-                }
+    #ifdef MYMPD_DEBUG
+        MEASURE_INIT
+        MEASURE_START
+    #endif
+    struct t_script_list_data *data = (struct t_script_list_data *)script->user_data;
+    if (data->bytecode == NULL) {
+        MYMPD_LOG_DEBUG(partition, "Compiling lua script");
+        rc = script_load(script_arg, data->script);
+        if (rc == true) {
+            if (save_bytecode(script_arg->lua_vm, data) == 0) {
+                MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
+            }
+            else {
+                MYMPD_LOG_ERROR(partition, "Error caching lua bytecode");
             }
         }
-        else {
-            MYMPD_LOG_DEBUG(partition, "Loading cached lua bytecode");
-            rc = script_load_bytecode(script_arg, data->bytecode);
-        }
-        #ifdef MYMPD_DEBUG
-            MEASURE_END
-            MEASURE_PRINT(partition, "SCRIPT_START")
-        #endif
     }
     else {
-        rc = false;
+        MYMPD_LOG_DEBUG(partition, "Loading cached lua bytecode");
+        rc = script_load_bytecode(script_arg, data->bytecode);
     }
+    #ifdef MYMPD_DEBUG
+        MEASURE_END
+        MEASURE_PRINT(partition, "SCRIPT_START")
+    #endif
 
-
-    if (script_arg->lua_vm == NULL) {
-        if (start_event == SCRIPT_START_HTTP) {
-            send_script_raw_error(conn_id, partition, "Error creating Lua instance.");
-        }
-        else {
-            *error = sdscat(*error, "Error creating Lua instance.");
-        }
-        free_t_script_thread_arg(script_arg);
-        return false;
-    }
-    if (rc == false) {
-        sds result = script_get_result(script_arg->lua_vm, rc);
+    if (rc == false || script_arg->lua_vm == NULL) {
+        sds result = script_arg->lua_vm == NULL
+            ? sdscat(sdsempty(), "Error creating Lua instance.")
+            : script_get_result(script_arg->lua_vm, rc);
+        MYMPD_LOG_ERROR(script_arg->partition, "Error executing script %s: %s", script_arg->script_name, result);
         if (start_event == SCRIPT_START_HTTP) {
             send_script_raw_error(conn_id, partition, result);
         }
         else {
             *error = sdscat(*error, result);
         }
-        MYMPD_LOG_ERROR(script_arg->partition, "Error executing script %s: %s", script_arg->script_name, result);
         FREE_SDS(result);
         free_t_script_thread_arg(script_arg);
         return false;
@@ -147,10 +144,17 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     //execute script
     pthread_t scripts_worker_thread;
     pthread_attr_t attr;
-    if (pthread_attr_init(&attr) != 0 ||
-        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) != 0 ||
-        pthread_create(&scripts_worker_thread, &attr, script_run, script_arg) != 0)
-    {
+    int thread_rc = pthread_attr_init(&attr);
+    if (thread_rc == 0) {
+        thread_rc = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+        if (thread_rc == 0) {
+            thread_rc = pthread_create(&scripts_worker_thread, &attr, script_run, script_arg);
+        }
+        if (pthread_attr_destroy(&attr) != 0) {
+            MYMPD_LOG_ERROR(NULL, "Can not destroy script thread attributes");
+        }
+    }
+    if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not create script worker thread");
         if (start_event == SCRIPT_START_HTTP) {
             send_script_raw_error(conn_id, partition, "Can not create script worker thread");
