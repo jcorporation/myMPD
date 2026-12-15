@@ -164,7 +164,7 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_VERIFY_SIG:
             if (json_get_string(request->data, "$.params.script", 1, CONTENT_LEN_MAX, &sds_buf1, vcb_istext, &parse_error) == true &&
-                json_get_string(request->data, "$.params.signature", 1, CONTENT_LEN_MAX, &sds_buf2, vcb_istext, &parse_error) == true)
+                json_get_string(request->data, "$.params.signature", 1, CONTENT_LEN_MAX, &sds_buf2, vcb_isbase64, &parse_error) == true)
             {
                 rc = script_sig_verify(sds_buf1, sds_buf2);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,

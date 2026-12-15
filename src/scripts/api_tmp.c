@@ -52,16 +52,18 @@ bool scripts_tmp_set(rax *scripts_tmp_list, sds key, sds value, int lifetime) {
     else {
         data->expires = lifetime;
     }
-    if (raxInsert(scripts_tmp_list, (unsigned char *)key, sdslen(key), data, &old_data) == 0) {
-        if (old_data != NULL) {
-            struct t_tmpvar_data *old_tmpvar = (struct t_tmpvar_data *)old_data;
-            FREE_SDS(old_tmpvar->value);
-            FREE_PTR(old_tmpvar);
-        }
+    int rc = raxInsert(scripts_tmp_list, (unsigned char *)key, sdslen(key), data, &old_data);
+    if (rc == 0 && old_data != NULL) {
+        struct t_tmpvar_data *old_tmpvar = (struct t_tmpvar_data *)old_data;
+        FREE_SDS(old_tmpvar->value);
+        FREE_PTR(old_tmpvar);
     }
-    return errno == 0
-        ? true
-        : false;
+    if (errno != 0) {
+        FREE_SDS(data->value);
+        FREE_PTR(data);
+        return false;
+    }
+    return true;
 }
 
 /**

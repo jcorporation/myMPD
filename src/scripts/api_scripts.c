@@ -46,8 +46,18 @@ static bool parse_script(int dir_fd, const char *scriptfilename, sds *metadata, 
  * @return true on success, else false
  */
 bool scripts_file_reload(struct t_scripts_state *scripts_state) {
-    list_clear_user_data(&scripts_state->script_list, list_free_cb_script_list_user_data);
-    return scripts_file_read(scripts_state);
+    struct t_scripts_state new_state = {0};
+    new_state.config = scripts_state->config;
+    list_init(&new_state.script_list);
+    if (scripts_file_read(&new_state) == false) {
+        list_clear_user_data(&new_state.script_list, list_free_cb_script_list_user_data);
+        return false;
+    }
+
+    struct t_list old_script_list = scripts_state->script_list;
+    scripts_state->script_list = new_state.script_list;
+    list_clear_user_data(&old_script_list, list_free_cb_script_list_user_data);
+    return true;
 }
 
 /**
@@ -160,11 +170,15 @@ sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, boo
  * @return true on success, else false
  */
 bool script_delete(struct t_scripts_state *scripts_state, sds scriptname) {
-    bool rc = false;
-    if (list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data) == true) {
-        sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
-        rc = rm_file(filepath);
-        FREE_SDS(filepath);
+    if (list_get_node(&scripts_state->script_list, scriptname) == NULL) {
+        return false;
+    }
+
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
+    bool rc = rm_file(filepath);
+    FREE_SDS(filepath);
+    if (rc == true) {
+        list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data);
     }
     return rc;
 }
@@ -195,28 +209,27 @@ bool script_save(struct t_scripts_state *scripts_state, sds scriptname, sds olds
     metadata = sdscatlen(metadata, "}", 1);
     sds scriptfile_content = sdscatfmt(sdsempty(), "-- %S\n%S", metadata, content);
     bool rc = write_data_to_file(filepath, scriptfile_content, sdslen(scriptfile_content));
-    //delete old scriptfile
-    if (rc == true &&
-        sdslen(oldscript) > 0)
-    {
-        if (strcmp(scriptname, oldscript) != 0) {
-            sds old_filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, oldscript);
-            rc = rm_file(old_filepath);
-            FREE_SDS(old_filepath);
-        }
-        list_remove_node_by_key_user_data(&scripts_state->script_list, oldscript, list_free_cb_script_list_user_data);
-    }
-    FREE_SDS(argstr);
-    FREE_SDS(scriptfile_content);
-    FREE_SDS(filepath);
     if (rc == true) {
+        list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data);
         struct t_script_list_data *user_data = malloc_assert(sizeof(struct t_script_list_data));
         user_data->bytecode = NULL;
         user_data->script = sdsdup(content);
         list_push(&scripts_state->script_list, scriptname, order, metadata, user_data);
         list_sort_by_key(&scripts_state->script_list, LIST_SORT_ASC);
+
+        if (sdslen(oldscript) > 0 && strcmp(scriptname, oldscript) != 0) {
+            sds old_filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, oldscript);
+            rc = rm_file(old_filepath);
+            FREE_SDS(old_filepath);
+            if (rc == true) {
+                list_remove_node_by_key_user_data(&scripts_state->script_list, oldscript, list_free_cb_script_list_user_data);
+            }
+        }
     }
-    else {
+    FREE_SDS(argstr);
+    FREE_SDS(scriptfile_content);
+    FREE_SDS(filepath);
+    if (rc == false) {
         *error = sdscat(*error, "Could not save script");
     }
     FREE_SDS(metadata);

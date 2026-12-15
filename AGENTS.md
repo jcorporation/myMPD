@@ -5,6 +5,7 @@
 - Inspect the working tree before editing and preserve user changes; do not revert unrelated modifications.
 - Run the narrowest relevant validation first, then broader checks when appropriate. Available project checks are listed below.
 - Do not run network-dependent dependency updates or refresh vendored assets unless explicitly requested.
+- Create temporary files and generated validation output under `/tmp`, never inside the source tree.
 - Treat all files under `dist/` as read-only, including outputs from scripts that normally write there. Do not edit or reformat bundled/vendor code; make project-specific changes in `src/` or configuration instead. If a requested task requires refreshed bundles, ask before writing to `dist/` or use a non-`dist/` output location.
 
 ## Translations
