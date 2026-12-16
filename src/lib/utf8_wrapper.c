@@ -66,11 +66,12 @@ bool utf8_wrap_validate(const char *str, size_t str_len) {
         utf8proc_int32_t codepoint;
         while (pos < len) {
             // Decode codepoint from utf8_str
-            pos += utf8proc_iterate(&utf8_str[pos], len - pos, &codepoint);
-            if (codepoint < 0) {
+            utf8proc_ssize_t decoded = utf8proc_iterate(&utf8_str[pos], len - pos, &codepoint);
+            if (decoded <= 0) {
                 // Invalid UTF-8
                 return false;
             }
+            pos += decoded;
         }
         return true;
     #else
@@ -164,17 +165,19 @@ int utf8_wrap_casecmp(const char *str1, size_t str1_len, const char *str2, size_
         utf8proc_int32_t codepoint2;
 
         while (pos1 < len1 && pos2 < len2) {
-            pos1 += utf8proc_iterate(&utf8_str1[pos1], len1 - pos1, &codepoint1);
-            if (codepoint1 < 0) {
+            utf8proc_ssize_t decoded1 = utf8proc_iterate(&utf8_str1[pos1], len1 - pos1, &codepoint1);
+            if (decoded1 <= 0) {
                 errno = EINVAL;
                 return 0;
             }
+            pos1 += decoded1;
 
-            pos2 += utf8proc_iterate(&utf8_str2[pos2], len2 - pos2, &codepoint2);
-            if (codepoint2 < 0) {
+            utf8proc_ssize_t decoded2 = utf8proc_iterate(&utf8_str2[pos2], len2 - pos2, &codepoint2);
+            if (decoded2 <= 0) {
                 errno = EINVAL;
                 return 0;
             }
+            pos2 += decoded2;
 
             codepoint1 = utf8proc_tolower(codepoint1);
             codepoint2 = utf8proc_tolower(codepoint2);
