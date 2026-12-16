@@ -296,3 +296,27 @@ UTEST(validate, test_path_in_folder) {
     ASSERT_FALSE(path_in_folder("/dir/dir2", "/dir/dir2/subdir/../../file.txt"));
     ASSERT_FALSE(path_in_folder("/dir/dir2", "/otherdir/file.txt"));
 }
+
+#ifdef MYMPD_ENABLE_UTF8
+UTEST(validate, test_validators_reject_invalid_utf8) {
+    const char invalid_bytes[] = { (char)0xf0, '(', (char)0x8c, '(' };
+    sds invalid = sdsnewlen(invalid_bytes, sizeof(invalid_bytes));
+    ASSERT_FALSE(vcb_istext(invalid));
+    ASSERT_FALSE(vcb_isname(invalid));
+    ASSERT_FALSE(vcb_isfilename_silent(invalid));
+    ASSERT_FALSE(vcb_isfilepath(invalid));
+
+    sds uri = sdscatlen(sdsempty(), "https://example/", sizeof("https://example/") - 1);
+    uri = sdscatsds(uri, invalid);
+    ASSERT_FALSE(vcb_isuri(uri));
+    ASSERT_FALSE(vcb_isstreamuri(uri));
+    sdsfree(uri);
+
+    sds json = sdscatlen(sdsempty(), "{\"input\":\"", sizeof("{\"input\":\"") - 1);
+    json = sdscatsds(json, invalid);
+    json = sdscat(json, "\"}");
+    ASSERT_FALSE(validate_json_object(json));
+    sdsfree(json);
+    sdsfree(invalid);
+}
+#endif

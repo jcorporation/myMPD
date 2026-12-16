@@ -14,6 +14,8 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_url.h"
 
+#include <string.h>
+
 /**
  * Public functions
  */
@@ -61,6 +63,15 @@ struct t_list *webserver_parse_arguments(struct mg_str *query) {
             decoded_key = sds_urldecode(decoded_key, key_start, key_len, false);
             size_t val_len = (size_t)(val_end - val_start);
             decoded_value = sds_urldecode(decoded_value, val_start, val_len, false);
+            if (decoded_key == NULL ||
+                decoded_value == NULL)
+            {
+                MYMPD_LOG_WARN(NULL, "Rejected URL arguments with invalid encoding");
+                FREE_SDS(decoded_key);
+                FREE_SDS(decoded_value);
+                list_free(arguments);
+                return NULL;
+            }
             list_push(arguments, decoded_key, 0, decoded_value, NULL);
         }
         else {

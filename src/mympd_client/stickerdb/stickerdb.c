@@ -14,7 +14,6 @@
 #include "dist/rax/rax.h"
 #include "src/config/stickerdb_state.h"
 #include "src/lib/log.h"
-#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sticker.h"
@@ -29,7 +28,6 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <poll.h>
-#include <stdlib.h>
 #include <string.h>
 
 /**

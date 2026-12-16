@@ -175,3 +175,28 @@ UTEST(webserver_parser, test_webserver_parse_arguments_special_cases) {
     ASSERT_EQ(args->length, 1U);
     list_free(args);
 }
+
+UTEST(webserver_parser, utf8_validation_is_optional) {
+    struct mg_str query = mg_str("value=%F0%28%8C%28");
+    #ifdef MYMPD_ENABLE_UTF8
+        ASSERT_TRUE(get_uri_param(&query, "value=") == NULL);
+        ASSERT_TRUE(webserver_parse_arguments(&query) == NULL);
+    #else
+        sds invalid_utf8 = get_uri_param(&query, "value=");
+        ASSERT_TRUE(invalid_utf8 != NULL);
+        ASSERT_EQ(sdslen(invalid_utf8), 4U);
+        sdsfree(invalid_utf8);
+        struct t_list *invalid_utf8_args = webserver_parse_arguments(&query);
+        ASSERT_TRUE(invalid_utf8_args != NULL);
+        list_free(invalid_utf8_args);
+    #endif
+
+    query = mg_str("value=%C3%BC");
+    sds value = get_uri_param(&query, "value=");
+    ASSERT_STREQ(value, "\xc3\xbc");
+    sdsfree(value);
+    struct t_list *args = webserver_parse_arguments(&query);
+    ASSERT_TRUE(args != NULL);
+    ASSERT_STREQ(args->head->value_p, "\xc3\xbc");
+    list_free(args);
+}

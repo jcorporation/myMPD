@@ -86,6 +86,11 @@ sds print_ip(sds s, struct mg_addr *addr) {
  */
 bool get_partition_from_uri(struct mg_connection *nc, struct mg_http_message *hm, struct t_frontend_nc_data *frontend_nc_data) {
     sds partition = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
+    if (partition == NULL) {
+        nc->data[2] = 'C';
+        webserver_send_error(nc, 400, "Invalid request URI");
+        return false;
+    }
     sds_basename_uri(partition);
     FREE_SDS(frontend_nc_data->partition);
     frontend_nc_data->partition = partition;

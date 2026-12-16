@@ -274,7 +274,7 @@ void webserver_send_cors_reply(struct mg_connection *nc) {
     bool webserver_serve_embedded_files(struct mg_connection *nc, sds uri) {
         //decode uri
         sds uri_decoded = sds_urldecode(sdsempty(), uri, sdslen(uri), false);
-        if (sdslen(uri_decoded) == 0) {
+        if (uri_decoded == NULL) {
             webserver_send_error(nc, 500, "Failed to decode uri");
             FREE_SDS(uri_decoded);
             return false;

@@ -11,6 +11,7 @@
 #include "src/lib/utf8_wrapper.h"
 
 static const char *utf8_str_valid = "Abc123";
+static const char *utf8_str_valid_unicode = "M\xc3\xbc";
 static const char *utf8_str_invalid = "\xf0\x28\x8c\x28";
 
 UTEST(utf8wrap, test_utf8_wrap_validate) {
@@ -18,10 +19,14 @@ UTEST(utf8wrap, test_utf8_wrap_validate) {
     bool rc = utf8_wrap_validate(utf8_str_valid, len);
     ASSERT_TRUE(rc);
 
+    len = strlen(utf8_str_valid_unicode);
+    ASSERT_TRUE(utf8_wrap_validate(utf8_str_valid_unicode, len));
+
+    len = strlen(utf8_str_invalid);
     #ifdef MYMPD_ENABLE_UTF8
-        len = strlen(utf8_str_invalid);
-        rc = utf8_wrap_validate(utf8_str_invalid, len);
-        ASSERT_FALSE(rc);
+        ASSERT_FALSE(utf8_wrap_validate(utf8_str_invalid, len));
+    #else
+        ASSERT_TRUE(utf8_wrap_validate(utf8_str_invalid, len));
     #endif
 }
 
@@ -70,11 +75,19 @@ UTEST(utf8wrap, utf8_wrap_casecmp) {
     errno = 0;
     len = strlen(utf8_str_invalid);
     rc = utf8_wrap_casecmp("abc", 3, utf8_str_invalid, len);
-    ASSERT_EQ(rc, 0);
-    ASSERT_EQ(errno, EINVAL);
+    #ifdef MYMPD_ENABLE_UTF8
+        ASSERT_EQ(rc, 0);
+        ASSERT_EQ(errno, EINVAL);
+    #else
+        ASSERT_NE(rc, 0);
+    #endif
 
     errno = 0;
     rc = utf8_wrap_casecmp(utf8_str_invalid, len, "abc", 3);
-    ASSERT_EQ(rc, 0);
-    ASSERT_EQ(errno, EINVAL);
+    #ifdef MYMPD_ENABLE_UTF8
+        ASSERT_EQ(rc, 0);
+        ASSERT_EQ(errno, EINVAL);
+    #else
+        ASSERT_NE(rc, 0);
+    #endif
 }

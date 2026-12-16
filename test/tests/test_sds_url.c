@@ -24,12 +24,34 @@ UTEST(sds_url, test_sds_urldecode) {
 UTEST(sds_url, test_sds_urldecode_malformed) {
     sds test_input = sdsnew("%");
     sds s = sds_urldecode(sdsempty(), test_input, sdslen(test_input), false);
-    ASSERT_EQ(sdslen(s), 0U);
+    ASSERT_TRUE(s == NULL);
     sdsfree(test_input);
 
     test_input = sdsnew("x%20y");
     s = sds_urldecode(sdsempty(), test_input, sdslen(test_input), false);
     ASSERT_STREQ("x y", s);
+    sdsfree(test_input);
+    sdsfree(s);
+
+    test_input = sdsnew("%F0%28%8C%28");
+    s = sds_urldecode(sdsempty(), test_input, sdslen(test_input), false);
+    #ifdef MYMPD_ENABLE_UTF8
+        ASSERT_TRUE(s == NULL);
+    #else
+        ASSERT_TRUE(s != NULL);
+        ASSERT_EQ(sdslen(s), 4U);
+        sdsfree(s);
+    #endif
+    sdsfree(test_input);
+
+    test_input = sdsnew("value%00suffix");
+    s = sds_urldecode(sdsempty(), test_input, sdslen(test_input), false);
+    ASSERT_TRUE(s == NULL);
+    sdsfree(test_input);
+
+    test_input = sdsnew("%C3%BC");
+    s = sds_urldecode(sdsempty(), test_input, sdslen(test_input), false);
+    ASSERT_STREQ(s, "\xc3\xbc");
     sdsfree(test_input);
     sdsfree(s);
 }

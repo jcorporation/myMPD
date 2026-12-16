@@ -68,6 +68,7 @@ static const char *mympd_fields[]={
 
 static bool check_for_invalid_chars(sds data, const char *invalid_chars);
 static bool validate_json(sds data, char start, char end);
+static bool validate_input_utf8(sds data);
 static bool is_mympd_field(sds token);
 
 /**
@@ -98,6 +99,9 @@ bool validate_json_array(sds data) {
  * @return true on success else false
  */
 bool vcb_isbase64(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0 || len % 4 != 0) {
         return false;
@@ -129,6 +133,9 @@ bool vcb_isbase64(sds data) {
  * @return true on success else false
  */
 bool vcb_isalnum(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isalnum((unsigned char)data[i]) == 0 &&
             data[i] != '_' &&
@@ -147,6 +154,9 @@ bool vcb_isalnum(sds data) {
  * @return true on success else false
  */
 bool vcb_isdigit(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isdigit((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none numeric character in string");
@@ -162,6 +172,9 @@ bool vcb_isdigit(sds data) {
  * @return true on success else false
  */
 bool vcb_isprint(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isprint((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none printable character in string");
@@ -177,7 +190,8 @@ bool vcb_isprint(sds data) {
  * @return true on success else false
  */
 bool vcb_ishexcolor(sds data) {
-    if (data[0] != '#') {
+    if (validate_input_utf8(data) == false ||
+        data[0] != '#') {
         return false;
     }
     for (size_t i = 1; i < sdslen(data); i++) {
@@ -196,8 +210,7 @@ bool vcb_ishexcolor(sds data) {
  * @return true on success else false
  */
 bool vcb_isname(sds data) {
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
+    if (validate_input_utf8(data) == false) {
         return false;
     }
     bool rc = check_for_invalid_chars(data, invalid_name_chars);
@@ -228,6 +241,9 @@ bool vcb_isstickername(sds data) {
  * @return true on success else false
  */
 bool vcb_istext(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     bool rc = check_for_invalid_chars(data, invalid_json_chars);
     if (rc == false) {
         MYMPD_LOG_WARN(NULL, "Found illegal text character");
@@ -241,7 +257,8 @@ bool vcb_istext(sds data) {
  * @return true on success else false
  */
 bool vcb_isuri(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -257,7 +274,8 @@ bool vcb_isuri(sds data) {
  * @return true on success else false
  */
 bool vcb_isstreamuri(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -274,7 +292,8 @@ bool vcb_isstreamuri(sds data) {
  * @return true on success else false
  */
 bool vcb_isfilename_silent(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     return check_for_invalid_chars(data, invalid_filename_chars);
@@ -300,7 +319,8 @@ bool vcb_isfilename(sds data) {
  * @return true on success else false
  */
 bool vcb_isfilepath(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -340,6 +360,9 @@ bool vcb_ispathfilename(sds data) {
  * @return true on success else false
  */
 bool vcb_isfield(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (mpd_tag_name_iparse(data) != MPD_TAG_UNKNOWN ||
         is_mympd_field(data) == true)
     {
@@ -355,6 +378,9 @@ bool vcb_isfield(sds data) {
  * @return true on success else false
  */
 bool vcb_istaglist(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t data_len = sdslen(data);
     if (data_len > (size_t)SSIZE_MAX) {
         MYMPD_LOG_WARN(NULL, "Tag list too long");
@@ -382,6 +408,9 @@ bool vcb_istaglist(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdtag(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum mpd_tag_type tag = mpd_tag_name_iparse(data);
     if (tag == MPD_TAG_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown tag %s", data);
@@ -396,6 +425,9 @@ bool vcb_ismpdtag(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdtag_or_any(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (strcmp(data, "any") == 0 ||
         strcmp(data, "filename") == 0)
     {
@@ -410,7 +442,8 @@ bool vcb_ismpdtag_or_any(sds data) {
  * @return true on success, else false
  */
 bool vcb_ismpdstickertype(sds data) {
-    if (mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
         return false;
     }
     return true;
@@ -422,6 +455,9 @@ bool vcb_ismpdstickertype(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdsort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum mpd_tag_type tag = mpd_tag_name_iparse(data);
     if (tag == MPD_TAG_UNKNOWN &&
         strcmp(data, "filename") != 0 &&
@@ -443,7 +479,8 @@ bool vcb_ismpdsort(sds data) {
  * @return true on success else false
  */
 bool vcb_isplaylistsort(sds data) {
-    if (playlist_parse_sort(data) == PLSORT_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        playlist_parse_sort(data) == PLSORT_UNKNOWN) {
         return false;
     }
     return true;
@@ -455,6 +492,9 @@ bool vcb_isplaylistsort(sds data) {
  * @return true on success else false
  */
 bool vcb_iswebradiosort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum webradio_tag_type tag = webradio_tag_name_parse(data);
     if (tag == WEBRADIO_TAG_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown sort tag \"%s\"", data);
@@ -469,7 +509,8 @@ bool vcb_iswebradiosort(sds data) {
  * @return true on success else false
  */
 bool vcb_isstickersort(sds data) {
-    if (sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
         return false;
     }
@@ -482,6 +523,9 @@ bool vcb_isstickersort(sds data) {
  * @return bool true on success else false
  */
 bool vcb_ismpd_sticker_sort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN &&
         vcb_ismpdsort(data) == false)
     {
@@ -496,7 +540,8 @@ bool vcb_ismpd_sticker_sort(sds data) {
  * @return true on success else false
  */
 bool vcb_isstickerop(sds data) {
-    if (sticker_oper_parse(data) == MPD_STICKER_OP_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        sticker_oper_parse(data) == MPD_STICKER_OP_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
         return false;
     }
@@ -510,14 +555,12 @@ bool vcb_isstickerop(sds data) {
  * @return true on success else false
  */
 bool vcb_issearchexpression_song(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
-    }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -538,14 +581,12 @@ bool vcb_issearchexpression_song(sds data) {
  * @return true on success else false
  */
 bool vcb_issearchexpression_webradio(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
-    }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -565,14 +606,12 @@ bool vcb_issearchexpression_webradio(sds data) {
  * @return true on success else false
  */
 bool vcb_issearchexpression_album(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
-    }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -592,14 +631,12 @@ bool vcb_issearchexpression_album(sds data) {
  * @return true on success else false
  */
 bool vcb_issearchexpression_song_mympd(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
-    }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -616,6 +653,25 @@ bool vcb_issearchexpression_song_mympd(sds data) {
 /**
  * Private functions
  */
+
+/**
+ * Checks that input is valid UTF-8 and contains no embedded null bytes.
+ * @param data sds string to check
+ * @return true on success else false
+ */
+static bool validate_input_utf8(sds data) {
+    if (data == NULL) {
+        return false;
+    }
+    size_t len = sdslen(data);
+    if (memchr(data, '\0', len) != NULL ||
+        utf8_wrap_validate(data, len) == false)
+    {
+        MYMPD_LOG_ERROR(NULL, "Input is not valid UTF-8 or contains a null byte");
+        return false;
+    }
+    return true;
+}
 
 /**
  * Helper function to check for invalid chars in a string
@@ -649,12 +705,10 @@ static bool check_for_invalid_chars(sds data, const char *invalid_chars) {
  * @return true on success else false
  */
 static bool validate_json(sds data, char start, char end) {
-    size_t len = sdslen(data);
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
+    if (validate_input_utf8(data) == false) {
         return false;
     }
+    size_t len = sdslen(data);
     //only some basic checks
     if (len < 2 ||
         data[0] != start ||

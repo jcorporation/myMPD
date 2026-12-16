@@ -8,8 +8,8 @@
  * \brief MPD music directory functions
  */
 
-#include "src/webserver/mpd_music_dir.h"
 #include "compile_time.h"
+#include "src/webserver/mpd_music_dir.h"
 
 #include "dist/sds/sds.h"
 #include "src/lib/filehandler.h"
@@ -36,7 +36,7 @@ bool request_handler_mpd_music_directory(struct mg_connection *nc, struct mg_htt
     }
 
     sds file_path = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
-    if (sdslen(file_path) == 0) {
+    if (file_path == NULL) {
         MYMPD_LOG_ERROR(NULL, "Failure decoding file path \"%.*s\".", (int)hm->uri.len, hm->uri.buf);
         FREE_SDS(file_path);
         webserver_send_error(nc, 500, "Internal server error.");

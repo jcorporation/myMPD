@@ -220,6 +220,9 @@ int lua_util_urldecode(lua_State *lua_vm) {
     }
     sds decoded = sds_urldecode(sdsempty(), str, strlen(str), form);
     lua_pop(lua_vm, n);
+    if (decoded == NULL) {
+        return luaL_error(lua_vm, "Invalid URL-encoded string");
+    }
     lua_pushstring(lua_vm, decoded);
     FREE_SDS(decoded);
     //return response count

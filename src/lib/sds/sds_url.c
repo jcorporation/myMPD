@@ -12,9 +12,12 @@
 
 #include "dist/sds/sds.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/utf8_wrapper.h"
 
+#include <assert.h>
 #include <ctype.h>
 #include <stdint.h>
+#include <string.h>
 
 /**
  * Converts hex to integer
@@ -72,18 +75,20 @@ sds sds_urlencode(sds s, const char *p, size_t len) {
 
 /**
  * Url decodes a string
- * @param s sds string to append the url decoded string
- * @param p string to url decode
+ * @param s sds string to append the decoded string; consumed and freed on failure; must not be NULL
+ * @param p string to url decode; must not be NULL
  * @param len string length to url decode
  * @param is_form_url_encoded true decodes + chars to spaces
- * @return modified sds string, or empty string on error
+ * @return modified sds string on success, else NULL for malformed encoding or
+ *         embedded null bytes; invalid UTF-8 is rejected when UTF-8 support is enabled
  */
 sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
-    if (p == NULL ||
-        len > SIZE_MAX - sdslen(s) - 1)
-    {
-        sdsclear(s);
-        return s;
+    assert(s);
+    assert(p);
+
+    if (len > SIZE_MAX - sdslen(s) - 1) {
+        FREE_SDS(s);
+        return NULL;
     }
     size_t i;
     int a;
@@ -105,9 +110,8 @@ sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
                     p += 2;
                 }
                 else {
-                    //error - return blank string
-                    sdsclear(s);
-                    return s;
+                    FREE_SDS(s);
+                    return NULL;
                 }
                 break;
             case '+':
@@ -121,5 +125,16 @@ sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
         }
         p++;
     }
+    size_t decoded_len = sdslen(s);
+    if (memchr(s, '\0', decoded_len) != NULL) {
+        FREE_SDS(s);
+        return NULL;
+    }
+    #ifdef MYMPD_ENABLE_UTF8
+        if (utf8_wrap_validate(s, decoded_len) == false) {
+            FREE_SDS(s);
+            return NULL;
+        }
+    #endif
     return s;
 }

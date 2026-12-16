@@ -32,8 +32,14 @@
  * @return true on success, else false
  */
 bool script_execute_http(struct mg_connection *nc, struct mg_http_message *hm, struct t_config *config) {
-    sds partition = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
-    sds script = sdsdup(partition);
+    sds decoded_uri = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
+    if (decoded_uri == NULL) {
+        webserver_send_error(nc, 400, "Invalid script URI");
+        return false;
+    }
+    sds partition = sdsdup(decoded_uri);
+    sds script = sdsdup(decoded_uri);
+    FREE_SDS(decoded_uri);
     partition = sds_dirname(partition);
     partition = sds_basename(partition);
     script = sds_basename(script);
@@ -54,6 +60,12 @@ bool script_execute_http(struct mg_connection *nc, struct mg_http_message *hm, s
     }
 
     struct t_list *arguments = webserver_parse_arguments(&hm->query);
+    if (arguments == NULL) {
+        FREE_SDS(script);
+        FREE_SDS(partition);
+        webserver_send_error(nc, 400, "Invalid script arguments");
+        return false;
+    }
 
     struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, nc->id, 0, INTERNAL_API_SCRIPT_EXECUTE, "", partition);
     struct t_script_execute_data *extra = script_execute_data_new(script, SCRIPT_START_HTTP);
@@ -77,8 +89,17 @@ bool script_execute_http(struct mg_connection *nc, struct mg_http_message *hm, s
  */
 bool script_execute_bgimage(struct mg_connection *nc, struct mg_http_message *hm) {
     sds partition = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
+    if (partition == NULL) {
+        webserver_send_error(nc, 400, "Invalid background image URI");
+        return false;
+    }
     partition = sds_basename(partition);
     struct t_list *arguments = webserver_parse_arguments(&hm->query);
+    if (arguments == NULL) {
+        FREE_SDS(partition);
+        webserver_send_error(nc, 400, "Invalid script arguments");
+        return false;
+    }
     bool rc = mympd_api_request_trigger_event_emit(TRIGGER_MYMPD_BGIMAGE, partition, arguments, nc->id);
     FREE_SDS(partition);
     return rc;
