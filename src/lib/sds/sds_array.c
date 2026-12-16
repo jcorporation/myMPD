@@ -162,7 +162,7 @@ bool sds_array_push_sdsdup(struct t_sds_array *array, sds s) {
  * @return bool true on success, false on failure
  */
 bool sds_array_shuffle(struct t_sds_array *array) {
-    if (array->length <= 2) {
+    if (array->length <= 1) {
         // Nothing to shuffle
         return true;
     }

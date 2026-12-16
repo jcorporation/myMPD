@@ -109,7 +109,7 @@ bool int_array_push(struct t_int_array *array, int64_t i) {
  * @return bool true on success, false on failure
  */
 bool int_array_shuffle(struct t_int_array *array) {
-    if (array->length <= 2) {
+    if (array->length <= 1) {
         // Nothing to shuffle
         return true;
     }
