@@ -125,12 +125,14 @@ static bool mympd_client_set_protocol_options(struct t_partition_state *partitio
             MYMPD_LOG_INFO(partition_state->name, "Setting binarylimit to %u kB", partition_state->mpd_state->mpd_binarylimit);
             if (mpd_send_binarylimit(partition_state->conn, partition_state->mpd_state->mpd_binarylimit) == false) {
                 mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_binarylimit");
+                return false;
             }
         }
         if (mpd_connection_cmp_server_version(partition_state->conn, 0, 24, 0) >= 0) {
             MYMPD_LOG_INFO(partition_state->name, "Enabling all protocol features");
             if (mpd_send_all_protocol_features(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_all_protocol_features");
+                return false;
             }
         }
         if (mpd_connection_cmp_server_version(partition_state->conn, 0, 25, 0) >= 0) {
@@ -138,12 +140,14 @@ static bool mympd_client_set_protocol_options(struct t_partition_state *partitio
                 MYMPD_LOG_INFO(partition_state->name, "Enabling all stringnormalization options");
                 if (mpd_send_all_stringnormalization(partition_state->conn) == false) {
                     mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_all_stringnormalization");
+                    return false;
                 }
             }
             else {
                 MYMPD_LOG_INFO(partition_state->name, "Disabling all stringnormalization options");
                 if (mpd_send_clear_stringnormalization(partition_state->conn) == false) {
                     mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_clear_stringnormalization");
+                    return false;
                 }
             }
         }
