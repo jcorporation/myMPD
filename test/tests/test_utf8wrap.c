@@ -14,6 +14,7 @@
 static const char *utf8_str_valid = "Abc123";
 static const char *utf8_str_valid_unicode = "M\xc3\xbc";
 static const char *utf8_str_invalid = "\xf0\x28\x8c\x28";
+static const char *utf8_str_truncated = "\xf0\x9f";
 
 UTEST(utf8wrap, test_utf8_wrap_validate) {
     size_t len = strlen(utf8_str_valid);
@@ -26,8 +27,10 @@ UTEST(utf8wrap, test_utf8_wrap_validate) {
     len = strlen(utf8_str_invalid);
     #ifdef MYMPD_ENABLE_UTF8
         ASSERT_FALSE(utf8_wrap_validate(utf8_str_invalid, len));
+        ASSERT_FALSE(utf8_wrap_validate(utf8_str_truncated, strlen(utf8_str_truncated)));
     #else
         ASSERT_TRUE(utf8_wrap_validate(utf8_str_invalid, len));
+        ASSERT_TRUE(utf8_wrap_validate(utf8_str_truncated, strlen(utf8_str_truncated)));
     #endif
 }
 
@@ -76,6 +79,15 @@ UTEST(utf8wrap, utf8_wrap_casecmp) {
     errno = 0;
     len = strlen(utf8_str_invalid);
     rc = utf8_wrap_casecmp("abc", 3, utf8_str_invalid, len);
+    #ifdef MYMPD_ENABLE_UTF8
+        ASSERT_EQ(rc, 0);
+        ASSERT_EQ(errno, EINVAL);
+    #else
+        ASSERT_NE(rc, 0);
+    #endif
+
+    errno = 0;
+    rc = utf8_wrap_casecmp(utf8_str_truncated, strlen(utf8_str_truncated), "ab", 2);
     #ifdef MYMPD_ENABLE_UTF8
         ASSERT_EQ(rc, 0);
         ASSERT_EQ(errno, EINVAL);
