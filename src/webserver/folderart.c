@@ -70,7 +70,13 @@ bool request_handler_folderart(struct mg_connection *nc, struct mg_http_message 
         struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, nc->id, 0, INTERNAL_API_FOLDERART, NULL, MPD_PARTITION_DEFAULT);
         request->data = tojson_sds(request->data, "path", path, true);
         request->data = jsonrpc_end(request->data);
-        mympd_queue_push(mympd_api_queue, request, 0);
+        if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
+            MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
+            free_request(request);
+            FREE_SDS(path);
+            webserver_send_error(nc, 500, "Internal server error.");
+            return true;
+        }
         FREE_SDS(path);
         return false;
     #else
