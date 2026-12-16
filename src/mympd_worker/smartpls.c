@@ -95,12 +95,14 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
     struct dirent *next_file;
     int updated = 0;
     int skipped = 0;
+    bool all_success = true;
     while ((next_file = readdir(smartpls_dir)) != NULL) {
         if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
             continue;
         }
         if (mympd_worker_state->partition_state->conn_state != MPD_CONNECTED) {
             MYMPD_LOG_ERROR(NULL, "Canceling smart playlist update, MPD is disconnected.");
+            all_success = false;
             break;
         }
         time_t playlist_mtime = mympd_client_get_playlist_mtime(mympd_worker_state->partition_state, next_file->d_name);
@@ -121,8 +123,8 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
                 updated++;
             }
             else {
-                MYMPD_LOG_WARN(NULL, "Removing invalid smart playlist %s", next_file->d_name);
-                rm_file_at(smartpls_dir_fd, next_file->d_name);
+                MYMPD_LOG_WARN(NULL, "Smart playlist update failed: %s", next_file->d_name);
+                all_success = false;
             }
         }
         else {
@@ -133,7 +135,7 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
     closedir(smartpls_dir);
     FREE_SDS(smartpls_path);
     MYMPD_LOG_NOTICE(NULL, "%d smart playlists updated, %d already up-to-date", updated, skipped);
-    return true;
+    return all_success;
 }
 
 /**
@@ -188,49 +190,56 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
     // get max entries
     json_get_uint(content, "$.maxentries", 0, MPD_PLIST_LENGTH_MAX, &max_entries, NULL);
 
-    // delete the playlist
-    mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, playlist);
-
-    // recreate the playlist
-    if (strcmp(smartpltype, "sticker") == 0 &&
-        mympd_worker_state->mpd_state->feat.stickers == true)
-    {
-        if (json_get_string(content, "$.sticker", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, NULL) == true &&
-            json_get_string(content, "$.value", 0, NAME_LEN_MAX, &sds_buf2, vcb_isname, NULL) == true &&
-            json_get_string(content, "$.op", 1, STICKER_OP_LEN_MAX, &sds_buf3, vcb_isstickerop, NULL) == true)
+    bool is_sticker = strcmp(smartpltype, "sticker") == 0;
+    bool is_newest = strcmp(smartpltype, "newest") == 0;
+    bool is_search = strcmp(smartpltype, "search") == 0;
+    if (is_sticker == false && is_newest == false && is_search == false) {
+        MYMPD_LOG_ERROR(NULL, "Unknown smart playlist type in \"%s\"", filename);
+        rc = false;
+    }
+    else if (is_sticker == true) {
+        if (mympd_worker_state->mpd_state->feat.stickers == false ||
+            json_get_string(content, "$.sticker", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, NULL) == false ||
+            json_get_string(content, "$.value", 0, NAME_LEN_MAX, &sds_buf2, vcb_isname, NULL) == false ||
+            json_get_string(content, "$.op", 1, STICKER_OP_LEN_MAX, &sds_buf3, vcb_isstickerop, NULL) == false)
         {
-            rc = mympd_worker_smartpls_update_sticker(mympd_worker_state, playlist, sds_buf1, sds_buf2, sds_buf3, sort, sortdesc, max_entries);
-            if (rc == false) {
-                MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" (sticker) failed.", playlist);
-            }
-        }
-        else {
             MYMPD_LOG_ERROR(NULL, "Can't parse smart playlist file \"%s\" (sticker)", filename);
             rc = false;
         }
     }
-    else if (strcmp(smartpltype, "newest") == 0) {
-        if (json_get_uint(content, "$.timerange", 0, JSONRPC_INT_MAX, &uint_buf1, NULL) == true) {
-            rc = mympd_worker_smartpls_update_newest(mympd_worker_state, playlist, uint_buf1, sort, sortdesc, max_entries);
-            if (rc == false) {
-                MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" failed (newest)", playlist);
-            }
-        }
-        else {
+    else if (is_newest == true) {
+        if (json_get_uint(content, "$.timerange", 0, JSONRPC_INT_MAX, &uint_buf1, NULL) == false) {
             MYMPD_LOG_ERROR(NULL, "Can't parse smart playlist file \"%s\" (newest)", filename);
             rc = false;
         }
     }
-    else if (strcmp(smartpltype, "search") == 0) {
-        if (json_get_string(content, "$.expression", 2, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, NULL) == true) {
-            rc = mympd_worker_smartpls_update_search(mympd_worker_state, playlist, sds_buf1, sort, sortdesc, max_entries);
-            if (rc == false) {
-                MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" (search) failed", playlist);
-            }
+    else if (is_search == true &&
+             json_get_string(content, "$.expression", 2, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, NULL) == false)
+    {
+        MYMPD_LOG_ERROR(NULL, "Can't parse smart playlist file \"%s\" (search)", filename);
+        rc = false;
+    }
+
+    if (rc == true) {
+        // Validate the definition before removing the generated playlist.
+        rc = mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, playlist);
+    }
+    if (rc == true && is_sticker == true) {
+        rc = mympd_worker_smartpls_update_sticker(mympd_worker_state, playlist, sds_buf1, sds_buf2, sds_buf3, sort, sortdesc, max_entries);
+        if (rc == false) {
+            MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" (sticker) failed.", playlist);
         }
-        else {
-            MYMPD_LOG_ERROR(NULL, "Can't parse smart playlist file \"%s\" (search)", filename);
-            rc = false;
+    }
+    else if (rc == true && is_newest == true) {
+        rc = mympd_worker_smartpls_update_newest(mympd_worker_state, playlist, uint_buf1, sort, sortdesc, max_entries);
+        if (rc == false) {
+            MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" failed (newest)", playlist);
+        }
+    }
+    else if (rc == true && is_search == true) {
+        rc = mympd_worker_smartpls_update_search(mympd_worker_state, playlist, sds_buf1, sort, sortdesc, max_entries);
+        if (rc == false) {
+            MYMPD_LOG_ERROR(NULL, "Update of smart playlist \"%s\" (search) failed", playlist);
         }
     }
 
