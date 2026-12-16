@@ -16,12 +16,14 @@
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
 #include "src/lib/msg_queue.h"
-#include "src/lib/random.h"
 #include "src/lib/signal.h"
 #include "src/mympd_api/lua_mympd_state.h"
 #include "src/scripts/interface.h"
 
-#include <errno.h>
+#include <stdatomic.h>
+
+/** Generates nonzero request IDs for synchronous Lua API calls. */
+static atomic_uint lua_api_request_id;
 
 /**
  * Function that implements mympd_api lua function
@@ -69,14 +71,11 @@ int lua_mympd_api(lua_State *lua_vm) {
         lua_pop(lua_vm, n);
         return luaL_error(lua_vm, "params is NULL");
     }
-    //generate a request id
-    errno = 0;
-    unsigned request_id = randrange(0, UINT_MAX);
-    if (errno != 0) {
-        MYMPD_LOG_ERROR(partition, "Can not generate random API request id");
-        lua_pop(lua_vm, n);
-        return luaL_error(lua_vm, "Can not generate random API request id");
-    }
+    //generate a unique, nonzero request id
+    unsigned request_id;
+    do {
+        request_id = atomic_fetch_add(&lua_api_request_id, 1) + 1;
+    } while (request_id == 0);
     MYMPD_LOG_DEBUG(NULL, "Creating API request with id %u for %s", request_id, method);
     //create the request
     struct t_work_request *request = create_request(REQUEST_TYPE_SCRIPT, 0, request_id, cmd_id, NULL, partition);
