@@ -26,6 +26,35 @@
 #include "src/scripts/interface.h"
 #include <string.h>
 
+/** Lua metatable used to release HTTP reply data when it is no longer referenced. */
+#define HTTP_REPLY_METATABLE "mympd.http_reply"
+
+/**
+ * Releases an HTTP reply held by Lua userdata.
+ * @param lua_vm Lua state
+ * @return no Lua values
+ */
+static int lua_http_reply_gc(lua_State *lua_vm) {
+    sds *reply = (sds *)lua_touserdata(lua_vm, 1);
+    FREE_SDS(*reply);
+    return 0;
+}
+
+/**
+ * Pushes an owned HTTP reply into Lua as finalizable userdata.
+ * @param lua_vm Lua state
+ * @param reply owned HTTP response data
+ */
+static void lua_push_http_reply(lua_State *lua_vm, sds reply) {
+    sds *reply_userdata = (sds *)lua_newuserdata(lua_vm, sizeof(sds));
+    *reply_userdata = reply;
+    if (luaL_newmetatable(lua_vm, HTTP_REPLY_METATABLE) != 0) {
+        lua_pushcfunction(lua_vm, lua_http_reply_gc);
+        lua_setfield(lua_vm, -2, "__gc");
+    }
+    lua_setmetatable(lua_vm, -2);
+}
+
 /**
  * Simple HTTP client for lua
  * @param lua_vm lua instance
@@ -269,7 +298,7 @@ int lua_http_serve_file(lua_State *lua_vm) {
         rm_file(filename);
     }
     lua_pop(lua_vm, n);
-    lua_pushlightuserdata(lua_vm, reply);
+    lua_push_http_reply(lua_vm, reply);
     //return response count
     return 1;
 }
@@ -319,7 +348,7 @@ int lua_http_serve_http_cache_file(lua_State *lua_vm) {
     http_client_response_clear(response);
     FREE_PTR(response);
     lua_pop(lua_vm, n);
-    lua_pushlightuserdata(lua_vm, reply);
+    lua_push_http_reply(lua_vm, reply);
     //return response count
     return 1;
 }
