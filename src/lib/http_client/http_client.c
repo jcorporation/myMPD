@@ -24,6 +24,8 @@
 /**
  * Private definitions
  */
+#define HTTP_CLIENT_TIMEOUT_MS 15000
+
 static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_data);
 static sds resolve_redirect(sds connect_uri, sds redirect_uri);
 
@@ -121,7 +123,13 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
     mg_client_request->connect_uri = sdsnew(mg_client_request->uri);
     for (int i = 0; i < 10; i++) {
         MYMPD_LOG_DEBUG(NULL, "HTTP client connecting to \"%s\"", mg_client_request->connect_uri);
-        mg_http_connect(&mgr_client, mg_client_request->connect_uri, http_client_ev_handler, mg_client_response);
+        if (mg_http_connect(&mgr_client, mg_client_request->connect_uri, http_client_ev_handler, mg_client_response) == NULL) {
+            sdsclear(mg_client_response->body);
+            mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
+            mg_client_response->rc = 2;
+            MYMPD_LOG_ERROR(NULL, "HTTP client could not create connection to \"%s\"", mg_client_request->connect_uri);
+            break;
+        }
         while (mg_client_response->rc == -1) {
             mg_mgr_poll(&mgr_client, 1000);
         }
