@@ -54,11 +54,11 @@ sds webserver_webradio_get_extm3u(struct t_webradios *webradio_favorites, struct
         sds buffer, sds uri)
 {
     if (webradios_get_read_lock(webradio_favorites) == false) {
-        return sdscat(buffer, "/assets/coverimage-stream");
+        return sdscat(buffer, "#EXTM3U\n");
     }
     if (webradios_get_read_lock(webradiodb) == false) {
         webradios_release_lock(webradio_favorites);
-        return sdscat(buffer, "/assets/coverimage-stream");
+        return sdscat(buffer, "#EXTM3U\n");
     }
 
     buffer = webradio_get_extm3u(webradio_favorites, webradiodb, buffer, uri);
