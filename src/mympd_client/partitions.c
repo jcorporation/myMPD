@@ -80,8 +80,7 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
             mympd_api_timer_replace(&mympd_state->timer_list, TIMER_SMARTPLS_UPDATE_OFFSET, mympd_state->smartpls_interval,
                 timer_handler_by_id, TIMER_ID_SMARTPLS_UPDATE, NULL);
         }
-        // populate the partition list
-        partitions_populate(mympd_state);
+        // Partition reconciliation is deferred until after the current poll batch.
     }
     else {
         // change partition
