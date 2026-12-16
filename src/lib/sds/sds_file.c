@@ -106,14 +106,15 @@ sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, b
  * @return pointer to s
  */
 sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *nread) {
-    if (max >= (size_t)INT_MAX) {
+    if (max >= (size_t)(INT_MAX - 1)) {
         *nread =  -2;
         return s;
     }
     sdsclear(s);
     s = sdsMakeRoomFor(s, max + 1);
-    size_t nr_read = fread(s, sizeof(char), max, fp);
-    if (nr_read > max) {
+    size_t nr_read = fread(s, sizeof(char), max + 1, fp);
+    bool too_big = nr_read > max;
+    if (too_big == true) {
         nr_read = max;
     }
     sdsIncrLen(s, (ssize_t)nr_read);
@@ -123,9 +124,9 @@ sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *n
     } else {
         sdstrim(s, "\r \t\n");
     }
-    *nread = feof(fp) == 0
-        ? FILE_TO_BIG
-        : (int)sdslen(s);
+    *nread = ferror(fp) != 0
+        ? FILE_ERROR
+        : too_big == true ? FILE_TO_BIG : (int)sdslen(s);
     return s;
 }
 
