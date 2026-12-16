@@ -53,10 +53,15 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
         struct t_work_request *request)
 {
     MYMPD_LOG_NOTICE(NULL, "Starting mympd_worker thread for %s", get_cmd_id_method_name(request->cmd_id));
+    if (worker_thread_reserve(&mympd_worker_threads, MAX_MPD_WORKER_THREADS) == false) {
+        MYMPD_LOG_ERROR(NULL, "Too many worker threads are already running");
+        return false;
+    }
     pthread_t mympd_worker_thread;
     pthread_attr_t attr;
     if (pthread_attr_init(&attr) != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not init mympd_worker thread attribute");
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     if (pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) != 0) {
@@ -64,6 +69,7 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
         if (pthread_attr_destroy(&attr) != 0) {
             MYMPD_LOG_ERROR(NULL, "Can not destroy mympd_worker thread attributes");
         }
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     //create mpd worker state from mympd_state
@@ -119,6 +125,7 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
     if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not create mympd_worker thread");
         mympd_worker_state_free(mympd_worker_state);
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     return true;
@@ -158,7 +165,6 @@ static void mympd_worker_notify_cache_error(void) {
  * @return NULL
  */
 static void *mympd_worker_run(void *arg) {
-    mympd_worker_threads++;
     thread_logname = sdscatprintf(sdsempty(), "worker%02d", mympd_worker_threads);
     set_threadname(thread_logname);
     thread_logline = sdsempty();
@@ -201,7 +207,7 @@ static void *mympd_worker_run(void *arg) {
     }
     MYMPD_LOG_NOTICE(NULL, "Stopping mympd_worker thread");
     mympd_worker_state_free(mympd_worker_state);
-    mympd_worker_threads--;
+    worker_thread_release(&mympd_worker_threads);
     FREE_SDS(thread_logname);
     FREE_SDS(thread_logline);
     return NULL;

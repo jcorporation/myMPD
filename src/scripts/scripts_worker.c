@@ -91,7 +91,7 @@ void *script_run(void *script_thread_arg) {
     }
     FREE_SDS(result);
     free_t_script_thread_arg(script_arg);
-    script_worker_threads--;
+    worker_thread_release(&script_worker_threads);
     FREE_SDS(thread_logname);
     FREE_SDS(thread_logline);
     return NULL;

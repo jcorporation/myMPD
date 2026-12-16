@@ -67,6 +67,7 @@ set(TEST_SOURCES
   ../src/lib/smartpls.c
   ../src/lib/sticker.c
   ../src/lib/timer.c
+  ../src/lib/thread.c
   ../src/lib/utf8_wrapper.c
   ../src/lib/utility.c
   ../src/lib/validate.c
@@ -140,6 +141,7 @@ set(TEST_SOURCES
   tests/test_state_files.c
   tests/test_tags.c
   tests/test_timer.c
+  tests/test_thread.c
   tests/test_utf8wrap.c
   tests/test_utility.c
   tests/test_validate.c
@@ -245,6 +247,7 @@ list(APPEND test_categories
   "state_files"
   "tags"
   "timer"
+  "thread"
   "utf8wrap"
   "utility"
   "validate"

@@ -26,7 +26,6 @@
 #include "src/scripts/interface_util.h"
 #include "src/scripts/scripts_worker.h"
 
-#include <stdatomic.h>
 #include <string.h>
 
 #ifdef MYMPD_EMBEDDED_ASSETS
@@ -39,7 +38,7 @@
 static int create_lua_vm(struct t_script_thread_arg *script_arg);
 static int script_load(struct t_script_thread_arg *script_arg, const char *script);
 static int script_load_bytecode(struct t_script_thread_arg *script_arg, sds bytecode);
-static bool script_worker_reserve(void);
+
 static void script_start_error(enum script_start_events start_event, unsigned long conn_id,
         const char *partition, const char *message, sds *error);
 static int save_bytecode(lua_State *lua_vm, struct t_script_list_data *data);
@@ -66,7 +65,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         const char *partition, enum script_start_events start_event,
         unsigned request_id, unsigned long conn_id, sds *error)
 {
-    if (script_worker_reserve() == false) {
+    if (worker_thread_reserve(&script_worker_threads, MAX_SCRIPT_WORKER_THREADS) == false) {
         script_start_error(start_event, conn_id, partition,
                 "Too many script worker threads already running.", error);
         return false;
@@ -77,7 +76,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
     if (script == NULL) {
         MYMPD_LOG_ERROR(partition, "Script not found: \"%s\"", scriptname);
         script_start_error(start_event, conn_id, partition, "Script not found.", error);
-        atomic_fetch_sub(&script_worker_threads, 1);
+        worker_thread_release(&script_worker_threads);
         return false;
     }
 
@@ -125,7 +124,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         script_start_error(start_event, conn_id, partition, result, error);
         FREE_SDS(result);
         free_t_script_thread_arg(script_arg);
-        atomic_fetch_sub(&script_worker_threads, 1);
+        worker_thread_release(&script_worker_threads);
         return false;
     }
 
@@ -155,7 +154,7 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         MYMPD_LOG_ERROR(NULL, "%s", thread_error);
         script_start_error(start_event, conn_id, partition, thread_error, error);
         free_t_script_thread_arg(script_arg);
-        atomic_fetch_sub(&script_worker_threads, 1);
+        worker_thread_release(&script_worker_threads);
         return false;
     }
     mympd_queue_expire_age(script_worker_queue, 120);
@@ -333,18 +332,6 @@ static void populate_lua_global_vars(struct t_scripts_state *scripts_state,
     lua_setglobal(script_arg->lua_vm, "mympd_arguments");
 }
 
-/**
- * Reserves a slot for a script being initialized or executed.
- * @return true if a slot was reserved, else false
- */
-static bool script_worker_reserve(void) {
-    int active = atomic_fetch_add(&script_worker_threads, 1);
-    if (active <= MAX_SCRIPT_WORKER_THREADS) {
-        return true;
-    }
-    atomic_fetch_sub(&script_worker_threads, 1);
-    return false;
-}
 
 /**
  * Routes an error to the caller or notifies the client for asynchronous events.
