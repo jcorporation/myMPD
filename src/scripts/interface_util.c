@@ -68,6 +68,7 @@ int lua_util_notify(lua_State *lua_vm) {
     else {
         ws_notify_client(message_sds, request_id);
     }
+    FREE_SDS(message_sds);
     lua_pop(lua_vm, n);
     return 0;
 }
