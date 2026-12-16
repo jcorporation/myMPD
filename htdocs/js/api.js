@@ -184,7 +184,9 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
  * @returns {void}
  */
 function checkAPIresponse(obj, callback, onerror) {
-    logDebug('Got API response: ' + JSON.stringify(obj));
+    if (settings.loglevel === 7) {
+        logDebug('Got API response: ' + JSON.stringify(obj));
+    }
     myMPDready = true;
 
     if (obj.error &&
