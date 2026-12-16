@@ -207,7 +207,7 @@ static sds resolve_redirect(sds connect_uri, sds redirect_uri) {
  * @return sds or NULL if not found
  */
 sds http_client_get_content_type(struct mg_client_response_t *response) {
-    struct t_list_node *current = response->header.tail;
+    struct t_list_node *current = response->header.head;
     while (current != NULL) {
         if (strcasecmp(current->key, "content-type") == 0) {
             return current->value_p;
