@@ -217,25 +217,27 @@ static bool certificates_create(sds dir, sds custom_san) {
     EVP_PKEY *server_key = NULL;
     X509 *server_cert = NULL;
 
-    if (load_certificate(serverkey_file, &server_key, servercert_file, &server_cert) == false) {
-        rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
-            custom_san, &ca_key, &ca_cert);
-    }
-    else {
-        MYMPD_LOG_NOTICE(NULL, "Server certificate and private key found");
-        int rc_expires = check_expiration(server_cert, servercert_file, CERT_LIFETIME_MIN, CERT_LIFETIME);
-        if (rc_expires == CERT_EXPIRE_OK) {
-            rc_cert = true;
+    if (rc_ca == true) {
+        if (load_certificate(serverkey_file, &server_key, servercert_file, &server_cert) == false) {
+            rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
+                custom_san, &ca_key, &ca_cert);
         }
         else {
-            EVP_PKEY_free(server_key);
-            X509_free(server_cert);
-            server_key = NULL;
-            server_cert = NULL;
-            rc_cert = certificates_cleanup(dir, "server");
-            if (rc_cert == true) {
-                rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
-                    custom_san, &ca_key, &ca_cert);
+            MYMPD_LOG_NOTICE(NULL, "Server certificate and private key found");
+            int rc_expires = check_expiration(server_cert, servercert_file, CERT_LIFETIME_MIN, CERT_LIFETIME);
+            if (rc_expires == CERT_EXPIRE_OK) {
+                rc_cert = true;
+            }
+            else {
+                EVP_PKEY_free(server_key);
+                X509_free(server_cert);
+                server_key = NULL;
+                server_cert = NULL;
+                rc_cert = certificates_cleanup(dir, "server");
+                if (rc_cert == true) {
+                    rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
+                        custom_san, &ca_key, &ca_cert);
+                }
             }
         }
     }
@@ -348,6 +350,10 @@ static bool create_server_certificate(sds serverkey_file, EVP_PKEY **server_key,
         sds servercert_file, X509 **server_cert, sds custom_san, EVP_PKEY **ca_key,
         X509 **ca_cert)
 {
+    if (ca_key == NULL || *ca_key == NULL || ca_cert == NULL || *ca_cert == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not create server certificate without CA key and certificate");
+        return false;
+    }
     MYMPD_LOG_NOTICE(NULL, "Creating server certificate");
     *server_key = generate_keypair(CERT_KEY_TYPE, CERT_KEY_LENGTH);
     if (*server_key == NULL) {
