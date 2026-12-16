@@ -177,6 +177,7 @@
     "Copy": "Kopiëren",
     "Copy playlist": "Kopieer afspeellijst",
     "Could not build playlist sort array": "",
+    "Could not connect to MPD": "",
     "Could not create session": "Kan sessie niet opbouwen",
     "Could not delete preset": "Kan voorinstelling niet verwijderen",
     "Could not delete script": "Kon script niet deleten",

@@ -177,6 +177,7 @@
     "Copy": "复制",
     "Copy playlist": "复制播放列表",
     "Could not build playlist sort array": "",
+    "Could not connect to MPD": "",
     "Could not create session": "未能创建进程",
     "Could not delete preset": "无法删除预设",
     "Could not delete script": "未能删除脚本",

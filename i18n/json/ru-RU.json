@@ -177,6 +177,7 @@
     "Copy": "Копировать",
     "Copy playlist": "Копировать плейлист",
     "Could not build playlist sort array": "",
+    "Could not connect to MPD": "",
     "Could not create session": "Не удалось создать сеанс",
     "Could not delete preset": "Не могу удалить предустановку",
     "Could not delete script": "Не удалось удалить скрипт",

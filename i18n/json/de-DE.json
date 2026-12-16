@@ -177,6 +177,7 @@
     "Copy": "Kopieren",
     "Copy playlist": "Wiedergabeliste kopieren",
     "Could not build playlist sort array": "Sortier-Array für Wiedergabelisten konnte nicht erstellt werden",
+    "Could not connect to MPD": "MPD Verbindung fehlgeschlagen.",
     "Could not create session": "Session konnte nicht erstellt werden",
     "Could not delete preset": "Voreinstellung konnte nicht gelöscht werden",
     "Could not delete script": "Skript konnte nicht gelöscht werden",

@@ -171,6 +171,7 @@
 {"term":"Copy"},
 {"term":"Copy playlist"},
 {"term":"Could not build playlist sort array"},
+{"term":"Could not connect to MPD"},
 {"term":"Could not create session"},
 {"term":"Could not delete preset"},
 {"term":"Could not delete script"},

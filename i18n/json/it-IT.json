@@ -177,6 +177,7 @@
     "Copy": "Copia",
     "Copy playlist": "Copia la playlist",
     "Could not build playlist sort array": "",
+    "Could not connect to MPD": "",
     "Could not create session": "Impossibile creare la sessione",
     "Could not delete preset": "Impossibile cancellare la preimpostazione",
     "Could not delete script": "Impossibile cancellare lo script",
