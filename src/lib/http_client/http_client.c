@@ -24,8 +24,6 @@
 /**
  * Private definitions
  */
-#define HTTP_CLIENT_TIMEOUT_MS 15000
-
 static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_data);
 static sds resolve_redirect(sds connect_uri, sds redirect_uri);
 
