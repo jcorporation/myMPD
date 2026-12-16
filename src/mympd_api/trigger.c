@@ -607,7 +607,7 @@ static void trigger_execute(sds script, enum script_start_events script_event, s
     #else
         (void) script;
         (void) script_event;
-        (void) arguments;
+        list_free(arguments);
         (void) partition;
         (void) conn_id;
         (void) request_id;
