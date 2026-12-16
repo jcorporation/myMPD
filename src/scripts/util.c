@@ -102,7 +102,12 @@ sds script_get_result(lua_State *lua_vm, int rc) {
         }
         //success
         sds script_return_data;
-        if (lua_type(lua_vm, 1) == LUA_TLIGHTUSERDATA) {
+        sds *http_reply = (sds *)luaL_testudata(lua_vm, 1, "mympd.http_reply");
+        if (http_reply != NULL) {
+            script_return_data = *http_reply;
+            *http_reply = NULL;
+        }
+        else if (lua_type(lua_vm, 1) == LUA_TLIGHTUSERDATA) {
             script_return_data = (sds)lua_touserdata(lua_vm, 1);
         }
         else {
