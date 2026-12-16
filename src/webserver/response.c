@@ -313,9 +313,7 @@ void webserver_send_cors_reply(struct mg_connection *nc) {
             FREE_SDS(uri_decoded);
             return true;
         }
-        sds errormsg = sdscatfmt(sdsempty(), "Embedded asset \"%S\" not found", uri_decoded);
-        webserver_send_error(nc, 404, errormsg);
-        FREE_SDS(errormsg);
+        webserver_send_error(nc, 404, "Embedded asset not found");
         FREE_SDS(uri_decoded);
         return false;
     }
