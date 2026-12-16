@@ -735,6 +735,32 @@ function setEntryData(entry, data) {
     }
 }
 
+const scriptWidgetBodiesWithClickHandler = new WeakSet();
+
+/**
+ * Handles clicks on script widget content.
+ * @param {MouseEvent} event click event
+ * @returns {void}
+ */
+function scriptWidgetClickHandler(event) {
+    const target = event.target;
+    if (target === null) {
+        return;
+    }
+    if (target.nodeName === 'A' &&
+        target.getAttribute('href') !== null)
+    {
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const href = getData(target, 'href');
+    if (href === undefined) {
+        return;
+    }
+    parseCmd(event, JSON.parse(href));
+}
+
 /**
  * Updates the script widget
  * @param {HTMLElement | ChildNode} card Widget to refresh
@@ -774,20 +800,10 @@ function updateScriptWidget(card, data) {
                 }
             });
             body.appendChild(... html.body.childNodes);
-            body.addEventListener('click', function(event) {
-                if (event.target.nodeName === 'A' &&
-                    event.target.getAttribute('href') !== null)
-                {
-                    return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                const href = getData(event.target, 'href');
-                if (href === undefined) {
-                    return;
-                }
-                parseCmd(event, JSON.parse(href));
-            }, false);
+            if (scriptWidgetBodiesWithClickHandler.has(body) === false) {
+                body.addEventListener('click', scriptWidgetClickHandler, false);
+                scriptWidgetBodiesWithClickHandler.add(body);
+            }
         },
         false);
 }
