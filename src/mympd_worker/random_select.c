@@ -173,7 +173,20 @@ sds mympd_worker_list_random(struct t_mympd_worker_state *mympd_worker_state, sd
                     serialized++;
                 }
             }
-            mympd_check_error_and_recover(mympd_worker_state->partition_state, NULL, "mpd_send_list_meta");
+            sds error_response = sdsempty();
+            bool check_ok = mympd_check_error_and_recover_respond(mympd_worker_state->partition_state,
+                &error_response, MYMPD_API_DATABASE_LIST_RANDOM, request_id, "mpd_send_list_meta");
+            if (check_ok == false) {
+                if (sdslen(error_response) == 0) {
+                    error_response = jsonrpc_respond_message(error_response, MYMPD_API_DATABASE_LIST_RANDOM,
+                        request_id, JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "Could not connect to MPD");
+                }
+                FREE_SDS(buffer);
+                buffer = error_response;
+                list_clear(&add_list);
+                return buffer;
+            }
+            FREE_SDS(error_response);
             current = current->next;
         }
         buffer = sdscatlen(buffer, "],", 2);
