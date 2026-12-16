@@ -159,7 +159,7 @@ void lua_mympd_state_set_i(struct t_list *lua_mympd_state, const char *k, int64_
 void lua_mympd_state_set_f(struct t_list *lua_mympd_state, const char *k, double v) {
     struct t_lua_mympd_state_value *value = malloc_assert(sizeof(struct t_lua_mympd_state_value));
     value->f = v;
-    list_push(lua_mympd_state, k, LUA_TYPE_INTEGER, NULL, value);
+    list_push(lua_mympd_state, k, LUA_TYPE_NUMBER, NULL, value);
 }
 
 /**
