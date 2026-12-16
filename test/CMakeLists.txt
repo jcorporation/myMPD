@@ -128,7 +128,6 @@ set(TEST_SOURCES
   tests/test_list.c
   tests/test_list_sort.c
   tests/test_list_shuffle.c
-  tests/test_log.c
   tests/test_mimetype.c
   tests/test_mympd_queue.c
   tests/test_mympd_state.c
@@ -230,7 +229,6 @@ list(APPEND test_categories
   "list"
   "list_sort"
   "list_shuffle"
-  "log"
   "m3u"
   "mimetype"
   "mympd_queue"

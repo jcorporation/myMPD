@@ -138,45 +138,6 @@ void mympd_log_errno(const char *file, int line, const char *partition, int errn
 }
 
 /**
- * Appends text with control characters escaped for single-line logging.
- * @param dest SDS string to append to
- * @param text input text
- * @param text_len input text length in bytes
- * @return the updated SDS string
- */
-static sds append_escaped_log_text(sds dest, const char *text, size_t text_len) {
-    static const char hex[] = "0123456789abcdef";
-    for (size_t i = 0; i < text_len; i++) {
-        unsigned char c = (unsigned char)text[i];
-        if (c == '\n') {
-            dest = sdscat(dest, "\\n");
-        }
-        else if (c == '\r') {
-            dest = sdscat(dest, "\\r");
-        }
-        else if (c == '\t') {
-            dest = sdscat(dest, "\\t");
-        }
-        else if (c == 0xc2 && i + 1 < text_len &&
-                 (unsigned char)text[i + 1] >= 0x80 &&
-                 (unsigned char)text[i + 1] <= 0x9f)
-        {
-            unsigned char c1 = (unsigned char)text[++i];
-            char escaped[] = {'\\', 'u', '0', '0', hex[c1 >> 4], hex[c1 & 0x0f]};
-            dest = sdscatlen(dest, escaped, sizeof(escaped));
-        }
-        else if (c < 0x20 || c == 0x7f) {
-            char escaped[] = {'\\', 'x', hex[c >> 4], hex[c & 0x0f]};
-            dest = sdscatlen(dest, escaped, sizeof(escaped));
-        }
-        else {
-            dest = sdscatlen(dest, text + i, 1);
-        }
-    }
-    return dest;
-}
-
-/**
  * Logging function
  * This function should be called by the suitable macro
  * @param level loglevel of the message
@@ -191,18 +152,14 @@ void mympd_log(int level, const char *file, int line, const char *partition, con
         return;
     }
 
-    sds message = sdsempty();
-    va_list args;
-    va_start(args, fmt);
-    message = sdscatvprintf(message, fmt, args);
-    va_end(args);
-
     if (log_type == LOG_TO_SYSLOG) {
-        sdsclear(thread_logline);
-        thread_logline = append_escaped_log_text(thread_logline, message, sdslen(message));
-        sdsfree(message);
-        syslog(level, "%s", thread_logline);
-        sdsclear(thread_logline);
+        va_list args;
+        va_start(args, fmt);
+        #pragma GCC diagnostic push
+        #pragma GCC diagnostic ignored "-Wformat-nonliteral"
+            vsyslog(level, fmt, args); // NOLINT(clang-diagnostic-format-nonliteral)
+        #pragma GCC diagnostic pop
+        va_end(args);
         return;
     }
 
@@ -234,8 +191,11 @@ void mympd_log(int level, const char *file, int line, const char *partition, con
     if (partition != NULL) {
         thread_logline = sdscatfmt(thread_logline, "\"%s\": ", partition);
     }
-    thread_logline = append_escaped_log_text(thread_logline, message, sdslen(message));
-    sdsfree(message);
+
+    va_list args;
+    va_start(args, fmt);
+    thread_logline = sdscatvprintf(thread_logline, fmt, args);
+    va_end(args);
 
     if (sdslen(thread_logline) > 1023) {
         sdsrange(thread_logline, 0, 1020);
