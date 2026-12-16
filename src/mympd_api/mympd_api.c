@@ -45,7 +45,8 @@
 // private definitions
 
 static void populate_pfds(struct t_mympd_state *mympd_state);
-static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i, struct t_work_request **request);
+static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i, struct t_work_request **request,
+        bool *populate_partitions);
 static void handle_socket_error(struct t_mympd_state *mympd_state, nfds_t i);
 
 // public functions
@@ -142,13 +143,18 @@ void *mympd_api_loop(void *arg_config) {
             continue;
         }
         struct t_work_request *request = NULL;
+        bool populate_partitions = false;
         for (nfds_t i = 0; i < mympd_state->pfds.len; i++) {
             if (mympd_state->pfds.fds[i].revents & POLLIN) {
-                handle_socket_pollin(mympd_state, i, &request);
+                handle_socket_pollin(mympd_state, i, &request, &populate_partitions);
             }
             else if (mympd_state->pfds.fds[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
                 handle_socket_error(mympd_state, i);
             }
+        }
+        if (populate_partitions == true) {
+            partitions_populate(mympd_state);
+            mympd_state->pfds.repopulate = true;
         }
         // Iterate through mpd partitions and handle the events
         if (mympd_client_idle(mympd_state, request) == true &&
@@ -185,8 +191,11 @@ void *mympd_api_loop(void *arg_config) {
  * @param mympd_state pointer to mympd state
  * @param i fd number from pfds array
  * @param request pointer to work request struct to populate
+ * @param populate_partitions set when partition poll entries must be rebuilt after this poll batch
  */
-static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i, struct t_work_request **request) {
+static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i,
+        struct t_work_request **request, bool *populate_partitions)
+{
     switch (mympd_state->pfds.fd_types[i]) {
         case PFD_TYPE_TIMER:
             // generic myMPD timer
@@ -244,7 +253,12 @@ static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i, st
             // connect to mpd
             MYMPD_LOG_DEBUG(mympd_state->pfds.partition_states[i]->name, "Connect event");
             if (mympd_timer_read(mympd_state->pfds.fds[i].fd) == true) {
-                partitions_connect(mympd_state, mympd_state->pfds.partition_states[i]);
+                struct t_partition_state *partition_state = mympd_state->pfds.partition_states[i];
+                if (partitions_connect(mympd_state, partition_state) == true &&
+                    partition_state->is_default == true)
+                {
+                    *populate_partitions = true;
+                }
             }
             break;
     }
