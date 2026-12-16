@@ -12,6 +12,13 @@
 
 #include <limits.h>
 
+static unsigned freed_user_data_count;
+
+static void test_list_user_data_free_cb(struct t_list_node *current) {
+    (void)current;
+    freed_user_data_count++;
+}
+
 UTEST(list, test_list_push) {
     struct t_list test_list;
     unsigned expected_len = populate_list(&test_list);
@@ -117,6 +124,17 @@ UTEST(list, test_list_remove_nody_by_key) {
     ASSERT_STREQ("key4", current->key);
     ASSERT_EQ(check_list_integrity(&test_list, expected_len - 1), true);
 
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_remove_by_key_keeps_borrowed_user_data) {
+    struct t_list test_list;
+    list_init(&test_list);
+    int borrowed_data = 42;
+    ASSERT_TRUE(list_push(&test_list, "borrowed", 0, "value", &borrowed_data));
+
+    ASSERT_TRUE(list_remove_node_by_key(&test_list, "borrowed"));
+    ASSERT_EQ(borrowed_data, 42);
     list_clear(&test_list);
 }
 
@@ -349,6 +367,21 @@ UTEST(list, test_list_crop_0) {
     ASSERT_TRUE(test_list.tail == NULL);
     ASSERT_TRUE(test_list.head == NULL);
 
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_crop_zero_calls_user_data_callback) {
+    struct t_list test_list;
+    list_init(&test_list);
+    int borrowed_data = 0;
+    ASSERT_TRUE(list_push(&test_list, "one", 0, "value", &borrowed_data));
+    ASSERT_TRUE(list_push(&test_list, "two", 0, "value", &borrowed_data));
+    freed_user_data_count = 0;
+
+    list_crop(&test_list, 0, test_list_user_data_free_cb);
+
+    ASSERT_EQ(freed_user_data_count, 2U);
+    ASSERT_EQ(test_list.length, 0U);
     list_clear(&test_list);
 }
 
