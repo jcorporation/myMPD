@@ -201,7 +201,9 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
         }
         case MG_EV_ERROR: {
             MYMPD_LOG_ERROR(NULL, "HTTP connection to \"%s\", connection %lu failed", backend_nc_data->uri, nc->id);
-            webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+            if (backend_nc_data->frontend_nc != NULL) {
+                webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+            }
             break;
         }
         case MG_EV_HTTP_MSG: {
