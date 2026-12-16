@@ -8,6 +8,7 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/validate.h"
 
 UTEST(validate, test_validate_json) {
@@ -18,7 +19,7 @@ UTEST(validate, test_validate_json) {
     //invalid
     data = sdscat(data, "asdfsfdjlk");
     ASSERT_FALSE(validate_json_object(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_array) {
@@ -29,7 +30,7 @@ UTEST(validate, test_validate_array) {
     //invalid
     data = sdscat(data, "asdfsfdjlk");
     ASSERT_FALSE(validate_json_array(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isbase64) {
@@ -58,7 +59,7 @@ UTEST(validate, test_validate_isbase64) {
     sdsclear(data);
     data = sdscat(data, "TWFu\n");
     ASSERT_FALSE(vcb_isbase64(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isalnum) {
@@ -69,7 +70,7 @@ UTEST(validate, test_validate_isalnum) {
     //invalid
     data = sdscat(data, "asdfsfdjl/k");
     ASSERT_FALSE(vcb_isalnum(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isdigit) {
@@ -80,7 +81,7 @@ UTEST(validate, test_validate_isdigit) {
     //invalid
     data = sdscat(data, "asdfsfdjl/k");
     ASSERT_FALSE(vcb_isdigit(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isprint) {
@@ -91,7 +92,7 @@ UTEST(validate, test_validate_isprint) {
     //invalid
     data = sdscat(data, "asdfsfdjl/köä");
     ASSERT_FALSE(vcb_isprint(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_ishexcolor) {
@@ -105,7 +106,7 @@ UTEST(validate, test_validate_ishexcolor) {
     sdsclear(data);
     data = sdscat(data, "ffbb#aa");
     ASSERT_FALSE(vcb_ishexcolor(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isname) {
@@ -122,7 +123,7 @@ UTEST(validate, test_validate_isname) {
     sdsclear(data);
     data = sdscat(data, "sdaf\a4589");
     ASSERT_FALSE(vcb_isname(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_istext) {
@@ -133,7 +134,7 @@ UTEST(validate, test_validate_istext) {
     //invalid
     data = sdscat(data, "asdfsfdjl\a");
     ASSERT_FALSE(vcb_istext(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isfilename) {
@@ -147,7 +148,7 @@ UTEST(validate, test_validate_isfilename) {
     sdsclear(data);
     data = sdscat(data, "asdfsfd/jl");
     ASSERT_FALSE(vcb_isfilename(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isfilepath) {
@@ -164,7 +165,7 @@ UTEST(validate, test_validate_isfilepath) {
     sdsclear(data);
     data = sdscatlen(data, "asdfsfd\0jl", 10);
     ASSERT_FALSE(vcb_isfilepath(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_ispathfilename) {
@@ -193,7 +194,7 @@ UTEST(validate, test_validate_ispathfilename) {
     sdsclear(data);
     data = sdscatlen(data, "asdfsfd\0jl", 10);
     ASSERT_FALSE(vcb_ispathfilename(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_isuri) {
@@ -206,7 +207,7 @@ UTEST(validate, test_validate_isuri) {
     sdsclear(data);
     data = sdscat(data, "../../../../../../etc/hosts");
     ASSERT_FALSE(vcb_isuri(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_iscolumn) {
@@ -220,7 +221,7 @@ UTEST(validate, test_validate_iscolumn) {
     //invalid
     data = sdscat(data, "asdfsfdj");
     ASSERT_FALSE(vcb_isfield(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_istaglist) {
@@ -231,7 +232,7 @@ UTEST(validate, test_validate_istaglist) {
     //invalid
     data = sdscat(data, "Artist, asdfsfdj");
     ASSERT_FALSE(vcb_istaglist(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_ismpdtag) {
@@ -242,7 +243,7 @@ UTEST(validate, test_validate_ismpdtag) {
     //invalid
     data = sdscat(data, "asdfsfdj");
     ASSERT_FALSE(vcb_ismpdtag(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_ismpdtag_or_any) {
@@ -256,7 +257,7 @@ UTEST(validate, test_validate_ismpdtag_or_any) {
     //invalid
     data = sdscat(data, "asdfsfdj");
     ASSERT_FALSE(vcb_ismpdtag_or_any(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_validate_ismpdsort) {
@@ -270,7 +271,7 @@ UTEST(validate, test_validate_ismpdsort) {
     //invalid
     data = sdscat(data, "asdfsfdj");
     ASSERT_FALSE(vcb_ismpdsort(data));
-    sdsfree(data);
+    FREE_SDS(data);
 }
 
 UTEST(validate, test_check_dir_traversal) {
@@ -310,13 +311,13 @@ UTEST(validate, test_validators_reject_invalid_utf8) {
     uri = sdscatsds(uri, invalid);
     ASSERT_FALSE(vcb_isuri(uri));
     ASSERT_FALSE(vcb_isstreamuri(uri));
-    sdsfree(uri);
+    FREE_SDS(uri);
 
     sds json = sdscatlen(sdsempty(), "{\"input\":\"", sizeof("{\"input\":\"") - 1);
     json = sdscatsds(json, invalid);
     json = sdscat(json, "\"}");
     ASSERT_FALSE(validate_json_object(json));
-    sdsfree(json);
-    sdsfree(invalid);
+    FREE_SDS(json);
+    FREE_SDS(invalid);
 }
 #endif

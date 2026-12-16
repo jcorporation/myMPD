@@ -8,6 +8,7 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/mem.h"
 #include "src/lib/utf8_wrapper.h"
 
 static const char *utf8_str_valid = "Abc123";
@@ -36,13 +37,13 @@ UTEST(utf8wrap, utf8_wrap_casefold) {
     char *lower = utf8_wrap_casefold(utf8_str_valid, len, &newlen);
     ASSERT_EQ(len, newlen);
     ASSERT_STREQ(lower, "abc123");
-    free(lower);
+    FREE_PTR(lower);
 
     len = strlen(utf8_str_invalid);
     lower = utf8_wrap_casefold(utf8_str_invalid, len, &newlen);
     ASSERT_EQ(len, newlen);
     ASSERT_STREQ(lower, utf8_str_invalid);
-    free(lower);
+    FREE_PTR(lower);
 }
 
 UTEST(utf8wrap, utf8_wrap_normalize) {
@@ -51,13 +52,13 @@ UTEST(utf8wrap, utf8_wrap_normalize) {
     char *lower = utf8_wrap_normalize(utf8_str_valid, len, &newlen);
     ASSERT_EQ(len, newlen);
     ASSERT_STREQ(lower, "abc123");
-    free(lower);
+    FREE_PTR(lower);
 
     len = strlen(utf8_str_invalid);
     lower = utf8_wrap_normalize(utf8_str_invalid, len, &newlen);
     ASSERT_EQ(len, newlen);
     ASSERT_STREQ(lower, utf8_str_invalid);
-    free(lower);
+    FREE_PTR(lower);
 }
 
 UTEST(utf8wrap, utf8_wrap_casecmp) {
