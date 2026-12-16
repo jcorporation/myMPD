@@ -19,6 +19,7 @@ extern sig_atomic_t s_signal_received;
 bool signal_eventfd_init(void);
 int signal_eventfd_get(void);
 void signal_eventfd_close(void);
+void signal_eventfd_request_shutdown(void);
 bool signal_eventfd_handler(void);
 
 #endif

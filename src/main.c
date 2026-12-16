@@ -336,6 +336,12 @@ int main(int argc, char **argv) {
         goto cleanup;
     }
 
+    // Initialize signal handling before creating threads so failure cleanup has no workers to join.
+    if (signal_eventfd_init() == false) {
+        MYMPD_LOG_EMERG(NULL, "Could not initialize signal_eventfd for SIGTERM, SIGINT and SIGHUP");
+        goto cleanup;
+    }
+
     // Create working threads
     // mympd api
     MYMPD_LOG_NOTICE(NULL, "Starting mympd api thread");
@@ -343,7 +349,7 @@ int main(int argc, char **argv) {
         MYMPD_LOG_ERROR(NULL, "Can't create mympd api thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         mympd_api_thread = 0;
-        s_signal_received = SIGTERM;
+        signal_eventfd_request_shutdown();
     }
 
     #ifdef MYMPD_ENABLE_LUA
@@ -352,8 +358,8 @@ int main(int argc, char **argv) {
         if ((thread_rc = pthread_create(&script_thread, NULL, scripts_loop, config)) != 0) {
             MYMPD_LOG_ERROR(NULL, "Can't create script thread");
             MYMPD_LOG_ERRNO(NULL, thread_rc);
-            webserver_thread = 0;
-            s_signal_received = SIGTERM;
+            script_thread = 0;
+            signal_eventfd_request_shutdown();
         }
     #endif
 
@@ -363,7 +369,7 @@ int main(int argc, char **argv) {
         MYMPD_LOG_ERROR(NULL, "Can't create webserver thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         webserver_thread = 0;
-        s_signal_received = SIGTERM;
+        signal_eventfd_request_shutdown();
     }
 
     // Outsourced all work to separate threads, do nothing...
@@ -371,10 +377,6 @@ int main(int argc, char **argv) {
     rc = EXIT_SUCCESS;
 
     // Signal handling
-    if (signal_eventfd_init() == false) {
-        MYMPD_LOG_EMERG(NULL, "Could not initialize signal_eventfd for SIGTERM, SIGINT and SIGHUP");
-        goto cleanup;
-    }
     struct pollfd fds[1];
     fds[0].fd = signal_eventfd_get();
     fds[0].events = POLLIN | POLLPRI;
@@ -387,6 +389,7 @@ int main(int argc, char **argv) {
             }
             MYMPD_LOG_EMERG(NULL, "Failure polling fds");
             rc = EXIT_FAILURE;
+            signal_eventfd_request_shutdown();
             break;
         }
         // Handle signal
@@ -446,9 +449,6 @@ int main(int argc, char **argv) {
     if (mg_user_data != NULL) {
         mg_user_data_free(mg_user_data);
     }
-
-    // Close signal eventfd if initialized
-    signal_eventfd_close();
 
     // Exit message
     if (options_rc == OPTIONS_RC_OK) {

@@ -52,6 +52,7 @@ struct t_mympd_queue *mympd_queue_create(const char *name, enum mympd_queue_type
     queue->head = NULL;
     queue->tail = NULL;
     queue->length = 0;
+    queue->stopped = false;
     queue->name = name;
     queue->type = type;
     pthread_mutex_init(&queue->mutex, NULL);
@@ -74,6 +75,24 @@ void *mympd_queue_free(struct t_mympd_queue *queue) {
     event_fd_close(queue->event_fd);
     FREE_PTR(queue);
     return NULL;
+}
+
+/**
+ * Stops queue consumers and wakes any thread waiting for an entry.
+ * @param queue pointer to the queue
+ */
+void mympd_queue_stop(struct t_mympd_queue *queue) {
+    int rc = pthread_mutex_lock(&queue->mutex);
+    if (rc != 0) {
+        MYMPD_LOG_ERROR(NULL, "Error in pthread_mutex_lock: %d", rc);
+        return;
+    }
+    queue->stopped = true;
+    rc = pthread_cond_broadcast(&queue->wakeup);
+    if (rc != 0) {
+        MYMPD_LOG_ERROR(NULL, "Error in pthread_cond_broadcast: %d", rc);
+    }
+    unlock_mutex(&queue->mutex);
 }
 
 /**
@@ -139,6 +158,10 @@ void *mympd_queue_shift(struct t_mympd_queue *queue, int timeout_ms, unsigned id
         MYMPD_LOG_ERROR(NULL, "Error in pthread_mutex_lock: %d", rc);
         assert(NULL);
     }
+    if (queue->stopped == true) {
+        unlock_mutex(&queue->mutex);
+        return NULL;
+    }
     if (timeout_ms > -1) {
         if (check_for_queue_id(queue, id) == false) {
             //check and wait for entries
@@ -158,6 +181,10 @@ void *mympd_queue_shift(struct t_mympd_queue *queue, int timeout_ms, unsigned id
                     MYMPD_LOG_ERROR(NULL, "Error in pthread_cond_timedwait: %d", rc);
                     MYMPD_LOG_ERRNO(NULL, errno);
                 }
+                unlock_mutex(&queue->mutex);
+                return NULL;
+            }
+            if (queue->stopped == true) {
                 unlock_mutex(&queue->mutex);
                 return NULL;
             }
