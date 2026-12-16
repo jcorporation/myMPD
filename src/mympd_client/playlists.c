@@ -845,3 +845,21 @@ static bool playlist_replace(struct t_partition_state *partition_state, const ch
     FREE_SDS(backup_pl);
     return mympd_check_error_and_recover(partition_state, error, "mpd_run_rm");
 }
+
+/**
+ * Replaces a playlist, whether or not the destination already exists.
+ * @param partition_state partition state
+ * @param new_pl playlist to install
+ * @param to_replace_pl destination playlist
+ * @param error error output
+ * @return true on success, else false
+ */
+bool mympd_client_playlist_replace_if_exists(struct t_partition_state *partition_state, const char *new_pl,
+        const char *to_replace_pl, sds *error)
+{
+    if (mympd_client_playlist_exists(partition_state, to_replace_pl) == true) {
+        return playlist_replace(partition_state, new_pl, to_replace_pl, error);
+    }
+    mpd_run_rename(partition_state->conn, new_pl, to_replace_pl);
+    return mympd_check_error_and_recover(partition_state, error, "mpd_run_rename");
+}

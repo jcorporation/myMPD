@@ -39,6 +39,8 @@ enum playlist_sort_types {
 };
 
 bool mympd_client_playlist_exists(struct t_partition_state *partition_state, const char *plist);
+bool mympd_client_playlist_replace_if_exists(struct t_partition_state *partition_state, const char *new_pl,
+        const char *to_replace_pl, sds *error);
 bool mympd_client_playlist_delete_if_exists(struct t_partition_state *partition_state, const char *plist);
 bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_sds_array *playlists, bool smartpls, sds *error);
 time_t mympd_client_get_playlist_mtime(struct t_partition_state *partition_state, const char *playlist);
