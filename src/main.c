@@ -22,6 +22,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/thread.h"
+#include "src/lib/utility.h"
 #include "src/mympd_api/mympd_api.h"
 #include "src/scripts/scripts.h"
 #include "src/webserver/mg_user_data.h"
@@ -429,6 +430,16 @@ int main(int argc, char **argv) {
             else {
                 MYMPD_LOG_NOTICE(NULL, "Finished script thread");
             }
+        }
+    #endif
+
+    // Detached workers still use queues and configuration until they return.
+    while (atomic_load(&mympd_worker_threads) > 0) {
+        my_msleep(10);
+    }
+    #ifdef MYMPD_ENABLE_LUA
+        while (atomic_load(&script_worker_threads) > 0) {
+            my_msleep(10);
         }
     #endif
 
