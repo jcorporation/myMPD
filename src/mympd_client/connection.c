@@ -81,7 +81,10 @@ bool mympd_client_connect(struct t_partition_state *partition_state) {
     assert(partition_state->repopulate_pfds);
     *partition_state->repopulate_pfds = true;
     //set connection options
-    mympd_client_set_connection_options(partition_state);
+    if (mympd_client_set_connection_options(partition_state) == false) {
+        mympd_client_disconnect_silent(partition_state);
+        return false;
+    }
     return true;
 }
 
