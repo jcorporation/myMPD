@@ -27,7 +27,6 @@
 #include "src/mympd_client/playlists.h"
 #include "src/mympd_client/search.h"
 #include "src/mympd_client/shortcuts.h"
-#include "src/mympd_client/stickerdb/connection.h"
 #include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <dirent.h>
