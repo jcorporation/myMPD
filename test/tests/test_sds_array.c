@@ -87,6 +87,20 @@ UTEST(sds_array, test_sds_array_push_capacity_limit) {
     sdsfree(item);
 }
 
+UTEST(sds_array, shuffle_two_items) {
+    struct t_sds_array *array = sds_array_new(0);
+    ASSERT_TRUE(sds_array_push_cstr(array, "first"));
+    ASSERT_TRUE(sds_array_push_cstr(array, "second"));
+
+    bool saw_swap = false;
+    for (unsigned i = 0; i < 64 && saw_swap == false; i++) {
+        ASSERT_TRUE(sds_array_shuffle(array));
+        saw_swap = strcmp(array->items[0], "second") == 0;
+    }
+    ASSERT_TRUE(saw_swap);
+    sds_array_free(array);
+}
+
 UTEST(sds_array, test_sds_array_shuffle) {
     unsigned len = 2000;
     struct t_sds_array *array = sds_array_new(0);

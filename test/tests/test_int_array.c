@@ -37,6 +37,20 @@ UTEST(int_array, push_sort_and_access) {
     int_array_free(array);
 }
 
+UTEST(int_array, shuffle_two_items) {
+    struct t_int_array *array = int_array_new(0);
+    ASSERT_TRUE(int_array_push(array, 1));
+    ASSERT_TRUE(int_array_push(array, 2));
+
+    bool saw_swap = false;
+    for (unsigned i = 0; i < 64 && saw_swap == false; i++) {
+        ASSERT_TRUE(int_array_shuffle(array));
+        saw_swap = array->items[0] == 2;
+    }
+    ASSERT_TRUE(saw_swap);
+    int_array_free(array);
+}
+
 UTEST(int_array, shuffle_preserves_values) {
     const unsigned len = 128;
     struct t_int_array *array = int_array_new(0);
