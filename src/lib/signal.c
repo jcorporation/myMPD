@@ -24,7 +24,7 @@
 #include <unistd.h>
 
 // Global variables
-sig_atomic_t s_signal_received;  //!< Signal received indicator
+_Atomic bool s_signal_received;  //!< Shutdown requested indicator
 
 // Private definitions
 static const char *signal_name(int signo);
