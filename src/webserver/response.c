@@ -140,7 +140,9 @@ void webserver_send_data(struct mg_connection *nc, const char *data, size_t len,
         (unsigned long)len,
         (nc->data[2] == 'C' ? "close" : "keep-alive")
     );
-    mg_send(nc, data, len);
+    if (nc->data[1] != 'H') {
+        mg_send(nc, data, len);
+    }
     webserver_handle_connection_close(nc);
 }
 
