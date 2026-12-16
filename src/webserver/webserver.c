@@ -510,6 +510,7 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                     //mympd_api thread not yet ready
                     MYMPD_LOG_WARN(frontend_nc_data->partition, "mympd_api thread not yet ready");
                     webserver_send_jsonrpc_response(nc, GENERAL_API_NOT_READY, 0, JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "myMPD not yet ready");
+                    break;
                 }
                 //check partition
                 if (get_partition_from_uri(nc, hm, frontend_nc_data) == false) {
