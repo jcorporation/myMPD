@@ -307,7 +307,12 @@ int mympd_client_playlist_validate(struct t_partition_state *partition_state, co
     for (unsigned i = uris->length; i > 0; i--) {
         unsigned position = i - 1;
         const char *uri = uris->items[position];
-        if (mympd_client_song_exists(partition_state, uri) == false) {
+        enum mympd_song_exists_result exists = mympd_client_song_exists(partition_state, uri);
+        if (exists == MPD_SONG_CHECK_ERROR) {
+            rc = -1;
+            break;
+        }
+        if (exists == MPD_SONG_NOT_FOUND) {
             if (remove == true) {
                 mpd_run_playlist_delete(partition_state->conn, playlist, position);
                 if (mympd_check_error_and_recover(partition_state, error, "mpd_run_playlist_delete") == false) {

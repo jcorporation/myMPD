@@ -16,7 +16,14 @@
 
 struct t_partition_state;
 
+/** Result of checking whether an MPD song URI exists. */
+enum mympd_song_exists_result {
+    MPD_SONG_EXISTS,
+    MPD_SONG_NOT_FOUND,
+    MPD_SONG_CHECK_ERROR,
+};
+
 time_t mympd_client_get_db_mtime(struct t_partition_state *partition_state);
-bool mympd_client_song_exists(struct t_partition_state *partition_state, const char *uri);
+enum mympd_song_exists_result mympd_client_song_exists(struct t_partition_state *partition_state, const char *uri);
 
 #endif
