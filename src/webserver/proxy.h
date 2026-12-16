@@ -24,6 +24,7 @@
 struct t_backend_nc_data {
     struct mg_connection *frontend_nc;  //!< pointer to frontend connection
     sds uri;                            //!< uri to connect the backend connection
+    bool response_started;              //!< a response has started on the frontend connection
     enum mympd_cmd_ids cmd_id;          //!< jsonrpc method of the frontend connection
 };
 

@@ -80,7 +80,6 @@ void handle_backend_close(struct mg_connection *nc) {
 void send_backend_request(struct mg_connection *nc) {
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *) nc->mgr->userdata;
     struct t_backend_nc_data *backend_nc_data = (struct t_backend_nc_data *)nc->fn_data;
-    mg_user_data->connection_count++;
     struct mg_str host = mg_url_host(backend_nc_data->uri);
     MYMPD_LOG_INFO(NULL, "Backend connection \"%lu\" established, host \"%.*s\"", nc->id, (int)host.len, host.buf);
     if (mg_url_is_ssl(backend_nc_data->uri)) {
@@ -127,10 +126,14 @@ struct mg_connection *create_backend_connection(struct mg_connection *nc, struct
         struct t_backend_nc_data *backend_nc_data = malloc_assert(sizeof(struct t_backend_nc_data));
         backend_nc_data->uri = sdsdup(uri);
         backend_nc_data->frontend_nc = nc;
+        backend_nc_data->response_started = false;
+        struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
+        mg_user_data->connection_count++;
         backend_nc = stream == false
             ? mg_http_connect(nc->mgr, uri, fn, backend_nc_data)  // http connection with MG_EV_HTTP_MSG event
             : mg_connect(nc->mgr, uri, fn, backend_nc_data); // tcp connection with MG_EV_READ event
         if (backend_nc == NULL) {
+            mg_user_data->connection_count--;
             //no backend connection, close frontend connection
             MYMPD_LOG_WARN(NULL, "Failure creating backend connection");
             webserver_send_error(nc, 502, "Failure creating backend connection");
@@ -172,9 +175,16 @@ void forward_backend_to_frontend_stream(struct mg_connection *nc, int ev, void *
         }
         case MG_EV_ERROR:
             MYMPD_LOG_ERROR(NULL, "HTTP connection to \"%s\", connection %lu failed", backend_nc_data->uri, nc->id);
+            if (backend_nc_data->frontend_nc != NULL &&
+                backend_nc_data->response_started == false)
+            {
+                backend_nc_data->response_started = true;
+                webserver_send_error(backend_nc_data->frontend_nc, 502, "Backend connection failed");
+            }
             break;
         case MG_EV_READ:
             if (backend_nc_data->frontend_nc != NULL) {
+                backend_nc_data->response_started = true;
                 mg_send(backend_nc_data->frontend_nc, nc->recv.buf, nc->recv.len);
             }
             mg_iobuf_del(&nc->recv, 0, nc->recv.len);
@@ -240,6 +250,7 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
                     MYMPD_LOG_ERROR(NULL, "Invalid response size from connection \"%lu\", received %lu bytes, expected %u bytes",
                         nc->id, (unsigned long)hm->body.len, content_length);
                     webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+                    nc->is_draining = 1;
                     break;
                 }
                 sds binary = sdsnewlen(hm->body.buf, hm->body.len);
