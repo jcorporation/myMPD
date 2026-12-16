@@ -77,15 +77,15 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
             break;
         }
         case MYMPD_API_JUKEBOX_REFILL_ADD: {
-            if (request->type != REQUEST_TYPE_DISCARD) {
-                response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_QUEUE);
-                push_response(response);
-            }
-            else {
-                free_response(response);
-            }
             struct t_list *queue_list = (struct t_list *)request->extra;
-            if (json_get_uint(request->data, "$.params.addSongs", 1, JUKEBOX_ADD_SONG_MAX, &uint_buf1, &parse_error) == true ) {
+            if (json_get_uint(request->data, "$.params.addSongs", 1, JUKEBOX_ADD_SONG_MAX, &uint_buf1, &parse_error) == true) {
+                if (request->type != REQUEST_TYPE_DISCARD) {
+                    response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_QUEUE);
+                    push_response(response);
+                }
+                else {
+                    free_response(response);
+                }
                 rc = mympd_worker_jukebox_queue_fill_add(mympd_worker_state, queue_list, uint_buf1, &error);
                 if (rc == true) {
                     mympd_worker_jukebox_push(mympd_worker_state);
@@ -93,10 +93,14 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                 else {
                     mympd_worker_jukebox_error(mympd_worker_state, error);
                 }
+                async = true;
+            }
+            else if (request->type == REQUEST_TYPE_DISCARD) {
+                free_response(response);
+                async = true;
             }
             list_free(queue_list);
             request->extra = NULL;
-            async = true;
             break;
         }
         case MYMPD_API_QUEUE_ADD_RANDOM:
