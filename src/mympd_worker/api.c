@@ -218,7 +218,7 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf2 = sdsfromlonglong((long long)result);
                     if (bool_buf1 == true) {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_PLAYLIST,
-                            JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlist %{plist}", 2, "count", sds_buf2);
+                            JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlists", 2, "count", sds_buf2);
                     }
                     else {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_PLAYLIST,
