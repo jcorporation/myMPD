@@ -190,11 +190,14 @@ bool vcb_isprint(sds data) {
  * @return true on success else false
  */
 bool vcb_ishexcolor(sds data) {
-    if (validate_input_utf8(data) == false ||
-        data[0] != '#') {
+    if (validate_input_utf8(data) == false) {
         return false;
     }
-    for (size_t i = 1; i < sdslen(data); i++) {
+    size_t len = sdslen(data);
+    if ((len != 4 && len != 7) || data[0] != '#') {
+        return false;
+    }
+    for (size_t i = 1; i < len; i++) {
         if (isxdigit((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none hex character in string");
             return false;

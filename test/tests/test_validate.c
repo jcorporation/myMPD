@@ -100,7 +100,20 @@ UTEST(validate, test_validate_ishexcolor) {
     sds data = sdsnew("#ffbbcc");
     ASSERT_TRUE(vcb_ishexcolor(data));
     sdsclear(data);
+    data = sdscat(data, "#abc");
+    ASSERT_TRUE(vcb_ishexcolor(data));
+
     //invalid
+    sdsclear(data);
+    data = sdscat(data, "#");
+    ASSERT_FALSE(vcb_ishexcolor(data));
+    sdsclear(data);
+    data = sdscat(data, "#1");
+    ASSERT_FALSE(vcb_ishexcolor(data));
+    sdsclear(data);
+    data = sdscat(data, "#12345");
+    ASSERT_FALSE(vcb_ishexcolor(data));
+    sdsclear(data);
     data = sdscat(data, "asdfsfdjl/köä");
     ASSERT_FALSE(vcb_ishexcolor(data));
     sdsclear(data);
