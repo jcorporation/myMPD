@@ -18,6 +18,7 @@
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/validate.h"
 
+#include <assert.h>
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -64,15 +65,15 @@ sds camel_to_snake(sds text) {
 }
 
 /**
- * Reads a string from a file or writes the file with a default value if not exists or value is invalid
+ * Reads a string from a file or uses the default if the value is missing or invalid.
  * Frees the default value.
- * @param workdir mympd working directory
- * @param dir subdir
- * @param name filename to read/write
- * @param def_value default value as sds string (is freed by this function)
- * @param vcb validation callback from validate.h
+ * @param workdir mympd working directory; must not be NULL
+ * @param dir subdir; must not be NULL
+ * @param name filename to read/write; must not be NULL
+ * @param def_value optional default value as sds string (is freed by this function)
+ * @param vcb validation callback from validate.h; can be NULL
  * @param write if true create the file if not exists
- * @return newly allocated sds string
+ * @return newly allocated sds string, or NULL if no default is available for a missing or invalid value
  */
 sds state_file_rw_string_sds(sds workdir, const char *dir, const char *name, sds def_value, validate_callback vcb, bool write) {
     sds value = state_file_rw_string(workdir, dir, name, def_value, vcb, write);
@@ -81,18 +82,21 @@ sds state_file_rw_string_sds(sds workdir, const char *dir, const char *name, sds
 }
 
 /**
- * Reads a string from a file or writes the file with a default value if not exists or value is invalid
- * @param workdir mympd working directory
- * @param dir subdir
- * @param name filename to read/write
- * @param def_value default value as c string
- * @param vcb validation callback from validate.h
+ * Reads a string from a file or uses the default if the value is missing or invalid
+ * @param workdir mympd working directory; must not be NULL
+ * @param dir subdir; must not be NULL
+ * @param name filename to read/write; must not be NULL
+ * @param def_value optional default value as c string; can be NULL
+ * @param vcb validation callback from validate.h; can be NULL
  * @param write if true create the file if not exists
- * @return newly allocated sds string
+ * @return newly allocated sds string, or NULL if no default is available for a missing or invalid value
  */
 sds state_file_rw_string(sds workdir, const char *dir, const char *name, const char *def_value,
         validate_callback vcb, bool write)
 {
+    assert(workdir);
+    assert(dir);
+    assert(name);
     sds result = sdsempty();
     sds cfg_file = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, dir, name);
     errno = 0;
@@ -102,18 +106,16 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
             MYMPD_LOG_ERROR(NULL, "Can not open file \"%s\"", cfg_file);
             MYMPD_LOG_ERRNO(NULL, errno);
         }
-        if (def_value == NULL) {
-            FREE_SDS(cfg_file);
-            FREE_SDS(result);
-            return NULL;
-        }
-        if (write == true) {
+        if (write == true && def_value != NULL) {
             //file does not exist, create it with default value and return
             state_file_write(workdir, dir, name, def_value);
         }
-        result = sdscat(result, def_value);
         FREE_SDS(cfg_file);
-        return result;
+        if (def_value == NULL) {
+            FREE_SDS(result);
+            return NULL;
+        }
+        return sdscat(result, def_value);
     }
     FREE_SDS(cfg_file);
     //file exists - read the value
@@ -124,21 +126,22 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
         vcb != NULL &&        //has validation callback
         vcb(result) == false) //validation failed, return default
     {
-        sdsclear(result);
-        result = sdscat(result, def_value);
         MYMPD_LOG_ERROR(NULL, "Validation failed for state \"%s\"", name);
-        return result;
-    }
-    if (nread <= 0) {
-        //error reading state file, use default
-        if (def_value != NULL) {
-            sdsclear(result);
-            result = sdscat(result, def_value);
-        }
-        else {
+        if (def_value == NULL) {
             FREE_SDS(result);
             return NULL;
         }
+        sdsclear(result);
+        return sdscat(result, def_value);
+    }
+    if (nread <= 0) {
+        //error reading state file, use default
+        if (def_value == NULL) {
+            FREE_SDS(result);
+            return NULL;
+        }
+        sdsclear(result);
+        result = sdscat(result, def_value);
     }
     MYMPD_LOG_DEBUG(NULL, "State %s: %s", name, result);
     return result;
