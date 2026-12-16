@@ -238,6 +238,48 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
     return true;
 }
 
+/**
+ * Reconciles partitions after the default partition connects.
+ * The connection has entered idle mode, so leave it before sending commands and
+ * re-enter idle afterward.
+ * @param mympd_state pointer to t_mympd_state struct
+ * @return true on success, else false
+ */
+bool partitions_populate_after_connect(struct t_mympd_state *mympd_state) {
+    struct t_partition_state *partition_state = mympd_state->partition_state;
+#ifdef MYMPD_DEBUG
+    assert(partition_state->in_idle == true);
+#endif
+    if (mpd_send_noidle(partition_state->conn) == false) {
+#ifdef MYMPD_DEBUG
+        partition_state->in_idle = false;
+#endif
+        mympd_set_mpd_failure(partition_state, "Failure leaving MPD idle mode for partition discovery");
+        return false;
+    }
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+#endif
+
+    bool rc = mympd_check_error_and_recover(partition_state, NULL, "mpd_send_noidle");
+    if (rc == true) {
+        rc = partitions_populate(mympd_state);
+    }
+    if (partition_state->conn_state == MPD_CONNECTED) {
+        if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
+#ifdef MYMPD_DEBUG
+            partition_state->in_idle = false;
+#endif
+            mympd_set_mpd_failure(partition_state, "Failure entering MPD idle mode after partition discovery");
+            return false;
+        }
+#ifdef MYMPD_DEBUG
+        partition_state->in_idle = true;
+#endif
+    }
+    return rc;
+}
+
 // Private functions
 
 /**
