@@ -612,7 +612,7 @@ bool list_remove_node_user_data(struct t_list *l, unsigned idx, list_free_user_d
  * @return bool true on success, else false
  */
 bool list_remove_node_by_key(struct t_list *l, const char *key) {
-    return list_remove_node_by_key_user_data(l, key, NULL);
+    return list_remove_node_by_key_user_data(l, key, list_free_cb_ignore_user_data);
 }
 
 /**
@@ -755,7 +755,7 @@ void list_crop(struct t_list *l, unsigned length, list_free_user_data_callback f
         return;
     }
     if (length == 0) {
-        list_clear(l);
+        list_clear_user_data(l, free_cb);
         return;
     }
     // Find the new last node
