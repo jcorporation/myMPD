@@ -133,12 +133,12 @@ sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *n
 /**
  * Replacement for basename function.
  * Modifies the sds string in place.
- * @param s sds string to apply basename function
+ * @param s sds string to apply basename function; must not be NULL
  * @return new pointer to s
  */
 sds sds_basename(sds s) {
-    if (!s || !*s) {
-        sdsclear(s);
+    assert(s);
+    if (s[0] == '\0') {
         return sdscat(s, ".");
     }
 
@@ -159,12 +159,12 @@ sds sds_basename(sds s) {
 /**
  * Replacement for dirname function.
  * Modifies the sds string in place.
- * @param s sds string to apply dirname function
+ * @param s sds string to apply dirname function; must not be NULL
  * @return new pointer to s
  */
 sds sds_dirname(sds s) {
-    if (!s || !*s) {
-        sdsclear(s);
+    assert(s);
+    if (s[0] == '\0') {
         return sdscat(s, ".");
     }
     size_t idx = sdslen(s) - 1;
@@ -197,9 +197,10 @@ sds sds_dirname(sds s) {
  * Calculates the basename for files and uris
  * - for files the path is removed
  * - for uris the query string and hash is removed
- * @param uri sds string to modify in place
+ * @param uri sds string to modify in place; must not be NULL
  */
 void sds_basename_uri(sds uri) {
+    assert(uri);
     size_t len = sdslen(uri);
     if (len == 0) {
         return;
@@ -264,6 +265,9 @@ void sds_strip_file_extension(sds filename) {
  * @return newly allocated sds string with new file extension
  */
 sds sds_replace_file_extension(sds filename, const char *ext) {
+    assert(filename);
+    assert(ext);
+
     sds newname = sdsdup(filename);
     sds_strip_file_extension(newname);
     if (sdslen(newname) == 0) {
@@ -283,6 +287,8 @@ static const char *invalid_filename_chars = "<>/.:?&$%!#=;\a\b\f\n\r\t\v\\|";
  * @param filename sds string to sanitize
  */
 void sds_sanitize_filename(sds filename) {
+    assert(filename);
+
     const size_t len = strlen(invalid_filename_chars);
     for (size_t i = 0; i < len; i++) {
         for (size_t j = 0; j < sdslen(filename); j++) {
@@ -304,6 +310,8 @@ static const char *invalid_filename_chars2 = "\a\b\f\n\r\t\v/\\";
  * @param filename sds string to sanitize
  */
 void sds_sanitize_filename2(sds filename) {
+    assert(filename);
+
     const size_t len = strlen(invalid_filename_chars2);
     for (size_t i = 0; i < len; i++) {
         for (size_t j = 0; j < sdslen(filename); j++) {
