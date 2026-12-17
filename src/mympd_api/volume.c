@@ -61,6 +61,10 @@ sds mympd_api_volume_change(struct t_partition_state *partition_state, unsigned 
 {
     //calculate absolute volume
     int curVolume = mympd_client_get_volume(partition_state);
+    if (curVolume == -1) {
+        return jsonrpc_respond_message(buffer, MYMPD_API_PLAYER_VOLUME_CHANGE, request_id,
+            JSONRPC_FACILITY_PLAYER, JSONRPC_SEVERITY_ERROR, "Volume control is not supported by the MPD server");
+    }
     int newVolume = curVolume + relative_volume;
 
     //enforce volume range limit
