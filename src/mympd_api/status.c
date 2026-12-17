@@ -330,7 +330,7 @@ sds mympd_api_status_current_song(struct t_mympd_state *mympd_state, struct t_pa
         if (mpd_send_status(partition_state->conn) == false) {
             mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_status");
         }
-        if (mpd_send_current_song(partition_state->conn) == false) {
+        else if (mpd_send_current_song(partition_state->conn) == false) {
             mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_current_song");
         }
         if (mympd_client_command_list_end_check(partition_state) == true) {
