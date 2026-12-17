@@ -345,6 +345,7 @@ int lua_http_serve_http_cache_file(lua_State *lua_vm) {
         sdslen(response->body),
         (mime_type == NULL ? "application/octet-stream" : mime_type),
         response->body);
+    FREE_SDS(mime_type);
     http_client_response_clear(response);
     FREE_PTR(response);
     lua_pop(lua_vm, n);
