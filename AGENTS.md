@@ -14,7 +14,7 @@
 - Translate only text shown or sent to users, including UI text, API responses, notifications, and user-facing errors. Keep internal `MYMPD_LOG_*` messages in English and do not route them through translation helpers. For frontend translation behavior, refer to `docs/060-references/translating.rst` rather than duplicating its framework details here.
 - Use the project’s existing translation mechanisms and preserve exact source wording, punctuation, placeholders, and plural forms in translation keys.
 - After adding, changing, or removing user-facing text, run `./build.sh translate` and review its missing/obsolete phrase warnings.
-- Treat `src/i18n/json/phrases.json`, `src/i18n/json/i18n.json`, and `docs/_includes/translating_status.md` as generated; regenerate them rather than editing by hand.
+- Treat `i18n/json/phrases.json`, `i18n/json/i18n.json`, and `docs/_includes/translating_status.md` as generated; regenerate them rather than editing by hand.
 - Add phrases to `src/i18n/extra_phrases.txt` only when the extractor misses a user-facing phrase. Remove entries that are no longer used or are now extracted automatically. Keep localized JSON keys synchronized with source phrases; preserve existing translations when renaming a key.
 
 ## API and asynchronous work

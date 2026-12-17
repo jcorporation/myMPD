@@ -156,6 +156,7 @@ MPD
 mpd_database
 MPD does not support mounts
 MPD does not support partitions
+MPD feature detection failed; some features may be unavailable.
 mpd_message
 mpd_mixer
 mpd_mount
