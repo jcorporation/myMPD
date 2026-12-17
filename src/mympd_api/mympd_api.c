@@ -153,7 +153,7 @@ void *mympd_api_loop(void *arg_config) {
             }
         }
         if (populate_partitions == true) {
-            partitions_populate_after_connect(mympd_state);
+            partitions_populate(mympd_state);
             mympd_state->pfds.repopulate = true;
         }
         // Iterate through mpd partitions and handle the events
