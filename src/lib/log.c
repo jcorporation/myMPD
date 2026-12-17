@@ -80,6 +80,9 @@ const char *get_loglevel_name(int level) {
  * @param level loglevel to set
  */
 void set_loglevel(int level) {
+    #ifdef MYMPD_DEBUG
+        level = LOG_DEBUG;
+    #endif
     if (level > LOGLEVEL_MAX) {
         level = 7;
     }
