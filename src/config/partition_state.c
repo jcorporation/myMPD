@@ -123,3 +123,29 @@ void partition_state_free(struct t_partition_state *partition_state) {
     //struct itself
     FREE_PTR(partition_state);
 }
+
+#ifdef MYMPD_DEBUG
+#include <assert.h>
+
+/**
+ * Asserts that the partition is connected and can send MPD commands
+ * @param partition_state pointer to partition state
+ */
+void assert_partition_command_mode(const struct t_partition_state *partition_state) {
+    assert(partition_state->conn != NULL);
+    assert(partition_state->conn_state == MPD_CONNECTED);
+    assert(partition_state->in_idle == false);
+    (void)partition_state;
+}
+
+/**
+ * Asserts that the partition is connected and an MPD idle command is pending
+ * @param partition_state pointer to partition state
+ */
+void assert_partition_idle_mode(const struct t_partition_state *partition_state) {
+    assert(partition_state->conn != NULL);
+    assert(partition_state->conn_state == MPD_CONNECTED);
+    assert(partition_state->in_idle == true);
+    (void)partition_state;
+}
+#endif

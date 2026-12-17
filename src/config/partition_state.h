@@ -84,4 +84,14 @@ void partition_state_default(struct t_partition_state *partition_state, const ch
         struct t_mpd_state *mpd_state, struct t_config *config);
 void partition_state_free(struct t_partition_state *partition_state);
 
+#ifdef MYMPD_DEBUG
+    void assert_partition_command_mode(const struct t_partition_state *partition_state);
+    void assert_partition_idle_mode(const struct t_partition_state *partition_state);
+#else
+    /** No-op when MYMPD_DEBUG is disabled. */
+    #define assert_partition_command_mode(partition_state) ((void)0)
+    /** No-op when MYMPD_DEBUG is disabled. */
+    #define assert_partition_idle_mode(partition_state) ((void)0)
+#endif
+
 #endif

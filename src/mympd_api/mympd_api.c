@@ -154,18 +154,9 @@ void *mympd_api_loop(void *arg_config) {
                 handle_socket_error(mympd_state, i);
             }
         }
-        // Later events in the batch can drop the default connection.
-        if (populate_partitions == true &&
-            mympd_state->partition_state->conn_state == MPD_CONNECTED)
-        {
-            partitions_populate(mympd_state);
-            mympd_state->pfds.repopulate = true;
-
-            // Reconcile outside the poll batch, then start idle on the default connection.
-            struct t_partition_state *default_partition = mympd_state->partition_state;
-            if (default_partition->conn_state == MPD_CONNECTED) {
-                partitions_connect_finish(mympd_state, default_partition);
-            }
+        // The default partition connected in this poll batch
+        if (populate_partitions == true) {
+            partitions_connect_default_finish(mympd_state);
         }
         // Iterate through mpd partitions and handle the events
         if (mympd_client_idle(mympd_state, request) == true &&
@@ -208,7 +199,7 @@ void *mympd_api_loop(void *arg_config) {
  * @param mympd_state pointer to mympd state
  * @param i fd number from pfds array
  * @param request pointer to work request struct to populate
- * @param populate_partitions set when partition poll entries must be rebuilt after this poll batch
+ * @param populate_partitions set when the default partition connected and must be finished after this poll batch
  */
 static void handle_socket_pollin(struct t_mympd_state *mympd_state, nfds_t i,
         struct t_work_request **request, bool *populate_partitions)

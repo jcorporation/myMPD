@@ -12,6 +12,7 @@
 #include "src/mympd_client/idle.h"
 
 #include "src/config/mympd_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/api/notify.h"
 #include "src/lib/api/response.h"
 #include "src/lib/datetime.h"
@@ -34,7 +35,6 @@
 #include "src/mympd_client/queue.h"
 #include "src/mympd_client/stickerdb/stickerdb.h"
 
-#include <assert.h>
 #include <string.h>
 
 /**
@@ -188,7 +188,7 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
 
     MYMPD_LOG_DEBUG(partition_state->name, "Leaving mpd idle mode");
 #ifdef MYMPD_DEBUG
-    assert(partition_state->in_idle == true);
+    assert_partition_idle_mode(partition_state);
     if (partition_state->in_idle == false) {
         mympd_client_idle_transition_failure(partition_state, request, "MPD idle mode was not active");
         return;
@@ -200,7 +200,6 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     }
 #ifdef MYMPD_DEBUG
     partition_state->in_idle = false;
-    assert(partition_state->in_idle == false);
 #endif
     if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
         // Handle MPD idle events
@@ -249,18 +248,13 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     // Re-enter idle mode
     if (partition_state->conn_state == MPD_CONNECTED) {
         MYMPD_LOG_DEBUG(partition_state->name, "Entering mpd idle mode");
-#ifdef MYMPD_DEBUG
-        assert(partition_state->in_idle == false);
-#endif
+        assert_partition_command_mode(partition_state);
         if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
             mympd_client_idle_transition_failure(partition_state, NULL, "Failure entering MPD idle mode");
             return;
         }
 #ifdef MYMPD_DEBUG
         partition_state->in_idle = true;
-        assert(partition_state->conn != NULL);
-        assert(partition_state->conn_state == MPD_CONNECTED);
-        assert(partition_state->in_idle == true);
 #endif
     }
 }

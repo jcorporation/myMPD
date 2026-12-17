@@ -12,6 +12,7 @@
 #include "src/mympd_api/partitions.h"
 
 #include "src/config/mympd_state.h"
+#include "src/config/partition_state.h"
 #include "src/lib/api/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
@@ -26,7 +27,6 @@
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/shortcuts.h"
 
-#include <assert.h>
 #include <string.h>
 
 /**
@@ -135,9 +135,7 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         return buffer;
     }
     //get assigned outputs
-#ifdef MYMPD_DEBUG
-    assert(partition_to_remove->in_idle == true);
-#endif
+    assert_partition_idle_mode(partition_to_remove);
     if (mpd_send_noidle(partition_to_remove->conn) == false) {
 #ifdef MYMPD_DEBUG
         partition_to_remove->in_idle = false;
@@ -150,7 +148,6 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     }
 #ifdef MYMPD_DEBUG
     partition_to_remove->in_idle = false;
-    assert(partition_to_remove->in_idle == false);
 #endif
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle") == false) {
         if (partition_to_remove->conn_state == MPD_CONNECTED) {

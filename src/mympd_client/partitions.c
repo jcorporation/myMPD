@@ -38,6 +38,7 @@
 // Private definitions
 
 static void partitions_add(struct t_mympd_state *mympd_state, const char *name);
+static bool partitions_connect_finish(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
 
 // Public functions
 
@@ -86,7 +87,7 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
             mympd_api_timer_replace(&mympd_state->timer_list, TIMER_SMARTPLS_UPDATE_OFFSET, mympd_state->smartpls_interval,
                 timer_handler_by_id, TIMER_ID_SMARTPLS_UPDATE, NULL);
         }
-        // Partition discovery and idle entry are deferred until the current poll batch is processed.
+        // Partition discovery and idle entry are deferred to partitions_connect_default_finish().
     }
     else {
         // change partition
@@ -131,28 +132,25 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
 }
 
 /**
- * Enters idle and announces a newly connected partition.
- * For the default partition, call only after deferred partition discovery.
+ * Completes the connection of the default partition: reconciles the partition list
+ * and enters idle mode. partitions_connect() leaves the default partition in command
+ * mode, this function must be called afterwards and outside of the poll event batch,
+ * because partitions_populate() can free partitions referenced by the poll array.
  * @param mympd_state pointer to central myMPD state
- * @param partition_state connected partition in command mode
  * @return true on success, else false
  */
-bool partitions_connect_finish(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
-#ifdef MYMPD_DEBUG
-    assert(partition_state->conn != NULL);
-    assert(partition_state->conn_state == MPD_CONNECTED);
-    assert(partition_state->in_idle == false);
-#endif
-    if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
-        mympd_set_mpd_failure(partition_state, "Failure entering MPD idle mode");
+bool partitions_connect_default_finish(struct t_mympd_state *mympd_state) {
+    struct t_partition_state *default_partition = mympd_state->partition_state;
+    // Later events in the poll batch can drop the default connection.
+    if (default_partition->conn_state != MPD_CONNECTED) {
         return false;
     }
-#ifdef MYMPD_DEBUG
-    partition_state->in_idle = true;
-#endif
-    send_jsonrpc_event(JSONRPC_EVENT_MPD_CONNECTED, partition_state->name);
-    mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_CONNECTED, partition_state->name, NULL);
-    return true;
+    // A failed reconciliation is not fatal, it is repeated on the next partition idle event.
+    partitions_populate(mympd_state);
+    if (default_partition->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+    return partitions_connect_finish(mympd_state, default_partition);
 }
 
 /**
@@ -192,11 +190,13 @@ void partitions_list_clear(struct t_mympd_state *mympd_state) {
 
 /**
  * Populates the partition list: removes and adds partitions according to mpd
+ * The default partition connection must be in command mode.
  * @param mympd_state pointer to t_mympd_state struct
  * @return true on success, else false
  */
 bool partitions_populate(struct t_mympd_state *mympd_state) {
     assert(mympd_state->partition_state);
+    assert_partition_command_mode(mympd_state->partition_state);
 
     struct t_sds_array *mpd_partitions = sds_array_new(4);
     bool array_error = false;
@@ -261,6 +261,25 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
 
 // Private functions
 
+/**
+ * Enters idle and announces a newly connected partition.
+ * @param mympd_state pointer to central myMPD state
+ * @param partition_state connected partition in command mode
+ * @return true on success, else false
+ */
+static bool partitions_connect_finish(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
+    assert_partition_command_mode(partition_state);
+    if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
+        mympd_set_mpd_failure(partition_state, "Failure entering MPD idle mode");
+        return false;
+    }
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = true;
+#endif
+    send_jsonrpc_event(JSONRPC_EVENT_MPD_CONNECTED, partition_state->name);
+    mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_CONNECTED, partition_state->name, NULL);
+    return true;
+}
 
 /**
  * Adds a partition to the partition list
