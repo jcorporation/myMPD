@@ -73,7 +73,7 @@ sds mympd_api_browse_filesystem(struct t_mympd_state *mympd_state, struct t_part
             switch (mpd_entity_get_type(entity)) {
                 case MPD_ENTITY_TYPE_SONG: {
                     const struct mpd_song *song = mpd_entity_get_song(entity);
-                    entity_name = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, sdsempty());
+                    entity_name = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, entity_name);
                     key = sdscatfmt(key, "2%s", mpd_song_get_uri(song));
                     search_dir_entry(entity_list, key, entity_name, entity, searchstr_utf8, searchstr_len, &array_error);
                     break;
