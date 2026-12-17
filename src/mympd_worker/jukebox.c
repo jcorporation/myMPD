@@ -108,7 +108,6 @@ bool mympd_worker_jukebox_queue_fill(struct t_mympd_worker_state *mympd_worker_s
 
     if (new_length < expected_length) {
         MYMPD_LOG_WARN(mympd_worker_state->partition_state->name, "Jukebox queue didn't contain %u entries", expected_length);
-        send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, mympd_worker_state->partition_state->name, "Filling jukebox queue failed");
         *error = sdscat(*error, "Filling jukebox queue failed");
         return false;
     }
