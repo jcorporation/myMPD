@@ -77,7 +77,6 @@
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/features.h"
 #include "src/mympd_client/jukebox.h"
-#include "src/mympd_client/partitions.h"
 #include "src/mympd_client/playlists.h"
 #include "src/mympd_client/presets.h"
 #include "src/mympd_client/queue.h"
