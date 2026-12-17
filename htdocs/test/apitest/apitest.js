@@ -413,7 +413,7 @@ async function sendRequest(request, check_callback, description) {
     if (typeof activeReporter.onRequestStart === 'function') {
         activeReporter.onRequestStart(request, currentTest);
     }
-    const uri = testConfig.apiURL || subdir + '/api/default';
+    const uri = testConfig.apiURL || subdir + '/api/' + testConfig.partition;
     let response;
     try {
         response = await fetch(uri, {

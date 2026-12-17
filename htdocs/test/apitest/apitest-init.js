@@ -6,7 +6,8 @@ var apiTests = [];
 var testConfig = {
     apiURL: '',
     pin: '',
-    mountURL: ''
+    mountURL: '',
+    partition: 'default'
 };
 
 Object.assign(globalThis, {
