@@ -708,16 +708,9 @@ pkgbuildx() {
 }
 
 pkgalpine() {
-  if [ -z "${1+x}" ]
-  then
-    TARONLY=""
-  else
-    TARONLY=$1
-  fi
   check_cmd abuild
   prepare
   tar -czf "mympd_${VERSION}.orig.tar.gz" -- *
-  [ "$TARONLY" = "taronly" ] && return 0
   cp contrib/packaging/alpine/* .
   abuild checksum
   abuild -r
