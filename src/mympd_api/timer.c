@@ -314,37 +314,6 @@ bool mympd_api_timer_remove(struct t_timer_list *l, unsigned timer_id) {
 }
 
 /**
- * Removes a timer with given fd
- * @param l Timer list
- * @param fd Timer fd to remove
- * @return true on success, else false
- */
-bool mympd_api_timer_remove_by_fd(struct t_timer_list *l, int fd) {
-    *l->repopulate_pfds = true;
-    struct t_list_node *current = l->list.head;
-    unsigned idx = 0;
-    while (current != NULL) {
-        struct t_timer_node *current_timer = (struct t_timer_node *)current->user_data;
-        if (current_timer->fd == fd) {
-            break;
-        }
-        idx++;
-        current = current->next;
-    }
-    if (current != NULL) {
-        struct t_timer_node *timer_node = (struct t_timer_node *)current->user_data;
-        if (timer_node->definition == NULL ||
-            timer_node->definition->enabled == true)
-        {
-            l->active--;
-        }
-        list_remove_node_user_data(&l->list, idx, mympd_api_timer_free_node);
-        return true;
-    }
-    return false;
-}
-
-/**
  * Removes all user defines timers for specified partition
  * @param l Timer list
  * @param partition Partition name
