@@ -124,6 +124,7 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
     }
     if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not create mympd_worker thread");
+        mympd_worker_state->request = NULL;
         mympd_worker_state_free(mympd_worker_state);
         worker_thread_release(&mympd_worker_threads);
         return false;
