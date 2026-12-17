@@ -189,6 +189,23 @@ sds print_tags_array(sds buffer, const char *tagsname, const struct t_mympd_mpd_
  * @return true on success, else false
  */
 bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags) {
+    if (enable_mpd_tags_no_recover(partition_state, enable_tags) == true) {
+        return true;
+    }
+    if (partition_state->conn == NULL) {
+        return false;
+    }
+    return mympd_check_error_and_recover(partition_state, NULL, "mpd_send_enable_tag_types");
+}
+
+/**
+ * Enables only specified mpd tag types without attempting error recovery.
+ * Command-send failures disconnect immediately; response errors are left for the caller.
+ * @param partition_state pointer to partition specific states
+ * @param enable_tags pointer to t_fields struct
+ * @return true on success, else false
+ */
+bool enable_mpd_tags_no_recover(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags) {
     if (partition_state->mpd_state->feat.tags == false) {
         return true;
     }
@@ -200,10 +217,12 @@ bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_m
         if (mpd_command_list_begin(partition_state->conn, false)) {
             if (mpd_send_clear_tag_types(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_clear_tag_types");
+                return false;
             }
             if (enable_tags->len > 0) {
                 if (mpd_send_enable_tag_types(partition_state->conn, enable_tags->tags, (unsigned)enable_tags->len) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_enable_tag_types");
+                    return false;
                 }
             }
             else {
@@ -215,7 +234,7 @@ bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_m
             MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
         }
     }
-    return mympd_check_error_and_recover(partition_state, NULL, "mpd_send_enable_tag_types");
+    return mpd_response_finish(partition_state->conn);
 }
 
 /**

@@ -25,6 +25,7 @@ sds printAudioFormat(sds buffer, const struct mpd_audio_format *audioformat);
 bool disable_all_mpd_tags(struct t_partition_state *partition_state);
 bool enable_all_mpd_tags(struct t_partition_state *partition_state);
 bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags);
+bool enable_mpd_tags_no_recover(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags);
 enum mpd_tag_type get_sort_tag(enum mpd_tag_type tag, const struct t_mympd_mpd_tags *available_tags);
 sds print_song_tags(sds buffer, const struct t_mpd_state *mpd_state, const struct t_mympd_mpd_tags *tagcols,
         const struct mpd_song *song);

@@ -146,7 +146,7 @@ static bool check_error_and_recover(struct t_partition_state *partition_state, s
 {
     assert(command);
     if (partition_state->conn == NULL) {
-        mympd_set_mpd_failure(partition_state, "Unrecoverable MPD error");
+        // The failing command already disconnected and scheduled reconnection.
         return false;
     }
     if (mpd_response_finish(partition_state->conn) == true) {
@@ -182,9 +182,11 @@ static bool check_error_and_recover(struct t_partition_state *partition_state, s
     // Try to recover from error
     if (mpd_connection_clear_error(partition_state->conn) == false ||
         mpd_response_finish(partition_state->conn) == false ||
-        enable_mpd_tags(partition_state, &partition_state->mpd_state->tags_mympd) == false)
+        enable_mpd_tags_no_recover(partition_state, &partition_state->mpd_state->tags_mympd) == false)
     {
-        mympd_set_mpd_failure(partition_state, "Unrecoverable MPD error");
+        if (partition_state->conn != NULL) {
+            mympd_set_mpd_failure(partition_state, "Unrecoverable MPD error");
+        }
     }
     else {
         MYMPD_LOG_WARN(partition_state->name, "Recovered from MPD error");
