@@ -296,6 +296,10 @@
 #define EXPRESSION_LEN_MAX 1000
 #define FIELDS_MAX 64
 
+//entity limits
+#define ENTITY_LIST_OFFSET_MAX INT_MAX
+#define ENTITY_LIST_LIMIT_MAX 2000
+
 //mpd limits
 #define MPD_OUTPUT_ID_MAX 40
 #define MPD_PORT_MIN 1024

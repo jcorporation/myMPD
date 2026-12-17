@@ -13,6 +13,7 @@
 
 #include "src/config/mympd_state.h"
 #include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/api/response.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/json/json_rpc.h"
@@ -262,7 +263,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_CHANNEL_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_channel_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -448,7 +449,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_HOME_ICON_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_home_icon_list(&mympd_state->home_list, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -473,7 +474,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
     // settings
         case MYMPD_API_PICTURE_LIST:
             if (json_get_string(request->data, "$.params.type", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true)
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
                 response->data = mympd_api_settings_picture_list(mympd_state->config->workdir, response->data, request->id, sds_buf1, uint_buf1, uint_buf2);
             }
@@ -613,7 +614,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_TIMER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_timer_list(&mympd_state->timer_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
             }
             break;
@@ -694,7 +695,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_JUKEBOX_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_song_mympd, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -738,7 +739,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
     // trigger
         case MYMPD_API_TRIGGER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_trigger_list(&mympd_state->trigger_list, response->data, request->id, partition_state->name, uint_buf1, uint_buf2);
             }
             break;
@@ -807,7 +808,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_PLAYER_OUTPUT_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_output_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -966,9 +967,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_string(request->data, "$.params.op", 1, NAME_LEN_MAX, &sds_buf4, vcb_isstickerop, &parse_error) == true &&
                 json_get_string(request->data, "$.params.value", 0, NAME_LEN_MAX, &sds_buf5, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf6, vcb_isstickersort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true)
+                parse_request_sort(request->data, 1, vcb_isstickersort, &sds_buf6, &bool_buf1, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 if (sdslen(sds_buf1) == 0) {
@@ -1290,8 +1290,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_INSERT_SEARCH:
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
                 parse_queue_position(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf2, &parse_error) == true)
             {
                 rc = mympd_api_queue_insert_search(partition_state, sds_buf1, uint_buf1, uint_buf2, sds_buf2, bool_buf1, &error) &&
@@ -1303,8 +1302,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_QUEUE_APPEND_SEARCH:
         case MYMPD_API_QUEUE_REPLACE_SEARCH:
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.play", &bool_buf2, &parse_error) == true)
             {
                 rc = (request->cmd_id == MYMPD_API_QUEUE_APPEND_SEARCH
@@ -1420,9 +1418,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             struct t_fields tagcols;
             fields_reset(&tagcols);
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 if (sdslen(sds_buf1) == 0 &&            // no search expression
@@ -1445,7 +1442,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_LAST_PLAYED_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_song_mympd, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -1491,11 +1488,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_PLAYLIST_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.type", 0, 2, &uint_buf3, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 enum playlist_sort_types sort = playlist_parse_sort(sds_buf2);
@@ -1508,7 +1504,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             struct t_fields tagcols;
             fields_reset(&tagcols);
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf2, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
@@ -1558,8 +1554,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf2, vcb_issearchexpression_song, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, MPD_PLIST_LENGTH_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf3, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf3, &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_playlist_content_insert_search(partition_state, sds_buf2, sds_buf1, uint_buf1, sds_buf3, bool_buf1, &error);
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
@@ -1570,8 +1565,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH:
             if (json_get_string(request->data, "$.params.plist", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf2, vcb_issearchexpression_song, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf3, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf3, &bool_buf1, &parse_error) == true)
             {
                 rc = request->cmd_id == MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH
                     ? mympd_api_playlist_content_append_search(partition_state, sds_buf2, sds_buf1, sds_buf3, bool_buf1, &error)
@@ -1786,7 +1780,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_DATABASE_FILESYSTEM_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.path", 1, FILEPATH_LEN_MAX, &sds_buf2, vcb_isfilepath, &parse_error) == true &&
                 json_get_string(request->data, "$.params.type", 1, 5, &sds_buf3, vcb_isalnum, &parse_error) == true &&
@@ -1811,9 +1805,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             struct t_fields tagcols;
             fields_reset(&tagcols);
             if (json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_song, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 0, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
-                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+                parse_request_sort(request->data, 0, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 response->data = mympd_api_search_songs(partition_state, mympd_state->stickerdb, response->data, request->id,
@@ -1822,7 +1815,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
         case MYMPD_API_DATABASE_TAG_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.searchstr", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
                 json_get_string(request->data, "$.params.tag", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdtag_or_any, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
@@ -1834,10 +1827,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_DATABASE_ALBUM_LIST: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_album, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdsort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true &&
+                parse_request_sort(request->data, 1, vcb_ismpdsort, &sds_buf2, &bool_buf1, &parse_error) == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
                 response->data = mympd_api_album_list(mympd_state, partition_state, response->data, request->id,
@@ -1857,7 +1849,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // partitions
         case MYMPD_API_PARTITION_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_partition_list(mympd_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1891,12 +1883,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // mounts
         case MYMPD_API_MOUNT_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_mounts_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
         case MYMPD_API_MOUNT_NEIGHBOR_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_mounts_neighbor_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1915,7 +1907,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_MOUNT_URLHANDLER_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true) {
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_mounts_urlhandler_list(partition_state, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
@@ -1951,10 +1943,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_WEBRADIODB_SEARCH: {
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, EXPRESSION_LEN_MAX, &sds_buf1, vcb_issearchexpression_webradio, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_iswebradiosort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
+                parse_request_sort(request->data, 1, vcb_iswebradiosort, &sds_buf2, &bool_buf1, &parse_error) == true)
             {
                 response->data = mympd_api_webradio_search(mympd_state->webradiodb, response->data, request->id,
                     MYMPD_API_WEBRADIODB_SEARCH, uint_buf1, uint_buf2, sds_buf1, sds_buf2, bool_buf1);
@@ -1963,10 +1954,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         }
     // webradio favorites
         case MYMPD_API_WEBRADIO_FAVORITE_SEARCH: {
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, MPD_RESULTS_MAX, &parse_error) == true &&
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.expression", 0, NAME_LEN_MAX, &sds_buf1, vcb_issearchexpression_webradio, &parse_error) == true &&
-                json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_iswebradiosort, &parse_error) == true &&
-                json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) == true)
+                parse_request_sort(request->data, 1, vcb_iswebradiosort, &sds_buf2, &bool_buf1, &parse_error) == true)
             {
                 response->data = mympd_api_webradio_search(mympd_state->webradio_favorites, response->data, request->id,
                     MYMPD_API_WEBRADIO_FAVORITE_SEARCH, uint_buf1, uint_buf2, sds_buf1, sds_buf2, bool_buf1);

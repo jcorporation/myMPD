@@ -108,19 +108,35 @@ void free_request(struct t_work_request *request) {
 }
 
 /**
+ * Parses the sort parameters from the jsonrpc request
+ * @param request pointer to the jsonrpc request
+ * @param sort_min minimum length of the sort value
+ * @param vcb validation callback for sort
+ * @param sort pointer to the sort variable
+ * @param sortdesc pointer to the sortdesc variable
+ * @param parse_error pointer to the parse error struct
+ * @return true on success, false on error
+ */
+bool parse_request_sort(sds request, size_t sort_min, validate_callback vcb, sds *sort,
+        bool *sortdesc, struct t_json_parse_error *parse_error)
+{
+    return json_get_string(request, "$.params.sort", sort_min, NAME_LEN_MAX, sort, vcb, parse_error) == true &&
+            json_get_bool(request, "$.params.sortdesc", sortdesc, parse_error) == true;
+}
+
+/**
  * Parses the pagination parameters from the jsonrpc request
  * @param request pointer to the jsonrpc request
  * @param offset pointer to the offset variable
  * @param limit pointer to the limit variable
- * @param max the maximum value for offset and limit
  * @param parse_error pointer to the parse error struct
  * @return true on success, false on error
  */
 bool parse_request_pagination(sds request, unsigned *offset, unsigned *limit,
-        unsigned max, struct t_json_parse_error *parse_error)
+        struct t_json_parse_error *parse_error)
 {
-    return json_get_uint(request, "$.params.offset", 0, max, offset, parse_error) == true &&
-        json_get_uint(request, "$.params.limit", 1, max, limit, parse_error) == true;
+    return json_get_uint(request, "$.params.offset", 0, ENTITY_LIST_OFFSET_MAX, offset, parse_error) == true &&
+        json_get_uint(request, "$.params.limit", 1, ENTITY_LIST_LIMIT_MAX, limit, parse_error) == true;
 }
 
 /**
