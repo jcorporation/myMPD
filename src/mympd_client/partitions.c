@@ -36,7 +36,7 @@
 #include <string.h>
 
 // Private definitions
-static bool partitions_check(struct t_mympd_state *mympd_state, const char *name);
+
 static void partitions_add(struct t_mympd_state *mympd_state, const char *name);
 
 // Public functions
@@ -62,9 +62,15 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
             return false;
         }
         mympd_client_mpd_features(mympd_state, partition_state);
+        if (partition_state->conn_state != MPD_CONNECTED) {
+            return false;
+        }
         // initiate cache updates
         if (mympd_state->mpd_state->feat.tags == true) {
             time_t db_mtime = mympd_client_get_db_mtime(partition_state);
+            if (partition_state->conn_state != MPD_CONNECTED) {
+                return false;
+            }
             // If album cache is older than the MPD database, update the cache
             if (db_mtime > mympd_state->album_cache.mtime) {
                 mympd_api_timer_replace(&mympd_state->timer_list, 2, TIMER_ONE_SHOT_REMOVE,
@@ -80,8 +86,7 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
             mympd_api_timer_replace(&mympd_state->timer_list, TIMER_SMARTPLS_UPDATE_OFFSET, mympd_state->smartpls_interval,
                 timer_handler_by_id, TIMER_ID_SMARTPLS_UPDATE, NULL);
         }
-        // populate the partition list
-        partitions_populate(mympd_state);
+        // Partition discovery and idle entry are deferred until the current poll batch is processed.
     }
     else {
         // change partition
@@ -98,6 +103,9 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
     sds buffer = sdsempty();
     buffer = mympd_api_status_get(partition_state, &mympd_state->album_cache, buffer, 0, RESPONSE_TYPE_JSONRPC_RESPONSE);
     FREE_SDS(buffer);
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        return false;
+    }
 
     // disarm connect timer
     mympd_timer_set(partition_state->timer_fd_mpd_connect, 0, 0);
@@ -110,25 +118,38 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
         MYMPD_LOG_INFO(partition_state->name, "MPD queue is empty and jukebox is enabled, starting it");
         jukebox_run(mympd_state, partition_state, &mympd_state->album_cache);
     }
+    // Jukebox commands can drop the connection.
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        return false;
+    }
 
-    // enter idle mode
+    if (partition_state->is_default == false) {
+        // Non-default partitions need no reconciliation, so enter idle immediately.
+        return partitions_connect_finish(mympd_state, partition_state);
+    }
+    return true;
+}
+
+/**
+ * Enters idle and announces a newly connected partition.
+ * For the default partition, call only after deferred partition discovery.
+ * @param mympd_state pointer to central myMPD state
+ * @param partition_state connected partition in command mode
+ * @return true on success, else false
+ */
+bool partitions_connect_finish(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
 #ifdef MYMPD_DEBUG
+    assert(partition_state->conn != NULL);
+    assert(partition_state->conn_state == MPD_CONNECTED);
     assert(partition_state->in_idle == false);
 #endif
     if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
-#ifdef MYMPD_DEBUG
-        partition_state->in_idle = false;
-#endif
         mympd_set_mpd_failure(partition_state, "Failure entering MPD idle mode");
         return false;
     }
 #ifdef MYMPD_DEBUG
     partition_state->in_idle = true;
-    assert(partition_state->conn != NULL);
-    assert(partition_state->conn_state == MPD_CONNECTED);
-    assert(partition_state->in_idle == true);
 #endif
-
     send_jsonrpc_event(JSONRPC_EVENT_MPD_CONNECTED, partition_state->name);
     mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_CONNECTED, partition_state->name, NULL);
     return true;
@@ -189,7 +210,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
                 mpd_return_pair(mympd_state->partition_state->conn, partition);
                 break;
             }
-            if (partitions_check(mympd_state, name) == false) {
+            if (partitions_get_by_name(mympd_state, name) == NULL) {
                 MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Adding partition \"%s\" to the partition list", name);
                 partitions_add(mympd_state, name);
             }
@@ -220,13 +241,12 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
         if (partition_found == false) {
             MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Removing partition \"%s\" from the partition list", current->name);
             struct t_partition_state *next = current->next;
-            // Remove all timers that are associated with this partition from the central timer list
-            mympd_api_timer_remove_by_fd(&mympd_state->timer_list, current->timer_fd_mpd_connect);
-            mympd_api_timer_remove_by_fd(&mympd_state->timer_list, current->timer_fd_jukebox);
-            mympd_api_timer_remove_by_fd(&mympd_state->timer_list, current->timer_fd_scrobble);
+            // Remove user timers; partition_state_free() closes the partition's own timers.
             mympd_api_timer_remove_partition(&mympd_state->timer_list, current->name);
             // Remove all triggers that are associated with this partition  from the central trigger list
             mympd_api_trigger_delete_partition(&mympd_state->trigger_list, current->name);
+            // Poll entries reference the partition and its timer fds.
+            mympd_state->pfds.repopulate = true;
             // Free partition state
             partition_state_free(current);
             // Partition was removed from mpd
@@ -241,22 +261,6 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
 
 // Private functions
 
-/**
- * Checks if the partition is already in the list
- * @param mympd_state pointer to t_mympd_state struct
- * @param name partition name
- * @return true if partition is in the list, else false
- */
-static bool partitions_check(struct t_mympd_state *mympd_state, const char *name) {
-    struct t_partition_state *partition_state = mympd_state->partition_state;
-    while (partition_state != NULL) {
-        if (strcmp(partition_state->name, name) == 0) {
-            return true;
-        }
-        partition_state = partition_state->next;
-    }
-    return false;
-}
 
 /**
  * Adds a partition to the partition list

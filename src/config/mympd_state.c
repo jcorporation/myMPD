@@ -107,6 +107,7 @@ void mympd_state_default(struct t_mympd_state *mympd_state, struct t_config *con
     mympd_state->mpd_state = malloc_assert(sizeof(struct t_mpd_state));
     mympd_mpd_state_default(mympd_state->mpd_state, config);
     //mpd partition state
+    mympd_state->clear_partitions = false;
     mympd_state->partition_state = malloc_assert(sizeof(struct t_partition_state));
     partition_state_default(mympd_state->partition_state, MPD_PARTITION_DEFAULT, mympd_state->mpd_state, config);
     mympd_state->partition_state->repopulate_pfds = &mympd_state->pfds.repopulate;

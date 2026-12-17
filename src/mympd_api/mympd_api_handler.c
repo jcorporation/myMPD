@@ -565,8 +565,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     //disconnect all partitions
                     MYMPD_LOG_DEBUG(partition_state->name, "MPD host has changed, disconnecting");
                     mympd_client_disconnect_all(mympd_state);
-                    //remove all but default partition
-                    partitions_list_clear(mympd_state);
+                    // The caller still uses this partition until event processing finishes.
+                    mympd_state->clear_partitions = true;
                     //remove caches
                     album_cache_remove(config->workdir);
                     mympd_timer_set(mympd_state->partition_state->timer_fd_mpd_connect, 0, 5);

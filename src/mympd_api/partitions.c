@@ -19,6 +19,7 @@
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/timer.h"
 #include "src/lib/utility.h"
 #include "src/mympd_client/connection.h"
 #include "src/mympd_client/errorhandler.h"
@@ -200,6 +201,7 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     }
     sds_array_free(outputs);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_move_output") == false) {
+        mympd_timer_set(partition_to_remove->timer_fd_mpd_connect, 0, 5);
         return buffer;
     }
     //wait
@@ -214,6 +216,10 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         sds dirpath = sdscatfmt(sdsempty(),"%S/%s/%S",partition_state->config->workdir, DIR_WORK_STATE, partition);
         clean_rm_directory(dirpath);
         FREE_SDS(dirpath);
+    }
+    else {
+        // The partition still exists, so restore its connection after failed deletion.
+        mympd_timer_set(partition_to_remove->timer_fd_mpd_connect, 0, 5);
     }
     return buffer;
 }

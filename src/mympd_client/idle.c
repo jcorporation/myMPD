@@ -172,6 +172,13 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
         }
     }
 
+    // A previous handler may have disconnected this partition. Requests are handled above,
+    // but pending MPD events no longer apply and must not try to leave idle.
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        partition_state->waiting_events = 0;
+        return;
+    }
+
     // Check if we need to exit the idle mode (but still allow set_conn_options)
     if (partition_state->waiting_events == 0 &&
         partition_state->set_conn_options == false)
@@ -291,7 +298,8 @@ static void mympd_client_idle_transition_failure(struct t_partition_state *parti
  */
 static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, unsigned idle_bitmask) {
     sds buffer = sdsempty();
-    for (unsigned j = 0;; j++) {
+    // An event handler can disconnect; do not process further MPD events afterward.
+    for (unsigned j = 0; partition_state->conn_state == MPD_CONNECTED; j++) {
         enum mpd_idle idle_event = 1 << j;
         const char *idle_name = mpd_idle_name(idle_event);
         if (idle_name == NULL) {
@@ -328,14 +336,16 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                     //queue has changed - partition specific event
                     buffer = mympd_client_queue_status_print(partition_state, &mympd_state->album_cache, buffer);
                     //jukebox enabled
-                    if (partition_state->jukebox.mode != JUKEBOX_OFF &&
+                    if (partition_state->conn_state == MPD_CONNECTED &&
+                        partition_state->jukebox.mode != JUKEBOX_OFF &&
                         partition_state->queue_length < partition_state->jukebox.queue_length)
                     {
                         MYMPD_LOG_DEBUG(partition_state->name, "Jukebox mode: %s", jukebox_mode_lookup(partition_state->jukebox.mode));
                         jukebox_run(mympd_state, partition_state, &mympd_state->album_cache);
                     }
                     //autoPlay enabled
-                    if (partition_state->auto_play == true &&
+                    if (partition_state->conn_state == MPD_CONNECTED &&
+                        partition_state->auto_play == true &&
                         partition_state->queue_length > 0)
                     {
                         if (partition_state->play_state != MPD_STATE_PLAY) {

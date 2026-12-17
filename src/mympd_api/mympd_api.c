@@ -18,6 +18,7 @@
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/event.h"
 #include "src/lib/filehandler.h"
+
 #include "src/lib/last_played.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
@@ -35,6 +36,7 @@
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/autoconf.h"
 #include "src/mympd_client/connection.h"
+
 #include "src/mympd_client/idle.h"
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/stickerdb/connection.h"
@@ -152,9 +154,18 @@ void *mympd_api_loop(void *arg_config) {
                 handle_socket_error(mympd_state, i);
             }
         }
-        if (populate_partitions == true) {
+        // Later events in the batch can drop the default connection.
+        if (populate_partitions == true &&
+            mympd_state->partition_state->conn_state == MPD_CONNECTED)
+        {
             partitions_populate(mympd_state);
             mympd_state->pfds.repopulate = true;
+
+            // Reconcile outside the poll batch, then start idle on the default connection.
+            struct t_partition_state *default_partition = mympd_state->partition_state;
+            if (default_partition->conn_state == MPD_CONNECTED) {
+                partitions_connect_finish(mympd_state, default_partition);
+            }
         }
         // Iterate through mpd partitions and handle the events
         if (mympd_client_idle(mympd_state, request) == true &&
@@ -163,6 +174,12 @@ void *mympd_api_loop(void *arg_config) {
             // myMPD is active - add an uniq timer to save the state
             mympd_api_timer_add_uniq(&mympd_state->timer_list, TIMER_DISK_STATE_SAVE_OFFSET, -1,
                 timer_handler_by_id, TIMER_ID_STATE_SAVE, NULL);
+        }
+        if (mympd_state->clear_partitions == true) {
+            // No handler or poll entry may use a partition after it is freed.
+            partitions_list_clear(mympd_state);
+            mympd_state->clear_partitions = false;
+            mympd_state->pfds.repopulate = true;
         }
     }
     MYMPD_LOG_DEBUG(NULL, "Stopping mympd_api thread");

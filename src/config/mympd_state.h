@@ -32,6 +32,7 @@ struct t_mympd_state {
     struct t_config *config;                        //!< pointer to static config
     struct t_mpd_state *mpd_state;                  //!< mpd state shared across partitions
     struct t_partition_state *partition_state;      //!< list of partition states
+    bool clear_partitions;                         //!< clear non-default partitions after event processing
     struct t_stickerdb_state *stickerdb;            //!< states for stickerdb connection
     struct mympd_pfds pfds;                         //!< fds to poll in the event loop
     struct t_timer_list timer_list;                 //!< list of timers
