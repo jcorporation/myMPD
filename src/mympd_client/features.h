@@ -13,6 +13,6 @@
 
 #include "src/config/mympd_state.h"
 
-void mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
+bool mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
 
 #endif

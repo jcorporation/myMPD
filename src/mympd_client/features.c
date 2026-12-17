@@ -11,6 +11,7 @@
 #include "src/mympd_client/features.h"
 
 #include "src/lib/filehandler.h"
+#include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
@@ -27,12 +28,12 @@
  * Private definitions
  */
 
-static void features_commands(struct t_partition_state *partition_state);
-static void features_mpd_tags(struct t_partition_state *partition_state);
-static void features_tags(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
+static bool features_commands(struct t_partition_state *partition_state);
+static bool features_mpd_tags(struct t_partition_state *partition_state);
+static bool features_tags(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
 static void set_simple_album_tags(struct t_partition_state *partition_state);
 static void set_album_tags(struct t_partition_state *partition_state);
-static void features_config(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
+static bool features_config(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);
 static sds set_directory(const char *partition_name, const char *desc, sds directory, sds value);
 
 /**
@@ -43,8 +44,9 @@ static sds set_directory(const char *partition_name, const char *desc, sds direc
  * Detects MPD features and disables/enables myMPD features accordingly
  * @param mympd_state pointer to mympd state
  * @param partition_state pointer to partition state
+ * @return true if all feature-detection commands succeeded, else false
  */
-void mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
+bool mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
     partition_state->mpd_state->protocol = mpd_connection_get_server_version(partition_state->conn);
     MYMPD_LOG_NOTICE(partition_state->name, "MPD protocol version: %u.%u.%u",
         partition_state->mpd_state->protocol[0],
@@ -87,12 +89,25 @@ void mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_parti
         MYMPD_LOG_WARN(partition_state->name, "Disabling db added feature, depends on mpd >= 0.24.0");
     }
 
-    // Get features from MPD
-    features_commands(partition_state);
-    features_config(mympd_state, partition_state);
-    features_tags(mympd_state, partition_state);
+    // A failed command can be recoverable, so keep checking other features while connected.
+    bool rc = features_commands(partition_state);
+    if (partition_state->conn_state == MPD_CONNECTED &&
+        features_config(mympd_state, partition_state) == false)
+    {
+        rc = false;
+    }
+    if (partition_state->conn_state == MPD_CONNECTED &&
+        features_tags(mympd_state, partition_state) == false)
+    {
+        rc = false;
+    }
 
     settings_to_webserver(mympd_state);
+    if (rc == false && partition_state->conn_state == MPD_CONNECTED) {
+        send_jsonrpc_notify(JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_WARN, partition_state->name,
+            "MPD feature detection failed; some features may be unavailable.");
+    }
+    return rc;
 }
 
 /**
@@ -102,9 +117,11 @@ void mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_parti
 /**
  * Looks for allowed MPD command
  * @param partition_state pointer to partition state
+ * @return true if the MPD command succeeded, else false
  */
-static void features_commands(struct t_partition_state *partition_state) {
-    if (mpd_send_allowed_commands(partition_state->conn) == true) {
+static bool features_commands(struct t_partition_state *partition_state) {
+    bool command_sent = mpd_send_allowed_commands(partition_state->conn);
+    if (command_sent == true) {
         struct mpd_pair *pair;
         while ((pair = mpd_recv_command_pair(partition_state->conn)) != NULL) {
             if (strcmp(pair->value, "listplaylists") == 0) {
@@ -126,15 +143,17 @@ static void features_commands(struct t_partition_state *partition_state) {
             mpd_return_pair(partition_state->conn, pair);
         }
     }
-    mympd_check_error_and_recover(partition_state, NULL, "mpd_send_allowed_commands");
+    bool response_ok = mympd_check_error_and_recover(partition_state, NULL, "mpd_send_allowed_commands");
+    return command_sent && response_ok;
 }
 
 /**
  * Sets enabled tags for myMPD
  * @param mympd_state pointer to mympd state
  * @param partition_state pointer to partition state
+ * @return true if the MPD tag commands succeeded, else false
  */
-static void features_tags(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
+static bool features_tags(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
     //reset all tags
     mympd_mpd_tags_reset(&partition_state->mpd_state->tags_mpd);
     mympd_mpd_tags_reset(&partition_state->mpd_state->tags_mympd);
@@ -143,7 +162,10 @@ static void features_tags(struct t_mympd_state *mympd_state, struct t_partition_
     mympd_mpd_tags_reset(&partition_state->mpd_state->tags_album);
     mympd_mpd_tags_reset(&mympd_state->smartpls_generate_tag_types);
     //check for all mpd tags
-    features_mpd_tags(partition_state);
+    bool tags_ok = features_mpd_tags(partition_state);
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        return false;
+    }
     //parse the webui taglists and set the tag structs
     if (partition_state->mpd_state->feat.tags == true) {
         if (partition_state->config->albums.mode == ALBUM_MODE_ADV) {
@@ -160,7 +182,8 @@ static void features_tags(struct t_mympd_state *mympd_state, struct t_partition_
             &mympd_state->smartpls_generate_tag_types, &partition_state->mpd_state->tags_mympd);
     }
     //enable only configures tags
-    enable_mpd_tags(partition_state, &partition_state->mpd_state->tags_mympd);
+    bool enable_ok = enable_mpd_tags(partition_state, &partition_state->mpd_state->tags_mympd);
+    return tags_ok && enable_ok;
 }
 
 /**
@@ -220,15 +243,23 @@ static void set_simple_album_tags(struct t_partition_state *partition_state) {
  * Checks enabled tags from MPD and
  * populates tags_mpd and tags_mympd
  * @param partition_state pointer to partition state
+ * @return true if the MPD tag commands succeeded, else false
  */
-static void features_mpd_tags(struct t_partition_state *partition_state) {
+static bool features_mpd_tags(struct t_partition_state *partition_state) {
     assert(partition_state->mpd_state->tags_mpd.len == 0);
+
+    bool command_sent;
+    if (partition_state->mpd_state->feat.mpd_0_24_0 == true) {
+        command_sent = mpd_send_list_tag_types_available(partition_state->conn);
+    }
+    else if (enable_all_mpd_tags(partition_state) == true) {
+        command_sent = mpd_send_list_tag_types(partition_state->conn);
+    }
+    else {
+        return false;
+    }
     sds logline = sdsnew("MPD supported tags: ");
-    bool rc = partition_state->mpd_state->feat.mpd_0_24_0 == true
-        ? mpd_send_list_tag_types_available(partition_state->conn)
-        : enable_all_mpd_tags(partition_state) &&
-            mpd_send_list_tag_types(partition_state->conn);
-    if (rc == true) {
+    if (command_sent == true) {
         struct mpd_pair *pair;
         while ((pair = mpd_recv_tag_type_pair(partition_state->conn)) != NULL) {
             enum mpd_tag_type tag = mpd_tag_name_parse(pair->value);
@@ -246,7 +277,11 @@ static void features_mpd_tags(struct t_partition_state *partition_state) {
             }
         }
     }
-    mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_tag_types");
+    bool response_ok = mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_tag_types");
+    if (command_sent == false || response_ok == false) {
+        FREE_SDS(logline);
+        return false;
+    }
 
     if (partition_state->mpd_state->tags_mpd.len == 0) {
         logline = sdscatlen(logline, "none", 4);
@@ -271,21 +306,25 @@ static void features_mpd_tags(struct t_partition_state *partition_state) {
         partition_state->mpd_state->tag_albumartist = MPD_TAG_ARTIST;
     }
     FREE_SDS(logline);
+    return command_sent && response_ok;
 }
 
 /**
  * Uses the config command to check for MPD features
  * @param mympd_state pointer to mympd state
  * @param partition_state pointer to partition state
+ * @return true if the MPD config command succeeded, else false
  */
-static void features_config(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
+static bool features_config(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state) {
     partition_state->mpd_state->feat.library = false;
     sdsclear(partition_state->mpd_state->music_directory_value);
     sdsclear(partition_state->mpd_state->playlist_directory_value);
 
+    bool command_ok = true;
     //config command is only supported for socket connections
     if (partition_state->mpd_state->mpd_host[0] == '/') {
-        if (mpd_send_command(partition_state->conn, "config", NULL)) {
+        command_ok = mpd_send_command(partition_state->conn, "config", NULL);
+        if (command_ok == true) {
             struct mpd_pair *pair;
             while ((pair = mpd_recv_pair(partition_state->conn)) != NULL) {
                 if (strcmp(pair->name, "music_directory") == 0 &&
@@ -314,7 +353,8 @@ static void features_config(struct t_mympd_state *mympd_state, struct t_partitio
                 mpd_return_pair(partition_state->conn, pair);
             }
         }
-        mympd_check_error_and_recover(partition_state, NULL, "config");
+        bool response_ok = mympd_check_error_and_recover(partition_state, NULL, "config");
+        command_ok = command_ok && response_ok;
     }
 
     partition_state->mpd_state->music_directory_value = set_directory(partition_state->name, "music", mympd_state->music_directory,
@@ -330,6 +370,7 @@ static void features_config(struct t_mympd_state *mympd_state, struct t_partitio
     else {
         partition_state->mpd_state->feat.library = true;
     }
+    return command_ok;
 }
 
 /**
