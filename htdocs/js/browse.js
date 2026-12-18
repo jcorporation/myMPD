@@ -102,7 +102,7 @@ function gotoBrowse(event) {
             if (albumId === undefined) {
                 albumId = getData(target.parentNode, 'AlbumId');
             }
-            if (albumId !== null) {
+            if (isDefined(albumId) === true) {
                 // Show album details
                 gotoAlbum(albumId);
             }
