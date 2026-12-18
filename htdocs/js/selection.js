@@ -45,7 +45,9 @@ function selectAllEntries(list, select) {
             : list.querySelectorAll('.list-group-item');
     let firstType = undefined;
     for (const entry of entries) {
-        if (entry.lastElementChild.lastElementChild !== null) {
+        if (entry.classList.contains('not-clickable') === false &&
+            entry.lastElementChild.lastElementChild !== null)
+        {
             firstType = getData(entry, 'type');
             break;
         }
