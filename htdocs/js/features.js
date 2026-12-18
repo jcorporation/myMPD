@@ -115,8 +115,13 @@ function applyFeatures() {
  * @returns {boolean} true if supported, else false
  */
 function detectFeatureLocalPlaybackOutput() {
-    if (navigator.mediaDevices !== undefined &&
-        'setSinkId' in HTMLAudioElement.prototype)
+    const mediaDevices = navigator.mediaDevices;
+    if (window.isSecureContext === true &&
+        mediaDevices !== undefined &&
+        mediaDevices !== null &&
+        typeof mediaDevices.getUserMedia === 'function' &&
+        typeof mediaDevices.enumerateDevices === 'function' &&
+        typeof HTMLAudioElement.prototype.setSinkId === 'function')
     {
         logDebug('Enabling local playback output selection');
         return true;
