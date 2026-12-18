@@ -29,6 +29,7 @@ This release brings major API and webserver changes. The `/browse` endpoint is r
 - Feat: Improve local playback - try recovering from error.
 - Feat: Support JXL images.
 - Feat: Replace custom API documentation with OpenRPC specification.
+- Upd: Improve mediaSession support.
 - Upd: Improve and harden Lua script handling.
 - Upd: Improve search for albums, add DiscCount and SongCount to searchable fields.
 - Upd: Use SDS strings and dynamic arrays for album/tag data; simplify initialization and improve lint workflows.

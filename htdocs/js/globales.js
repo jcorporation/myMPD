@@ -1695,7 +1695,7 @@ const features = {
 //keyboard shortcuts
 const keymap = {
     "playback": {"order": 0, "desc": "Playback"},
-        " ": {"order": 1, "cmd": "clickPlay", "options": [], "desc": "Toggle play / pause", "key": "space_bar"},
+        " ": {"order": 1, "cmd": "togglePlay", "options": [], "desc": "Toggle play / pause", "key": "space_bar"},
         "s": {"order": 2, "cmd": "clickStop", "options": [], "desc": "Stop playing"},
         "ArrowLeft": {"order": 3, "cmd": "clickPrev", "options": [], "desc": "Previous song", "key": "keyboard_arrow_left"},
         "ArrowRight": {"order": 4, "cmd": "clickNext", "options": [], "desc": "Next song", "key": "keyboard_arrow_right"},

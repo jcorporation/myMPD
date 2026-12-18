@@ -99,7 +99,7 @@ function createPopoverBody(template) {
 /**
  * Creates a new BSN popover
  * @param {EventTarget} target triggering element
- * @param {string} title popover title 
+ * @param {string} title popover title
  * @param {string} [bodyTemplate] the popover body
  * @returns {object} BSN popover object
  */
@@ -244,7 +244,7 @@ function addActionsPopoverFooter(target, popoverBody) {
             elCreateNodes('div', {"class": ["btn-group-vertical", "playbackPopoverBtns"]}, [
                 elCreateNodes('div', {"class": ["btn-group"]}, [
                     elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-start"], "id": "popoverFooterPrevBtn", "data-href": '{"cmd": "clickPrev", "options": []}'}, 'skip_previous'),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi"], "id": "popoverFooterPlayBtn", "data-href": '{"cmd": "clickPlay", "options": []}'}, 'play_arrow'),
+                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi"], "id": "popoverFooterPlayBtn", "data-href": '{"cmd": "togglePlay", "options": []}'}, 'play_arrow'),
                     elCreateText('button', {"class": ["btn", "btn-secondary", "mi"], "id": "popoverFooterStopBtn", "data-href": '{"cmd": "clickStop", "options": []}'}, 'stop'),
                     elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-end"], "id": "popoverFooterNextBtn", "data-href": '{"cmd": "clickNext", "options": []}'}, 'skip_next')
                 ]),

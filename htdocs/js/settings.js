@@ -290,21 +290,27 @@ function parseSettings(obj) {
 
     //mediaSession support
     if (features.featMediaSession === true) {
-        try {
-            navigator.mediaSession.setActionHandler('play', clickPlay);
-            navigator.mediaSession.setActionHandler('pause', clickPlay);
-            navigator.mediaSession.setActionHandler('stop', clickStop);
-            navigator.mediaSession.setActionHandler('seekbackward', clickFastRewind);
-            navigator.mediaSession.setActionHandler('seekforward', clickFastForward);
-            navigator.mediaSession.setActionHandler('previoustrack', clickPrev);
-            navigator.mediaSession.setActionHandler('nexttrack', clickNext);
-        }
-        catch(err) {
-            logWarn('mediaSession.setActionHandler not supported by browser: ' + err.message);
-        }
-        if (!navigator.mediaSession.setPositionState) {
-            logDebug('mediaSession.setPositionState not supported by browser');
-        }
+        const mediaSession = navigator.mediaSession;
+        const setActionHandler = (action, handler) => {
+            try {
+                mediaSession.setActionHandler(action, handler);
+            }
+            catch(err) {
+                logDebug('Media Session action "' + action + '" unavailable: ' + err.message);
+            }
+        };
+        setActionHandler('play', clickPlay);
+        setActionHandler('pause', clickPause);
+        setActionHandler('stop', clickStop);
+        setActionHandler('seekbackward', clickFastRewind);
+        setActionHandler('seekforward', clickFastForward);
+        setActionHandler('seekto', (details) => {
+            if (Number.isFinite(details?.seekTime)) {
+                clickSeek(details.seekTime, false);
+            }
+        });
+        setActionHandler('previoustrack', clickPrev);
+        setActionHandler('nexttrack', clickNext);
     }
     else {
         logDebug('mediaSession not supported by browser or not enabled');

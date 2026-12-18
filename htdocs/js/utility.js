@@ -360,19 +360,6 @@ function parseCmd(event, cmd) {
 }
 
 /**
- * Checks for support of the media session api
- * @returns {boolean} true if media session api is supported, else false
- */
-function checkMediaSessionSupport() {
-    if (settings.mediaSession === false ||
-        navigator.mediaSession === undefined)
-    {
-        return false;
-    }
-    return true;
-}
-
-/**
  * Uppercases the first letter of a word
  * @param {string} word word to uppercase first letter
  * @returns {string} changed word

@@ -15,11 +15,10 @@ function setFeatures() {
     features.featCacert = settings.features.featCacert;
     features.featHome = settings.webuiSettings.enableHome;
     features.featVolumeLevel = settings.webuiSettings.footerVolumeLevel;
-    features.featScripting = settings.webuiSettings.enableScripting
-        ? settings.features.featScripting
-        : false;
+    features.featScripting = settings.webuiSettings.enableScripting && settings.features.featScripting;
     features.featTimer = settings.webuiSettings.enableTimer;
-    features.featMediaSession = checkMediaSessionSupport();
+    features.featMediaSession = settings.webuiSettings.mediaSession && detectFeatureMediaSession();
+    features.featMediaSessionSetPositionState = detectFeatureMediaSessionSetPositionState();
     features.featFooterNotifications = settings.webuiSettings.footerNotifications;
     features.featSession = settings.pin;
     features.featFooterAudioFormat = settings.webuiSettings.footerAudioFormat;
@@ -124,4 +123,27 @@ function detectFeatureLocalPlaybackOutput() {
     }
     logDebug('Disabling local playback output selection');
     return false;
+}
+
+/**
+ * Checks for support of the media session api
+ * @returns {boolean} true if media session api is supported, else false
+ */
+function detectFeatureMediaSession() {
+    const mediaSession = navigator.mediaSession;
+    return mediaSession !== null &&
+        typeof mediaSession === 'object' &&
+        typeof mediaSession.setActionHandler === 'function' &&
+        typeof MediaMetadata === 'function';
+}
+
+/**
+ * Checks for support of the media session api setPositionState method
+ * @returns {boolean} true if supported, else false
+ */
+function detectFeatureMediaSessionSetPositionState() {
+    const mediaSession = navigator.mediaSession;
+    return mediaSession !== null &&
+        typeof mediaSession === 'object' &&
+        typeof mediaSession.setPositionState === 'function';
 }
