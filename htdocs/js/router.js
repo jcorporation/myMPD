@@ -228,15 +228,30 @@ function appRoute(card, tab, view, offset, limit, filter, sort, tag, search, app
         if (hash !== null) {
             try {
                 jsonHash = JSON.parse(decodeURIComponent(hash[1]));
-                app.current.card = isArrayOrString(jsonHash.card) ? jsonHash.card : undefined;
-                app.current.tab = typeof jsonHash.tab === 'string' ? jsonHash.tab : undefined;
-                app.current.view = typeof jsonHash.view === 'string' ? jsonHash.view : undefined;
-                app.current.offset = typeof jsonHash.offset === 'number' ? jsonHash.offset : '';
-                app.current.limit = typeof jsonHash.limit === 'number' ? jsonHash.limit : '';
-                app.current.filter = jsonHash.filter;
-                app.current.sort = jsonHash.sort;
-                app.current.tag = isArrayOrString(jsonHash.tag) ? jsonHash.tag : '';
-                app.current.search = isArrayOrString(jsonHash.search) ? jsonHash.search : '';
+                const hashCard = typeof jsonHash.card === 'string' ? jsonHash.card : undefined;
+                const hashTab = typeof jsonHash.tab === 'string' ? jsonHash.tab : undefined;
+                const hashView = typeof jsonHash.view === 'string' ? jsonHash.view : undefined;
+                let routeOptions = app.cards[hashCard];
+                if (routeOptions !== undefined && routeOptions.offset === undefined) {
+                    routeOptions = routeOptions.tabs[hashTab];
+                    if (routeOptions !== undefined && routeOptions.offset === undefined) {
+                        routeOptions = routeOptions.views[hashView];
+                    }
+                }
+                if (routeOptions === undefined) {
+                    jsonHash = null;
+                }
+                else {
+                    app.current.card = hashCard;
+                    app.current.tab = hashTab;
+                    app.current.view = hashView;
+                    app.current.offset = typeof jsonHash.offset === 'number' ? jsonHash.offset : '';
+                    app.current.limit = typeof jsonHash.limit === 'number' ? jsonHash.limit : '';
+                    app.current.filter = jsonHash.filter;
+                    app.current.sort = jsonHash.sort;
+                    app.current.tag = isArrayOrString(jsonHash.tag) ? jsonHash.tag : '';
+                    app.current.search = isArrayOrString(jsonHash.search) ? jsonHash.search : '';
+                }
             }
             catch(error) {
                 //do nothing
