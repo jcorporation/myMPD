@@ -148,15 +148,18 @@ function selectEntry(event) {
             first = pos;
             last = lastPos;
         }
-        const entries = settings['view' + app.id].mode === 'table'
+        const viewMode = settings['view' + app.id].mode;
+        const entries = viewMode === 'table'
             ? list.querySelector('tbody').querySelectorAll('tr')
-            : list.querySelectorAll('.col');
+            : viewMode === 'grid'
+                ? list.querySelectorAll('.col')
+                : list.querySelectorAll('.list-group-item');
         const firstType = getData(entries[first], 'type');
         for (let i = first; i <= last; i++) {
             if (getData(entries[i], 'type') !== firstType) {
                 continue;
             }
-            if (settings['view' + app.id].mode === 'table') {
+            if (viewMode === 'table' || viewMode === 'list') {
                 selectSingleEntry(entries[i], true);
             }
             else {
