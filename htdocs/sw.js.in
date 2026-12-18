@@ -56,7 +56,7 @@ self.addEventListener('install', function(event) {
 });
 
 self.addEventListener('fetch', function(event) {
-    if (event.request.url.indexOf('https://' + self.location.hostname + '/') !== 0 ||
+    if (new URL(event.request.url).origin !== self.location.origin ||
         ignoreRequests.test(event.request.url))
     {
         return false;
