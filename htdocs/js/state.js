@@ -132,7 +132,7 @@ function parseState(obj) {
     if (currentState.currentSongId !== obj.result.currentSongId ||
         currentState.queueVersion !== obj.result.queueVersion)
     {
-        sendAPI("MYMPD_API_PLAYER_CURRENT_SONG", {}, parseCurrentSong, false);
+        requestCurrentSong();
     }
     //save state
     currentState = obj.result;

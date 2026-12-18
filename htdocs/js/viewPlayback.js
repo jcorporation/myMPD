@@ -5,12 +5,28 @@
 
 /** @module Playback_js */
 
+/** @type {number} */
+let currentSongRequestId = 0;
+
+/**
+ * Requests and parses the current song only if this is still the latest request.
+ * @returns {void}
+ */
+function requestCurrentSong() {
+    const requestId = ++currentSongRequestId;
+    sendAPI("MYMPD_API_PLAYER_CURRENT_SONG", {}, function(obj) {
+        if (requestId === currentSongRequestId) {
+            parseCurrentSong(obj);
+        }
+    }, false);
+}
+
 /**
  * Handles Playback
  * @returns {void}
  */
 function handlePlayback() {
-    sendAPI("MYMPD_API_PLAYER_CURRENT_SONG", {}, parseCurrentSong, false);
+    requestCurrentSong();
 }
 
 /**
