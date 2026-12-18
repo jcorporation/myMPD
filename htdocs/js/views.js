@@ -195,7 +195,10 @@ function viewRightClickHandler(event) {
         showContextMenu(event);
     }
     else if (mode === 'grid') {
-        if (event.target.closest('.card').classList.contains('no-contextmenu')) {
+        const card = event.target.closest('.card');
+        if (card === null ||
+            card.classList.contains('no-contextmenu'))
+        {
             return;
         }
         if (event.target.classList.contains('card-title') ||
@@ -207,7 +210,10 @@ function viewRightClickHandler(event) {
         }
     }
     else {
-        if (event.target.closest('.list-group-item').classList.contains('no-contextmenu')) {
+        const listItem = event.target.closest('.list-group-item');
+        if (listItem === null ||
+            listItem.classList.contains('no-contextmenu'))
+        {
             return;
         }
         showContextMenu(event);
