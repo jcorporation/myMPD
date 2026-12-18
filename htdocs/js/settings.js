@@ -6,6 +6,20 @@
 /** @module settings_js */
 
 /**
+ * Validates the webuiSettings object, and resets invalid values to default.
+ * @param {object} obj webuiSettings object
+ * @returns {void}
+ */
+function validateWebuiSettings(obj) {
+    if (isNaN(obj.webuiSettings.maxElementsPerPage) ||
+        obj.webuiSettings.maxElementsPerPage < 25 ||
+        obj.webuiSettings.maxElementsPerPage > 1000)
+    {
+        obj.webuiSettings.maxElementsPerPage = 1;
+    }
+}
+
+/**
  * Fetches all myMPD and MPD settings
  * @param {Function} [callback] callback function to execute
  * @returns {void}
@@ -54,6 +68,8 @@ function parseSettings(obj) {
             settings.webuiSettings[key] = settingsWebuiFields[key].defaultValue;
         }
     }
+
+    validateWebuiSettings(settings);
 
     //set session state
     setSessionState();

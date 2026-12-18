@@ -292,6 +292,9 @@ function saveSettings(target, closeModal) {
         settingsParams.webuiSettings.feedback = getBtnGroupValueId('modalSettingsFeedbackGroup');
         settingsParams.webuiSettings.dynamicBackground = getBtnGroupValueId('modalSettingsBackgroundGroup');
 
+
+        validateWebuiSettings(settingsParams);
+
         btnWaiting(target, true);
         if (closeModal === true) {
             sendAPIpartition('default', 'MYMPD_API_SETTINGS_SET', settingsParams, saveSettingsClose, true);
