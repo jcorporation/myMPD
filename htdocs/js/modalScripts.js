@@ -897,14 +897,13 @@ function doImportScript(text) {
         setDataId('modalScriptsEditTab', 'version', obj.version);
         elGetById('modalScriptsContentInput').value = lines.join('\n');
     }
-    catch(error) {
+    catch(err) {
         showModalAlert({
             "error": {
                 "message": "Can not parse script metadata."
             }
         });
-        logError('Can not parse script metadata:' + firstLine);
-        logError(error);
+        logError('Can not parse script metadata:' + firstLine, err);
         rc = false;
     }
     elEnableId('modalScriptsContentInput');

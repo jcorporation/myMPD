@@ -98,13 +98,12 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
             )
         });
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' +
             tn('Error accessing %{uri}', {"uri": uri}),
             'general', 'error'
         );
-        logError('Error posting to ' + uri);
-        logError(error);
+        logError('Error posting to ' + uri, err);
         if (onerror === true) {
             setJsonRpcError(id, method, tn("Error posting to %{uri}", {"uri": uri}));
             if (isFunction(callback) === true) {
@@ -158,13 +157,12 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
     try {
         obj = await response.json();
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' +
             tn('Failed to parse response from %{uri}', {"uri": uri}),
             'general', 'error'
         );
-        logError('Failed to parse response from ' + uri);
-        logError(error);
+        logError('Failed to parse response from ' + uri, err);
         if (onerror === true) {
             setJsonRpcError(id, method, tn("Failed to parse response from %{uri}", {"uri": uri}));
             if (isFunction(callback) === true) {

@@ -256,7 +256,7 @@ function saveLocalSettings() {
         }
     }
     catch(err) {
-        logError('Can not save settings to localStorage: ' + err.message);
+        logError('Can not save settings to localStorage', err);
         return false;
     }
     return true;

@@ -296,7 +296,7 @@ function parseSettings(obj) {
                 mediaSession.setActionHandler(action, handler);
             }
             catch(err) {
-                logDebug('Media Session action "' + action + '" unavailable: ' + err.message);
+                logDebug('Media Session action "' + action + '" unavailable', err);
             }
         };
         setActionHandler('play', clickPlay);

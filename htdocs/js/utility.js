@@ -473,10 +473,9 @@ async function httpGet(uri, callback, json) {
             redirect: 'follow'
         });
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + ':\n' + tn('Error accessing %{uri}', {"uri": uri}), 'general', 'error');
-        logError('Error posting to ' + uri);
-        logError(error);
+        logError('Error posting to ' + uri, err);
         callback(null);
         return;
     }
@@ -502,10 +501,9 @@ async function httpGet(uri, callback, json) {
             ? await response.json()
             : await response.text();
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' + tn('Can not parse response from %{uri}', {"uri": uri}), 'general', 'error');
-        logError('Can not parse response from ' + uri);
-        logError(error);
+        logError('Can not parse response from ' + uri, err);
         callback(null);
         return;
     }

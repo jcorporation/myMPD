@@ -40,9 +40,8 @@ function webSocketConnect() {
     try {
         socket = new WebSocket(wsUrl);
     }
-    catch(error) {
-        // @ts-expect-error
-        logError(error);
+    catch(err) {
+        logError("Error connecting to websocket", err);
         return;
     }
 
@@ -89,9 +88,7 @@ function webSocketConnect() {
             obj = JSON.parse(msg.data);
         }
         catch(error) {
-            logError('Invalid websocket notification received: ' + msg.data);
-            // @ts-expect-error
-            logError(error);
+            logError('Invalid websocket notification received: ' + msg.data, error);
             return;
         }
 
@@ -283,9 +280,8 @@ function webSocketConnect() {
             try {
                 socket.close();
             }
-            catch(error) {
-                // @ts-expect-error
-                logError(error);
+            catch(err) {
+                logError("Error closing websocket", err);
             }
         }
         socket = null;
@@ -313,9 +309,8 @@ function webSocketClose() {
             socket.onclose = function() {};
             socket.close();
         }
-        catch(error) {
-            // @ts-expect-error
-            logError(error);
+        catch(err) {
+            logError("Error closing websocket", err);
         }
     }
     socket = null;
@@ -358,10 +353,9 @@ function websocketKeepAlive() {
         try {
             socket.send('ping');
         }
-        catch(error) {
+        catch(err) {
             toggleAlert('alertMympdState', true, tn('myMPD connection failed, trying to reconnect'));
-            // @ts-expect-error
-            logError(error);
+            logError("Error sending websocket ping", err);
             websocketReconnect();
             return;
         }

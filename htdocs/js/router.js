@@ -194,9 +194,8 @@ function startupView() {
                 settings.webuiSettings.startupView = defaultStartupView();
             }
         }
-        catch(error) {
-            logError("Invalid startupview");
-            logError(error);
+        catch(err) {
+            logError("Invalid startupview", err);
             settings.webuiSettings.startupView = defaultStartupView();
         }
     }
@@ -292,7 +291,7 @@ function appRoute(card, tab, view, offset, limit, filter, sort, tag, search, app
     //set app options
     //ptr.offset = app.current.offset;
     //ptr.limit = app.current.limit;
-    
+
     //get last scrolling position
     app.current.scrollPos = ptr.scrollPos;
     appPrepare();

@@ -9,34 +9,42 @@
  * Central logging function.
  * It logs to the browser console and to the log buffer.
  * @param {number} severity Syslog severity number
- * @param {string} message Message to log
+ * @param {unknown} message Message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logLog(severity, message) {
+function logLog(severity, message, error) {
+    const logMessage = message instanceof Error
+        ? message.message
+        : String(message);
+    const errorMessage = error === undefined
+        ? ''
+        : ': ' + (error instanceof Error ? error.message : String(error));
+    const fullMessage = logMessage + errorMessage;
     if (settings.loglevel >= severity) {
         switch(severity) {
             case 0:
             case 1:
             case 2:
             case 3:
-                console.error(severityNames[severity] + ': ' + message);
+                console.error(severityNames[severity] + ': ' + fullMessage);
                 break;
             case 4:
-                console.warn(severityNames[severity] + ': ' + message);
+                console.warn(severityNames[severity] + ': ' + fullMessage);
                 break;
             case 5:
             case 6:
-                console.log(severityNames[severity] + ': ' + message);
+                console.log(severityNames[severity] + ': ' + fullMessage);
                 break;
             case 7:
-                console.debug(severityNames[severity] + ': ' + message);
+                console.debug(severityNames[severity] + ': ' + fullMessage);
                 break;
             // no default
         }
         logs.push({
             "timestamp": getTimestamp(),
             "severity": severity,
-            "message": message
+            "message": fullMessage
         });
         if (logs.length > logsMax) {
             logs.shift();
@@ -47,96 +55,100 @@ function logLog(severity, message) {
 /**
  * Logs a message by severity name
  * @param {string} severityName Syslog severity name
- * @param {string} message Message to log
+ * @param {unknown} message Message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logSeverity(severityName, message) {
+function logSeverity(severityName, message, error) {
     switch (severityName) {
-        case 'emerg':  logEmerg(message); break;
-        case 'alert':  logAlert(message); break;
-        case 'crit':   logCrit(message); break;
-        case 'error':  logError(message); break;
-        case 'warn':   logWarn(message); break;
-        case 'notice': logNotice(message); break;
-        case 'info':   logInfo(message); break;
-        case 'debug':  logDebug(message); break;
+        case 'emerg':  logEmerg(message, error); break;
+        case 'alert':  logAlert(message, error); break;
+        case 'crit':   logCrit(message, error); break;
+        case 'error':  logError(message, error); break;
+        case 'warn':   logWarn(message, error); break;
+        case 'notice': logNotice(message, error); break;
+        case 'info':   logInfo(message, error); break;
+        case 'debug':  logDebug(message, error); break;
         // no default
     }
 }
 
 /**
  * Logs an emergency message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logEmerg(message) {
-    logLog(0, message);
+function logEmerg(message, error) {
+    logLog(0, message, error);
 }
 
 /**
  * Logs an alert message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logAlert(message) {
-    logLog(1, message);
+function logAlert(message, error) {
+    logLog(1, message, error);
 }
 
 /**
  * Logs a critical message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logCrit(message) {
-    logLog(2, message);
+function logCrit(message, error) {
+    logLog(2, message, error);
 }
 
 /**
  * Logs an error message
- * @param {string | Error} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logError(message) {
-    if (message instanceof Error) {
-        logLog(3, message.message);
-    }
-    else {
-        logLog(3, message);
-    }
+function logError(message, error) {
+    logLog(3, message, error);
 }
 
 /**
  * Logs a warn message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logWarn(message) {
-    logLog(4, message);
+function logWarn(message, error) {
+    logLog(4, message, error);
 }
 
 /**
  * Logs a notice message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logNotice(message) {
-    logLog(5, message);
+function logNotice(message, error) {
+    logLog(5, message, error);
 }
 
 /**
  * Logs an info message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logInfo(message) {
-    logLog(6, message);
+function logInfo(message, error) {
+    logLog(6, message, error);
 }
 
 /**
  * Logs a debug message
- * @param {string} message message to log
+ * @param {unknown} message message to log
+ * @param {unknown} [error] Optional error object or additional detail
  * @returns {void}
  */
-function logDebug(message) {
-    logLog(7, message);
+function logDebug(message, error) {
+    logLog(7, message, error);
 }

@@ -39,8 +39,7 @@ function initLocalPlayback() {
                 localPlayerDeviceSelectEl.value = elGetById('localPlayer').sinkId;
             }
             catch(err) {
-                const message = err instanceof Error ? err.message : String(err);
-                logWarn('Could not enumerate local playback output devices: ' + message);
+                logError('Could not enumerate local playback output devices', err);
             }
             finally {
                 if (stream !== undefined) {
@@ -55,8 +54,7 @@ function initLocalPlayback() {
                 await localPlayer.setSinkId(getSelectValue(localPlayerDeviceSelectEl));
             }
             catch(err) {
-                const message = err instanceof Error ? err.message : String(err);
-                logWarn('Could not set local playback output device: ' + message);
+                logError('Could not set local playback output device', err);
                 localPlayerDeviceSelectEl.value = localPlayer.sinkId;
             }
         });
@@ -172,8 +170,8 @@ function createLocalPlaybackEl(createEvent) {
     const curAudioEl = elGetById('localPlayer');
     // @ts-expect-error
     curAudioEl.pause();
-    // @ts-expect-error
     curAudioEl.removeAttribute('src');
+    // @ts-expect-error
     curAudioEl.load();
 
     elHideId('errorLocalPlayback');
@@ -248,8 +246,7 @@ function createLocalPlaybackEl(createEvent) {
                     elClear(el);
                     btnWaiting(el, true);
                     localPlayer.load();
-                    localPlayer.play().catch(err => logError('localPlayer retry failed: ' + err));
-
+                    localPlayer.play().catch(err => logError('localPlayer retry failed', err));
                     localPlaybackRetryTimer = null;
                 }, localPlaybackRetryDelay);
                 localPlaybackRetryDelay = Math.min(localPlaybackRetryDelay * 2, localPlaybackRetryDelayMax);
@@ -270,8 +267,7 @@ function createLocalPlaybackEl(createEvent) {
                     await localPlayer.setSinkId(oldSinkId);
                 }
                 catch(err) {
-                    const message = err instanceof Error ? err.message : String(err);
-                    logWarn('Could not restore local playback output device: ' + message);
+                    logWarn('Could not restore local playback output device', err);
                 }
             }
             localPlayer.src = settings.partition.streamUri || (getMyMPDuri() + '/stream/' + localSettings.partition);
@@ -279,12 +275,11 @@ function createLocalPlaybackEl(createEvent) {
                 await localPlayer.play();
             }
             catch(err) {
-                const message = err instanceof Error ? err.message : String(err);
                 const errorName = typeof err === 'object' && err !== null && 'name' in err
                     ? String(err.name)
                     : '';
                 if (errorName !== 'NotAllowedError') {
-                    logError('localPlayer play failed: ' + message);
+                    logError('localPlayer play failed', err);
                     return;
                 }
                 showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');

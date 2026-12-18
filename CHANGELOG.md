@@ -29,6 +29,7 @@ This release brings major API and webserver changes. The `/browse` endpoint is r
 - Feat: Improve local playback - try recovering from error.
 - Feat: Support JXL images.
 - Feat: Replace custom API documentation with OpenRPC specification.
+- Upd: Improve webUI logging.
 - Upd: Improve mediaSession support.
 - Upd: Improve local playback features.
 - Upd: Improve and harden Lua script handling.

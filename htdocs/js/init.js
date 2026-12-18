@@ -129,11 +129,11 @@ async function appInitStart() {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('sw.js', {scope: subdir + '/'}).then(function(registration) {
                     //Registration was successful
-                    logDebug('ServiceWorker registration successful.');
+                    logDebug('ServiceWorker registration successful');
                     registration.update();
                 }, function(err) {
                     //Registration failed
-                    logError('ServiceWorker registration failed: ' + err);
+                    logError('ServiceWorker registration failed', err);
                 });
             });
         }
