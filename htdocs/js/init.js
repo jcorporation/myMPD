@@ -70,7 +70,10 @@ function clearAndReload() {
  * @returns {Promise<void>}
  */
 async function appInitStart() {
-    await getAssets();
+    if (await getAssets() === false) {
+        showAppInitAlert('Failure fetching assets');
+        return;
+    }
     //add app routing event handler
     window.addEventListener('hashchange', function() {
         if (app.goto === false) {
@@ -403,28 +406,25 @@ function initNavs() {
     }, false);
 }
 
-/** @type {Promise<void>|null} */
-let assetsPromise = null;
-
 /**
- * Gets the initial assets once and shares the in-flight request with API callers.
- * @returns {Promise<void>}
+ * Loads the assets required to initialize the app.
+ * @returns {Promise<boolean>} true when all assets loaded, otherwise false
  */
-function getAssets() {
-    if (assetsPromise === null) {
-        assetsPromise = (async function() {
-            await httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
-                phrasesDefault = obj;
-            }, true);
-            await httpGet(subdir + '/assets/ligatures.json', function(obj) {
-                materialIcons = obj;
-            }, true);
-            await httpGet(subdir + '/assets/openrpc.json', function(obj) {
-                openRPCschema = obj;
-            }, true);
-        })();
-    }
-    return assetsPromise;
+async function getAssets() {
+    let assetState = true;
+    await httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
+        phrasesDefault = obj;
+        assetState= assetState && obj !== null;
+    }, true);
+    await httpGet(subdir + '/assets/ligatures.json', function(obj) {
+        materialIcons = obj;
+        assetState = assetState && obj !== null;
+    }, true);
+    await httpGet(subdir + '/assets/openrpc.json', function(obj) {
+        openRPCschema = obj;
+        assetState = assetState && obj !== null && Array.isArray(obj.methods);
+    }, true);
+    return assetState;
 }
 
 /**

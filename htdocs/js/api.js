@@ -59,7 +59,6 @@ function getMethod(method) {
  * @returns {Promise<void>}
  */
 async function sendAPIpartition(partition, method, params, callback, onerror) {
-    await getAssets();
     const methodDefinition = getMethod(method);
     if (methodDefinition === null) {
         logError('Method "' + method + '" is not defined');
