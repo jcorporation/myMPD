@@ -4,7 +4,7 @@
 # (c) 2018-2026 Juergen Mang <mail@jcgames.de>
 
 Name:           mympd
-Version:        27.0.0
+Version:        28.0.0
 Release:        0
 License:        GPL-3.0-or-later
 Group:          Productivity/Multimedia/Sound/Players
@@ -64,5 +64,5 @@ fi
 %license LICENSE.md
 
 %changelog
-* Sun Dec 06 2026 Juergen Mang <mail@jcgames.de> 27.0.0-0
+* Sat Dec 19 2026 Juergen Mang <mail@jcgames.de> 28.0.0-0
 - Version from master
