@@ -35,8 +35,8 @@ function handlePlayback() {
  */
  function initViewPlayback() {
     elGetById('PlaybackListTags').addEventListener('click', function(event) {
-        if ((event.target.nodeName === 'P' && event.target.classList.contains('clickable') === true) ||
-            (event.target.nodeName === 'SPAN' && event.target.parentNode.classList.contains('clickable') === true)
+        if ((event.target.nodeName === 'P' && event.target.classList.contains("myMPDclickable") === true) ||
+            (event.target.nodeName === 'SPAN' && event.target.parentNode.classList.contains("myMPDclickable") === true)
         ) {
             gotoBrowse(event);
         }
@@ -73,7 +73,7 @@ function parseCurrentSong(obj) {
     for (const el of [footerTitleEl, footerArtistEl, footerAlbumEl, footerCoverEl,
                       PlaybackTitleEl, PlaybackCoverEl])
     {
-        el.classList.remove('clickable');
+        el.classList.remove("myMPDclickable");
     }
 
     if (isEmptyTag(obj.result.Artist) === false) {
@@ -82,7 +82,7 @@ function parseCurrentSong(obj) {
         pageTitle.push(artists);
         footerArtistEl.textContent = artists;
         setData(footerArtistEl, 'name', obj.result.Artist);
-        footerArtistEl.classList.add('clickable');
+        footerArtistEl.classList.add("myMPDclickable");
     }
     else {
         elClear(footerArtistEl);
@@ -94,23 +94,23 @@ function parseCurrentSong(obj) {
         footerAlbumEl.textContent = obj.result.Album;
         setData(footerAlbumEl, 'name', obj.result.Album);
         setData(footerAlbumEl, 'AlbumId', obj.result.AlbumId);
-        footerAlbumEl.classList.add('clickable');
+        footerAlbumEl.classList.add("myMPDclickable");
         footerAlbumEl.setAttribute('data-tag', 'Album');
-        footerDividerEl.classList.remove('d-none');
+        footerDividerEl.classList.remove("d-none");
     }
     else if (isEmptyTag(obj.result.Album) === true &&
              isEmptyTag(obj.result.Name) === false)
     {
         footerAlbumEl.textContent = obj.result.Name;
         footerAlbumEl.setAttribute('data-tag', 'none');
-        footerDividerEl.classList.add('d-none');
+        footerDividerEl.classList.add("d-none");
     }
     else {
         elClear(footerAlbumEl);
         setData(footerAlbumEl, 'name', '');
         setData(footerAlbumEl, 'AlbumId', '');
         footerAlbumEl.setAttribute('data-tag', 'none');
-        footerDividerEl.classList.add('d-none');
+        footerDividerEl.classList.add("d-none");
     }
 
     if (isEmptyTag(obj.result.Title) === false) {
@@ -118,9 +118,9 @@ function parseCurrentSong(obj) {
         PlaybackTitleEl.textContent = obj.result.Title;
         setData(PlaybackTitleEl, 'uri', obj.result.uri);
         footerTitleEl.textContent = obj.result.Title;
-        footerCoverEl.classList.add('clickable');
-        PlaybackTitleEl.classList.add('clickable');
-        PlaybackCoverEl.classList.add('clickable');
+        footerCoverEl.classList.add("myMPDclickable");
+        PlaybackTitleEl.classList.add("myMPDclickable");
+        PlaybackCoverEl.classList.add("myMPDclickable");
     }
     else {
         if (currentState.songPos === -1) {
@@ -140,8 +140,8 @@ function parseCurrentSong(obj) {
         isStreamUri(obj.result.uri) === false)
     {
         // valid uri and not a stream
-        footerTitleEl.classList.add('clickable');
-        PlaybackTitleEl.classList.add('clickable');
+        footerTitleEl.classList.add("myMPDclickable");
+        PlaybackTitleEl.classList.add("myMPDclickable");
     }
 
     if (obj.result.uri !== undefined) {
@@ -176,7 +176,7 @@ function parseCurrentSong(obj) {
     elClear(bookletEl);
     if (isEmptyTag(obj.result.bookletPath) === false) {
         bookletEl.appendChild(
-            elCreateText('span', {"class": ["mi", "me-2"]}, 'description')
+            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'description')
         );
         bookletEl.appendChild(
             elCreateTextTn('a', {"target": "_blank", "href": myEncodeURI(subdir + obj.result.bookletPath)}, 'Booklet')
@@ -187,7 +187,7 @@ function parseCurrentSong(obj) {
     elClear(infoTxtEl);
     if (isEmptyTag(obj.result.infoTxtPath) === false) {
         infoTxtEl.appendChild(
-            elCreateText('span', {"class": ["mi", "me-2"]}, 'article')
+            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'article')
         );
         infoTxtEl.appendChild(
             elCreateTextTn('span', {"href": myEncodeURI(subdir + obj.result.infoTxtPath)}, 'Album info')
@@ -256,10 +256,10 @@ function setPlaybackCardTags(songObj) {
                     if (isEmptyTag(value) === true ||
                         settings.tagListBrowse.includes(col) === false)
                     {
-                        valueEl.classList.remove('clickable');
+                        valueEl.classList.remove("myMPDclickable");
                     }
                     else {
-                        valueEl.classList.add('clickable');
+                        valueEl.classList.add("myMPDclickable");
                     }
                     setData(c, 'name', value);
                     if (col === 'Album') {
@@ -282,7 +282,7 @@ function setPlaybackCardTags(songObj) {
         elShow(PlaybackListWebradio);
         elHideId('PlaybackListTags');
 
-        const webradioName = elCreateText('p', {"class": ["clickable"]}, songObj.webradio.Name);
+        const webradioName = elCreateText('p', {"class": ["myMPDclickable"]}, songObj.webradio.Name);
         if (songObj.webradio.Type === 'webradiodb') {
             setData(webradioName, 'href', {"cmd": "showWebradiodbDetails", "options": [songObj.webradio.StreamUri]});
         }
@@ -293,33 +293,33 @@ function setPlaybackCardTags(songObj) {
             parseCmd(event, getData(event.target, 'href'));
         }, false);
         elReplaceChild(PlaybackListWebradio,
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Webradio'),
                 webradioName
             ])
         );
         PlaybackListWebradio.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Genres'),
                 elCreateText('p', {}, joinArray(songObj.webradio.Genres))
             ])
         );
         PlaybackListWebradio.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Country'),
                 elCreateText('p', {}, songObj.webradio.Country + 
                     (songObj.webradio.State !== '' && songObj.webradio.State !== undefined ? smallSpace + nDash + smallSpace + songObj.webradio.State : ''))
             ])
         );
         PlaybackListWebradio.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Languages'),
                 elCreateText('p', {}, joinArray(songObj.webradio.Languages))
             ])
         );
         if (songObj.webradio.Homepage !== '') {
             PlaybackListWebradio.appendChild(
-                elCreateNodes('div', {"class": ["col-xl-6"]}, [
+                elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Homepage'),
                     elCreateNode('p', {}, 
                         printValue('homepage', songObj.webradio.Homepage)
@@ -331,7 +331,7 @@ function setPlaybackCardTags(songObj) {
             songObj.webradio.Codec !== undefined)
         {
             PlaybackListWebradio.appendChild(
-                elCreateNodes('div', {"class": ["col-xl-6"]}, [
+                elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Format'),
                     elCreateText('p', {}, songObj.webradio.Codec + 
                         (songObj.webradio.Bitrate !== ''
@@ -344,7 +344,7 @@ function setPlaybackCardTags(songObj) {
         }
         if (songObj.webradio.Description !== '') {
             PlaybackListWebradio.appendChild(
-                elCreateNodes('div', {"class": ["col-xl-6"]}, [
+                elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Description'),
                     elCreateText('p', {}, songObj.webradio.Description)
                 ])

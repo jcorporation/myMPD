@@ -16,7 +16,7 @@ function initModalSettingsPlayback() {
     createForm(settingsPlaybackFields, 'modalPlayback', forms);
     initElements(elGetById('modalPlayback'));
 
-    uiElements.modalPlaybackJukeboxCollapse = BSN.Collapse.getInstance(elGetById('modalPlaybackJukeboxCollapse'));
+    uiElements.modalPlaybackJukeboxCollapse = MympdBootstrap.Collapse.getOrCreateInstance(elGetById('modalPlaybackJukeboxCollapse'));
 
     elGetById('modalPlaybackJukeboxModeGroup').addEventListener('mouseup', function() {
         setTimeout(function() {
@@ -35,7 +35,7 @@ function initModalSettingsPlayback() {
         event.stopPropagation();
         event.preventDefault();
         if (event.target.nodeName === 'TD') {
-            if (event.target.parentNode.classList.contains('not-clickable') === false) {
+            if (event.target.parentNode.classList.contains("myMPDnotClickable") === false) {
                 // @ts-expect-error
                 btnWaiting(event.target, true);
                 applyPreset(getData(event.target.parentNode, 'name'));
@@ -46,7 +46,7 @@ function initModalSettingsPlayback() {
         }
     }, false);
 
-    elGetById('modalPlayback').addEventListener('show.bs.modal', function() {
+    elGetById('modalPlayback').addEventListener('show.bs.dialog', function() {
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
                 cleanupModalId('modalPlayback');
@@ -165,7 +165,7 @@ function checkConsume() {
  */
 function toggleJukeboxSettings() {
     const value = getBtnGroupValueId('modalPlaybackJukeboxModeGroup');
-    const songOnlyInputs = elGetById('modalPlaybackJukeboxCollapse').querySelectorAll('.jukeboxSongOnly');
+    const songOnlyInputs = elGetById('modalPlaybackJukeboxCollapse').querySelectorAll('.myMPDjukeboxSongOnly');
     if (value === 'album') {
         elGetById('modalPlaybackJukeboxQueueLengthInput').value = '1';
         toggleBtnChkId('modalPlaybackJukeboxIgnoreHatedInput', false);
@@ -216,7 +216,7 @@ function createPresetsListRow(preset) {
     const row = elCreateNodes('tr', {"data-title-phrase": "Load preset", "title": tn("Load preset")}, [
         elCreateText('td', {}, preset),
         elCreateNode('td', {"data-col": "Action"},
-            elCreateText('a', {"class": ["mi", "color-darkgrey"], "href": "#", "data-title-phrase": "Delete", "phrase": tn('Delete')}, 'delete')
+            elCreateText('a', {"class": ["myMPDmi", "myMPDcolorDarkgrey"], "href": "#", "data-title-phrase": "Delete", "phrase": tn('Delete')}, 'delete')
         )
     ]);
     setData(row, 'name', preset);
@@ -249,10 +249,10 @@ function populatePlaybackFrm() {
         toggleBtnGroupValueId('modalPlaybackSingleGroup', settings.partition.single);
         toggleBtnGroupValueId('modalPlaybackReplaygainGroup', settings.partition.replaygain);
         if (features.featTags === false) {
-            elGetById('modalPlaybackJukeboxModeGroup').children[1].classList.add('rounded-end');
+            elGetById('modalPlaybackJukeboxModeGroup').children[1].classList.add("rounded-end");
         }
         else {
-            elGetById('modalPlaybackJukeboxModeGroup').children[1].classList.remove('rounded-end');
+            elGetById('modalPlaybackJukeboxModeGroup').children[1].classList.remove("rounded-end");
         }
     }
     checkConsume();

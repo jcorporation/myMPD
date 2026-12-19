@@ -115,7 +115,7 @@ function parseJukeboxList(obj) {
 
     const table = elGetById(app.current.view + 'List');
     if (checkResult(obj, table, undefined) === false) {
-        const alertBox = table.querySelector('.alert-secondary');
+        const alertBox = table.querySelector('.alert.theme-secondary');
         if (alertBox) {
             alertBox.setAttribute('data-phrase', 'The jukebox list will be filled on demand.');
             alertBox.textContent = tn(alertBox.getAttribute('data-phrase'));

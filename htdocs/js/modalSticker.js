@@ -79,7 +79,7 @@ function populateStickerSelect(obj, stickerSelectId, selectedSticker) {
     for (let i = 0; i < obj.result.returnedEntities; i++) {
         selectEl.addFilterResultPlain(obj.result.data[i]);
         if (obj.result.data[i] === selectedSticker) {
-            selectEl.filterResult.lastChild.classList.add('active');
+            selectEl.filterResult.lastChild.classList.add("active");
         }
     }
 }
@@ -135,8 +135,8 @@ function showStickerModal(uri, type) {
 //eslint-disable-next-line no-unused-vars
 function showEditSticker(name, value) {
     cleanupModalId('modalSticker');
-    elGetById('modalStickerListTab').classList.remove('active');
-    elGetById('modalStickerEditTab').classList.add('active');
+    elGetById('modalStickerListTab').classList.remove("active");
+    elGetById('modalStickerEditTab').classList.add("active");
     elHideId('modalStickerListFooter');
     elShowId('modalStickerEditFooter');
 
@@ -160,8 +160,8 @@ function showEditSticker(name, value) {
  */
 function showListSticker() {
     cleanupModalId('modalSticker');
-    elGetById('modalStickerListTab').classList.add('active');
-    elGetById('modalStickerEditTab').classList.remove('active');
+    elGetById('modalStickerListTab').classList.add("active");
+    elGetById('modalStickerEditTab').classList.remove("active");
     elShowId('modalStickerListFooter');
     elHideId('modalStickerEditFooter');
     getStickerList();
@@ -255,9 +255,9 @@ function parseStickerList(obj) {
 
     if (i === 0) {
         tbodySticker.appendChild(
-            elCreateNode('tr', {"class": ["not-clickable"]},
+            elCreateNode('tr', {"class": ["myMPDnotClickable"]},
                 elCreateNode('td', {"colspan": '2'},
-                    elCreateTextTn('div', {"class": ["alert", "alert-secondary"]}, 'No user defined stickers.')
+                    elCreateTextTn('div', {"class": ["alert", "theme-secondary"]}, 'No user defined stickers.')
                 )
             )
         );
@@ -276,7 +276,7 @@ function printStickerRow(name, value, valueEl) {
         elCreateTextTn('td', {}, name),
         elCreateNode('td', {}, valueEl),
         elCreateNodes('td', {"data-col": "Action"}, [
-            elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-2", "mi", "color-darkgrey"]}, 'delete'),
+            elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'delete'),
         ])
     ]);
     setData(tr, 'name', name);

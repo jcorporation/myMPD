@@ -1,10 +1,8 @@
 "use strict";
-/* global resolveOpenRPCParameterDescriptor, resolveOpenRPCSchemaRef */
-/*
- SPDX-License-Identifier: GPL-2.0-or-later
- myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
- https://github.com/jcorporation/mympd
-*/
+/* global resolveOpenRPCParameterDescriptor, resolveOpenRPCSchemaRef, MympdBootstrap */
+// SPDX-License-Identifier: GPL-3.0-or-later
+// myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+// https://github.com/jcorporation/mympd
 
 /**
  * Escapes text before it is inserted into generated HTML.
@@ -39,7 +37,7 @@ async function init() {
         const requestPaneId = requestTabId + 'Pane';
         const resultPaneId = resultTabId + 'Pane';
         methodItem.setAttribute('id', method.name);
-        methodItem.classList.add('list-group-item', 'd-none');
+        methodItem.classList.add("list-group-item", "d-none");
         methodItem.innerHTML = '<div class="d-flex flex-wrap justify-content-between align-items-start">' +
             '<div><h4 class="h5 mb-1">' + escapeHTML(method.name) + '</h4>' +
             '<p class="mb-2">' + escapeHTML(method.description || '') + '</p></div>' +
@@ -60,7 +58,7 @@ async function init() {
             '</div>';
         methodList.appendChild(methodItem);
         for (const tab of methodItem.querySelectorAll('[data-bs-toggle="tab"]')) {
-            BSN.Tab.init(tab);
+            MympdBootstrap.Tab.getOrCreateInstance(tab);
         }
     }
 

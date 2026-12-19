@@ -10,7 +10,7 @@
  * @returns {void}
  */
 function initContextMenuOffcanvas() {
-    document.querySelector('#offcanvasContext > .offcanvas-body').addEventListener('click', function(event) {
+    document.querySelector('#offcanvasContext > .drawer-body').addEventListener('click', function(event) {
         const link = event.target.closest('a');
         if (link === null) {
             return;
@@ -21,7 +21,7 @@ function initContextMenuOffcanvas() {
         }
         event.preventDefault();
         const contextMenuEl = elGetById('offcanvasContext');
-        BSN.Offcanvas.getInstance(contextMenuEl).hide();
+        MympdBootstrap.Drawer.getOrCreateInstance(contextMenuEl).hide();
     }, false);
 }
 
@@ -33,7 +33,7 @@ function initContextMenuOffcanvas() {
  */
 function showContextMenuOffcanvas(target, contextMenuType) {
     const contextMenuEl = elGetById('offcanvasContext');
-    const contextMenu = BSN.Offcanvas.getInstance(contextMenuEl);
+    const contextMenu = MympdBootstrap.Drawer.getOrCreateInstance(contextMenuEl);
 
     switch (contextMenuType) {
         case 'viewSettings':
@@ -66,29 +66,29 @@ function showContextMenuOffcanvas(target, contextMenuType) {
  * @returns {void}
  */
 function createContextMenuOffcanvasInit(contextMenuEl, type) {
-    const contextMenuHeader = contextMenuEl.querySelector('.offcanvas-header');
-    const contextMenuBody = contextMenuEl.querySelector('.offcanvas-body');
+    const contextMenuHeader = contextMenuEl.querySelector('.drawer-header');
+    const contextMenuBody = contextMenuEl.querySelector('.drawer-body');
     contextMenuBody.removeAttribute('id');
-    contextMenuBody.classList.remove('px-3');
+    contextMenuBody.classList.remove("px-5");
     contextMenuBody.scrollTop = 0;
     elClear(contextMenuHeader);
     elClear(contextMenuBody);
     //title
     if (type !== '') {
         contextMenuHeader.appendChild(
-            elCreateTextTn('h4', {"class": ["offcanvas-title", "ms-3", "offcanvas-title-" + type]}, typeFriendly[type])
+            elCreateTextTn('h4', {"class": ["drawer-title", "ms-5", 'myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1)]}, typeFriendly[type])
         );
     }
     else {
         contextMenuHeader.appendChild(
-            elCreateTextTn('h4', {"class": ["offcanvas-title", "ms-3"]}, '')
+            elCreateTextTn('h4', {"class": ["drawer-title", "ms-5"]}, '')
         );
     }
     contextMenuHeader.style.borderBottom = '';
     //close button
-    const closeBtn = elCreateEmpty('button', {"class": ["btn-close", "me-3"]});
+    const closeBtn = elCreateEmpty('button', {"class": ["btn-close", "me-5"]});
     closeBtn.addEventListener('click', function() {
-        BSN.Offcanvas.getInstance(contextMenuEl).hide();
+        MympdBootstrap.Drawer.getOrCreateInstance(contextMenuEl).hide();
     }, false);
     contextMenuHeader.appendChild(closeBtn);
 }
@@ -104,14 +104,14 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
  */
 function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback1, contentCallback2) {
     createContextMenuOffcanvasInit(contextMenuEl, type);
-    const contextMenuBody = contextMenuEl.querySelector('.offcanvas-body');
-    const contextMenuTitle = contextMenuEl.querySelector('.offcanvas-title');
+    const contextMenuBody = contextMenuEl.querySelector('.drawer-body');
+    const contextMenuTitle = contextMenuEl.querySelector('.drawer-title');
     contentCallback1(target, contextMenuTitle, contextMenuBody);
     if (isFunction(contentCallback2) === true) {
         contextMenuBody.appendChild(
-            elCreateEmpty('div', {"class": ["dropdown-divider2"]})
+            elCreateEmpty('div', {"class": ["myMPDdropdownDivider2"]})
         );
-        const contextMenuSubtitle = elCreateEmpty('h4', {"class": ["offcanvas-title", "ms-3", "mt-4", "mb-2"]});
+        const contextMenuSubtitle = elCreateEmpty('h4', {"class": ["drawer-title", "ms-5", "mt-7", "mb-3"]});
         contextMenuBody.appendChild(contextMenuSubtitle);
         contentCallback2(target, contextMenuSubtitle, contextMenuBody);
         //remove empty secondary menu

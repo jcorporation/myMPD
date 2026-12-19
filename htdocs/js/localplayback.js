@@ -163,7 +163,7 @@ function createLocalPlaybackEl(createEvent) {
         createEvent.target;
     const curState = getData(el, 'state');
     elReplaceChild(el,
-        elCreateText('span', {"class": ["mi"]}, 'play_arrow')
+        elCreateText('span', {"class": ["myMPDmi"]}, 'play_arrow')
     );
 
     //stop playback off old audio element
@@ -191,7 +191,7 @@ function createLocalPlaybackEl(createEvent) {
     curAudioEl.remove();
     /** @type {HTMLAudioElement} */
     // @ts-expect-error
-    const localPlayer = elCreateEmpty('audio', {"class": ["mx-4"], "preload": "none", "id": "localPlayer"});
+    const localPlayer = elCreateEmpty('audio', {"class": ["mx-7"], "preload": "none", "id": "localPlayer"});
     localPlayer.volume = oldVolume;
     parent.appendChild(localPlayer);
     attachMediaEventDebugLogger(localPlayer);
@@ -201,7 +201,7 @@ function createLocalPlaybackEl(createEvent) {
         setData(el, 'state', 'play');
         btnWaiting(el, false);
         elReplaceChild(el,
-            elCreateText('span', {"class": ["mi"]}, 'stop')
+            elCreateText('span', {"class": ["myMPDmi"]}, 'stop')
         );
         localPlaybackRetryDelay = localPlaybackRetryDelayMin;
     });
@@ -239,7 +239,7 @@ function createLocalPlaybackEl(createEvent) {
                 setData(el, 'state', 'play');
                 btnWaiting(el, false);
                 elReplaceChild(el,
-                    elCreateText('span', {"class": ["mi"]}, 'stop')
+                    elCreateText('span', {"class": ["myMPDmi"]}, 'stop')
                 );
                 localPlaybackRetryTimer = setTimeout(() => {
                     logWarn('attempting localPlayer retry');
@@ -285,7 +285,7 @@ function createLocalPlaybackEl(createEvent) {
                 showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
                 btnWaiting(el, false);
                 elReplaceChild(el,
-                    elCreateText('span', {"class": ["mi"]}, 'play_arrow')
+                    elCreateText('span', {"class": ["myMPDmi"]}, 'play_arrow')
                 );
             }
         };

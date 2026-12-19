@@ -175,6 +175,21 @@ minify() {
   return 0
 }
 
+adaptbootstrap() {
+  printf '(function() {\n' > "$2"
+  if ! perl -pe 's/export\s*\{([^}]+)\};/globalThis.MympdBootstrap = {$1};/' "$1" >> "$2"
+  then
+    echo_error "Adapting Bootstrap bundle failed"
+    return 1
+  fi
+  printf '\n})();\n' >> "$2"
+  if ! grep -q 'globalThis.MympdBootstrap' "$2"
+  then
+    echo_error "Bootstrap exports not found in bundle"
+    return 1
+  fi
+}
+
 createassets() {
   check_cmd jq
 
@@ -212,7 +227,7 @@ createassets() {
   #shellcheck disable=SC2013
   for F in $(grep -E '<!--debug-->\s+<script' htdocs/index.html | cut -d\" -f2)
   do
-    [ "$F" = "js/bootstrap-native.js" ] && continue
+    [ "$F" = "js/bootstrap.js" ] && continue
     [ "$F" = "js/i18n.js" ] && continue
     [ "$F" = "js/version.js" ] && continue
     JSSRCFILES="$JSSRCFILES htdocs/$F"
@@ -233,11 +248,12 @@ createassets() {
   echo "//${COPYRIGHT}" > "$MYMPD_BUILDDIR/htdocs/js/copyright.min.js"
   if [ "$MYMPD_MINIFY_JS" = "0" ]
   then
-    JSFILES="dist/bootstrap-native/bootstrap-native.js"
+    BOOTSTRAP_BUNDLE="dist/bootstrap/js/bootstrap.bundle.js"
   else
-    JSFILES="dist/bootstrap-native/bootstrap-native.min.js"
+    BOOTSTRAP_BUNDLE="dist/bootstrap/js/bootstrap.bundle.min.js"
   fi
-  JSFILES="$JSFILES $MYMPD_BUILDDIR/htdocs/js/*.min.js"
+  adaptbootstrap "$BOOTSTRAP_BUNDLE" "$MYMPD_BUILDDIR/htdocs/js/bootstrap.js" || exit 1
+  JSFILES="$MYMPD_BUILDDIR/htdocs/js/bootstrap.js $MYMPD_BUILDDIR/htdocs/js/*.min.js"
   for F in $JSFILES
   do
     if [ -n "$(tail -c 1 "$F")" ]
@@ -265,7 +281,7 @@ createassets() {
 
   echo "Combining and compressing stylesheets"
   echo "/* ${COPYRIGHT} */" > "$MYMPD_BUILDDIR/htdocs/css/copyright.min.css"
-  CSSFILES="dist/bootstrap/compiled/custom.css $MYMPD_BUILDDIR/htdocs/css/*.min.css"
+  CSSFILES="dist/bootstrap/css/bootstrap.min.css $MYMPD_BUILDDIR/htdocs/css/*.min.css"
   #shellcheck disable=SC2086
   cat $CSSFILES > "$MYMPD_BUILDDIR/htdocs/css/combined.css"
   $ZIP "$MYMPD_BUILDDIR/htdocs/css/combined.css"
@@ -405,8 +421,8 @@ copyassets() {
   echo "Copy dist assets"
   [ -z "${MYMPD_BUILDDIR+x}" ] && MYMPD_BUILDDIR="debug"
 
-  cp -v "$STARTPATH/dist/bootstrap/compiled/custom.css" "$STARTPATH/htdocs/css/bootstrap.css"
-  cp -v "$STARTPATH/dist/bootstrap-native/bootstrap-native.js" "$STARTPATH/htdocs/js/bootstrap-native.js"
+  cp -v "$STARTPATH/dist/bootstrap/css/bootstrap.css" "$STARTPATH/htdocs/css/bootstrap.css"
+  adaptbootstrap "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$STARTPATH/htdocs/js/bootstrap.js" || exit 1
   cp -v "$STARTPATH/dist/material-icons/MaterialIcons-Regular.woff2" "$STARTPATH/htdocs/assets/MaterialIcons-Regular.woff2"
   cp -v "$STARTPATH/dist/material-icons/ligatures.json" "$STARTPATH/htdocs/assets/ligatures.json"
 
@@ -485,7 +501,7 @@ cleanup() {
 
   #htdocs
   rm -f htdocs/sw.js
-  rm -f htdocs/js/bootstrap-native.js
+  rm -f htdocs/js/bootstrap.js
   rm -f htdocs/js/i18n.js
   rm -f htdocs/css/bootstrap.css
   rm -f htdocs/assets/MaterialIcons-Regular.woff2
@@ -502,9 +518,6 @@ cleanup() {
   rm -fr src/.cache
   rm -fr test/.cache
   rm -fr .cache
-
-  #node modules
-  rm -fr dist/bootstrap/node_modules
 
   #clang tidy
   rm -f "$STARTPATH/clang-tidy.out"
@@ -922,53 +935,6 @@ updatelibmpdclient() {
   rm -rf "$TMPDIR"
 }
 
-updatebootstrapnative() {
-  check_cmd git pnpm perl
-  BOOTSTRAP_NATIVE_VERSION="${BOOTSTRAP_NATIVE_VERSION:-v5.2.0}"
-  TMPDIR=$(mktemp -d)
-  trap 'rm -rf "$TMPDIR"' EXIT HUP INT TERM
-
-  git clone --depth=1 --branch "$BOOTSTRAP_NATIVE_VERSION" https://github.com/thednp/bootstrap.native.git "$TMPDIR/bootstrap.native"
-  cd "$TMPDIR/bootstrap.native" || exit 1
-  pnpm install --no-frozen-lockfile
-
-  # Apply myMPD's component exports and data API initialization.
-  cp "$STARTPATH/dist/bootstrap-native/mympd-config.ts" src/index.ts
-  cp "$STARTPATH/dist/bootstrap-native/mympd-init.ts" src/util/mympd-init.ts
-
-  # v5.2.0's IIFE bundle is dist/index.js; preserve both minified and expanded builds.
-  pnpm run build
-  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.min.js"
-  perl -0pi -e 's/minify: true,/minify: false,/' vite.config.ts
-  pnpm run build
-  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.js"
-
-  cd "$STARTPATH" || exit 1
-  rm -rf "$TMPDIR"
-
-  #update debug build
-  if [ -d debug ]
-  then
-    cp dist/bootstrap-native/bootstrap-native.js htdocs/js/
-  fi
-}
-
-updatebootstrap() {
-  check_cmd npm
-  cd "$STARTPATH/dist/bootstrap" || exit 1
-  [ -z "${BOOTSTRAP_VERSION+x}" ] && BOOTSTRAP_VERSION=""
-  npm install "$BOOTSTRAP_VERSION"
-  npm run build
-  sed -i '$ d' compiled/custom.css
-  rm compiled/custom.css.map
-  if [ -d "$STARTPATH/debug" ]
-  then
-    cp -v compiled/custom.css "$STARTPATH/htdocs/css/bootstrap.css"
-  fi
-  rm -fr "$STARTPATH/dist/bootstrap/node_modules"
-  rm -fr "$STARTPATH/dist/bootstrap/dist"
-}
-
 #Also deletes stale installations in other locations.
 #
 uninstall() {
@@ -1282,15 +1248,22 @@ run_eslint() {
     rc=1
   fi
   echo "Checking release files"
-  if ! npx eslint htdocs/sw.js release/htdocs/js/mympd.js
+  if ! npx eslint htdocs/sw.js
+  then
+    rc=1
+  fi
+  if ! cat "$MYMPD_BUILDDIR/htdocs/js/mympd.js" | npx eslint --stdin --stdin-filename release/htdocs/js/mympd.js
   then
     rc=1
   fi
   echo "Checking minified release files"
-  if ! npx eslint release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
-  then
-    rc=1
-  fi
+  for F in htdocs/sw.min.js htdocs/js/mympd.min.js htdocs/js/i18n.min.js
+  do
+    if ! cat "$MYMPD_BUILDDIR/$F" | npx eslint --stdin --stdin-filename "release/$F"
+    then
+      rc=1
+    fi
+  done
   echo "Checking test files"
   if ! find htdocs/test -name "*.js" -exec npx eslint {} +
   then
@@ -1597,12 +1570,6 @@ case "$ACTION" in
   libmpdclient)
     updatelibmpdclient
   ;;
-  bootstrapnative)
-    updatebootstrapnative
-  ;;
-  bootstrap)
-    updatebootstrap
-  ;;
   uninstall)
     uninstall
   ;;
@@ -1712,7 +1679,7 @@ case "$ACTION" in
     cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
     cp -v htdocs/js/apidoc.js "$2/html/assets/"
     cp -v htdocs/test/openrpc.js "$2/html/assets/"
-    cp -v dist/bootstrap-native/bootstrap-native.min.js "$2/html/assets/"
+    cp -v dist/bootstrap/js/bootstrap.bundle.min.js "$2/html/assets/"
   ;;
   doc)
     if [ -z "${2+x}" ]
@@ -1845,8 +1812,6 @@ case "$ACTION" in
     echo "  serve_doc:        generates the html documentation and runs a development server"
     echo ""
     echo "Source update options:"
-    echo "  bootstrap:        updates bootstrap"
-    echo "  bootstrapnative:  updates bootstrap.native"
     echo "  libmpdclient:     updates libmpdclient"
     echo "  materialicons:    updates the materialicons json"
     echo "  setversion:       sets version and date in packaging files from CMakeLists.txt"

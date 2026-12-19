@@ -148,7 +148,7 @@ function parseVariablesList(obj) {
             elCreateTextTn('td', {}, obj.result.data[i].key),
             elCreateText('td', {}, obj.result.data[i].value),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["mi", "color-darkgrey"]}, 'delete')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'delete')
             )
         ]);
         setData(row, 'key', obj.result.data[i].key);

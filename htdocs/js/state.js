@@ -73,16 +73,16 @@ function setCounter() {
         {
             const sl = elGetById('currentLyrics');
             const toHighlight = sl.querySelector('[data-sec="' + currentState.elapsedTime + '"]');
-            const highlighted = sl.querySelector('.highlight');
+            const highlighted = sl.querySelector('.myMPDhighlight');
             if (highlighted !== toHighlight &&
                 toHighlight !== null)
             {
-                toHighlight.classList.add('highlight');
+                toHighlight.classList.add("myMPDhighlight");
                 if (scrollSyncedLyrics === true) {
                     toHighlight.scrollIntoView({behavior: "smooth"});
                 }
                 if (highlighted !== null) {
-                    highlighted.classList.remove('highlight');
+                    highlighted.classList.remove("myMPDhighlight");
                 }
             }
         }
@@ -188,10 +188,10 @@ function parseState(obj) {
         playbackTitleEl.textContent = tn('Not playing');
         footerTitleEl.textContent = tn('Not playing');
         footerTitleEl.removeAttribute('title');
-        footerTitleEl.classList.remove('clickable');
-        playbackTitleEl.classList.remove('clickable');
-        elGetById('footerCover').classList.remove('clickable');
-        elGetById('PlaybackCover').classList.remove('clickable');
+        footerTitleEl.classList.remove("myMPDclickable");
+        playbackTitleEl.classList.remove("myMPDclickable");
+        elGetById('footerCover').classList.remove("myMPDclickable");
+        elGetById('PlaybackCover').classList.remove("myMPDclickable");
         clearCurrentCover();
         const pb = document.querySelectorAll('#PlaybackListTags p');
         for (let i = 0, j = pb.length; i < j; i++) {
@@ -229,9 +229,9 @@ function parseState(obj) {
         settings.partition.mpdConnected === false ||        /* mpd is not connected */
         uiEnabled === false)                                /* ui is disabled at startup */
     {
-        if (elGetById('modalSettings').classList.contains('show') ||
-            elGetById('modalConnection').classList.contains('show') ||
-            elGetById('modalPlayback').classList.contains('show'))
+        if (elGetById('modalSettings').open ||
+            elGetById('modalConnection').open ||
+            elGetById('modalPlayback').open)
         {
             //do not refresh settings, if a settings modal is open
             return;
@@ -247,7 +247,7 @@ function parseState(obj) {
  */
 function updatePlaybackControls() {
     const prefixes = ['footer'];
-    if (document.querySelector('.playbackPopoverBtns') !== null) {
+    if (document.querySelector('.myMPDplaybackPopoverBtns') !== null) {
         prefixes.push('popoverFooter');
         if (currentState.songPos < 0 ||
             currentState.totalTime === 0 ||
@@ -340,7 +340,7 @@ function setBackgroundImage(el, url) {
     const bgImageUrl = el.tagName === 'BODY' && settings.webuiSettings.dynamicBackground === 'trigger'
         ? subdir + '/bgimage/' + localSettings.partition + '?uri=' + myEncodeURIComponent(url) + '&hash=' + window.location.hash.substring(1)
         : subdir + '/albumart-large?offset=0&uri=' + myEncodeURIComponent(url);
-    const old = el.parentNode.querySelectorAll(el.tagName + '> div.albumartbg');
+    const old = el.parentNode.querySelectorAll(el.tagName + '> div.myMPDalbumArtBg');
     //do not update if url is the same
     if (old[0] &&
         getData(old[0], 'uri') === url)
@@ -359,7 +359,7 @@ function setBackgroundImage(el, url) {
         }
     }
     //add new cover and let it fade in
-    const div = elCreateEmpty('div', {"class": ["albumartbg"]});
+    const div = elCreateEmpty('div', {"class": ["myMPDalbumArtBg"]});
     if (el.tagName === 'BODY') {
         div.style.filter = settings.webuiSettings.bgCssFilter;
     }
@@ -376,7 +376,7 @@ function setBackgroundImage(el, url) {
         getData(event.target, 'div').style.opacity = 1;
         //fade-out old cover with some overlap
         setTimeout(function() {
-            const bgImages = el.parentNode.querySelectorAll(el.tagName + '> div.albumartbg');
+            const bgImages = el.parentNode.querySelectorAll(el.tagName + '> div.myMPDalbumArtBg');
             for (let i = 0, j = bgImages.length; i < j; i++) {
                 if (bgImages[i].style.zIndex === '-10') {
                     bgImages[i].style.opacity = 0;
@@ -393,7 +393,7 @@ function setBackgroundImage(el, url) {
  * @returns {void}
  */
 function clearBackgroundImage(el) {
-    const old = el.parentNode.querySelectorAll(el.tagName + '> div.albumartbg');
+    const old = el.parentNode.querySelectorAll(el.tagName + '> div.myMPDalbumArtBg');
     for (let i = 0, j = old.length; i < j; i++) {
         if (old[i].style.zIndex === '-10') {
             old[i].remove();

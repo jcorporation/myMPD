@@ -41,7 +41,7 @@ function initModalHomeIcon() {
     setDataId('modalHomeIconImageInput', 'cb-filter', 'filterImageSelect');
     setDataId('modalHomeIconImageInput', 'cb-filter-options', ['modalHomeIconImageInput']);
 
-    elGetById('modalHomeIconLigatureBtn').parentNode.addEventListener('show.bs.dropdown', function () {
+    elGetById('modalHomeIconLigatureBtn').parentNode.addEventListener('show.bs.menu', function () {
         populateHomeIconLigatures();
         const selLig = elGetById('modalHomeIconLigatureInput').value;
         if (selLig !== '') {
@@ -60,7 +60,7 @@ function initModalHomeIcon() {
         if (event.target.nodeName === 'BUTTON') {
             event.preventDefault();
             selectHomeIconLigature(event.target);
-            uiElements.modalHomeIconLigatureDropdown.hide();
+            uiElements.modalHomeIconLigatureMenu.hide();
         }
     });
 
@@ -264,7 +264,7 @@ function populateHomeIconLigatures() {
         );
         for (const icon of materialIcons[cat]) {
             modalHomeIconLigatureList.appendChild(
-                elCreateText('button', {"class": ["btn", "btn-secondary", "btn-sm", "mi", "m-1"], "title": icon, "data-cat": cat}, icon)
+                elCreateText('button', {"class": ["btn-solid", "theme-secondary", "btn-sm", "myMPDmi", "m-1"], "title": icon, "data-cat": cat}, icon)
             );
         }
     }
@@ -297,15 +297,15 @@ function filterHomeIconLigatures() {
         {
             elShow(els[i]);
             if (els[i].getAttribute('title') === str) {
-                els[i].classList.add('active');
+                els[i].classList.add("active");
             }
             else {
-                els[i].classList.remove('active');
+                els[i].classList.remove("active");
             }
         }
         else {
             elHide(els[i]);
-            els[i].classList.remove('active' );
+            els[i].classList.remove("active");
         }
     }
 }
@@ -440,9 +440,9 @@ function showHomeIconCmdOptions(values) {
             if (typeof value === 'object') {
                 value = JSON.stringify(value);
             }
-            const row = elCreateNodes('div', {"class": ["mb-3", "row"]}, [
-                elCreateTextTn('label', {"class": ["col-sm-4"]}, options.options[i] === 'Profile' ? 'Layout profile' : options.options[i]),
-                elCreateNode('div', {"class": ["col-sm-8"]},
+            const row = elCreateNodes('div', {"class": ["mb-5", "row"]}, [
+                elCreateTextTn('label', {"class": ["sm:col-4"]}, options.options[i] === 'Profile' ? 'Layout profile' : options.options[i]),
+                elCreateNode('div', {"class": ["sm:col-8"]},
                     createHomeIconCmdOptionEl(options.options[i], value)
                 )
             ]);
@@ -512,9 +512,9 @@ function updateHomeIconProfileSelect(routeInput, profileSelect) {
 function createHomeIconCmdOptionEl(name, value) {
     switch(name) {
         case 'Profile':
-            return elCreateEmpty('select', {"class": ["form-select", "border-secondary"], "name": name});
+            return elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
         case 'Modal': {
-            const sel = elCreateEmpty('select', {"class": ["form-select", "border-secondary"], "name": name});
+            const sel = elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
             for (const v of ["modalConnection", "modalSettings", "modalMaintenance", "modalScripts",
                              "modalTimer", "modalTrigger", "modalMounts", "modalAbout"])
             {

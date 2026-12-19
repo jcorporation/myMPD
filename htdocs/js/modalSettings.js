@@ -20,7 +20,7 @@ function initModalSettings() {
     // initialize myMPD custom elements
     initElements(elGetById('modalSettings'));
 
-    elGetById('modalSettings').addEventListener('show.bs.modal', function () {
+    elGetById('modalSettings').addEventListener('show.bs.dialog', function () {
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
                 cleanupModalId('modalSettings');
@@ -77,12 +77,12 @@ function eventChangeTheme(event) {
  */
 function toggleThemeInputs(theme) {
     if (theme === 'auto') {
-        elGetById('modalSettingsBgColorInput').parentNode.parentNode.classList.add('d-none');
-        elGetById('modalSettingsBgImageInput').parentNode.parentNode.classList.add('d-none');
+        elGetById('modalSettingsBgColorInput').parentNode.parentNode.classList.add("d-none");
+        elGetById('modalSettingsBgImageInput').parentNode.parentNode.classList.add("d-none");
     }
     else {
-        elGetById('modalSettingsBgColorInput').parentNode.parentNode.classList.remove('d-none');
-        elGetById('modalSettingsBgImageInput').parentNode.parentNode.classList.remove('d-none');
+        elGetById('modalSettingsBgColorInput').parentNode.parentNode.classList.remove("d-none");
+        elGetById('modalSettingsBgImageInput').parentNode.parentNode.classList.remove("d-none");
     }
 }
 
@@ -137,7 +137,7 @@ function populateSettingsFrm() {
     bgImageInput.value = getBgImageText(settings.webuiSettings.bgImage);
 
     // home
-    elGetById('modalSettingsStartupViewInput').options[0].classList.add('featHome');
+    elGetById('modalSettingsStartupViewInput').options[0].classList.add("myMPDfeatHome");
 
     // theme
     toggleThemeInputs(settings.webuiSettings.theme);
@@ -384,7 +384,7 @@ function getTagMultiSelectValues(taglist, translate) {
     const values = [];
     const chkBoxes = taglist.querySelectorAll('button');
     for (let i = 0, j = chkBoxes.length; i < j; i++) {
-        if (chkBoxes[i].classList.contains('active')) {
+        if (chkBoxes[i].classList.contains("active")) {
             if (translate === true) {
                 values.push(tn(chkBoxes[i].name));
             }
@@ -415,18 +415,18 @@ function initTagMultiSelect(inputId, listId, allTags, enabledTags) {
         if (enabledTags.includes(allTags[i])) {
             values.push(tn(allTags[i]));
         }
-        const btn = elCreateEmpty('button', {"class": ["btn", "btn-secondary", "btn-xs", "mi", "mi-sm", "me-2"], "name": allTags[i]});
+        const btn = elCreateEmpty('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm", "me-3"], "name": allTags[i]});
         if (enabledTags.includes(allTags[i])) {
-            btn.classList.add('active');
+            btn.classList.add("active");
             btn.textContent = 'check';
         }
         else {
             btn.textContent = 'radio_button_unchecked';
         }
         list.appendChild(
-            elCreateNodes('div', {"class": ["form-check"]}, [
+            elCreateNodes('div', {"class": ["form-field"]}, [
                 btn,
-                elCreateTextTn('label', {"class": ["form-check-label"], "for": allTags[i]}, allTags[i])
+                elCreateTextTn('label', {"class": [], "for": allTags[i]}, allTags[i])
             ])
         );
     }
@@ -495,7 +495,7 @@ function warnLocale(value) {
             elCreateTextTnNr('p', {}, 'Missing translations', i18n[value].missingPhrases)
         );
         warnEl.appendChild(
-            elCreateTextTn('a', {"class": ["alert-link", "external"], "target": "_blank",
+            elCreateTextTn('a', {"class": ["alert-link", "myMPDexternal"], "target": "_blank",
                 "href": "https://github.com/jcorporation/myMPD/discussions/167"}, 'Help to improve myMPD')
         );
         elShow(warnEl);

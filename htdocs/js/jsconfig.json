@@ -9,7 +9,7 @@
       "*.ts"
     ],
     "exclude": [
-      "bootstrap-native.js",
+      "mympd-bootstrap.js",
       "i18n.js"
     ]
 }

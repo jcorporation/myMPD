@@ -5,12 +5,12 @@ body {
 
 .card-header,
 .card-footer {
-  background-color: var(--bs-gray-900);
+  background-color: var(--gray-900);
 }
 
 .card {
-  background-color: var(--bs-dark);
-  border: 1px solid var(--bs-gray-900);
+  background-color: var(--bg-3);
+  border: 1px solid var(--gray-900);
 }
 
 .navbar-brand svg {
@@ -18,54 +18,54 @@ body {
   height: 2.5rem;
 }
 
-.w30prct {
+.myMPDw30prct {
   width: 30%;
 }
 
-th.counter,
-td.counter {
+th.myMPDcounter,
+td.myMPDcounter {
   cursor: pointer;
   white-space: nowrap;
   text-align: right;
 }
 
-td.testCategoryStart {
+td.myMPDtestCategoryStart {
   padding-top: 1rem;
 }
 
-div.request {
+div.myMPDrequest {
   font-size: 95%;
   font-family: monospace;
 }
 
-div.response {
+div.myMPDresponse {
   font-size: 95%;
   font-family: monospace;
 }
 
-div.responseHide {
+div.myMPDresponseHide {
   max-height: 1.3rem;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-table.apiMethodParams {
-  --bs-table-border-color: var(--bs-border-color);
+table.myMPDapiMethodParams {
+  --table-border-color: var(--border-color);
 
   width: 100%;
   margin-bottom: 1rem;
   vertical-align: top;
-  border-color: var(--bs-table-border-color);
+  border-color: var(--table-border-color);
 }
 
-table.apiMethodParams td {
+table.myMPDapiMethodParams td {
   padding: 0.2rem;
 }
 
-table.apiMethodParams tr {
-  border-bottom: 1px solid var(--bs-gray-700);
+table.myMPDapiMethodParams tr {
+  border-bottom: 1px solid var(--gray-700);
 }
 
-tr.apiMethodParamsHeading {
-  background-color: var(--bs-gray-900);
+tr.myMPDapiMethodParamsHeading {
+  background-color: var(--gray-900);
 }

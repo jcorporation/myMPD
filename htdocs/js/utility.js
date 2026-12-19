@@ -42,7 +42,7 @@ function ignoreKeys(event) {
  */
 function checkTargetClick(target) {
     if (target === null ||
-        target.classList.contains('not-clickable') ||
+        target.classList.contains("myMPDnotClickable") ||
         target.parentNode.nodeName === 'TH')
     {
         return false;
@@ -65,8 +65,8 @@ function setUpdateViewId(id) {
  * @returns {void}
  */
 function setUpdateView(el) {
-    el.classList.add('opacity05');
-    domCache.main.classList.add('border-progress');
+    el.classList.add("myMPDopacity05");
+    domCache.main.classList.add("myMPDborderProgress");
 }
 
 /**
@@ -84,8 +84,8 @@ function unsetUpdateViewId(id) {
  * @returns {void}
  */
 function unsetUpdateView(el) {
-    el.classList.remove('opacity05');
-    domCache.main.classList.remove('border-progress');
+    el.classList.remove("myMPDopacity05");
+    domCache.main.classList.remove("myMPDborderProgress");
 }
 
 /**
@@ -409,7 +409,7 @@ function setViewport() {
  * @returns {void}
  */
 function setScrollViewHeight(container) {
-    const scrollContainer = container.closest('.scrollContainer');
+    const scrollContainer = container.closest('.myMPDscrollContainer');
     if (scrollContainer === null) {
         return;
     }
@@ -446,12 +446,12 @@ function restoreScrollPos(offset, container, scrollPos) {
 function setMobileView() {
     if (userAgentData.isMobile === true) {
         setViewport();
-        domCache.body.classList.remove('not-mobile');
-        domCache.body.classList.add('mobile');
+        domCache.body.classList.remove("myMPDnotMobile");
+        domCache.body.classList.add("myMPDmobile");
     }
     else {
-        domCache.body.classList.remove('mobile');
-        domCache.body.classList.add('not-mobile');
+        domCache.body.classList.remove("myMPDmobile");
+        domCache.body.classList.add("myMPDnotMobile");
     }
 }
 
@@ -556,12 +556,12 @@ function initLinks(root) {
     for (const href of hrefs) {
         if (href.nodeName !== 'A' &&
             href.nodeName !== 'BUTTON' &&
-            href.classList.contains('not-clickable') === false)
+            href.classList.contains("myMPDnotClickable") === false)
         {
-            href.classList.add('clickable');
+            href.classList.add("myMPDclickable");
         }
-        if (href.parentNode.classList.contains('noInitChilds') ||
-            href.parentNode.parentNode.classList.contains('noInitChilds'))
+        if (href.parentNode.classList.contains("myMPDnoInitChilds") ||
+            href.parentNode.parentNode.classList.contains("myMPDnoInitChilds"))
         {
             //handler on parentnode
             continue;

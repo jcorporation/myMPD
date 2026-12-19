@@ -31,7 +31,7 @@ function initModalMounts() {
         }
     }, false);
 
-    elGetById('modalMountsNeighborsBtn').parentNode.addEventListener('show.bs.dropdown', function () {
+    elGetById('modalMountsNeighborsBtn').parentNode.addEventListener('show.bs.menu', function () {
         if (features.featNeighbors === true) {
             sendAPI("MYMPD_API_MOUNT_NEIGHBOR_LIST", {
                 "offset": 0,
@@ -40,7 +40,7 @@ function initModalMounts() {
         }
         else {
             elReplaceChildId('modalMountsNeighborsList',
-                elCreateTextTn('div', {"class": ["list-group-item", "nowrap"]}, 'Neighbors are disabled')
+                elCreateTextTn('div', {"class": ["list-group-item", "myMPDnowrap"]}, 'Neighbors are disabled')
             );
         }
     }, false);
@@ -52,11 +52,11 @@ function initModalMounts() {
             : event.target.parentNode;
         if (target.nodeName === 'A') {
             elGetById('modalMountsMountUrlInput').value = getData(target, 'value');
-            uiElements.modalMountsNeighborsDropdown.hide();
+            uiElements.modalMountsNeighborsMenu.hide();
         }
     }, false);
 
-    elGetById('modalMounts').addEventListener('show.bs.modal', function () {
+    elGetById('modalMounts').addEventListener('show.bs.dialog', function () {
         showListMounts();
     });
 }
@@ -173,7 +173,7 @@ function parseListMounts(obj) {
         const td1 = elCreateEmpty('td', {});
         if (obj.result.data[i].mountPoint === '') {
             td1.appendChild(
-                elCreateText('span', {"class": ["mi"]}, 'home')
+                elCreateText('span', {"class": ["myMPDmi"]}, 'home')
             );
         }
         else {
@@ -182,10 +182,10 @@ function parseListMounts(obj) {
         const mountActionTd = elCreateEmpty('td', {"data-col": "Action"});
         if (obj.result.data[i].mountPoint !== '') {
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["mi", "color-darkgrey"]}, 'eject')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'eject')
             );
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["mi", "color-darkgrey"]}, 'refresh')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'refresh')
             );
         }
         const row = elCreateNodes('tr', {"title": tn('Edit')}, [
@@ -197,7 +197,7 @@ function parseListMounts(obj) {
         setData(row, 'url', obj.result.data[i].mountUrl);
         setData(row, 'point', obj.result.data[i].mountPoint);
         if (obj.result.data[i].mountPoint === '') {
-            row.classList.add('not-clickable');
+            row.classList.add("myMPDnotClickable");
         }
         tbody.append(row);
     }
@@ -214,13 +214,13 @@ function parseNeighbors(obj) {
 
     if (obj.error) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "alert-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger"]}, obj.error.message, obj.error.data)
         );
         return;
     }
     if (obj.result.returnedEntities === 0) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "alert-secondary"]}, 'Empty list')
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary"]}, 'Empty list')
         );
         return;
     }

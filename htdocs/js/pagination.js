@@ -115,28 +115,27 @@ function setPagination(total, returned) {
 
     //toolbar
     const paginationTop = createPaginationEls(totalPages, curPage);
-    paginationTop.classList.add('me-2');
+    paginationTop.classList.add("me-3");
     paginationTop.setAttribute('id', curPaginationTop.id);
     curPaginationTop.replaceWith(paginationTop);
 
     //bottom
     const bottomBar = elGetById(app.current.view + 'ButtonsBottom');
     elClear(bottomBar);
-    if (domCache.body.classList.contains('not-mobile') ||
+    if (domCache.body.classList.contains("myMPDnotMobile") ||
         returned < 25)
     {
         elHide(bottomBar);
         return;
     }
-    const toTop = elCreateText('button', {"class": ["btn", "btn-secondary", "mi"],
+    const toTop = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi"],
         "data-title-phrase": "To top"}, 'keyboard_arrow_up');
     toTop.addEventListener('click', function(event) {
         event.preventDefault();
         scrollToPosY(null, 0);
     }, false);
     bottomBar.appendChild(toTop);
-    const paginationBottom = createPaginationEls(totalPages, curPage);
-    paginationBottom.childNodes[1].classList.add('dropup');
+    const paginationBottom = createPaginationEls(totalPages, curPage, 'top-start');
     bottomBar.appendChild(paginationBottom);
     elShow(bottomBar);
 }
@@ -145,11 +144,12 @@ function setPagination(total, returned) {
  * Creates the pagination elements with the dropdown
  * @param {number} totalPages number of total pages
  * @param {number} curPage current page
+ * @param {string} placement Floating placement for the page-size menu
  * @returns {HTMLElement} button group with pagination
  */
-function createPaginationEls(totalPages, curPage) {
+function createPaginationEls(totalPages, curPage, placement = 'bottom-start') {
     const prev = elCreateText('button', {"data-title-phrase": "Previous page",
-        "type": "button", "class": ["btn", "btn-secondary", "mi"]}, 'navigate_before');
+        "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'navigate_before');
     if (curPage === 1) {
         elDisable(prev);
     }
@@ -160,16 +160,16 @@ function createPaginationEls(totalPages, curPage) {
         }, false);
     }
 
-    const pageDropdownBtn = elCreateText('button', {"type": "button", "data-bs-toggle": "dropdown",
-        "class": ["rounded-end-0", "btn", "btn-secondary", "dropdown-toggle", "px-2"]}, curPage.toString());
-    const pageDropdownMenu = elCreateEmpty('div', {"class": ["dropdown-menu", "px-2", "dropdownWide"]});
+    const pageDropdownBtn = elCreateText('button', {"type": "button", "data-bs-toggle": "menu",
+        "class": ["rounded-end-0", "btn-solid", "theme-secondary", "px-3"]}, curPage.toString());
+    const pageDropdownMenu = elCreateEmpty('div', {"class": ["menu", "px-3", "myMPDdropdownWide"]});
 
     const row = elCreateNodes('div', {"class": ["row"]}, [
         elCreateTextTn('label', {"class": ["col-8", "col-form-label"]}, 'Elements per page'),
         elCreateEmpty('div', {"class": ["col-4"]})
     ]);
 
-    const elPerPage = elCreateEmpty('select', {"class": ["form-control", "form-select", "border-secondary"]});
+    const elPerPage = elCreateEmpty('select', {"class": ["form-control", "border-secondary"]});
     for (const i in settingsWebuiFields.maxElementsPerPage.validValues) {
         elPerPage.appendChild(
             elCreateText('option', {"value": i}, i)
@@ -184,7 +184,7 @@ function createPaginationEls(totalPages, curPage) {
     elPerPage.addEventListener('change', function(event) {
         const newLimit = Number(getSelectValue(event.target));
         if (app.current.limit !== newLimit) {
-            BSN.Dropdown.getInstance(event.target.parentNode.parentNode.parentNode.previousElementSibling).hide();
+            MympdBootstrap.Menu.getOrCreateInstance(event.target.parentNode.parentNode.parentNode.previousElementSibling).hide();
             gotoPage(app.current.offset, newLimit);
         }
     }, false);
@@ -204,17 +204,17 @@ function createPaginationEls(totalPages, curPage) {
             : 1;
     }
 
-    const first = elCreateEmpty('button', {"data-title-phrase": "First page", "type": "button", "class": ["btn", "btn-secondary"]});
+    const first = elCreateEmpty('button', {"data-title-phrase": "First page", "type": "button", "class": ["btn-solid", "theme-secondary"]});
     if (start === 1) {
         first.textContent = '1';
     }
     else {
         first.textContent = 'first_page';
-        first.classList.add('mi');
+        first.classList.add("myMPDmi");
     }
     if (curPage === 1) {
         elDisable(first);
-        first.classList.add('active');
+        first.classList.add("active");
     }
     else {
         first.addEventListener('click', function(event) {
@@ -227,10 +227,10 @@ function createPaginationEls(totalPages, curPage) {
     if (end > start) {
         for (let i = start; i < end; i++) {
             pageGrp.appendChild(
-                elCreateText('button', {"class": ["btn", "btn-secondary"]}, (i + 1).toString())
+                elCreateText('button', {"class": ["btn-solid", "theme-secondary"]}, (i + 1).toString())
             );
             if (i + 1 === curPage) {
-                pageGrp.lastChild.classList.add('active');
+                pageGrp.lastChild.classList.add("active");
             }
             if (totalPages === -1) {
                 elDisable(pageGrp.lastChild);
@@ -243,20 +243,20 @@ function createPaginationEls(totalPages, curPage) {
             }
         }
 
-        const last = elCreateEmpty('button', {"data-title-phrase": "Last page", "type": "button", "class": ["btn", "btn-secondary"]});
+        const last = elCreateEmpty('button', {"data-title-phrase": "Last page", "type": "button", "class": ["btn-solid", "theme-secondary"]});
         if (totalPages === end + 1) {
             last.textContent = (end + 1).toString();
         }
         else {
             last.textContent = 'last_page';
-            last.classList.add('mi');
+            last.classList.add("myMPDmi");
         }
         if (totalPages === -1) {
             elDisable(last);
         }
         else if (totalPages === curPage) {
             if (curPage !== 1) {
-                last.classList.add('active');
+                last.classList.add("active");
             }
             elDisable(last);
         }
@@ -270,11 +270,11 @@ function createPaginationEls(totalPages, curPage) {
     }
 
     pageDropdownMenu.appendChild(
-        elCreateNode('div', {"class": ["row", "mb-3"]}, pageGrp)
+        elCreateNode('div', {"class": ["row", "mb-5"]}, pageGrp)
     );
     pageDropdownMenu.appendChild(row);
 
-    const next = elCreateText('button', {"data-title-phrase": "Next page", "type": "button", "class": ["btn", "btn-secondary", "mi"]}, 'navigate_next');
+    const next = elCreateText('button', {"data-title-phrase": "Next page", "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'navigate_next');
     if (totalPages !== -1 && totalPages === curPage) {
         elDisable(next);
     }
@@ -293,6 +293,6 @@ function createPaginationEls(totalPages, curPage) {
         ]),
         next
     ]);
-    new BSN.Dropdown(pageDropdownBtn);
+    MympdBootstrap.Menu.getOrCreateInstance(pageDropdownBtn, {placement});
     return outer;
 }

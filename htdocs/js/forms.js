@@ -77,14 +77,14 @@ function createForm(defaultFields, prefix, forms) {
             elClear(forms[form]);
         }
         // create the form field
-        const col = elCreateNode('div', {"class": ["col-sm-8", "position-relative"]},
+        const col = elCreateNode('div', {"class": ["sm:col-8", "position-relative"]},
             elCreateNode('div', {"class": ["input-group"]},
                 elCreateEmpty('div', {"class": ["flex-grow-1", "position-relative"]})
             )
         );
         if (defaultFields[key].inputType === 'select') {
             // simple select
-            const cssClass = concatArrays(["form-select"], defaultFields[key].class);
+            const cssClass = concatArrays(["form-control"], defaultFields[key].class);
             const select = elCreateEmpty('select', {"class": cssClass, "id": id});
             if (Array.isArray(defaultFields[key].validValues)) {
                 for (const value of defaultFields[key].validValues) {
@@ -104,7 +104,7 @@ function createForm(defaultFields, prefix, forms) {
         }
         else if (defaultFields[key].inputType === 'mympd-select-search') {
             // searchable select
-            const cssClass = concatArrays(["form-select"], defaultFields[key].class);
+            const cssClass = concatArrays(["form-control"], defaultFields[key].class);
             const input = elCreateEmpty('input', {"class": cssClass, "id": id});
             setData(input, 'cb-filter', defaultFields[key].cbCallback);
             setData(input, 'cb-filter-options', defaultFields[key].cbCallbackOptions);
@@ -118,7 +118,7 @@ function createForm(defaultFields, prefix, forms) {
         }
         else if (defaultFields[key].inputType === 'checkbox') {
             // checkbox
-            const cssClass = concatArrays(["btn", "btn-sm", "btn-secondary", "mi", "chkBtn"], defaultFields[key].class);
+            const cssClass = concatArrays(["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDchkBtn"], defaultFields[key].class);
             const btn = elCreateEmpty('button', {"type": "button", "id": id, "class": cssClass});
             if (defaultFields[key].onClick !== undefined) {
                 // custom click handler
@@ -165,7 +165,7 @@ function createForm(defaultFields, prefix, forms) {
         // unit
         if (defaultFields[key].unit !== undefined) {
             col.firstChild.appendChild(
-                elCreateTextTn('span', {"class": ["input-group-text-nobg"]}, defaultFields[key].unit)
+                elCreateTextTn('span', {"class": ["myMPDinputGroupTextNobg"]}, defaultFields[key].unit)
             );
         }
         // invalid feedback element for local validation
@@ -177,21 +177,21 @@ function createForm(defaultFields, prefix, forms) {
         // warning element
         if (defaultFields[key].warn !== undefined) {
             col.appendChild(
-                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-2", "mb-1", "alert", "alert-warning", "d-none"]}, defaultFields[key].warn)
+                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-3", "mb-1", "alert", "theme-warning", "d-none"]}, defaultFields[key].warn)
             );
         }
         // help text
         if (defaultFields[key].help !== undefined) {
             col.appendChild(
-                elCreateTextTn('small', {"class": ["help"]}, defaultFields[key].help)
+                elCreateTextTn('small', {"class": ["myMPDhelp"]}, defaultFields[key].help)
             );
         }
         // create the label
         const label = defaultFields[key].hintIcon === undefined
-            ? elCreateTextTn('label', {"class": ["col-sm-4", "col-form-label"], "for": id}, defaultFields[key].title)
-            : elCreateNodes('label', {"class": ["col-sm-4", "col-form-label"], "for": id}, [
+            ? elCreateTextTn('label', {"class": ["sm:col-4", "col-form-label"], "for": id}, defaultFields[key].title)
+            : elCreateNodes('label', {"class": ["sm:col-4", "col-form-label"], "for": id}, [
                     elCreateTextTn('span', {}, defaultFields[key].title),
-                    elCreateText('small', {"class": ["mi", "mi-sm", "ms-1"], "title": tn(defaultFields[key].hintText),
+                    elCreateText('small', {"class": ["myMPDmi", "myMPDmiSm", "ms-1"], "title": tn(defaultFields[key].hintText),
                         "data-title-phrase": defaultFields[key].hintText}, defaultFields[key].hintIcon)
               ]);
         // create the row and append it to the form field container

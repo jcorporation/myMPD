@@ -27,26 +27,26 @@
           <path d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458"/>
         </svg>
       </a>
-      <h5 class="mt-2">API Tests</h5>
+      <h5 class="mt-3">API Tests</h5>
     </nav>
   </header>
   <main role="main" class="container-fluid text-break">
     <div class="card">
       <div class="card-header">Select API test categories<div class="float-end"><span id="testCount"></span></div></div>
       <div class="card-body">
-        <section class="mb-3">
-          <div class="mb-3">
-            <button id="runSelectedTests" class="btn btn-success" type="button">Run selected</button>
-            <button id="selectAllTests" class="btn btn-secondary" type="button">Select all</button>
-            <button id="clearTestSelection" class="btn btn-secondary" type="button">Clear selection</button>
+        <section class="mb-5">
+          <div class="mb-5">
+            <button id="runSelectedTests" class="btn-solid theme-success" type="button">Run selected</button>
+            <button id="selectAllTests" class="btn-solid theme-secondary" type="button">Select all</button>
+            <button id="clearTestSelection" class="btn-solid theme-secondary" type="button">Clear selection</button>
           </div>
-          <div id="testCategories" class="row ms-4 g-1"></div>
-          <p id="testRunStatus" class="mt-2"></p>
+          <div id="testCategories" class="row ms-7 g-1"></div>
+          <p id="testRunStatus" class="mt-3"></p>
         </section>
         <h5 id="testProgress"></h5>
         <table class="table table-sm">
           <thead>
-            <tr><th class="counter">#</th><th class="w30prct">Test</th><th>&nbsp;&nbspState</th><th>Response</th></tr>
+            <tr><th class="myMPDcounter">#</th><th class="myMPDw30prct">Test</th><th>&nbsp;&nbspState</th><th>Response</th></tr>
           </thead>
           <tbody>
           </tbody>

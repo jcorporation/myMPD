@@ -53,7 +53,7 @@ function initModalTimer() {
         selectTimerIntervalChange();
     }, false);
 
-    elGetById('modalTimer').addEventListener('show.bs.modal', function () {
+    elGetById('modalTimer').addEventListener('show.bs.dialog', function () {
         showListTimer();
     });
 
@@ -95,15 +95,15 @@ function deleteTimerCheckError(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function toggleTimer(target, timerid) {
-    if (target.classList.contains('active')) {
-        target.classList.remove('active');
+    if (target.classList.contains("active")) {
+        target.classList.remove("active");
         sendAPI("MYMPD_API_TIMER_TOGGLE", {
             "timerid": timerid,
             "enabled": false
         }, showListTimer, false);
     }
     else {
-        target.classList.add('active');
+        target.classList.add("active");
         sendAPI("MYMPD_API_TIMER_TOGGLE", {
             "timerid": timerid,
             "enabled": true
@@ -125,7 +125,7 @@ function saveTimer(target) {
     const weekdayBtns = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
     const weekdays = [];
     for (let i = 0, j = weekdayBtns.length; i < j; i++) {
-        const checked = elGetById(weekdayBtns[i]).classList.contains('active') ? true : false;
+        const checked = elGetById(weekdayBtns[i]).classList.contains("active") ? true : false;
         weekdays.push(checked);
         if (checked === true) {
             minOneDay = true;
@@ -160,7 +160,7 @@ function saveTimer(target) {
         "timerid": getDataId('modalTimerEditTab', 'id'),
         "name": elGetById('modalTimerNameInput').value,
         "interval": interval,
-        "enabled": (elGetById('modalTimerEnabledInput').classList.contains('active') ? true : false),
+        "enabled": (elGetById('modalTimerEnabledInput').classList.contains("active") ? true : false),
         "startHour": Number(getSelectValueId('modalTimerstartHourInput')),
         "startMinute": Number(getSelectValueId('modalTimerstartMinuteInput')),
         "weekdays": weekdays,
@@ -339,9 +339,9 @@ function showTimerScriptArgs(optionEl, values) {
         const input = elCreateEmpty('input', {"class": ["form-control"], "type": "text", "name": "modalTimerScriptActionArguments" + i,
             "value": (values[args.arguments[i]] ? values[args.arguments[i]] : '')});
         setData(input, 'name', args.arguments[i]);
-        const fg = elCreateNodes('div', {"class": ["form-group", "row", "mb-3"]}, [
-            elCreateText('label', {"class": ["col-sm-4", "col-form-label"], "for": "modalTimerScriptActionArguments" + i}, args.arguments[i]),
-            elCreateNode('div', {"class": ["col-sm-8"]}, input)
+        const fg = elCreateNodes('div', {"class": ["row", "mb-5"]}, [
+            elCreateText('label', {"class": ["sm:col-4", "col-form-label"], "for": "modalTimerScriptActionArguments" + i}, args.arguments[i]),
+            elCreateNode('div', {"class": ["sm:col-8"]}, input)
         ]);
         list.appendChild(fg);
     }
@@ -377,9 +377,9 @@ function parseListTimer(obj) {
     }
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const btn = elCreateEmpty('button', {"name": "enabled", "class": ["btn", "btn-secondary", "btn-xs", "mi", "mi-sm"]});
+        const btn = elCreateEmpty('button', {"name": "enabled", "class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm"]});
         if (obj.result.data[i].enabled === true) {
-            btn.classList.add('active');
+            btn.classList.add("active");
             btn.textContent = 'check';
         }
         else {
@@ -414,7 +414,7 @@ function parseListTimer(obj) {
             elCreateText('td', {}, interval),
             elCreateText('td', {}, prettyTimerAction(obj.result.data[i].action, obj.result.data[i].subaction)),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"class": ["mi", "color-darkgrey"], "href": "#"}, 'delete')
+                elCreateText('a', {"class": ["myMPDmi", "myMPDcolorDarkgrey"], "href": "#"}, 'delete')
             )
         ]);
         setData(row, 'id', obj.result.data[i].timerid);

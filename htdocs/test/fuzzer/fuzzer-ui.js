@@ -9,7 +9,7 @@
 let resultCount = 0;
 let fuzzerRunning = false;
 let maxRequestCount = 0;
-const fuzzerStatusColors = ['text-info', 'text-success', 'text-warning', 'text-danger', 'text-body-secondary'];
+const fuzzerStatusColors = ['fg-info', 'fg-success', 'fg-warning', 'fg-danger', 'fg-secondary'];
 
 /**
  * Sets status text and its Bootstrap contextual color.
@@ -38,7 +38,7 @@ function renderFuzzResult(result) {
     const countDiv = document.createElement('div');
     countDiv.textContent = String(resultCount);
     const statusBadge = document.createElement('span');
-    statusBadge.classList.add('badge');
+    statusBadge.classList.add("badge");
     const stateStyles = {
         ok: { label: 'OK', badge: 'text-bg-success', row: 'table-success' },
         rpcError: { label: 'JSON-RPC error', badge: 'text-bg-warning', row: 'table-warning' },
@@ -78,7 +78,7 @@ function updateFuzzStats(stats) {
     ];
     for (const [label, color] of counters) {
         const badge = document.createElement('span');
-        badge.classList.add('badge', color, 'me-1');
+        badge.classList.add("badge", "me-1", color);
         badge.textContent = label;
         summary.appendChild(badge);
     }
@@ -96,11 +96,11 @@ async function startFuzzer() {
     const seedInput = document.getElementById('fuzzerSeed').value;
     const seed = seedInput === '' ? undefined : Number(seedInput);
     if (!Number.isSafeInteger(requestLimit) || requestLimit < 1 || requestLimit > maxRequestCount) {
-        setFuzzerStatus('Enter a request limit from 1 to ' + maxRequestCount + '.', 'text-danger');
+        setFuzzerStatus('Enter a request limit from 1 to ' + maxRequestCount + '.', 'fg-danger');
         return;
     }
     if (seed !== undefined && (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff)) {
-        setFuzzerStatus('Seed must be an unsigned 32-bit integer.', 'text-danger');
+        setFuzzerStatus('Seed must be an unsigned 32-bit integer.', 'fg-danger');
         return;
     }
     fuzzerRunning = true;
@@ -108,10 +108,10 @@ async function startFuzzer() {
     document.querySelector('tbody').replaceChildren();
     document.getElementById('startFuzzer').disabled = true;
     document.getElementById('stopFuzzer').disabled = false;
-    setFuzzerStatus('Loading API schema...', 'text-info');
+    setFuzzerStatus('Loading API schema...', 'fg-info');
     const reporter = {
         onRequestStart: (request) => {
-            setFuzzerStatus('Fuzzing ' + request.method, 'text-info');
+            setFuzzerStatus('Fuzzing ' + request.method, 'fg-info');
         },
         onRequest: renderFuzzResult,
         onStats: updateFuzzStats,
@@ -119,7 +119,7 @@ async function startFuzzer() {
             const message = summary.stopped
                 ? 'Stopped after ' + summary.stats.requests + ' requests. ' + summary.stopReason
                 : 'Finished ' + summary.stats.requests + ' requests.';
-            setFuzzerStatus(message + ' Seed: ' + summary.seed + '.', 'text-info');
+            setFuzzerStatus(message + ' Seed: ' + summary.seed + '.', 'fg-info');
         }
     };
     try {
@@ -131,7 +131,7 @@ async function startFuzzer() {
         });
     }
     catch(error) {
-        setFuzzerStatus('Fuzzer failed: ' + error.message, 'text-danger');
+        setFuzzerStatus('Fuzzer failed: ' + error.message, 'fg-danger');
     }
     finally {
         fuzzerRunning = false;
@@ -177,7 +177,7 @@ async function initializeFuzzer() {
         updateFuzzerLimit();
     }
     catch(error) {
-        setFuzzerStatus('Unable to load API schema: ' + error.message, 'text-danger');
+        setFuzzerStatus('Unable to load API schema: ' + error.message, 'fg-danger');
         document.getElementById('startFuzzer').disabled = true;
     }
     document.getElementById('startFuzzer').addEventListener('click', startFuzzer);

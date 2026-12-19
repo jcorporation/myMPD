@@ -23,19 +23,19 @@ function showContextMenu(event) {
     if (target.nodeName === 'TD') {
         target = target.closest('tr');
     }
-    else if (target.parentNode.classList.contains('card')) {
+    else if (target.parentNode.classList.contains("card")) {
         target = target.parentNode;
     }
-    else if (target.parentNode.parentNode.classList.contains('card')) {
+    else if (target.parentNode.parentNode.classList.contains("card")) {
         target = target.parentNode.parentNode;
     }
-    else if (target.parentNode.classList.contains('list-group-item')) {
+    else if (target.parentNode.classList.contains("list-group-item")) {
         target = target.parentNode;
     }
-    else if (target.parentNode.parentNode.classList.contains('list-group-item')) {
+    else if (target.parentNode.parentNode.classList.contains("list-group-item")) {
         target = target.parentNode.parentNode;
     }
-    else if (target.parentNode.parentNode.parentNode.classList.contains('list-group-item')) {
+    else if (target.parentNode.parentNode.parentNode.classList.contains("list-group-item")) {
         target = target.parentNode.parentNode.parentNode;
     }
 
@@ -70,13 +70,13 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody) {
         app.current.view !== 'BrowseDatabaseAlbumDetail')
     {
         contextMenuBody.appendChild(
-            elCreateNodes('div', {'class': ['row']}, [
-                elCreateTextTn('label', {'class': ['col-4','col-form-label']}, 'Mode'),
-                elCreateNode('div', {'class': ['col-8']},
-                    elCreateNodes('div', {'class': ['btn-group', 'w-100'], "id": "viewSettingsMode"}, [
-                        elCreateTextTn('button', {"class": ["btn", "btn-secondary"], 'data-value': 'table'}, 'Table'),
-                        elCreateTextTn('button', {"class": ["btn", "btn-secondary"], 'data-value': 'grid'}, 'Grid'),
-                        elCreateTextTn('button', {"class": ["btn", "btn-secondary"], 'data-value': 'list'}, 'List')
+            elCreateNodes('div', {'class': ["row"]}, [
+                elCreateTextTn('label', {'class': ["col-4", "col-form-label"]}, 'Mode'),
+                elCreateNode('div', {'class': ["col-8"]},
+                    elCreateNodes('div', {'class': ["btn-group", "w-100"], "id": "viewSettingsMode"}, [
+                        elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'table'}, 'Table'),
+                        elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'grid'}, 'Grid'),
+                        elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'list'}, 'List')
                     ])
                 )
             ])
@@ -90,16 +90,16 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody) {
             }, false);
         }
         contextMenuBody.appendChild(
-            elCreateEmpty('div', {"class": ["dropdown-divider2", "mb-3"]})
+            elCreateEmpty('div', {"class": ["myMPDdropdownDivider2", "mb-5"]})
         );
     }
     createViewProfileControls(contextMenuBody);
     if (app.current.view === 'BrowseDatabaseAlbumDetail') {
         createMenuColumnsAppid(target, 'BrowseDatabaseAlbumDetailInfo', contextMenuTitle, contextMenuBody);
         contextMenuBody.appendChild(
-            elCreateEmpty('div', {"class": ["dropdown-divider2"]})
+            elCreateEmpty('div', {"class": ["myMPDdropdownDivider2"]})
         );
-        const contextMenuSubtitle = elCreateTextTn('h4', {"class": ["offcanvas-title", "mt-4", "mb-2"]}, 'Song list');
+        const contextMenuSubtitle = elCreateTextTn('h4', {"class": ["drawer-title", "mt-7", "mb-3"]}, 'Song list');
         contextMenuBody.appendChild(contextMenuSubtitle);
     }
     createMenuColumnsAppid(target, app.current.view, contextMenuTitle, contextMenuBody);
@@ -113,7 +113,7 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody) {
 function createViewProfileControls(contextMenuBody) {
     const view = 'view' + app.current.view;
     const profiles = settings.viewProfiles.filter(profile => profile.view === view);
-    const select = elCreateEmpty('select', {"id": "viewProfileSelect", "class": ["form-select", "mb-2"]});
+    const select = elCreateEmpty('select', {"id": "viewProfileSelect", "class": ["form-control", "mb-3"]});
     select.appendChild(elCreateTextTn('option', {"value": ""}, 'Default layout'));
     for (const profile of profiles) {
         select.appendChild(elCreateTextTn('option', {"value": profile.name}, profile.name));
@@ -121,16 +121,16 @@ function createViewProfileControls(contextMenuBody) {
     select.value = app.current.profile;
     select.addEventListener('change', function() {
         appGoto({...app.current, profile: select.value});
-        BSN.Offcanvas.getInstance(elGetById('offcanvasContext')).hide();
+        MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasContext')).hide();
     });
-    contextMenuBody.appendChild(elCreateTextTn('label', {"for": "viewProfileSelect", "class": ["form-label", "mt-2"]}, 'Layout profile'));
+    contextMenuBody.appendChild(elCreateTextTn('label', {"for": "viewProfileSelect", "class": ["form-label", "mt-3"]}, 'Layout profile'));
     contextMenuBody.appendChild(select);
 
-    contextMenuBody.appendChild(elCreateTextTn('label', {"for": "viewProfileName", "class": ["form-label", "mt-2"]}, 'New profile name'));
-    const name = elCreateEmpty('input', {"id": "viewProfileName", "class": ["form-control", "mb-2"], "type": "text", "maxlength": 64, "required": true});
+    contextMenuBody.appendChild(elCreateTextTn('label', {"for": "viewProfileName", "class": ["form-label", "mt-3"]}, 'New profile name'));
+    const name = elCreateEmpty('input', {"id": "viewProfileName", "class": ["form-control", "mb-3"], "type": "text", "maxlength": 64, "required": true});
     name.setAttribute('placeholder', tn('New profile name'));
     contextMenuBody.appendChild(name);
-    const save = elCreateTextTn('button', {"class": ["btn", "btn-secondary", "w-100", "mb-2"]}, 'Save as profile');
+    const save = elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "w-100", "mb-3"]}, 'Save as profile');
     save.addEventListener('click', function(event) {
         event.preventDefault();
         name.value = name.value.trim();
@@ -142,19 +142,19 @@ function createViewProfileControls(contextMenuBody) {
     contextMenuBody.appendChild(save);
 
     if (app.current.profile !== '') {
-        const remove = elCreateTextTn('button', {"class": ["btn", "btn-danger", "w-100", "mb-2"]}, 'Delete profile');
+        const remove = elCreateTextTn('button', {"class": ["btn-solid", "theme-danger", "w-100", "mb-3"]}, 'Delete profile');
         remove.addEventListener('click', function(event) {
             event.preventDefault();
-            if (window.confirm(tn('Delete profile %{name}?', {"name": app.current.profile}))) {
+            showConfirmInline(contextMenuBody, tn('Delete profile %{name}?', {"name": app.current.profile}), tn('Yes, delete it'), function() {
                 sendAPI('MYMPD_API_VIEW_RM', {"view": view, "name": app.current.profile}, function() {
                     getSettings(function(obj) {
                         if (parseSettings(obj) === true) {
                             appGoto({...app.current, profile: ''});
-                            BSN.Offcanvas.getInstance(elGetById('offcanvasContext')).hide();
+                            MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasContext')).hide();
                         }
                     });
                 }, true);
-            }
+            });
         });
         contextMenuBody.appendChild(remove);
     }
@@ -172,9 +172,9 @@ function createMenuColumnsAppid(target, appid, contextMenuTitle, contextMenuBody
     const menu = elCreateEmpty('form', {});
     menu.setAttribute('id', appid + 'FieldsSelect');
     setViewOptions(appid, menu);
-    contextMenuBody.classList.add('px-3');
+    contextMenuBody.classList.add("px-5");
     contextMenuBody.appendChild(menu);
-    const applyEl = elCreateTextTn('button', {"class": ["btn", "btn-success", "w-100", "mt-2"]}, 'Apply');
+    const applyEl = elCreateTextTn('button', {"class": ["btn-solid", "theme-success", "w-100", "mt-3"]}, 'Apply');
     contextMenuBody.appendChild(applyEl);
     applyEl.addEventListener('click', function(eventClick) {
         eventClick.preventDefault();
@@ -192,7 +192,7 @@ function addDivider(contextMenuBody) {
         contextMenuBody.lastChild.nodeName === 'A')
     {
         contextMenuBody.appendChild(
-            elCreateEmpty('div', {"class": ["dropdown-divider"]})
+            elCreateEmpty('div', {"class": ["menu-divider"]})
         );
     }
 }
@@ -205,7 +205,7 @@ function addDivider(contextMenuBody) {
  * @returns {void}
  */
 function addMenuItem(contextMenuBody, cmd, text) {
-    const a = elCreateTextTn('a', {"class": ["dropdown-item"], "href": "#"}, text);
+    const a = elCreateTextTn('a', {"class": ["menu-item"], "href": "#"}, text);
     setData(a, 'href', cmd);
     contextMenuBody.appendChild(a);
 }
@@ -626,7 +626,7 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
     const name = getData(dataNode, 'name');
 
     contextMenuTitle.textContent = tn(typeFriendly[type]);
-    contextMenuTitle.classList.add('offcanvas-title-' + type);
+    contextMenuTitle.classList.add('myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1));
 
     switch(app.current.view) {
         case 'BrowseDatabaseAlbumList':
@@ -797,12 +797,12 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
                 features.featTags === true)
             {
                 contextMenuTitle.textContent = tn('Album');
-                contextMenuTitle.classList.add('offcanvas-title-album');
+                contextMenuTitle.classList.add("myMPDdrawerTitleAlbum");
                 addMenuItemsAlbumActions(dataNode, null, contextMenuBody);
             }
             else {
                 contextMenuTitle.textContent = tn('Directory');
-                contextMenuTitle.classList.add('offcanvas-title-dir');
+                contextMenuTitle.classList.add("myMPDdrawerTitleDir");
                 const baseuri = dirname(uri);
                 addMenuItemsDirectoryActions(contextMenuBody, baseuri);
             }
@@ -850,7 +850,7 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
             actionDesc = friendlyActions[href.cmd];
     }
     contextMenuTitle.textContent = tn(typeFriendly[type]);
-    contextMenuTitle.classList.add('offcanvas-title-' + type);
+    contextMenuTitle.classList.add('myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1));
     switch(type) {
         case 'plist':
         case 'smartpls':
@@ -898,7 +898,7 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
 function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
     contextMenuTitle.textContent = tn('Home icon');
-    contextMenuTitle.classList.add('offcanvas-title-homeicon');
+    contextMenuTitle.classList.add("myMPDdrawerTitleHomeicon");
     addMenuItem(contextMenuBody, {"cmd": "editHomeIcon", "options": [pos]}, 'Edit home icon');
     addMenuItem(contextMenuBody, {"cmd": "duplicateHomeIcon", "options": [pos]}, 'Duplicate home icon');
     addMenuItem(contextMenuBody, {"cmd": "deleteHomeIcon", "options": [pos]}, 'Delete home icon');
@@ -915,7 +915,7 @@ function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) 
 function createMenuHomeWidget(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
     contextMenuTitle.textContent = tn('Widget');
-    contextMenuTitle.classList.add('offcanvas-title-homewidget');
+    contextMenuTitle.classList.add("myMPDdrawerTitleHomewidget");
     addMenuItem(contextMenuBody, {"cmd": "refreshHomeWidget", "options": [pos]}, 'Refresh widget');
     addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, true]}, 'Edit widget');
     addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, false]}, 'Duplicate widget');

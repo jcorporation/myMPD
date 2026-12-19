@@ -10,8 +10,8 @@
  * @returns {void}
  */
 function initModalNotifications() {
-    elGetById('modalNotifications').addEventListener('show.bs.modal', function() {
-        if (elGetById('modalNotificationsMessagesTab').classList.contains('active')) {
+    elGetById('modalNotifications').addEventListener('show.bs.dialog', function() {
+        if (elGetById('modalNotificationsMessagesTab').classList.contains("active")) {
             showMessages();
         }
         else {
@@ -33,7 +33,7 @@ function initModalNotifications() {
         modalNotificationsSeveritySelectEl.appendChild(opt);
     }
     elGetById('modalNotificationsSeveritySelect').addEventListener('change', function() {
-        if (elGetById('modalNotificationsMessagesTab').classList.contains('active')) {
+        if (elGetById('modalNotificationsMessagesTab').classList.contains("active")) {
             showMessages();
         }
         else {
@@ -109,7 +109,7 @@ function showLogs() {
 //eslint-disable-next-line no-unused-vars
 function clearMessages(target) {
     btnWaiting(target, true);
-    if (elGetById('modalNotificationsMessagesTab').classList.contains('active')) {
+    if (elGetById('modalNotificationsMessagesTab').classList.contains("active")) {
         messages.length = 0;
         showMessages();
     }
@@ -128,7 +128,7 @@ function clearMessages(target) {
 //eslint-disable-next-line no-unused-vars
 function refreshMessages(target) {
     btnWaiting(target, true);
-    if (elGetById('modalNotificationsMessagesTab').classList.contains('active')) {
+    if (elGetById('modalNotificationsMessagesTab').classList.contains("active")) {
         showMessages();
     }
     else {

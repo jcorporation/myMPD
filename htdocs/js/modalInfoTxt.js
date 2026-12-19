@@ -85,7 +85,7 @@ function parseInfoTxt(text) {
     }
     catch(err) {
         infoTxtEl.appendChild(
-            elCreateTextTn('div', {"class": ["alert", "alert-warning"]}, 'Markdown could not be parsed.')
+            elCreateTextTn('div', {"class": ["alert", "theme-warning"]}, 'Markdown could not be parsed.')
         );
         logError("Failed to parse markdown", err);
     }

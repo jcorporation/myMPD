@@ -78,9 +78,9 @@ function scriptArgsToForm(container, scriptArguments, values) {
         }
         else {
             container.appendChild(
-                elCreateNodes('div', {"class": ["form-group", "row", "mb-3"]}, [
-                    elCreateText('label', {"class": ["col-sm-4", "col-form-label"]}, label),
-                    elCreateNode('div', {"class": ["col-sm-8"]}, input)
+                elCreateNodes('div', {"class": ["row", "mb-5"]}, [
+                    elCreateText('label', {"class": ["sm:col-4", "col-form-label"]}, label),
+                    elCreateNode('div', {"class": ["sm:col-8"]}, input)
                 ])
             );
         }
@@ -123,9 +123,9 @@ function createScriptDialogEl(data) {
             return elCreateEmpty('input', {"name": data.name, "value": data.value, "type": data.type, "class": ["form-control"]});
         case 'checkbox': {
             const btn = elCreateText('button', {"name": data.name, "type": "button", "data-value": "true",
-                "class": ["btn", "btn-sm", "btn-secondary", "mi", "chkBtn"]}, "radio_button_unchecked");
+                "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDchkBtn"]}, "radio_button_unchecked");
             if (data.value === 'true') {
-                btn.classList.add('active');
+                btn.classList.add("active");
                 btn.textContent = 'check';
             }
             btn.addEventListener('click', function(event) {
@@ -134,7 +134,7 @@ function createScriptDialogEl(data) {
             return btn;
         }
         case 'select': {
-            const sel = elCreateEmpty('select', {"name": data.name, "class": ["form-select"]});
+            const sel = elCreateEmpty('select', {"name": data.name, "class": ["form-control"]});
             for (let i = 0; i < data.value.length; i++) {
                 const title = data.displayValue && data.displayValue[i]
                     ? data.displayValue[i]
@@ -155,9 +155,9 @@ function createScriptDialogEl(data) {
                     ? data.displayValue[i]
                     : data.value[i];
                 radios.push(
-                    elCreateNodes('div', {"class": ["form-check"]}, [
-                        elCreateEmpty('input', {"name": data.name, "value": data.value[i], "type": "radio", "class": ["form-check-input", "ms-0", "me-3"]}),
-                        elCreateText('label', {"class": ["form-check-label"]}, title)
+                    elCreateNodes('div', {"class": ["form-field"]}, [
+                        elCreateEmpty('input', {"name": data.name, "value": data.value[i], "type": "radio", "class": ["check", "ms-0", "me-5"]}),
+                        elCreateText('label', {"class": []}, title)
                     ])
                 );
                 if (data.defaultValue === data.value[i]) {
@@ -183,7 +183,7 @@ function createScriptDialogEl(data) {
                     hasDesc = true;
                 }
                 rows.push(
-                    elCreateNodes('li', {"data-value": data.value[i], "class": ["list-group-item", "clickable"]}, [
+                    elCreateNodes('li', {"data-value": data.value[i], "class": ["list-group-item", "myMPDclickable"]}, [
                         elCreateNodes('div', {"class": ["d-flex", "justify-content-between", "align-items-start"]}, [
                             elCreateText((hasDesc === true ? 'h5' : 'p'), {"class": ["mb-1"]}, title),
                             pEl.selectBtn.cloneNode(true),
@@ -198,13 +198,13 @@ function createScriptDialogEl(data) {
                 const target = event.target.nodeName === 'LI'
                     ? event.target
                     : event.target.closest('li');
-                const active = target.classList.contains('active');
+                const active = target.classList.contains("active");
                 if (active === false) {
-                    target.classList.add('active');
+                    target.classList.add("active");
                     target.querySelector('button').textContent = ligatures.checked;
                 }
                 else {
-                    target.classList.remove('active');
+                    target.classList.remove("active");
                     target.querySelector('button').textContent = ligatures.unchecked;
                 }
             }, false);
@@ -230,9 +230,9 @@ function scriptDialogToForm(container, data) {
         }
         else {
             container.appendChild(
-                elCreateNodes('div', {"class": ["form-group", "row", "mb-3"]}, [
-                    elCreateText('label', {"class": ["col-sm-4", "col-form-label"]}, data[i].name),
-                    elCreateNode('div', {"class": ["col-sm-8"]}, input)
+                elCreateNodes('div', {"class": ["row", "mb-5"]}, [
+                    elCreateText('label', {"class": ["sm:col-4", "col-form-label"]}, data[i].name),
+                    elCreateNode('div', {"class": ["sm:col-8"]}, input)
                 ])
             );
         }
@@ -289,7 +289,7 @@ function formToScriptArgs(container) {
     for (let i = 0, j = selects.length; i < j; i++) {
         args[selects[i].name] = getSelectValue(selects[i]);
     }
-    const btns = container.querySelectorAll('.chkBtn');
+    const btns = container.querySelectorAll('.myMPDchkBtn');
     for (let i = 0, j = btns.length; i < j; i++) {
         args[btns[i].name] = getBtnChkValue(btns[i]) === true ? 'true' : 'false';
     }

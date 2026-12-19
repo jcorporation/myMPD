@@ -16,11 +16,11 @@
     const btns = elGetById(containerId);
     let aBtn = btns.querySelector('.active');
     if (aBtn !== null) {
-        aBtn.classList.remove('active');
+        aBtn.classList.remove("active");
     }
     aBtn = btns.querySelector('[data-tag=' + setTo + ']');
     if (aBtn !== null) {
-        aBtn.classList.add('active');
+        aBtn.classList.add("active");
         if (descId !== undefined) {
             const descEl = elGetById(descId);
             if (descEl !== null) {
@@ -38,35 +38,35 @@
  * @returns {void}
  */
 function addTagList(elId, list) {
-    const stack = elCreateEmpty('div', {"class": ["d-grid", "gap-2"]});
+    const stack = elCreateEmpty('div', {"class": ["d-grid", "gap-3"]});
     if (list === 'tagListSearch' ||
         elId === 'BrowseDatabaseAlbumListSearchTags')
     {
         if (features.featTags === true) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "any"}, 'Any Tag')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "any"}, 'Any Tag')
             );
         }
     }
     if (elId === 'QueueCurrentSortTagsList') {
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Priority"}, 'Priority')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Priority"}, 'Priority')
         );
     }
     if (settings[list] !== undefined) {
         for (let i = 0, j = settings[list].length; i < j; i++) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": settings[list][i]}, settings[list][i])
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": settings[list][i]}, settings[list][i])
             );
         }
     }
     if (list === 'tagListSearch') {
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "filename"}, 'Filename')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "filename"}, 'Filename')
         );
         if (elId === 'SearchSearchTags') {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "base"}, 'Path')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "base"}, 'Path')
             );
         }
     }
@@ -74,11 +74,11 @@ function addTagList(elId, list) {
         elId === 'BrowseDatabaseAlbumListSearchTags')
     {
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "modified-since"}, 'Modified-Since')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "modified-since"}, 'Modified-Since')
         );
         if (features.featDbAdded) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "added-since"}, 'Added-Since')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "added-since"}, 'Added-Since')
             );
         }
     }
@@ -89,7 +89,7 @@ function addTagList(elId, list) {
     {
         elClear(stack);
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Database"}, 'Database')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Database"}, 'Database')
         );
     }
     if (elId === 'BrowseDatabaseAlbumListTagDropdown' ||
@@ -103,48 +103,48 @@ function addTagList(elId, list) {
             elId === 'BrowseDatabaseTagListTagDropdown')
         {
             stack.appendChild(
-                elCreateEmpty('div', {"class": ["dropdown-divider"]})
+                elCreateEmpty('div', {"class": ["menu-divider"]})
             );
         }
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Filesystem"}, 'Filesystem')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Filesystem"}, 'Filesystem')
         );
         if (elId === 'BrowseFilesystemNavDropdown') {
-            stack.lastChild.classList.add('active');
+            stack.lastChild.classList.add("active");
         }
         if (features.featPlaylists === true) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Playlist"}, 'Playlists')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Playlist"}, 'Playlists')
             );
             if (elId === 'BrowsePlaylistListNavDropdown') {
-                stack.lastChild.classList.add('active');
+                stack.lastChild.classList.add("active");
             }
         }
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "RadioFavorites"}, 'Webradio favorites')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "RadioFavorites"}, 'Webradio favorites')
         );
         if (elId === 'BrowseRadioFavoritesNavDropdown') {
-            stack.lastChild.classList.add('active');
+            stack.lastChild.classList.add("active");
         }
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "RadioWebradiodb"}, 'WebradioDB')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "RadioWebradiodb"}, 'WebradioDB')
         );
         if (elId === 'BrowseRadioWebradiodbNavDropdown') {
-            stack.lastChild.classList.add('active');
+            stack.lastChild.classList.add("active");
         }
     }
     else if (elId === 'BrowseDatabaseAlbumListSortTagsList') {
         const tags = setBrowseDatabaseAlbumListSortTags(list);
         for (let i = 0, j = tags.length; i < j; i++) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": tags[i][0]}, tags[i][1])
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": tags[i][0]}, tags[i][1])
             );
         }
     }
     else if (elId === 'QueueCurrentSearchTags') {
         if (features.featAdvqueue === true) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "prio"}, 'Priority')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "prio"}, 'Priority')
             );
         }
     }
@@ -156,7 +156,7 @@ function addTagList(elId, list) {
         const tags = ["Added", "Bitrate", "Codec", "Country", "Description", "Genres", "Homepage", "Languages", "Last-Modified", "Name", "Region"];
         for (let i = 0, j = tags.length; i < j; i++) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": tags[i]}, tags[i])
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": tags[i]}, tags[i])
             );
         }
     }
@@ -165,11 +165,11 @@ function addTagList(elId, list) {
     {
         if (features.featDbAdded === true) {
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Added"}, 'Added')
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Added"}, 'Added')
             );
         }
         stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn", "btn-secondary", "btn-sm"], "data-tag": "Last-Modified"}, 'Last-Modified')
+            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Last-Modified"}, 'Last-Modified')
         );
     }
     const el = elGetById(elId);
@@ -218,7 +218,7 @@ function addTagListSelect(elId, list) {
             const optGroup = elCreateEmpty('optgroup', {"id": "modalSmartPlaylistEditSortInputSticker", "label": tn('Sort by sticker'), "data-label-phrase": "Sort by sticker"});
             optGroup.appendChild(elCreateTextTn('option', {"value": "uri"}, "URI"));
             optGroup.appendChild(elCreateTextTn('option', {"value": "value"}, "Value"));
-            optGroup.appendChild(elCreateTextTn('option', {"value": "value_int", "class": ["featStickerAdv"]}, "Value (Number)"));
+            optGroup.appendChild(elCreateTextTn('option', {"value": "value_int", "class": ["myMPDfeatStickerAdv"]}, "Value (Number)"));
             select.appendChild(optGroup);
         }
     }
@@ -334,13 +334,13 @@ function printValue(key, value, userData) {
     switch(key) {
         case 'Type':
             switch(value) {
-                case 'song':     return elCreateText('span', {"class": ["mi"]}, 'music_note');
-                case 'smartpls': return elCreateText('span', {"class": ["mi"]}, 'queue_music');
-                case 'plist':    return elCreateText('span', {"class": ["mi"]}, 'list');
-                case 'dir':      return elCreateText('span', {"class": ["mi"]}, 'folder_open');
-                case 'stream':   return elCreateText('span', {"class": ["mi"]}, 'stream');
-                case 'webradio': return elCreateText('span', {"class": ["mi"]}, 'radio');
-                default:         return elCreateText('span', {"class": ["mi"]}, 'radio_button_unchecked');
+                case 'song':     return elCreateText('span', {"class": ["myMPDmi"]}, 'music_note');
+                case 'smartpls': return elCreateText('span', {"class": ["myMPDmi"]}, 'queue_music');
+                case 'plist':    return elCreateText('span', {"class": ["myMPDmi"]}, 'list');
+                case 'dir':      return elCreateText('span', {"class": ["myMPDmi"]}, 'folder_open');
+                case 'stream':   return elCreateText('span', {"class": ["myMPDmi"]}, 'stream');
+                case 'webradio': return elCreateText('span', {"class": ["myMPDmi"]}, 'radio');
+                default:         return elCreateText('span', {"class": ["myMPDmi"]}, 'radio_button_unchecked');
             }
         case 'Duration':
             return document.createTextNode(fmtSongDuration(value));
@@ -364,7 +364,7 @@ function printValue(key, value, userData) {
         case 'lastSkipped':
             return document.createTextNode(value === 0 ? tn('never') : fmtDate(value));
         case 'like':
-            return elCreateText('span', {"class": ["mi"]},
+            return elCreateText('span', {"class": ["myMPDmi"]},
                 value === 0
                     ? 'thumb_down'
                     : value === 1 
@@ -380,10 +380,10 @@ function printValue(key, value, userData) {
                 userData.Duration !== undefined)
             {
                 const prct = Math.ceil((100 / userData.Duration) * value);
-                progressEl = elCreateText('div', {'class': ['my-1', 'progress', 'justify-content-center', 'align-items-center'], 'data-title-phrase': 'Resume', 'title': tn('Resume')},
+                progressEl = elCreateText('div', {'class': ["my-1", "progress", "justify-content-center", "align-items-center"], 'data-title-phrase': 'Resume', 'title': tn('Resume')},
                     fmtSongDuration(value) + ' / ' + fmtSongDuration(userData.Duration));
                 progressEl.style.background = 'linear-gradient(90deg, var(--mympd-highlightcolor) 0%, var(--mympd-highlightcolor) ' +
-                    prct + '%, var(--bs-gray) ' + prct + '%, var(--bs-gray) 100%)';
+                    prct + '%, var(--gray-500) ' + prct + '%, var(--gray-500) 100%)';
                 if (prct === 100) {
                     progressEl.setAttribute('disabled', 'disabled');
                     progressEl.removeAttribute('data-title-phrase');
@@ -458,7 +458,7 @@ function printValue(key, value, userData) {
             if (value === '') {
                 return document.createTextNode(value);
             }
-            return elCreateText('a', {"class": ["text-success", "external"],
+            return elCreateText('a', {"class": ["fg-success", "myMPDexternal"],
                 "href": value, "rel": "noreferrer", "target": "_blank"}, value);
         case 'Languages':
             return document.createTextNode(
@@ -474,7 +474,7 @@ function printValue(key, value, userData) {
             }
             return document.createTextNode(tn('Num discs', {"smartCount": value}));
         case 'Thumbnail': {
-            return elCreateEmpty('img', {"loading": "lazy", "class": ["thumbnail"], "src": value});
+            return elCreateEmpty('img', {"loading": "lazy", "class": ["myMPDthumbnail"], "src": value});
         }
         default:
             if (key.indexOf('MUSICBRAINZ') === 0) {
@@ -535,7 +535,7 @@ function getMBtagLink(tag, value) {
     }
     else {
         return elCreateText('a', {"data-title-phrase": "Lookup at musicbrainz",
-            "class": ["text-success", "external"], "target": "_musicbrainz",
+            "class": ["fg-success", "myMPDexternal"], "target": "_musicbrainz",
             "href": "https://musicbrainz.org/" + MBentity + "/" + myEncodeURI(value)}, value);
     }
 }
@@ -555,7 +555,7 @@ function addMusicbrainzFields(songObj, showArtists) {
         ? 'MUSICBRAINZ_ALBUMARTISTID'
         : 'MUSICBRAINZ_ARTISTID';
 
-    const mbField = elCreateNode('div', {"class": ["col-xl-6"]},
+    const mbField = elCreateNode('div', {"class": ["xl:col-6"]},
         elCreateTextTn('small', {}, 'MusicBrainz')
     );
 

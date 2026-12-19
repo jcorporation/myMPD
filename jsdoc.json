@@ -3,7 +3,7 @@
     "recurseDepth": 10,
     "source": {
         "includePattern": ".+\\.js$",
-        "excludePattern": "(bootstrap-native.js)"
+        "excludePattern": "(bootstrap.js)"
     },
     "sourceType": "script",
     "tags": {

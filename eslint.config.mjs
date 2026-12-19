@@ -12,7 +12,7 @@ export default [
     },
     {
         ignores: [
-            "htdocs/js/bootstrap-native.js"
+            "htdocs/js/bootstrap.js"
         ]
     },
     {
@@ -32,7 +32,7 @@ export default [
                 ...globals.browser,
                 "Atomics": "readonly",
                 "SharedArrayBuffer": "readonly",
-                "BSN": true,
+                "MympdBootstrap": true,
                 "i18n": true,
                 "MediaMetadata": true
             }
@@ -95,7 +95,7 @@ export default [
                 ...globals.browser,
                 "Atomics": "readonly",
                 "SharedArrayBuffer": "readonly",
-                "BSN": true,
+                "MympdBootstrap": true,
                 "i18n": true,
                 "MediaMetadata": true,
                 "openRPCschema": true,
@@ -147,7 +147,6 @@ export default [
             sourceType: "script",
             globals: {
                 ...globals.browser,
-                "BSN": "readonly",
                 "i18n": "readonly",
                 "LUAfunctions": "readonly",
                 "MediaMetadata": "readonly",
@@ -177,7 +176,6 @@ export default [
             sourceType: "script",
             globals: {
                 ...globals.browser,
-                "BSN": "readonly",
                 "apiTests": "writable",
                 "blns": "readonly",
                 "checkReturnedEntities": "readonly",

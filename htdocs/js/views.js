@@ -23,11 +23,11 @@ function setView(viewName) {
             ? pEl.viewGrid.cloneNode(true)
             : pEl.viewList.cloneNode(true);
     if (viewName === 'Home') {
-        newContainer.firstElementChild.classList.remove('row');
+        newContainer.firstElementChild.classList.remove("row");
     }
-    if (curContainer.parentNode.classList.contains('scrollContainer')) {
+    if (curContainer.parentNode.classList.contains("myMPDscrollContainer")) {
         // do not insert a scrolling container in an already scrolling parent
-        newContainer.classList.remove('scrollContainer', 'table-responsive');
+        newContainer.classList.remove("myMPDscrollContainer", "table-responsive");
     }
     newContainer.setAttribute('id', viewName + 'Container');
     newContainer.firstElementChild.setAttribute('id', viewName + 'List');
@@ -65,7 +65,7 @@ function setView(viewName) {
  * @returns {void}
  */
 function viewClickHandler(event) {
-    if (event.target.classList.contains('row') ||
+    if (event.target.classList.contains("row") ||
         event.target.nodeName === 'CAPTION' ||
         event.target.nodeName === 'TH')
     {
@@ -124,7 +124,7 @@ function viewClickHandler(event) {
         // set target to list-group-item
         target = event.target.closest('.list-group-item');
     }
-    if (event.target.classList.contains('progress')) {
+    if (event.target.classList.contains("progress")) {
         if (event.target.getAttribute('disabled') === 'disabled') {
             return;
         }
@@ -186,8 +186,8 @@ function viewClickHandler(event) {
 function viewRightClickHandler(event) {
     const mode = settings['view' + app.current.view].mode;
     if (mode === 'table') {
-        if (event.target.parentNode.classList.contains('not-clickable') ||
-            event.target.parentNode.parentNode.classList.contains('not-clickable') ||
+        if (event.target.parentNode.classList.contains("myMPDnotClickable") ||
+            event.target.parentNode.parentNode.classList.contains("myMPDnotClickable") ||
             event.target.nodeName === 'TH')
         {
             return;
@@ -197,14 +197,14 @@ function viewRightClickHandler(event) {
     else if (mode === 'grid') {
         const card = event.target.closest('.card');
         if (card === null ||
-            card.classList.contains('no-contextmenu'))
+            card.classList.contains("myMPDnoContextmenu"))
         {
             return;
         }
-        if (event.target.classList.contains('card-title') ||
-            event.target.classList.contains('card-body') ||
-            event.target.parentNode.classList.contains('card-body') ||
-            event.target.classList.contains('card-footer'))
+        if (event.target.classList.contains("card-title") ||
+            event.target.classList.contains("card-body") ||
+            event.target.parentNode.classList.contains("card-body") ||
+            event.target.classList.contains("card-footer"))
         {
             showContextMenu(event);
         }
@@ -212,7 +212,7 @@ function viewRightClickHandler(event) {
     else {
         const listItem = event.target.closest('.list-group-item');
         if (listItem === null ||
-            listItem.classList.contains('no-contextmenu'))
+            listItem.classList.contains("myMPDnoContextmenu"))
         {
             return;
         }
@@ -354,7 +354,7 @@ function saveView(viewName, profileName) {
                 if (profileName !== undefined && profileName !== '') {
                     appGoto({...app.current, profile: profileName});
                 }
-                BSN.Offcanvas.getInstance(elGetById('offcanvasContext')).hide();
+                MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasContext')).hide();
             }
         });
     }, true);
@@ -381,15 +381,15 @@ function filterFields(tableName) {
  * @returns {HTMLElement} li element
  */
 function createFieldItem(field) {
-    return elCreateNodes('li', {"class": ["list-group-item", "clickable"], "draggable": "true", "data-field": field}, [
+    return elCreateNodes('li', {"class": ["list-group-item", "myMPDclickable"], "draggable": "true", "data-field": field}, [
         document.createTextNode(tn(field)),
-        elCreateNodes('div', {'class': ['btn-group', 'float-end', 'fieldsEnabledBtns']}, [
-            elCreateText('button', {"class": ["btn", "btn-sm", "mi", "mi-sm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'close'),
-            elCreateText('button', {"class": ["btn", "btn-sm", "mi", "mi-sm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow_upward'),
-            elCreateText('button', {"class": ["btn", "btn-sm", "mi", "mi-sm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow_downward'),
+        elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsEnabledBtns"]}, [
+            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'close'),
+            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow_upward'),
+            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow_downward'),
         ]),
-        elCreateNodes('div', {'class': ['btn-group', 'float-end', 'fieldsAvailableBtns']}, [
-            elCreateText('button', {"class": ["btn", "btn-sm", "mi", "mi-sm", "pt-0", "pb-0"], 'data-action':'add', 'title': tn('Add')}, 'add')
+        elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsAvailableBtns"]}, [
+            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'add', 'title': tn('Add')}, 'add')
         ])
     ]);
 }
@@ -406,7 +406,7 @@ function fieldClick(event) {
     const ul = target.closest('ul');
     const li = target.closest('li');
     if (target.nodeName === 'LI') {
-        if (ul.classList.contains('fieldsEnabled')) {
+        if (ul.classList.contains("myMPDfieldsEnabled")) {
             ul.parentNode.querySelectorAll('ul')[1].appendChild(li);
         }
         else {
@@ -441,9 +441,9 @@ function fieldClick(event) {
  */
 function setViewOptions(tableName, menu) {
     menu.appendChild(
-        elCreateTextTn('h6', {"class": ["dropdown-header"]}, 'Selected')
+        elCreateTextTn('h6', {"class": ["menu-header"]}, 'Selected')
     );
-    const enabledList = elCreateEmpty('ul', {"class": ["list-group", "fieldsEnabled"]});
+    const enabledList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsEnabled"]});
     for (const field of settings['view' + tableName].fields) {
         enabledList.appendChild(
             createFieldItem(field)
@@ -455,10 +455,10 @@ function setViewOptions(tableName, menu) {
     }, false);
     dragAndDropFieldList(enabledList);
     menu.appendChild(
-        elCreateTextTn('h6', {"class": ["dropdown-header","mt-2"]}, 'Available')
+        elCreateTextTn('h6', {"class": ["menu-header", "mt-3"]}, 'Available')
     );
     const allFields = setFields(tableName);
-    const availableList = elCreateEmpty('ul', {"class": ["list-group", "fieldsAvailable"]});
+    const availableList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsAvailable"]});
     for (const field of allFields) {
         if (settings['view' + tableName].fields.includes(field) === true) {
             continue;
@@ -485,7 +485,7 @@ function dragFieldList(list) {
             ? event.target
             : event.target.closest('li');
         if (target.nodeName === 'LI') {
-            target.classList.add('opacity05');
+            target.classList.add("myMPDopacity05");
             event.dataTransfer.setDragImage(target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
             dragEl = target;
@@ -511,7 +511,7 @@ function dragAndDropFieldList(list) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover');
+            target.classList.add("myMPDdragover");
         }
     }, false);
 
@@ -525,7 +525,7 @@ function dragAndDropFieldList(list) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.remove('dragover');
+            target.classList.remove("myMPDdragover");
         }
     }, false);
 
@@ -552,7 +552,7 @@ function dragAndDropFieldList(list) {
         const target = event.target.nodeName === 'LI'
             ? event.target
             : event.target.closest('li');
-        target.classList.remove('dragover');
+        target.classList.remove("myMPDdragover");
         const newField = getData(target, 'field');
         const oldField = getData(dragEl, 'field');
         if (oldField === newField) {
@@ -562,7 +562,7 @@ function dragAndDropFieldList(list) {
     }, false);
 
     list.addEventListener('dragend', function() {
-        dragEl.classList.remove('opacity05');
+        dragEl.classList.remove("myMPDopacity05");
         dragEl = undefined;
     }, false);
 }
@@ -816,7 +816,7 @@ function updateScriptWidget(card, data) {
             }
             elClear(body);
             if (response === null) {
-                body.appendChild(elCreateTextTn('div', {'class': ['alert', 'alert-danger', 'm-3']}, 'Error executing script'));
+                body.appendChild(elCreateTextTn('div', {'class': ["alert", "theme-danger", "m-5"]}, 'Error executing script'));
                 return;
             }
             const parser = new DOMParser();
@@ -825,7 +825,7 @@ function updateScriptWidget(card, data) {
                 const href = el.getAttribute('href');
                 if (href !== null && href.indexOf('http') === 0) {
                     el.setAttribute('target', '_blank');
-                    el.classList.add('external', 'text-success');
+                    el.classList.add("myMPDexternal", "fg-success");
                 }
             });
             body.appendChild(... html.body.childNodes);

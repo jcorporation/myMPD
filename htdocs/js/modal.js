@@ -26,7 +26,7 @@ function openModal(modal) {
  * @returns {Element} the opened modal or null if no modal is opened
  */
  function getOpenModal() {
-    return document.querySelector('.modal.show');
+    return document.querySelector('dialog.dialog[open]');
 }
 
 /**
@@ -35,7 +35,7 @@ function openModal(modal) {
  * @returns {void}
  */
 function focusFirstInput(container) {
-    const inputs = container.querySelectorAll('.modal-body input, .modal-body select, .modal-body textarea');
+    const inputs = container.querySelectorAll('.dialog-body input, .dialog-body select, .dialog-body textarea');
     for (const input of inputs) {
         if (input.offsetHeight === 0) {
             // element is not shown
@@ -140,7 +140,7 @@ function cleanupModal(el) {
     //remove validation warnings
     removeIsInvalid(el);
     //remove enter pin footer
-    const enterPinFooter = el.querySelector('.enterPinFooter');
+    const enterPinFooter = el.querySelector('.myMPDenterPinFooter');
     if (enterPinFooter !== null) {
         removeEnterPinFooter(enterPinFooter);
     }
@@ -166,7 +166,7 @@ function cleanupModal(el) {
  */
  function showConfirm(text, btnText, callback) {
     elGetById('modalConfirmText').textContent = text;
-    const yesBtn = elCreateText('button', {"id": "modalConfirmYesBtn", "class": ["btn", "btn-danger"]}, btnText);
+    const yesBtn = elCreateText('button', {"id": "modalConfirmYesBtn", "class": ["btn-solid", "theme-danger"]}, btnText);
     yesBtn.addEventListener('click', function() {
         if (isFunction(callback) === true) {
             callback();
@@ -186,18 +186,18 @@ function cleanupModal(el) {
  * @returns {void}
  */
 function showConfirmInline(el, text, btnText, callback) {
-    const confirm = elCreateNode('div', {"class": ["alert", "alert-danger", "mt-2", "not-clickable"]},
+    const confirm = elCreateNode('div', {"class": ["alert", "theme-danger", "mt-3", "myMPDnotClickable"]},
         elCreateText('p', {}, text)
     );
 
-    const cancelBtn = elCreateTextTn('button', {"class": ["btn", "btn-secondary"]}, 'Cancel');
+    const cancelBtn = elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"]}, 'Cancel');
     cancelBtn.addEventListener('click', function(event) {
         event.stopPropagation();
         this.parentNode.remove();
     }, false);
     confirm.appendChild(cancelBtn);
 
-    const yesBtn = elCreateText('button', {"class": ["btn", "btn-danger", "float-end"]}, btnText);
+    const yesBtn = elCreateText('button', {"class": ["btn-solid", "theme-danger", "float-end"]}, btnText);
     yesBtn.addEventListener('click', function(event) {
         event.stopPropagation();
         if (isFunction(callback) === true) {
@@ -217,12 +217,12 @@ function showConfirmInline(el, text, btnText, callback) {
  */
 function showModalTab(tabId, footerId) {
     const showTab = elGetById(tabId);
-    showTab.parentNode.querySelectorAll('.modal-body > .tab-content > .tab-pane').forEach(tab => {
-        tab.classList.remove('active');
+    showTab.parentNode.querySelectorAll('.dialog-body > .tab-content > .tab-pane').forEach(tab => {
+        tab.classList.remove("active");
     });
-    showTab.classList.add('active');
+    showTab.classList.add("active");
     if (footerId !== undefined) {
-        elGetById(footerId).parentNode.querySelectorAll('.modal-footer').forEach(tab => {
+        elGetById(footerId).parentNode.querySelectorAll('.dialog-footer').forEach(tab => {
             elHide(tab);
         });
         elShowId(footerId);

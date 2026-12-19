@@ -34,18 +34,18 @@
       <div class="card-header">API Fuzzer<span class="float-end" id="testCount"></span></div>
       <div class="card-body">
         <p id="fuzzerInfo"></p>
-        <div class="mb-2">
-          <label class="form-label me-2" for="requestLimit">Max requests</label>
-          <input id="requestLimit" class="form-control w-auto d-inline-block me-2" type="number" min="1" value="100"/>
-          <label class="form-label me-2" for="fuzzerSeed">Seed</label>
-          <input id="fuzzerSeed" class="form-control w-auto d-inline-block me-2" type="number" min="0" max="4294967295" placeholder="random"/>
-          <button id="startFuzzer" class="btn btn-success" type="button">Start</button>
-          <button id="stopFuzzer" class="btn btn-secondary" type="button" disabled="disabled">Stop</button>
+        <div class="mb-3">
+          <label class="form-label me-3" for="requestLimit">Max requests</label>
+          <input id="requestLimit" class="form-control w-auto d-inline-block me-3" type="number" min="1" value="100"/>
+          <label class="form-label me-3" for="fuzzerSeed">Seed</label>
+          <input id="fuzzerSeed" class="form-control w-auto d-inline-block me-3" type="number" min="0" max="4294967295" placeholder="random"/>
+          <button id="startFuzzer" class="btn-solid theme-success" type="button">Start</button>
+          <button id="stopFuzzer" class="btn-solid theme-secondary" type="button" disabled="disabled">Stop</button>
         </div>
         <h5 id="fuzzerStatus"></h5>
         <table class="table table-sm">
           <thead>
-            <tr><th>Status</th><th class="w30prct">Request</th><th>Response</th></tr>
+            <tr><th>Status</th><th class="myMPDw30prct">Request</th><th>Response</th></tr>
           </thead>
           <tbody>
           </tbody>

@@ -30,7 +30,7 @@ function loginOrLogout() {
         return;
     }
     if (footer === undefined) {
-        footer = modal.querySelector('.enterPinFooter');
+        footer = modal.querySelector('.myMPDenterPinFooter');
     }
 
     const prevId = footer.getAttribute('data-footer');
@@ -55,8 +55,8 @@ function loginOrLogout() {
 function createEnterPinFooter(footers, method, params, callback, onerror, isCurrent) {
     const enterBtnId = method + 'EnterBtn';
     const input = elCreateEmpty('input', {"type": "password", "autocomplete": "off", "class": ["form-control", "border-secondary"]});
-    const btn = elCreateTextTn('button', {"class": ["btn", "btn-success"], "id": enterBtnId}, 'Enter');
-    const newFooter = elCreateNode('div', {"class": ["modal-footer", "enterPinFooter"]},
+    const btn = elCreateTextTn('button', {"class": ["btn-solid", "theme-success"], "id": enterBtnId}, 'Enter');
+    const newFooter = elCreateNode('div', {"class": ["dialog-footer", "myMPDenterPinFooter"]},
         elCreateNodes('div', {"class": ["row", "w-100"]}, [
             elCreateTextTn('label', {"class": ["col-4", "col-form-label", "ps-0"]}, 'Enter pin'),
             elCreateNode('div', {"class": ["col-8", "pe-0"]},
@@ -68,8 +68,8 @@ function createEnterPinFooter(footers, method, params, callback, onerror, isCurr
         ])
     );
     for (const footer of footers) {
-        if (footer.classList.contains('d-none') === false) {
-            footer.classList.add('d-none');
+        if (footer.classList.contains("d-none") === false) {
+            footer.classList.add("d-none");
             // remember the id of the now hidden footer
             const footerId = footer.getAttribute('id');
             if (footerId !== null) {
@@ -92,7 +92,7 @@ function createEnterPinFooter(footers, method, params, callback, onerror, isCurr
             input.value = '';
             if (obj.error) {
                 newFooter.appendChild(
-                    elCreateTextTn('div', {"class": ["alert", "alert-danger", "p-2", "w-100"]}, obj.error.message, obj.error.data)
+                    elCreateTextTn('div', {"class": ["alert", "theme-danger", "p-3", "w-100"]}, obj.error.message, obj.error.data)
                 );
             }
             else if (obj.result.session !== '') {
@@ -133,14 +133,14 @@ function enterPin(method, params, callback, onerror, isCurrent) {
     if (modal !== null) {
         logDebug('Show pin dialog in modal');
         //a modal is already opened, show enter pin dialog in footer
-        const footer = modal.querySelectorAll('.modal-footer');
+        const footer = modal.querySelectorAll('.dialog-footer');
         createEnterPinFooter(footer, method, params, callback, onerror, isCurrent);
     }
     else {
         logDebug('Open pin modal');
         // open modal to enter pin and resend API request
         // replace enter button to inherit the enterPin options
-        const enterBtn = elCreateTextTn('button', {"id": "modalEnterPinEnterBtn", "class": ["btn", "btn-success"]}, 'Enter');
+        const enterBtn = elCreateTextTn('button', {"id": "modalEnterPinEnterBtn", "class": ["btn-solid", "theme-success"]}, 'Enter');
         enterBtn.addEventListener('click', function(event) {
             //@ts-expect-error
             btnWaiting(event.target, true);
@@ -198,12 +198,12 @@ function setSessionState() {
     }
     if (settings.pin === true) {
         if (session.token === '') {
-            domCache.body.classList.add('locked');
+            domCache.body.classList.add("myMPDlocked");
             elShowId('mmLogin');
             elHideId('mmLogout');
         }
         else {
-            domCache.body.classList.remove('locked');
+            domCache.body.classList.remove("myMPDlocked");
             elShowId('mmLogout');
             elHideId('mmLogin');
             resetSessionTimer();
@@ -211,7 +211,7 @@ function setSessionState() {
         elShowId('mmLoginLogoutDivider');
     }
     else {
-        domCache.body.classList.remove('locked');
+        domCache.body.classList.remove("myMPDlocked");
         elHideId('mmLogin');
         elHideId('mmLogout');
         elHideId('mmLoginLogoutDivider');

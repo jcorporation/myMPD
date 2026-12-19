@@ -85,25 +85,25 @@ function voteLike(el) {
     }
     let vote = Number(el.getAttribute('data-vote'));
     if (vote === 0 &&
-        el.classList.contains('active'))
+        el.classList.contains("active"))
     {
         vote = 1;
-        el.classList.remove('active');
+        el.classList.remove("active");
     }
     else if (vote === 2 &&
-             el.classList.contains('active'))
+             el.classList.contains("active"))
     {
         vote = 1;
-        el.classList.remove('active');
+        el.classList.remove("active");
     }
     const aEl = el.parentNode.querySelector('.active');
     if (aEl !== null) {
-        aEl.classList.remove('active');
+        aEl.classList.remove("active");
     }
     if (vote === 0 ||
         vote === 2)
     {
-        el.classList.add('active');
+        el.classList.add("active");
     }
     const uri = getData(el.parentNode, 'uri');
     const stickerType = el.parentNode.getAttribute('data-type');
@@ -121,13 +121,13 @@ function voteLike(el) {
  * @returns {HTMLElement} div element
  */
 function createLike(like, stickerType) {
-    const thDown = elCreateText('button', {"data-vote": "0", "data-title-phrase": "Hate", "class": ["btn", "btn-secondary", "mi"]}, 'thumb_down');
+    const thDown = elCreateText('button', {"data-vote": "0", "data-title-phrase": "Hate", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'thumb_down');
     if (like === 0) {
-        thDown.classList.add('active');
+        thDown.classList.add("active");
     }
-    const thUp = elCreateText('button', {"data-vote": "2", "data-title-phrase": "Love", "class": ["btn", "btn-secondary", "mi"]}, 'thumb_up');
+    const thUp = elCreateText('button', {"data-vote": "2", "data-title-phrase": "Love", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'thumb_up');
     if (like === 2) {
-        thUp.classList.add('active');
+        thUp.classList.add("active");
     }
     return elCreateNodes('div', {"class": ["btn-group"], "data-feedback": "like", "data-type": stickerType}, [
         thDown,
@@ -146,16 +146,16 @@ function setLike(el, vote) {
     const btnLove = el.lastElementChild;
     switch(vote) {
         case 0:
-            btnLove.classList.remove('active');
-            btnHate.classList.add('active');
+            btnLove.classList.remove("active");
+            btnHate.classList.add("active");
             break;
         case 2:
-            btnLove.classList.add('active');
-            btnHate.classList.remove('active');
+            btnLove.classList.add("active");
+            btnHate.classList.remove("active");
             break;
         default:
-            btnLove.classList.remove('active');
-            btnHate.classList.remove('active');
+            btnLove.classList.remove("active");
+            btnHate.classList.remove("active");
             break;
     }
 }
@@ -208,7 +208,7 @@ function setRating(el, rating) {
  */
 function createStarRating(rating, stickerType) {
     const div = elCreateEmpty('div', {"class": ["btn-group"], "data-feedback": "rating", "data-type": stickerType});
-    const clearEl = elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'clear');
+    const clearEl = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'clear');
     if (rating === 0) {
         clearEl.setAttribute('disabled', 'disabled');
     }
@@ -222,7 +222,7 @@ function createStarRating(rating, stickerType) {
                 ? ['ps-0', 'pe-1']
                 : ['px-0'];
         div.appendChild(
-            elCreateText('button', {"class": ["btn", "btn-secondary", "mi", ... padding], "title": vote.toString(), "data-vote": vote.toString() }, lig)
+            elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", ...padding], "title": vote.toString(), "data-vote": vote.toString() }, lig)
         );
     }
     return div;
@@ -241,7 +241,7 @@ function showStarRating(rating) {
             ? ligatures.stared
             : ligatures.star;
         div.appendChild(
-            elCreateText('span', {"class": ["mi"], "title": vote.toString()}, lig)
+            elCreateText('span', {"class": ["myMPDmi"], "title": vote.toString()}, lig)
         );
     }
     return div;

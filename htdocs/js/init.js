@@ -18,13 +18,13 @@
     const spa = elGetById('splashScreenAlert');
     elClear(spa);
     spa.appendChild(
-        elCreateTextTn('p', {"class": ["text-light"]}, text)
+        elCreateTextTn('p', {"class": ["fg-white"]}, text)
     );
-    const reloadBtn = elCreateTextTn('button', {"class": ["btn", "btn-light", "me-2", "alwaysEnabled"]}, 'Reload');
+    const reloadBtn = elCreateTextTn('button', {"class": ["btn-solid", "theme-inverse", "me-3", "myMPDalwaysEnabled"]}, 'Reload');
     reloadBtn.addEventListener('click', function() {
         clearAndReload();
     }, false);
-    const resetBtn = elCreateTextTn('button', {"class": ["btn", "btn-light", "alwaysEnabled"]}, 'Reset');
+    const resetBtn = elCreateTextTn('button', {"class": ["btn-solid", "theme-inverse", "myMPDalwaysEnabled"]}, 'Reset');
     resetBtn.addEventListener('click', function() {
         resetLocalSettings();
         clearAndReload();
@@ -165,7 +165,7 @@ async function appInitStart() {
 
     //show splash screen
     elShowId('splashScreen');
-    domCache.body.classList.add('overflow-hidden');
+    domCache.body.classList.add("overflow-hidden");
     elGetById('splashScreenAlert').textContent = tn('Fetch myMPD settings');
 
     //initialize app
@@ -180,11 +180,11 @@ async function appInitStart() {
             }, 0);
             //app initialized
             elGetById('splashScreenAlert').textContent = tn('Applying settings');
-            elGetById('splashScreen').classList.add('hide-fade');
+            elGetById('splashScreen').classList.add("myMPDhideFade");
             setTimeout(function() {
                 elHideId('splashScreen');
-                elGetById('splashScreen').classList.remove('hide-fade');
-                domCache.body.classList.remove('overflow-hidden');
+                elGetById('splashScreen').classList.remove("myMPDhideFade");
+                domCache.body.classList.remove("overflow-hidden");
             }, 500);
             appInit();
             appInited = true;
@@ -248,38 +248,7 @@ function appInit() {
     initViewSearch();
     //init custom elements
     initElements(domCache.body);
-    //add bootstrap native updated event listeners for dropdowns
-    const dropdowns = document.querySelectorAll('[data-bs-toggle="dropdown"]');
-    for (const dropdown of dropdowns) {
-        const positionClass = dropdown.parentNode.classList.contains('dropup')
-            ? 'dropup'
-            : 'dropdown';
-        if (positionClass === 'dropdown') {
-            dropdown.parentNode.addEventListener('updated.bs.dropdown', function(event) {
-                const menu = event.target.querySelector('.dropdown-menu');
-                // reset styles
-                menu.style.removeProperty('overflow-y');
-                menu.style.removeProperty('overflow-x');
-                menu.style.removeProperty('max-height');
-                // prevent vertical overflow
-                const menuHeight = menu.offsetHeight;
-                const offsetY = getYpos(menu);
-                const scrollY = getScrollPosY(dropdown);
-                const bottomPos = window.innerHeight + scrollY - menuHeight - offsetY;
-                if (bottomPos < 0) {
-                    menu.style.overflowY = 'auto';
-                    menu.style.overflowX = 'hidden';
-                    const maxHeight = menuHeight + bottomPos - 10;
-                    menu.style.maxHeight = `${maxHeight}px`;
-                }
-                // prevent horizontal overflow
-                const offsetX = getXpos(menu);
-                if (offsetX < 0) {
-                    menu.style.left = 0;
-                }
-            }, false);
-        }
-    }
+
     //update state on window focus - browser pauses javascript
     window.addEventListener('focus', function() {
         onShow('focus');

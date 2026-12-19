@@ -13,8 +13,8 @@
 function dragAndDropList(listId) {
     const listBody = document.querySelector('#' + listId);
     listBody.addEventListener('dragstart', function(event) {
-        if (event.target.classList.contains('list-group-item')) {
-            event.target.classList.add('opacity05');
+        if (event.target.classList.contains("list-group-item")) {
+            event.target.classList.add("myMPDopacity05");
             // @ts-expect-error
             event.dataTransfer.setDragImage(event.target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
@@ -23,37 +23,37 @@ function dragAndDropList(listId) {
     }, false);
 
     listBody.addEventListener('dragenter', function(event) {
-        const target = event.target.classList.contains('list-group-item')
+        const target = event.target.classList.contains("list-group-item")
             ? event.target
             : event.target.closest('.list-group-item');
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover');
+            target.classList.add("myMPDdragover");
         }
     }, false);
 
     listBody.addEventListener('dragleave', function(event) {
-        const target = event.target.classList.contains('list-group-item')
+        const target = event.target.classList.contains("list-group-item")
             ? event.target
             : event.target.closest('.list-group-item');
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.remove('dragover');
+            target.classList.remove("myMPDdragover");
         }
     }, false);
 
     listBody.addEventListener('dragover', function(event) {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
-        const target = event.target.classList.contains('list-group-item')
+        const target = event.target.classList.contains("list-group-item")
             ? event.target
             : event.target.closest('.list-group-item');
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover');
+            target.classList.add("myMPDdragover");
         }
     }, false);
 
@@ -61,14 +61,14 @@ function dragAndDropList(listId) {
         event.stopPropagation();
         event.preventDefault();
         if (dragEl === undefined ||
-            dragEl.classList.contains('list-group-item') === false)
+            dragEl.classList.contains("list-group-item") === false)
         {
             return;
         }
-        const target = event.target.classList.contains('list-group-item')
+        const target = event.target.classList.contains("list-group-item")
             ? event.target
             : event.target.closest('.list-group-item');
-        target.classList.remove('dragover');
+        target.classList.remove("myMPDdragover");
         const newPos = getData(target, 'pos');
         const oldPos = getData(dragEl, 'pos');
         if (oldPos === newPos) {
@@ -93,7 +93,7 @@ function dragAndDropList(listId) {
     }, false);
 
     listBody.addEventListener('dragend', function() {
-        dragEl.classList.remove('opacity05');
+        dragEl.classList.remove("myMPDopacity05");
         dragEl = undefined;
     }, false);
 }
@@ -140,7 +140,7 @@ function replaceListItem(inSelectMode, item, el) {
 function copyListSelection(item, el) {
     if (item.firstElementChild.lastElementChild.lastElementChild.textContent === ligatures.checked) {
         el.firstElementChild.lastElementChild.lastElementChild.textContent = ligatures.checked;
-        el.classList.add('selected');
+        el.classList.add("selected");
     }
 }
 
@@ -184,12 +184,12 @@ function updateList(obj, list, perCardCallback, createCardBodyCallback, createCa
         ? true
         : false;
 
-    const footer = elCreateEmpty('div', {"class": ["list-actions", "col", "col-auto", "text-end", "px-0"]});
+    const footer = elCreateEmpty('div', {"class": ["myMPDlistActions", "col", "col-auto", "text-end", "px-0"]});
     addActionLinks(footer);
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const card = elCreateEmpty('div', {"class": ["list-group-item", "list-group-item-action", "clickable", "viewListItem"]});
-        const row = elCreateEmpty('div', {'class': ['row', 'p-1']});
+        const card = elCreateEmpty('div', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable", "myMPDviewListItem"]});
+        const row = elCreateEmpty('div', {'class': ["row", "p-1"]});
         if (isFunction(perCardCallback) === true) {
             perCardCallback(card, obj.result.data[i], obj.result);
         }
@@ -201,13 +201,13 @@ function updateList(obj, list, perCardCallback, createCardBodyCallback, createCa
             const els = [];
             els.push(elCreateEmpty('img', {"loading": "lazy", "src": obj.result.data[i].Thumbnail}));
             if (badgeText !== null) {
-                els.push(elCreateText('span', {"class": ["badge", "text-bg-secondary", "listThumbnailBadge"], 'data-col': 'Pos'}, badgeText));
+                els.push(elCreateText('span', {"class": ["badge", "bg-secondary", "fg-contrast-secondary", "myMPDlistThumbnailBadge"], 'data-col': 'Pos'}, badgeText));
             }
             row.appendChild(
-                elCreateNodes('div', {"class": ["col", "list-image"]}, els)
+                elCreateNodes('div', {"class": ["col", "myMPDlistImage"]}, els)
             );
         }
-        const body = elCreateEmpty('div', {"class": ["col", "ps-3"]});
+        const body = elCreateEmpty('div', {"class": ["col", "ps-5"]});
         if (isFunction(createCardBodyCallback) === true) {
             //custom body content
             createCardBodyCallback(body, obj.result.data[i], obj.result);
@@ -219,7 +219,7 @@ function updateList(obj, list, perCardCallback, createCardBodyCallback, createCa
         row.appendChild(body);
         if (isFunction(createCardActionsCallback) === true) {
             //custom footer content
-            const customFooter = elCreateEmpty('div', {"class": ["list-actions", "col", "col-auto", "text-end", "px-0"]});
+            const customFooter = elCreateEmpty('div', {"class": ["myMPDlistActions", "col", "col-auto", "text-end", "px-0"]});
             createCardActionsCallback(customFooter, obj.result.data[i], obj.result);
             row.appendChild(customFooter);
         }

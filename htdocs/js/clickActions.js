@@ -12,7 +12,7 @@
  */
 function clickQuickRemove(target) {
     let dataNode = target.parentNode.parentNode;
-    if (dataNode.classList.contains('row')) {
+    if (dataNode.classList.contains("row")) {
         dataNode = dataNode.parentNode;
     }
     switch(app.current.view) {
@@ -50,7 +50,7 @@ function clickQuickRemove(target) {
  */
 function clickQuickPlay(target) {
     let dataNode = target.parentNode.parentNode;
-    if (dataNode.classList.contains('row')) {
+    if (dataNode.classList.contains("row")) {
         dataNode = dataNode.parentNode;
     }
     const type = getData(dataNode, 'type');
@@ -416,7 +416,7 @@ function clickGotoPos() {
  * @returns {void}
  */
 function toggleAdvPlaycontrolsPopover(event) {
-    if (event.target.closest('.dropdown-menu') !== null) {
+    if (event.target.closest('.menu') !== null) {
         return;
     }
     event.preventDefault();

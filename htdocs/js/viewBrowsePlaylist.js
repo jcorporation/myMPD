@@ -206,11 +206,11 @@ function parsePlaylistDetail(obj) {
 
     if (features.featStickers === true) {
         let stickerCount = 0;
-        const tbl = elCreateEmpty('table', {'class':['table', 'table-sm']});
+        const tbl = elCreateEmpty('table', {'class':["table", "table-sm"]});
         for (const key in obj.result.sticker) {
             tbl.appendChild(
                 elCreateNodes('tr', {}, [
-                    elCreateText('th', {'class': ['pe-2']}, key ),
+                    elCreateText('th', {'class': ["pe-3"]}, key ),
                     elCreateText('td', {}, obj.result.sticker[key])
                 ])
             );
@@ -219,16 +219,15 @@ function parsePlaylistDetail(obj) {
         if (obj.result.lastPlayedSong.uri !== '') {
             stickerCount++;
             const resumeBtn = pEl.resumeBtn.cloneNode(true);
-            resumeBtn.classList.add('ms-3', 'dropdown');
-            resumeBtn.classList.remove('dropup');
+            resumeBtn.classList.add('ms-5');
             setData(resumeBtn, 'pos', obj.result.lastPlayedSong.pos);
-            new BSN.Dropdown(resumeBtn.firstElementChild);
+            MympdBootstrap.Menu.getOrCreateInstance(resumeBtn.firstElementChild);
             resumeBtn.lastElementChild.firstElementChild.addEventListener('click', function(event) {
                 clickResumePlist(event);
             }, false);
             tbl.appendChild(
                 elCreateNodes('tr', {}, [
-                    elCreateTextTn('th', {'class': ['pe-2']}, 'Last played'),
+                    elCreateTextTn('th', {'class': ["pe-3"]}, 'Last played'),
                     elCreateNodes('td', {}, [
                         document.createTextNode(obj.result.lastPlayedSong.title),
                         resumeBtn
@@ -327,7 +326,7 @@ function parsePlaylistDetailUpdate(card, data) {
 function setPlaylistDetailListInfo(entities, playtime) {
     const playlistLengthEl = entities === -1
         ? elCreateNode('small', {},
-              elCreateText('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "BrowsePlaylistDetailEnumerateBtn", "class": ["btn", "btn-sm", "btn-secondary", "mi"]}, 'insights')
+              elCreateText('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "BrowsePlaylistDetailEnumerateBtn", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi"]}, 'insights')
           )
         : elCreateNodes('small', {}, [
               elCreateTextTnNr('span', {}, 'Num songs', entities),

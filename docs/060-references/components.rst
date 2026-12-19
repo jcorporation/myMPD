@@ -6,8 +6,7 @@ myMPD is open source and built on top of other great open-source software.
 Frontend
 --------
 
-- `Bootstrap <https://getbootstrap.com>`__ (only the css part)
-- `Bootstrap Native <http://thednp.github.io/bootstrap.native/>`__ (replaces the javascript for bootstrap)
+- `Bootstrap 6 <https://getbootstrap.com>`__ (CSS and JavaScript components)
 - `Material Design Icons <https://fonts.google.com/icons?selected=Material+Icons>`__ (Icons)
 
 Backend

@@ -5,84 +5,106 @@
 */
 
 /* sticky toolbar for desktop devices */
-body.not-mobile {
+body.myMPDnotMobile {
   overflow: hidden;
 }
 
-body.not-mobile .scrollContainer {
+body.myMPDnotMobile .myMPDscrollContainer {
   overflow-y: auto;
 }
 
-div.cardsContainer {
+div.myMPDcardsContainer {
   overflow-x: hidden;
 }
 
-body.not-mobile .card {
-  margin-bottom: 0;
-}
-
-body.not-mobile .cover-grid > div {
+body.myMPDnotMobile .myMPDcoverGrid > div {
   display: none;
 }
 
-body.not-mobile .cover-grid:hover > div {
+body.myMPDnotMobile .myMPDcoverGrid:hover > div {
   display: block;
 }
 
-body.not-mobile .featMobile {
+body.myMPDnotMobile .myMPDfeatMobile {
   display: none;
 }
 
-body.mobile > footer > nav {
+body.myMPDmobile > footer > nav {
   padding-bottom: 1.5rem !important;
 }
 
+footer button {
+  background-color: transparent !important;
+}
+
+footer nav {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
 :root {
-  --grid-thumbnail-size: 175px;
-  --mympd-highlightcolor: var(--bs-green);
-  --mympd-highlightcolor-contrast: var(--bs-light);
-  --mympd-backgroundcolor: var(--bs-black);
+  --mympd-grid-thumbnail-size: 175px;
+  --mympd-highlightcolor: var(--success-base);
+  --mympd-highlightcolor-contrast: var(--white);
+  --mympd-backgroundcolor: var(--black);
   --mympd-card-footer-white-space: nowrap;
   --mympd-show-help: block;
   --mympd-show-help-btn: unset;
   --mympd-quickaction-size: 1.4rem;
-  --bs-dropdown-divider-margin-y: 0.5rem;
   --bs-nav-link-padding-y: 0.5rem;
   --bs-nav-link-padding-x: 1rem;
-  --bs-dropdown-item-padding-y: 0.25rem;
-  --bs-dropdown-item-padding-x: 0.5rem;
-  --bs-dropdown-header-padding-y: 0.5rem;
-  --bs-dropdown-header-padding-x: 1rem;
+  --bs-menu-divider-bg: var(--bs-fg-body);
+  --bs-menu-item-hover-bg: var(--mympd-bg-hover);
+  --bs-menu-item-padding-x: 1.25rem;
+  --bs-menu-item-padding-y: .5rem;
+  --bs-menu-divider-margin-y: 0.5rem;
+  --bs-menu-divider-margin-x: 0;
+  --bs-link-hover-color: var(--mympd-highlightcolor);
 }
 
-.color-darkgrey {
-  color: var(--bs-gray-600);
+tr.myMPDselected a:hover {
+  color: var(--mympd-highlightcolor-contrast);
 }
 
-.color-darkgrey:hover {
-  color: var(--bs-gray-100);
+.navbar {
+    --navbar-color: var(--bs-fg-body);
 }
 
-.highlight {
+.myMPDappView {
+  padding: var(--spacer-6) var(--spacer-6);
+}
+
+.myMPDviewTitle {
+  margin-bottom: 1rem;
+}
+
+.myMPDmainMenuBody {
+  gap: 0;
+}
+
+.toast-header {
+  border-block-end: none;
+  color: var(--fg-body)
+}
+
+.myMPDcolorDarkgrey {
+  color: var(--gray-600);
+}
+
+.myMPDcolorDarkgrey:hover {
+  color: var(--gray-100);
+}
+
+.myMPDhighlight {
   color: var(--mympd-highlightcolor) !important;
 }
 
-.highlight-bg {
+.myMPDhighlightBg {
   background-color: var(--mympd-highlightcolor) !important;
 }
 
-#navbar-main div.active {
-  border-radius: 0.25rem;
-}
-
-.navbar .btn:disabled {
-  border-color: transparent;
-}
-
-.btn-check:checked + .btn,
-:not(.btn-check) + .btn:active,
-.btn:first-child:active,
-.btn.active, .btn.show {
+.btn-solid:first-child:active,
+.btn-solid.active, .btn-solid.show {
   border-color: var(--mympd-highlightcolor) !important;
   background-color: var(--mympd-highlightcolor) !important;
   color: var(--mympd-highlightcolor-contrast) !important;
@@ -90,35 +112,29 @@ body.mobile > footer > nav {
 
 li.active button,
 button.active,
-.btn-success,
-.btn-success:focus,
-.btn-success:hover {
+.btn-solid.theme-success,
+.btn-solid.theme-success:focus,
+.btn-solid.theme-success:hover {
   color: var(--mympd-highlightcolor-contrast) !important;
   background-color: var(--mympd-highlightcolor) !important;
   border-color: var(--mympd-highlightcolor) !important;
 }
 
-.btn-success:disabled,
-.btn-success.disabled {
+.btn-solid.theme-success:disabled {
   color: inherit;
 }
 
-.text-success,
-a.text-success:hover,
-a.text-success:focus {
+.fg-success,
+a.fg-success:hover,
+a.fg-success:focus {
   color: var(--mympd-highlightcolor) !important;
 }
 
-.form-select:focus {
+.form-control:focus {
   border-color: var(--mympd-highlightcolor);
 }
 
-#highlightColorPreview,
-#bgColorPreview {
-  cursor: default;
-}
-
-#splashScreen {
+.myMPDsplashScreen {
   background: radial-gradient(at 100% 0%, #32d156 0%, #28a745 30%, #155724 100%);
   width: 100vw;
   height: 100vh;
@@ -128,12 +144,12 @@ a.text-success:focus {
   left: 0;
 }
 
-#splashScreenLogo {
+.myMPDsplashScreenLogo {
   text-align: center;
   margin-top: 25vh;
 }
 
-.hide-fade {
+.myMPDhideFade {
   opacity: 0;
   transition: opacity 0.5s linear;
 }
@@ -144,15 +160,15 @@ h4 svg,
   height: 2.5rem;
 }
 
-#splashScreenLogo svg {
+.myMPDsplashScreenLogo svg {
   width: 18rem;
   height: 18rem;
 }
 
-#splashScreenAlert {
+.myMPDsplashScreenAlert {
   min-height: 25vh;
   width: 100vw;
-  color: var(--bs-light);
+  color: var(--white);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -180,30 +196,26 @@ body {
 
 main {
   border-top: 3px solid transparent;
-}
-
-.navbar {
-  padding-left: 1rem;
-  padding-right: 1rem;
+  padding: 1rem 2rem;
 }
 
 #headerLeft {
   margin-right: 1rem;
 }
 
-.breakAll {
+.myMPDbreakAll {
   word-break: break-all;
 }
 
-body > .albumartbg {
+body > .myMPDalbumArtBg {
   position: fixed;
 }
 
-div > .albumartbg {
+div > .myMPDalbumArtBg {
   border-radius: 0.25rem;
 }
 
-.albumartbg {
+.myMPDalbumArtBg {
   width: 100%;
   height: 100%;
   background-position: center center;
@@ -211,10 +223,6 @@ div > .albumartbg {
   transition: opacity 1s;
   z-index: -9;
   position: absolute;
-}
-
-.badge {
-  font-size: 65%;
 }
 
 @media only screen and (orientation: portrait) {
@@ -246,10 +254,6 @@ div > .albumartbg {
     margin-right: 0;
   }
 
-  .navText {
-    display: none;
-  }
-
   #navbar-main > div {
     margin-bottom: 0.6rem;
   }
@@ -266,19 +270,14 @@ div > .albumartbg {
   #badgeQueueItems {
     position: absolute;
     display: block;
-    margin-top: -1.9rem !important;
-    margin-left: 2rem !important;
+    margin-top: -0.5rem !important;
+    margin-left: 1.5rem !important;
   }
 }
 
 @media only screen and (width <= 800px) {
-  .navText,
-  .footerCounter {
+  .myMPDfooterCounter {
     display: none;
-  }
-
-  .ml-3 {
-    margin-left: 1rem !important;
   }
 }
 
@@ -288,7 +287,7 @@ div > .albumartbg {
   }
 }
 
-div.footerCounter {
+div.myMPDfooterCounter {
   min-width: 8rem;
   max-width: 12rem;
 }
@@ -315,6 +314,7 @@ div.footerCounter {
   height: 1rem;
   background-color: transparent;
   border-radius: 0;
+  box-shadow: none;
 }
 
 #footerProgress:hover div#footerProgressBar {
@@ -323,7 +323,7 @@ div.footerCounter {
 }
 
 #footerProgress:hover {
-  background-image: linear-gradient(transparent 0, transparent 0.45rem, var(--bs-secondary) 0.45rem, var(--bs-secondary) 1.8rem);
+  background-image: linear-gradient(transparent 0, transparent 0.45rem, var(--secondary-bg) 0.45rem, var(--secondary-bg) 1.8rem);
 }
 
 #footerProgressBar {
@@ -333,41 +333,12 @@ div.footerCounter {
   transition: none;
 }
 
-.navText {
-  margin-left: 0.5rem !important;
-}
-
-.navTextQueue {
-  margin-right: 0.5rem;
-}
-
-button {
-  overflow: hidden;
-}
-
-#navQueue > a {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-.nav-link,
-.form-check,
-th,
-.nowrap {
+.form-field,
+.myMPDnowrap {
   white-space: nowrap;
 }
 
 @media only screen and (width <= 440px) {
-  #btnPrev,
-  #btnPlay {
-    padding-right: 4px !important;
-  }
-
-  #btnNext,
-  #btnPlay {
-    padding-left: 4px !important;
-  }
-
   #volumeMenu::after,
   #localPlaybackMenu::after,
   #footerSettingsPlayback > button:nth-child(2),
@@ -376,37 +347,19 @@ th,
   }
 }
 
-@media only screen and (576px <= width <= 992px) {
-  .modal-lg {
-    max-width: calc(100vw - 5rem) !important;
-  }
-}
-
-@media only screen and (width >= 992px) {
-  .modal-lg, .modal-xl {
-    --bs-modal-width: 920px;
-  }
-}
-
-@media only screen and (width >= 1400px) {
-  .modal-xl {
-    --bs-modal-width: 1200px;
-  }
-}
-
-.clickable {
+.myMPDclickable {
   cursor: pointer;
 }
 
-.not-clickable {
+.myMPDnotClickable {
   cursor: default !important;
 }
 
-.queue-playing [data-col="Action"] {
+.myMPDqueuePlaying [data-col="Action"] {
   color: inherit;
 }
 
-.queue-playing {
+.myMPDqueuePlaying {
   border: 2px solid var(--mympd-highlightcolor) !important;
 }
 
@@ -422,7 +375,7 @@ th,
   word-break: keep-all;
 }
 
-.viewListItem [data-col="Duration"] {
+.myMPDviewListItem [data-col="Duration"] {
   max-width: none;
 }
 
@@ -438,9 +391,9 @@ th,
   padding: 0.25rem !important;
 }
 
-[data-col="Action"] a.mi,
-.card-footer a.mi,
-.list-actions a.mi {
+[data-col="Action"] a.myMPDmi,
+.card-footer a.myMPDmi,
+.myMPDlistActions a.myMPDmi {
   font-size: var(--mympd-quickaction-size);
 }
 
@@ -448,26 +401,20 @@ table[data-rw="false"] [data-col="Action"] a[data-action="quickRemove"] {
   display: none;
 }
 
-table.smallWidth [data-col="Action"] {
+table.myMPDsmallWidth [data-col="Action"] {
   word-break: break-all;
 }
 
-div.card {
-  word-break: normal;
-  overflow-wrap: anywhere;
-  margin-bottom: 2rem;
-}
-
-.album-cover {
+.myMPDalbumCover {
   background-size: cover;
   background-position: center center;
-  border: 1px solid var(--bs-black);
+  border: 1px solid var(--black);
   border-radius: 5px;
   overflow: hidden;
   width: 100%;
   height: 0;
   padding-bottom: 100%;
-  background-color: var(--bs-gray-200);
+  background-color: var(--bg-2);
   position: relative;
   z-index: 1;
 }
@@ -483,58 +430,58 @@ div#homeActions {
   width: calc(100% + 1rem);
 }
 
-.home-widgets {
+.myMPDhomeWidgets {
   max-width: calc(100vW - 2rem);
   font-size: 90%;
   margin-bottom: 1rem !important;
 }
 
-.home-widget-1x1 {
+.myMPDhomeWidget1x1 {
   width: 8rem;
   height: 7rem;
 }
 
-.home-widget-1x2 {
+.myMPDhomeWidget1x2 {
   width: 8rem;
   height: 15rem;
 }
 
-.home-widget-1x3 {
+.myMPDhomeWidget1x3 {
   width: 8rem;
   height: 23rem;
 }
 
-.home-widget-2x1 {
+.myMPDhomeWidget2x1 {
   width: 17rem;
   height: 7rem;
 }
 
-.home-widget-2x2 {
+.myMPDhomeWidget2x2 {
   width: 17rem;
   height: 15rem;
 }
 
-.home-widget-2x3 {
+.myMPDhomeWidget2x3 {
   width: 17rem;
   height: 23rem;
 }
 
-.home-widget-3x1 {
+.myMPDhomeWidget3x1 {
   width: 26rem;
   height: 7rem;
 }
 
-.home-widget-3x2 {
+.myMPDhomeWidget3x2 {
   width: 26rem;
   height: 15rem;
 }
 
-.home-widget-3x3 {
+.myMPDhomeWidget3x3 {
   width: 26rem;
   height: 23rem;
 }
 
-.home-icons {
+.myMPDhomeIcons {
   width: 8rem;
   height: 8rem;
   min-height: 0 !important;
@@ -544,9 +491,11 @@ div#homeActions {
   text-align: center;
   padding-top: 0.8rem;
   border-radius: 0;
+  background-color: transparent;
+  border: none;
 }
 
-.home-icons .cardIcon {
+.myMPDhomeIcons .myMPDcardIcon {
   font-size: 3rem;
   height: 4.5rem;
   width: 4.5rem;
@@ -559,64 +508,58 @@ div#homeActions {
   text-align: center;
 }
 
-.home-icons .card-footer {
-  border-top: none;
-  background-color: transparent;
-  padding-top: 0 !important;
-  word-break: break-all;
-}
-
-.card-grid {
-  width: var(--grid-thumbnail-size);
+.myMPDcardGrid {
+  width: var(--mympd-grid-thumbnail-size);
   min-height: 0 !important;
   margin-bottom: 1.25rem;
   overflow: hidden;
   max-width: 100%;
-  background-color: var(--bs-card-cap-bg);
 }
 
-.card-body-grid,
-.card-footer-grid {
+.myMPDcardBodyGrid,
+.myMPDcardFooterGrid {
   white-space: var(--mympd-card-footer-white-space);
   font-size: 0.9rem;
+  border-top: none;
+  color: var(--fg-body);
 }
 
-.card-body-grid > * {
+.myMPDcardBodyGrid > * {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.card-footer-grid a {
+.myMPDcardFooterGrid a {
   flex: 1 1 auto !important;
   padding: 0.5rem 0;
   text-align: center;
 }
 
-.card-footer-grid button {
+.myMPDcardFooterGrid button {
   padding: 0.5rem 0;
 }
 
-.cover-grid > img {
+.myMPDcoverGrid > img {
   object-fit: cover;
   max-width: 100%;
   max-height: 100%;
 }
 
-.list-image {
+.myMPDlistImage {
   width: 6rem;
   max-width: 6rem;
   height: 6rem;
   margin-right: 1rem;
 }
 
-.list-image > img {
+.myMPDlistImage > img {
   object-fit: cover;
   width: 6rem;
   height: 6rem;
   border-radius: 0.375rem;
 }
 
-.thumbnail {
+.myMPDthumbnail {
   object-fit: cover;
   width: 2rem;
   height: 2rem;
@@ -624,26 +567,26 @@ div#homeActions {
 }
 
 @media only screen and (300px <= width <= 400px) {
-  .card-grid {
+  .myMPDcardGrid {
     width: calc((100vw - 4rem) / 2);
   }
 
-  .cover-grid {
+  .myMPDcoverGrid {
     width: calc((100vw - 4rem) / 2);
     height: calc((100vw - 4rem) / 2);
   }
 }
 
-.cover-loading {
+.myMPDcoverLoading {
   background-image: url("../assets/coverimage-mympd");
 }
 
-div.card-toolbar {
+div.myMPDcardToolbar {
   margin-bottom: 0.8rem;
   margin-right: -0.5rem;
 }
 
-div.card-toolbar > div {
+div.myMPDcardToolbar > div {
   margin-bottom: 0.6rem;
 }
 
@@ -654,17 +597,16 @@ div.card-toolbar > div {
   src: url("../assets/MaterialIcons-Regular.woff2") format("woff2");
 }
 
-.mi,
-.sort-dir::before,
-a.external::before,
-a.download::before,
-a.launch::before,
-body.locked button.protected::before,
-div.alert-warning::before,
-div.alert-danger::before,
-div.alert-secondary::before,
-div.alert-success::before,
-h4.offcanvas-title::before {
+.myMPDmi,
+.myMPDsortDir::before,
+a.myMPDexternal::before,
+a.myMPDdownload::before,
+body.myMPDlocked button.myMPDprotected::before,
+div.alert.theme-warning::before,
+div.alert.theme-danger::before,
+div.alert.theme-secondary::before,
+div.alert.theme-success::before,
+h4.drawer-title::before {
   font-family: "Material Icons";
   font-weight: normal;
   font-style: normal;
@@ -677,38 +619,36 @@ h4.offcanvas-title::before {
   font-feature-settings: "liga";
 }
 
-.mi {
+.myMPDmi {
   font-size: 1.4rem;
   line-height: 1;
   vertical-align: top;
+  text-decoration: none;
 }
 
-.mi-sm {
+.myMPDmiSm {
   font-size: 1rem;
 }
 
-.mi-lg {
+.myMPDmiLg {
   font-size: 3rem;
 }
 
-button.mi {
+button.myMPDmi {
   line-height: 1.5rem;
 }
 
-button.mi::after {
+button.myMPDmi::after {
   font-size: 1rem;
 }
 
-.pagination button {
-  padding-left: 0.375rem;
-  padding-right: 0.375rem;
-}
 
-.btnCleanup {
+
+.myMPDbtnCleanup {
   min-width: 8rem;
 }
 
-.volumeRangeDiv {
+.myMPDvolumeRangeDiv {
   padding-bottom: 0;
   padding-top: 0.5rem;
 }
@@ -728,14 +668,9 @@ button.mi::after {
   background-color: var(--mympd-highlightcolor);
 }
 
-.title-icon {
+.myMPDtitleIcon {
   margin-right: 0.5rem;
   font-size: 1.8rem;
-}
-
-.col-md {
-  max-width: 250px;
-  min-width: 250px;
 }
 
 div#alertBox {
@@ -747,31 +682,20 @@ div#alertBox {
   z-index: 1000;
 }
 
-.opacity05 {
+.myMPDopacity05 {
   opacity: 0.5;
 }
 
-caption {
-  caption-side: top;
-  font-size: 120%;
-  font-weight: bold;
-}
-
-tfoot td {
-  text-align: right;
-  border-bottom: none;
-}
-
-.dropdownHomeIconLigature {
+.myMPDdropdownHomeIconLigature {
   width: 60vw;
 }
 
-.dragover,
-.dragover > td {
+.myMPDdragover,
+.myMPDdragover > td {
   border-top: 2px solid var(--mympd-highlightcolor) !important;
 }
 
-.dragover-left {
+.myMPDdragoverLeft {
   border-left: 1px solid var(--mympd-highlightcolor) !important;
   padding-left: 1rem !important;
 }
@@ -780,9 +704,9 @@ tfoot td {
   user-select: none;
 }
 
-div.key {
-  border: 1px solid var(--bs-gray-200);
-  background-color: var(--bs-gray-600);
+div.myMPDkey {
+  border: 1px solid var(--gray-200);
+  background-color: var(--gray-600);
   border-radius: 2px;
   width: 2rem;
   height: 2rem;
@@ -793,49 +717,28 @@ div.key {
 }
 
 @media only screen and (width <= 576px) {
-  div#shortcutList > div.col-6 {
-    width: 100%;
-  }
-
   [data-col="Duration"] {
     max-width: none;
     min-width: auto;
   }
 }
 
-.colCover {
+.myMPDcolCover {
     max-width: 27rem;
 }
 
-.dropdown-item:focus {
-  background-color: inherit;
-}
-
-.offcanvas-body {
-  --bs-offcanvas-padding-x: 0;
-}
-
-.offcanvas-body .dropdown-item {
-  padding: 0.2rem 1.5rem;
-}
-
 .form-control:focus,
-.form-check-input:focus {
+.check:focus {
   border-color: var(--mympd-highlightcolor) !important;
 }
 
-.form-check-input:checked {
+.check:checked {
   background-color: var(--mympd-highlightcolor);
   border-color: var(--mympd-highlightcolor);
 }
 
-.btn-xs {
-  padding: 0 0.25rem;
-  border-radius: 0.2rem;
-}
-
-.btn:not(:disabled):not(.disabled).active,
-.show > .btn.dropdown-toggle {
+.btn-solid:not(:disabled).active,
+.show > .btn-solid {
   color: var(--mympd-highlightcolor-contrast) !important;
   background-color: var(--mympd-highlightcolor) !important;
   border-color: var(--mympd-highlightcolor) !important;
@@ -845,24 +748,19 @@ button.active > a {
   color: var(--mympd-highlightcolor-contrast);
 }
 
-.dropdownHomeIconLigature .row {
-  margin-right: 0;
-  margin-bottom: 1rem;
-}
-
-.homeIconLigatureList {
+.myMPDhomeIconLigatureList {
   max-height: 60vh;
   overflow-y: scroll;
 }
 
-.homeIconBadge {
+.myMPDhomeIconBadge {
   position: absolute;
   bottom: 2.0rem;
   right: 0.5rem;
   height: 1.8rem;
 }
 
-.form-check {
+.form-field {
   padding-left: 0;
 }
 
@@ -875,10 +773,6 @@ button.active > a {
   padding-top: 100%;
 }
 
-.carousel-indicators [data-bs-target] {
-  border-color: transparent !important;
-}
-
 #top-alerts {
   position: fixed;
   width: 100%;
@@ -887,7 +781,7 @@ button.active > a {
   margin-top: 3.5rem;
 }
 
-.top-alert {
+.myMPDtopAlert {
   border-radius: 0;
   border-left: none;
   border-right: none;
@@ -896,16 +790,7 @@ button.active > a {
   margin-bottom: 0;
 }
 
-.top-alert-dismissible .btn-close {
-  position: absolute;
-  top: 0.25rem;
-  right: 0;
-  z-index: 2;
-  padding: 0.25rem 1.25rem;
-  background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23FFF'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
-}
-
-.top-alert-dismissible .btn-retry {
+.myMPDtopAlertDismissible .myMPDbtnRetry {
   position: absolute;
   top: 0.25rem;
   right: 0;
@@ -915,30 +800,26 @@ button.active > a {
   box-sizing: content-box;
   width: 1em;
   height: 1em;
-  color: var(--bs-danger-text-emphasis);
+  color: var(--danger-fg-emphasis);
   background: transparent;
 }
 
-.alert-dismissible .btn-close {
-  background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23FFF'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
-}
-
-.lyricsText {
+.myMPDlyricsText {
   padding-bottom: 1rem;
   padding-left: 0.2rem;
   overflow-y: auto;
   max-height: 12rem;
 }
 
-.lyricsSyncedText > p > span {
+.myMPDlyricsSyncedText > p > span {
   scroll-margin: 3rem;
 }
 
-.lyricsSyncedText > p {
+.myMPDlyricsSyncedText > p {
   margin-bottom: 0;
 }
 
-#currentLyrics > p.expanded {
+#currentLyrics > p.myMPDexpanded {
   max-height: none;
 }
 
@@ -948,30 +829,16 @@ div#footerProgressPos {
   bottom: 6rem;
   left: 0;
   border-radius: 0.25rem;
-  background-color: var(--bs-secondary-bg);
+  background-color: var(--secondary-bg);
 }
 
-body.mobile div#footerProgressPos {
+body.myMPDmobile div#footerProgressPos {
   bottom: 7rem;
 }
 
-div.active #badgeQueueItems {
-  filter: brightness(80%);
-}
-
-.btn .badge {
-  top: -2px;
-  left: 7px;
-}
-
-div.cardsContainer {
-  padding-right: 5px;
-  padding-left: 5px;
-}
-
-div.cardsContainer .col {
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
+div.myMPDcardsContainer {
+  padding-right: 0;
+  padding-left: 0;
 }
 
 div#HomeList {
@@ -986,21 +853,21 @@ div#modalPictureImg {
 }
 
 div#BrowseFilesystemImages {
-  height: calc(var(--grid-thumbnail-size, 175px) + 1rem);
+  height: calc(var(--mympd-grid-thumbnail-size, 175px) + 1rem);
   margin-bottom: 1rem;
   overflow: auto hidden;
   white-space: nowrap;
 }
 
 div#BrowsePlaylistDetailImage {
-  height: calc(var(--grid-thumbnail-size, 175px) + 1rem);
+  height: calc(var(--mympd-grid-thumbnail-size, 175px) + 1rem);
   margin-bottom: 1rem;
 }
 
 div#BrowseFilesystemImages > div,
 div#BrowsePlaylistDetailImage > div {
-  height: var(--grid-thumbnail-size, 175px);
-  width: var(--grid-thumbnail-size, 175px);
+  height: var(--mympd-grid-thumbnail-size, 175px);
+  width: var(--mympd-grid-thumbnail-size, 175px);
   background-position: center center;
   background-size: cover;
   display: inline-block;
@@ -1012,7 +879,7 @@ div#BrowsePlaylistDetailSticker > table {
   width: unset;
 }
 
-div.homeIconPreview {
+div.myMPDhomeIconPreview {
   background-position: center center;
   background-size: cover;
   width: 4rem;
@@ -1023,45 +890,24 @@ div.homeIconPreview {
   padding-top: 1rem;
 }
 
-div.gridQuickButton {
-  background-color: rgba(0, 0, 0, 50%);
-  color: var(--bs-white);
-  width: 3rem;
-  height: 3rem;
-  padding: 0.3rem;
-  font-size: 2.4rem;
-}
-
-div.gridQuickButton:hover {
-  background-color: var(--mympd-highlightcolor);
-}
-
-.dropdownWide {
+.myMPDdropdownWide {
   width: 20rem;
 }
 
-.fullHeight {
+.myMPDfullHeight {
   overflow: unset;
   max-height: none;
 }
 
-.lyricsChangeButton {
+.myMPDlyricsChangeButton {
   max-width: 10rem;
 }
 
-.font-monospace {
-  font-size: 90%;
-}
-
-.input-group-text-nobg {
+.myMPDinputGroupTextNobg {
   padding: 0.375rem 0.75rem;
 }
 
-input[type="color"] {
-  height: 2.35rem;
-}
-
-body.locked button.protected::before {
+body.myMPDlocked button.myMPDprotected::before {
   content: "lock";
   float: left;
   font-size: 1.4rem;
@@ -1069,32 +915,28 @@ body.locked button.protected::before {
   margin-right: 0.5rem;
 }
 
-a.external::before,
-a.download::before,
-a.launch::before {
+a.myMPDexternal::before,
+a.myMPDdownload::before {
   font-size: 1.4rem;
   line-height: 1;
   margin-right: 0.5rem;
   vertical-align: top;
 }
 
-a.external::before {
+a.myMPDexternal::before {
   content: "open_in_browser";
 }
 
-a.download::before {
+a.myMPDdownload::before {
   content: "download";
 }
 
-a.launch::before {
-  content: "launch";
-}
 
 /* inner button for inputs */
-button.input-inner-button,
-button.input-inner-button:hover,
-button.input-inner-button:active,
-button.input-inner-button:focus {
+button.myMPDinputInnerButton,
+button.myMPDinputInnerButton:hover,
+button.myMPDinputInnerButton:active,
+button.myMPDinputInnerButton:focus {
   border: none;
   color: inherit;
   background-color: transparent !important;
@@ -1107,7 +949,7 @@ button.input-inner-button:focus {
   z-index: 5;
 }
 
-button.select-inner-button {
+button.myMPDselectInnerButton {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px 12px;
@@ -1115,70 +957,53 @@ button.select-inner-button {
   width: 2rem;
 }
 
-.no-flex {
+.myMPDnoFlex {
   width: auto !important;
   flex: unset !important;
 }
 
-.modal-footer > button,
-.modal-footer > div > button {
-  min-width: 6rem;
-}
-
-div.alert-warning::before,
-div.alert-danger::before,
-div.alert-secondary::before,
-div.alert-success::before {
+div.alert.theme-warning::before,
+div.alert.theme-danger::before,
+div.alert.theme-secondary::before,
+div.alert.theme-success::before {
   float: left;
   font-size: 1.4rem;
   line-height: 1;
   margin-right: 0.5rem;
 }
 
-div.alert-warning::before {
+div.alert.theme-warning::before {
   content: "warning";
 }
 
-div.alert-danger::before {
+div.alert.theme-danger::before {
   content: "error_outline";
 }
 
-div.alert-secondary::before {
+div.alert.theme-secondary::before {
   content: "info";
 }
 
-div.alert-success::before {
+div.alert.theme-success::before {
   content: "info";
 }
 
-div.alert-secondary {
-  background-color: transparent !important;
-  border-color: transparent;
-  color: inherit;
-  margin-bottom: 0;
-}
 
 div#alertUpdateDBState::before,
 div#alertUpdateCacheState::before {
   content: "autorenew";
 }
 
-input.innerButton {
+input.myMPDinnerButton {
   padding-right: 2rem !important;
 }
 
-.btn-group2 {
-  position: relative;
-  display: inline-flex;
-  vertical-align: middle;
-}
-
-.list-group-scroll {
+.myMPDlistGroupScroll {
   max-height: 12rem;
   overflow-y: auto;
 }
 
-button.weekday {
+button.myMPDweekday {
   min-width: 3rem;
 }
 
@@ -1196,7 +1021,7 @@ button.weekday {
   }
 }
 
-.border-progress {
+.myMPDborderProgress {
   border-top: 3px solid var(--mympd-highlightcolor);
   animation-name: flash-border;
   animation-duration: 2s;
@@ -1204,28 +1029,16 @@ button.weekday {
   animation-iteration-count: infinite;
 }
 
-.dropdown-menu {
-  max-width: 80vw;
-
-  --bs-dropdown-min-width: 12rem;
-  --bs-dropdown-link-active-bg: var(--mympd-highlightcolor);
+.menu {
+  --menu-item-active-bg: var(--mympd-highlightcolor);
+  --menu-item-active-color: var(--mympd-highlightcolor-contrast);
 }
 
-.dropdown-item {
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap
-}
-
-.mirror {
+.myMPDmirror {
   transform: scale(1, -1);
 }
 
-#offcanvasContext .dropdown-item {
-  padding-left: 1rem;
-}
-
-.dropdown-divider2 {
+.myMPDdropdownDivider2 {
   height: 0;
   margin-top: 1.5rem;
   margin-left: -1rem;
@@ -1234,63 +1047,59 @@ button.weekday {
   opacity: 1;
 }
 
-.toast {
-  --bs-toast-header-bg: unset;
-  --bs-toast-bg: var(--bs-body-bg);
-}
-
-table[data-mode="select"] > thead > tr > th[data-col="Action"] > a,
-table[data-mode="select"] > tbody > tr > td[data-col="Action"] > a,
-div[data-mode="select"] .card-footer > a,
-div[data-mode="select"] .list-actions > a {
+table[data-mode="select"] > thead > tr > th[data-col="Action"] > a.myMPDaction,
+table[data-mode="select"] > tbody > tr > td[data-col="Action"] > a.myMPDaction,
+div[data-mode="select"] .card-footer > a.myMPDaction,
+div[data-mode="select"] .myMPDlistActions > a.myMPDaction {
   display: none;
 }
 
-:not(table[data-mode="select"]) > thead > tr > th[data-col="Action"] > button,
-:not(table[data-mode="select"]) > tbody > tr > td[data-col="Action"] > button,
-:not(div[data-mode="select"]) > div > div > .card-footer > button,
-:not(div[data-mode="select"]) > div > div > .list-actions > button {
+:not(table[data-mode="select"]) > thead > tr > th[data-col="Action"] > a.myMPDselect,
+:not(table[data-mode="select"]) > tbody > tr > td[data-col="Action"] > a.myMPDselect,
+:not(div[data-mode="select"]) > div > div > .card-footer > a.myMPDselect,
+:not(div[data-mode="select"]) > div > div > .myMPDlistActions > a.myMPDselect {
   display: none;
 }
 
-th[data-col="Action"] > button,
-td[data-col="Action"] > button {
-  padding: 0;
-}
-
-tr.selected > td,
-.mympd-grid > div > .selected,
-.listContainer > div > .selected {
+tr.myMPDselected > td,
+.myMPDgrid > div > .myMPDselected,
+.myMPDlistContainer > div > .myMPDselected {
   background-color: var(--mympd-highlightcolor);
 }
 
-tr.selected:hover > td {
+tr.myMPDselected:hover > td {
   opacity: 0.9;
 
-  --bs-table-bg-state: var(--mympd-highlightcolor);
+  --table-bg-state: var(--mympd-highlightcolor);
 }
 
-div.selected .card-body{
-  border-top-right-radius: var(--bs-border-radius);
+div.myMPDselected .card-body {
+  border-top-right-radius: var(--radius-5);
   border: 4px solid var(--mympd-highlightcolor);
-  border-top-left-radius: var(--bs-border-radius);
+  border-top-left-radius: var(--radius-5);
 }
 
-tr.selected td,
-tr.selected td button {
+tr.myMPDselected td,
+tr.myMPDselected td button {
   color: var(--mympd-highlightcolor-contrast);
 }
 
-body.not-mobile .table-responsive {
-  padding-right: 0.5rem;
+tr.myMPDselected td button {
+  background-color: transparent;
 }
 
-body[data-uiState="disabled"] a:not(.alwaysEnabled),
-body[data-uiState="disabled"] button:not(.alwaysEnabled),
-body[data-uiState="disabled"] input:not(.alwaysEnabled),
-body[data-uiState="disabled"] select:not(.alwaysEnabled),
-body[data-uiState="disabled"] textarea:not(.alwaysEnabled),
-body[data-uiState="disabled"] .clickable,
+button.myMPDselectBtn {
+  font-size: var(--mympd-quickaction-size);
+  border:0;
+  line-height: 1;
+}
+
+body[data-uiState="disabled"] a:not(.myMPDalwaysEnabled),
+body[data-uiState="disabled"] button:not(.myMPDalwaysEnabled),
+body[data-uiState="disabled"] input:not(.myMPDalwaysEnabled),
+body[data-uiState="disabled"] select:not(.myMPDalwaysEnabled),
+body[data-uiState="disabled"] textarea:not(.myMPDalwaysEnabled),
+body[data-uiState="disabled"] .myMPDclickable,
 body[data-uiState="disabled"] .input-group-text,
 body[data-uiState="disabled"] small,
 body[data-uiState="disabled"] th,
@@ -1300,132 +1109,115 @@ body[data-uiState="disabled"] th,
   opacity: 0.4 !important;
 }
 
-h4.offcanvas-title::before {
+h4.drawer-title::before {
   font-size: 1.4rem;
   line-height: 1;
   margin-right: 0.5rem;
 }
 
-h4.offcanvas-title-webradio::before {
+h4.myMPDdrawerTitleWebradio::before {
   content: "radio";
 }
 
-h4.offcanvas-title-homeicon::before {
+h4.myMPDdrawerTitleHomeicon::before {
   content: "home";
 }
 
-h4.offcanvas-title-homewidget::before {
+h4.myMPDdrawerTitleHomewidget::before {
   content: "widgets";
 }
 
-h4.offcanvas-title-search::before {
+h4.myMPDdrawerTitleSearch::before {
   content: "saved_search";
 }
 
-h4.offcanvas-title-album::before {
+h4.myMPDdrawerTitleAlbum::before {
   content: "album";
 }
 
-h4.offcanvas-title-dir::before {
+h4.myMPDdrawerTitleDir::before {
   content: "folder_open";
 }
 
-h4.offcanvas-title-song::before {
+h4.myMPDdrawerTitleSong::before {
   content: "music_note";
 }
 
-h4.offcanvas-title-plist::before {
+h4.myMPDdrawerTitlePlist::before {
   content: "list";
 }
 
-h4.offcanvas-title-smartpls::before {
+h4.myMPDdrawerTitleSmartpls::before {
   content: "queue_music";
 }
 
-h4.offcanvas-title-script::before {
+h4.myMPDdrawerTitleScript::before {
   content: "code";
 }
 
-h4.offcanvas-title-modal::before {
+h4.myMPDdrawerTitleModal::before {
   content: "web_asset";
 }
 
-h4.offcanvas-title-externalLink::before {
+h4.myMPDdrawerTitleExternalLink::before {
   content: "link";
 }
 
-h4.offcanvas-title-stream::before {
+h4.myMPDdrawerTitleStream::before {
   content: "stream";
 }
 
-.help {
+.myMPDhelp {
   display: var(--mympd-show-help);
   margin-top: 0.5rem;
-  color: var(--bs-secondary-text-emphasis);
+  color: var(--secondary-fg-emphasis);
 }
 
-.is-invalid > .invalid-feedback {
-  display: block;
-}
-
-.btnHelp {
+.myMPDbtnHelp {
   min-width: fit-content !important;
   display: var(--mympd-show-help-btn);
 }
 
-.playbackPopoverBtns button {
+.myMPDplaybackPopoverBtns button {
   width: 3rem;
 }
 
-.playbackPopoverBtns input {
+.myMPDplaybackPopoverBtns input {
   max-width: 6rem;
 }
 
-.fieldsEnabled > li > div.fieldsAvailableBtns {
+.myMPDfieldsEnabled > li > div.myMPDfieldsAvailableBtns {
   display: none;
 }
 
-.fieldsAvailable > li > div.fieldsEnabledBtns {
+.myMPDfieldsAvailable > li > div.myMPDfieldsEnabledBtns {
   display: none;
 }
 
-.fieldsEnabled > li:last-child > div.fieldsEnabledBtns > button:last-child {
+.myMPDfieldsEnabled > li:last-child > div.myMPDfieldsEnabledBtns > button:last-child {
   visibility: hidden;
 }
 
-.fieldsEnabled > li:first-child > div.fieldsEnabledBtns > button:nth-child(2) {
+.myMPDfieldsEnabled > li:first-child > div.myMPDfieldsEnabledBtns > button:nth-child(2) {
   visibility: hidden;
 }
 
-table div.alert {
-  color: var(--bs-alert-color);
-  background-color: var(--bs-alert-bg);
+.myMPDcolMaxContent {
+  max-width: fit-content;
 }
 
-.colMaxContent {
-  max-width:fit-content;
-}
-
-.listThumbnailBadge {
+.myMPDlistThumbnailBadge {
   position: relative;
   top: -1.4rem;
   font-size: 80%;
 }
 
-.viewListItem {
-  background-color: transparent;
-}
 
-.modal-body > .alert {
-  margin-bottom: 0;
-  margin-top: 1rem;
-}
-
-iframe.widgetIframe {
+iframe.myMPDwidgetIframe {
   width: 100%;
   height: 100%;
 }
 
-#HomeList.dragging iframe.widgetIframe {
+#HomeList.myMPDdragging iframe.myMPDwidgetIframe {
   pointer-events: none;
 }

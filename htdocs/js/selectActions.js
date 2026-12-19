@@ -25,7 +25,7 @@ function initSelectActions() {
         'SearchSelectionDropdown'
     ]) {
         const el = document.querySelector('#' + dropdownId + '> div');
-        elGetById(dropdownId).parentNode.addEventListener('show.bs.dropdown', function() {
+        elGetById(dropdownId).parentNode.addEventListener('show.bs.menu', function() {
             addSelectActionButtons(el, dropdownId);
             showSelectionCount();
         }, false);
@@ -103,7 +103,7 @@ function addSelectActionButtons(el, dropdownId) {
  * @returns {void}
  */
 function addSelectActionButton(el, cmd, text) {
-    const btn = elCreateTextTn('button', {"class": ["btn", "btn-sm", "btn-secondary"]}, text);
+    const btn = elCreateTextTn('button', {"class": ["btn-solid", "btn-sm", "theme-secondary"]}, text);
     setData(btn, 'href', cmd);
     el.appendChild(btn);
 }
@@ -116,7 +116,7 @@ function addSelectActionButton(el, cmd, text) {
  */
 function getSelectionData(parent, attribute) {
     const data = [];
-    const rows = parent.querySelectorAll('.selected');
+    const rows = parent.querySelectorAll('.myMPDselected');
     for (const row of rows) {
         data.push(getData(row, attribute));
     }

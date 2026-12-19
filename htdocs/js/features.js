@@ -85,14 +85,16 @@ function setFeatures() {
 function applyFeatures() {
     //show or hide elements
     for (const feature in features) {
-        const featureEls = document.querySelectorAll('.' + feature);
+        const featureClass = 'myMPD' + feature.charAt(0).toLowerCase() + feature.slice(1);
+        const featureEls = document.querySelectorAll('.' + featureClass);
         let displayValue = features[feature] === true
             ? ''
             : 'none';
         for (const el of featureEls) {
             el.style.display = displayValue;
         }
-        const notfeatureEls = document.querySelectorAll('.not' + feature);
+        const notfeatureClass = 'myMPDnot' + feature.charAt(0).toUpperCase() + feature.slice(1);
+        const notfeatureEls = document.querySelectorAll('.' + notfeatureClass);
         displayValue = features[feature] === true
             ? 'none'
             : '';

@@ -52,12 +52,12 @@ function initModalScripts() {
         }
     }, false);
 
-    elGetById('modalScriptsAddAPIcallBtn').parentNode.addEventListener('show.bs.dropdown', function() {
+    elGetById('modalScriptsAddAPIcallBtn').parentNode.addEventListener('show.bs.menu', function() {
         const dw = elGetById('modalScriptsContentInput').offsetWidth - elGetById('modalScriptsAddAPIcallBtn').parentNode.offsetLeft;
         elGetById('modalScriptsAddAPIcallDropdown').style.width = dw + 'px';
     }, false);
 
-    elGetById('modalScriptsAddFunctionBtn').parentNode.addEventListener('show.bs.dropdown', function() {
+    elGetById('modalScriptsAddFunctionBtn').parentNode.addEventListener('show.bs.menu', function() {
         const dw = elGetById('modalScriptsContentInput').offsetWidth - elGetById('modalScriptsAddFunctionBtn').parentNode.offsetLeft;
         elGetById('modalScriptsAddFunctionDropdown').style.width = dw + 'px';
     }, false);
@@ -104,10 +104,10 @@ function initModalScripts() {
         const items = document.querySelectorAll('#modalScriptsImportList > li');
         for (const item of items) {
             if (item.textContent.toLowerCase().indexOf(valueLwr) > -1) {
-                item.classList.remove('d-none');
+                item.classList.remove("d-none");
             }
             else {
-                item.classList.add('d-none');
+                item.classList.add("d-none");
             }
         }
     });
@@ -171,9 +171,9 @@ function exploreAPIparamsToForm(params, key) {
                 schema: schema.properties[name]
             }));
             form.appendChild(
-                elCreateNodes('div', {'class': ['form-group', 'row']}, [
-                    elCreateText('label', {'class': ['col-sm-4', 'col-form-label']}, descriptor.name),
-                    elCreateNode('col', {'class': ['col-sm-8']}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
+                elCreateNodes('div', {'class': ["row"]}, [
+                    elCreateText('label', {'class': ["sm:col-4", "col-form-label"]}, descriptor.name),
+                    elCreateNode('col', {'class': ["sm:col-8"]}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
                 ])
             );
         }
@@ -181,7 +181,7 @@ function exploreAPIparamsToForm(params, key) {
             const id = 'exploreAPIparam' + key + descriptor.name;
             let input;
             if (Array.isArray(schema.enum) && schema.enum.length > 0) {
-                input = elCreateEmpty('select', {'class': ['form-select'], 'id': id});
+                input = elCreateEmpty('select', {'class': ["form-control"], 'id': id});
                 for (const enumValue of schema.enum) {
                     const value = JSON.stringify(enumValue);
                     const label = typeof enumValue === 'string' ? enumValue : value;
@@ -201,15 +201,15 @@ function exploreAPIparamsToForm(params, key) {
                 const value = typeof example === 'object' && example !== null
                     ? JSON.stringify(example)
                     : example;
-                input = elCreateEmpty('input', {'class': ['form-control'], 'id': id, 'value': value});
+                input = elCreateEmpty('input', {'class': ["form-control"], 'id': id, 'value': value});
             }
             form.appendChild(
-                elCreateNodes('div', {'class': ['form-group', 'row']}, [
-                    elCreateNodes('label', {'class': ['col-sm-4', 'col-form-label']}, [
+                elCreateNodes('div', {'class': ["row"]}, [
+                    elCreateNodes('label', {'class': ["sm:col-4", "col-form-label"]}, [
                         document.createTextNode(descriptor.name),
                         elCreateText('small', {}, ' (' + (schema.type || 'any') + ')')
                     ]),
-                    elCreateNodes('col', {'class': ['col-sm-8']}, [
+                    elCreateNodes('col', {'class': ["sm:col-8"]}, [
                         input,
                         elCreateText('small', {}, descriptor.description || schema.description || '')
                     ])
@@ -306,7 +306,7 @@ function addScriptFunction(event) {
     const el = elGetById('modalScriptsContentInput');
     const [start, end] = [el.selectionStart, el.selectionEnd];
     el.setRangeText(LUAfunctions[value].func, start, end, 'end');
-    BSN.Dropdown.getInstance(elGetById('modalScriptsAddFunctionBtn')).hide();
+    MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalScriptsAddFunctionBtn')).hide();
     setFocus(el);
 }
 
@@ -337,7 +337,7 @@ function addScriptAPIcall(event) {
         '\n' +
         'end\n';
     el.setRangeText(newText, start, end, 'preserve');
-    BSN.Dropdown.getInstance(elGetById('modalScriptsAddAPIcallBtn')).hide();
+    MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalScriptsAddAPIcallBtn')).hide();
     setFocus(el);
 }
 
@@ -499,7 +499,6 @@ function showEditScript(script, obj) {
     elClearId('modalScriptsArgumentsInput');
     elGetById('modalScriptsContentInput').value = '';
     cleanupModalId('modalScripts');
-    elGetById('modalScripts').firstElementChild.classList.remove('modal-dialog-scrollable');
     elGetById('modalScriptsContentInput').removeAttribute('disabled');
     showModalTab('modalScriptsEditTab', 'modalScriptsEditFooter');
     if (obj !== undefined) {
@@ -558,7 +557,6 @@ function showModalScriptAPItab() {
     const lastActiveTab = document.querySelector('#modalScripts > div > div > div > .tab-content > .tab-pane.active').id;
     setDataId('modalScripts', 'lastActiveTab', lastActiveTab);
     cleanupModalId('modalScripts');
-    elGetById('modalScripts').firstElementChild.classList.remove('modal-dialog-scrollable');
     showModalTab('modalScriptAPItab', 'modalScriptAPIfooter');
 }
 
@@ -584,7 +582,6 @@ function hideModalScriptAPItab() {
  */
 function showListScripts() {
     cleanupModalId('modalScripts');
-    elGetById('modalScripts').firstElementChild.classList.remove('modal-dialog-scrollable');
     showModalTab('modalScriptsListTab', 'modalScriptsListFooter');
     getScriptList(true);
 }
@@ -667,8 +664,8 @@ function parseScriptList(obj) {
         for (let i = 0; i < scriptListLen; i++) {
             //script list in main menu
             if (obj.result.data[i].metadata.order > 0) {
-                const a = elCreateNodes('a', {"class": ["dropdown-item", "alwaysEnabled", "py-2"], "href": "#"}, [
-                    elCreateText('span', {"class": ["mi", "me-2"]}, "code"),
+                const a = elCreateNodes('a', {"class": ["menu-item", "myMPDalwaysEnabled"], "href": "#"}, [
+                    elCreateText('span', {"class": ["myMPDmi", "me-3"]}, "code"),
                     elCreateText('span', {}, obj.result.data[i].name)
                 ]);
                 setData(a, 'href', {"script": obj.result.data[i].name, "arguments": obj.result.data[i].metadata.arguments});
@@ -679,9 +676,9 @@ function parseScriptList(obj) {
                 elCreateText('td', {}, obj.result.data[i].name),
                 elCreateText('td', {}, obj.result.data[i].metadata.order),
                 elCreateNodes('td', {"data-col": "Action"}, [
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-2", "mi", "color-darkgrey"]}, 'delete'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-2", "mi", "color-darkgrey"]}, 'play_arrow'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-2", "mi", "color-darkgrey"]}, 'add_to_home_screen')
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'delete'),
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'play_arrow'),
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'add_to_home_screen')
                 ])
             ]);
             setData(tr, 'script', obj.result.data[i].name);
@@ -736,7 +733,6 @@ function addOptionToScriptSelect(sel, opt, args) {
 //eslint-disable-next-line no-unused-vars
 function showImportScript() {
     cleanupModalId('modalScripts');
-    elGetById('modalScripts').firstElementChild.classList.add('modal-dialog-scrollable');
     showModalTab('modalScriptsImportTab', 'modalScriptsImportFooter');
     if (userAgentData.isMobile === false) {
         setFocusId('modalScriptsImportSearchStr');
@@ -745,14 +741,14 @@ function showImportScript() {
     const list = elGetById('modalScriptsImportList');
     elClear(list);
     list.appendChild(
-        elCreateTextTn('li', {"class": ["list-group-item", "not-clickable"]}, 'Loading...')
+        elCreateTextTn('li', {"class": ["list-group-item", "myMPDnotClickable"]}, 'Loading...')
     );
     httpGet(subdir + '/proxy?uri=' + myEncodeURI(settings.scriptsImportUri + 'index.json'), function(text) {
         elClear(list);
         if (text === '') {
             list.appendChild(
-                elCreateNode('li', {"class": ["list-group-item", "not-clickable"]},
-                    elCreateTextTn('div', {"class": ["alert", "alert-danger"]}, 'Failure loading script list.')
+                elCreateNode('li', {"class": ["list-group-item", "myMPDnotClickable"]},
+                    elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, 'Failure loading script list.')
                 )
             );
             return;
@@ -797,8 +793,8 @@ function populateScriptImportList(text) {
     }
     catch(e) {
         list.appendChild(
-            elCreateNode('li', {"class": ["list-group-item", "not-clickable"]},
-                elCreateTextTn('div', {"class": ["alert", "alert-danger"]}, 'Failure loading script list.')
+            elCreateNode('li', {"class": ["list-group-item", "myMPDnotClickable"]},
+                elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, 'Failure loading script list.')
             )
         );
         logError(e);
@@ -814,7 +810,7 @@ function populateScriptImportList(text) {
                 "title": tn("Import"), "data-title-phrase": "Import"}, [
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [
                     elCreateText('h5', {}, script.name),
-                    elCreateText('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["mi", "text-success"],
+                    elCreateText('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["myMPDmi", "fg-success"],
                         "data-title": tn("Open"), "data-title-phrase": "Open"}, 'open_in_browser')
                 ]),
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [

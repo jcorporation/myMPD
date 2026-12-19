@@ -10,16 +10,16 @@
  * @returns {void}
  */
 function createPreGeneratedElements() {
-    pEl.selectBtn = elCreateText('button', {"type": "button", "href": "#", "class": ["btn", "mi", "border-0", "color-darkgrey"], "data-title-phrase": "Select"}, 'radio_button_unchecked');
-    pEl.selectAllBtn = elCreateText('button', {"type": "button", "href": "#", "class": ["btn", "mi", "border-0"], "data-title-phrase": "Select all"}, 'radio_button_unchecked');
-    pEl.actionsBtn = elCreateText('a', {"data-action": "popover", "href": "#", "class": ["mi", "color-darkgrey"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.actionsDiscBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "disc", "href": "#", "class": ["mi", "color-darkgrey"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.actionsWorkBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "work", "href": "#", "class": ["mi", "color-darkgrey"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.removeBtn = elCreateText('a', {"data-action": "quickRemove", "href": "#", "class": ["mi", "color-darkgrey", "me-1"], "data-title-phrase": "Remove"}, 'clear');
-    pEl.playBtn = elCreateText('a', {"data-action": "quickPlay", "href": "#", "class": ["mi", "color-darkgrey", "me-1"], "data-title-phrase": "Quick play"}, 'play_arrow');
-    pEl.showSongsBtn = elCreateText('a', {"data-action": "showSongsByTag", "class": ["mi", "color-darkgrey", "me-1"], "href": "#", "data-title-phrase": "Show songs"}, 'music_note');
-    pEl.showAlbumsBtn = elCreateText('a', {"data-action": "showAlbumsByTag", "class": ["mi", "color-darkgrey", "me-1"], "href": "#", "data-title-phrase": "Show albums"}, 'album');
-    pEl.showStickersBtn = elCreateText('a', {"data-action": "showStickersByTag", "class": ["mi", "color-darkgrey", "me-1", "featStickerAdv"], "href": "#", "data-title-phrase": "Sticker"}, 'discount');
+    pEl.selectBtn = elCreateText('a', {"href": "#", "class": ["myMPDmi", "myMPDselect"], "data-title-phrase": "Select"}, 'radio_button_unchecked');
+    pEl.selectAllBtn = elCreateText('a', {"href": "#", "class": ["myMPDmi", "myMPDselect"], "data-title-phrase": "Select all"}, 'radio_button_unchecked');
+    pEl.actionsBtn = elCreateText('a', {"data-action": "popover", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
+    pEl.actionsDiscBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "disc", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
+    pEl.actionsWorkBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "work", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
+    pEl.removeBtn = elCreateText('a', {"data-action": "quickRemove", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Remove"}, 'clear');
+    pEl.playBtn = elCreateText('a', {"data-action": "quickPlay", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Quick play"}, 'play_arrow');
+    pEl.showSongsBtn = elCreateText('a', {"data-action": "showSongsByTag", "class": ["myMPDmi", "myMPDaction"], "href": "#", "data-title-phrase": "Show songs"}, 'music_note');
+    pEl.showAlbumsBtn = elCreateText('a', {"data-action": "showAlbumsByTag", "class": ["myMPDmi", "myMPDaction"], "href": "#", "data-title-phrase": "Show albums"}, 'album');
+    pEl.showStickersBtn = elCreateText('a', {"data-action": "showStickersByTag", "class": ["myMPDmi", "myMPDfeatStickerAdv", "myMPDaction"], "href": "#", "data-title-phrase": "Sticker"}, 'discount');
 
     pEl.actionMenu = [
         pEl.actionsBtn,
@@ -80,28 +80,28 @@ function createPreGeneratedElements() {
     pEl.actionPlaylistDetailIcons = pEl.actionMenu;
     pEl.actionPlaylistIcons = pEl.actionMenu;
 
-    pEl.viewTable = elCreateNode('div', {'class': ['table-responsive', 'scrollContainer']},
-        elCreateNodes('table', {'class': ['table', 'table-hover', 'table-sm']}, [
+    pEl.viewTable = elCreateNode('div', {'class': ["table-responsive", "myMPDscrollContainer"]},
+        elCreateNodes('table', {'class': ["table", "table-hover", "table-sm"]}, [
             elCreateNode('thead', {},
                 elCreateEmpty('tr', {})
             ),
-            elCreateEmpty('tbody', {'class': ['clickable']}),
+            elCreateEmpty('tbody', {'class': ["myMPDclickable"]}),
             elCreateEmpty('tfoot')
         ])
     );
-    pEl.viewGrid = elCreateNode('div', {'class': ['container-fluid', 'cardsContainer', 'scrollContainer']},
-        elCreateEmpty('div', {'class': ['row', 'mympd-grid']})
+    pEl.viewGrid = elCreateNode('div', {'class': ["container-fluid", "myMPDcardsContainer", "myMPDscrollContainer"]},
+        elCreateEmpty('div', {'class': ["row", "myMPDgrid"]})
     );
-    pEl.viewList = elCreateNode('div', {'class': ['scrollContainer', 'listContainer']},
-        elCreateEmpty('div', {'class': ['list-group']})
+    pEl.viewList = elCreateNode('div', {'class': ["myMPDscrollContainer", "myMPDlistContainer"]},
+        elCreateEmpty('div', {'class': ["list-group"]})
     );
-    pEl.resumeBtn = elCreateNodes('div', {'class': ['btn-group', 'dropup']}, [
-        elCreateText('button', {'type': 'button', 'data-title-phrase': 'Resume', 'data-bs-toggle': 'dropdown', 'class': ['btn', 'btn-sm', 'btn-secondary', 'dropdown-toggle', 'mi', 'mi-sm']}, 'replay'),
-        elCreateNode('div', {'class': ['dropdown-menu', 'px-2']}, 
-            elCreateNodes('div', {'class': ['d-grid', 'gap-2']}, [
-                elCreateTextTn('button', {'class': ['btn', 'btn-sm', 'btn-secondary'], 'data-action': 'append'}, 'Append to queue'),
-                elCreateTextTn('button', {'class': ['btn', 'btn-sm', 'btn-secondary'], 'data-action': 'insert'}, 'Insert at start of queue'),
-                elCreateTextTn('button', {'class': ['btn', 'btn-sm', 'btn-secondary'], 'data-action': 'replace'}, 'Replace queue'),
+    pEl.resumeBtn = elCreateNodes('div', {'class': ["btn-group"]}, [
+        elCreateText('button', {'type': 'button', 'data-title-phrase': 'Resume', 'data-bs-toggle': 'menu', 'class': ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDmiSm"]}, 'replay'),
+        elCreateNode('div', {'class': ["menu", "px-3"]},
+            elCreateNodes('div', {'class': ["d-grid", "gap-3"]}, [
+                elCreateTextTn('button', {'class': ["btn-solid", "btn-sm", "theme-secondary"], 'data-action': 'append'}, 'Append to queue'),
+                elCreateTextTn('button', {'class': ["btn-solid", "btn-sm", "theme-secondary"], 'data-action': 'insert'}, 'Insert at start of queue'),
+                elCreateTextTn('button', {'class': ["btn-solid", "btn-sm", "theme-secondary"], 'data-action': 'replace'}, 'Replace queue'),
             ])
         )
     ]);
@@ -154,13 +154,13 @@ function initElement(el, elType) {
  * @returns {void}
  */
 function setInputClear(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Clear", "class": ["mi", "mi-sm", "input-inner-button"]}, 'clear');
+    const button = elCreateText('button', {"data-title-phrase": "Clear", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'clear');
     el.button = button;
-    el.classList.add('innerButton');
-    if (el.classList.contains('alwaysEnabled')) {
-        el.button.classList.add('alwaysEnabled');
+    el.classList.add("myMPDinnerButton");
+    if (el.classList.contains("myMPDalwaysEnabled")) {
+        el.button.classList.add("myMPDalwaysEnabled");
     }
-    if (el.parentNode.classList.contains('col')) {
+    if (el.parentNode.classList.contains("col")) {
         el.button.style.right = '1rem';
     }
     el.parentNode.insertBefore(el.button, el.nextElementSibling);
@@ -173,7 +173,7 @@ function setInputClear(el) {
         }
     };
     el.updateBtn();
-    
+
     el.addEventListener('keyup', function() {
         el.updateBtn();
     }, false);
@@ -199,11 +199,11 @@ function setInputClear(el) {
  * @returns {void}
  */
 function setInputReset(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Reset to default", "class": ["mi", "mi-sm", "input-inner-button"]}, 'settings_backup_restore');
+    const button = elCreateText('button', {"data-title-phrase": "Reset to default", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'settings_backup_restore');
     el.button = button;
-    el.classList.add('innerButton');
-    if (el.classList.contains('alwaysEnabled')) {
-        el.button.classList.add('alwaysEnabled');
+    el.classList.add("myMPDinnerButton");
+    if (el.classList.contains("myMPDalwaysEnabled")) {
+        el.button.classList.add("myMPDalwaysEnabled");
     }
     if (el.nextElementSibling) {
         el.parentNode.insertBefore(el.button, el.nextElementSibling);
@@ -226,13 +226,13 @@ function setInputReset(el) {
  * @returns {void}
  */
 function setInputPassword(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Show or hide", "class": ["mi", "mi-sm", "input-inner-button"]}, 'visibility');
+    const button = elCreateText('button', {"data-title-phrase": "Show or hide", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'visibility');
     el.button = button;
-    el.classList.add('innerButton');
-    if (el.classList.contains('alwaysEnabled')) {
-        el.button.classList.add('alwaysEnabled');
+    el.classList.add("myMPDinnerButton");
+    if (el.classList.contains("myMPDalwaysEnabled")) {
+        el.button.classList.add("myMPDalwaysEnabled");
     }
-    if (el.parentNode.classList.contains('col-sm-8')) {
+    if (el.parentNode.classList.contains("sm:col-8")) {
         el.button.style.right = '1rem';
     }
     if (el.nextElementSibling) {
@@ -263,15 +263,15 @@ function setInputPassword(el) {
  */
 function setSelectSearch(el) {
     const filterInput = elCreateEmpty('input', {"class": ["form-control", "form-control-sm", "mb-1"], "data-placeholder-phrase": "Filter", "placeholder": tn('Filter')});
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "list-group-scroll"]});
-    const dropdown = elCreateNodes('div', {"class": ["dropdown-menu", "p-2", "w-100"]}, [
+    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "myMPDlistGroupScroll"]});
+    const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
         filterInput,
         filterResult
     ]);
     el.parentNode.insertBefore(dropdown, el.nextElementSibling);
 
-    const button = elCreateEmpty('button', {"class": ["input-inner-button", "select-inner-button"], "data-bs-toggle": "dropdown"});
-    if (el.parentNode.classList.contains('col-sm-8')) {
+    const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-toggle": "menu"});
+    if (el.parentNode.classList.contains("sm:col-8")) {
         button.style.right = '1rem';
     }
     button.style.cursor = 'default';
@@ -279,9 +279,9 @@ function setSelectSearch(el) {
     el.dropdownButton = button;
     el.filterInput = filterInput;
     el.filterResult = filterResult;
-    el.classList.add('innerButton');
-    if (el.classList.contains('alwaysEnabled')) {
-        el.button.classList.add('alwaysEnabled');
+    el.classList.add("myMPDinnerButton");
+    if (el.classList.contains("myMPDalwaysEnabled")) {
+        button.classList.add("myMPDalwaysEnabled");
     }
     setData(el, 'value', el.value);
     el.setValue = function(value, valueTn) {
@@ -296,7 +296,7 @@ function setSelectSearch(el) {
         event.stopPropagation();
         el.value = event.target.textContent;
         setData(el, 'value', getData(event.target, 'value'));
-        BSN.Dropdown.getInstance(el.nextElementSibling).hide();
+        MympdBootstrap.Menu.getOrCreateInstance(el.nextElementSibling).hide();
         const changeEvent = new Event('change');
         el.dispatchEvent(changeEvent);
     }, false);
@@ -310,34 +310,32 @@ function setSelectSearch(el) {
         event.stopPropagation();
     }, false);
     el.addFilterResult = function(text, value) {
-        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "clickable"]}, text);
+        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, text);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
     el.addFilterResultPlain = function(value) {
-        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "clickable"]}, value);
+        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, value);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
-    new BSN.Dropdown(el.dropdownButton);
+    MympdBootstrap.Menu.getOrCreateInstance(el.dropdownButton);
     if (el.getAttribute('readonly') === 'readonly') {
         el.addEventListener('click', function(event) {
-            BSN.Dropdown.getInstance(event.target.nextElementSibling).toggle();
+            event.preventDefault();
+            event.stopPropagation();
+            MympdBootstrap.Menu.getOrCreateInstance(event.target.nextElementSibling).toggle();
         }, false);
     }
     if (userAgentData.isMobile === true) {
         //scrolling optimization for mobile browsers
-        el.parentNode.addEventListener('shown.bs.dropdown', function() {
+        el.parentNode.addEventListener('shown.bs.menu', function() {
             domCache.body.style.overflow = 'hidden';
         }, false);
-        el.parentNode.addEventListener('hidden.bs.dropdown', function() {
+        el.parentNode.addEventListener('hidden.bs.menu', function() {
             domCache.body.style.overflow = 'initial';
         }, false);
     }
-    el.dropdownButton.addEventListener('click', function(event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }, false);
 }
 
 /**
@@ -346,23 +344,23 @@ function setSelectSearch(el) {
  * @returns {void}
  */
  function setSelectNew(el) {
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "list-group-scroll", "border"]});
-    const dropdown = elCreateNodes('div', {"class": ["dropdown-menu", "p-2", "w-100"]}, [
+    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "myMPDlistGroupScroll", "border"]});
+    const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
         filterResult
     ]);
     el.parentNode.insertBefore(dropdown, el.nextElementSibling);
 
-    const button = elCreateEmpty('button', {"class": ["input-inner-button", "select-inner-button"], "data-bs-toggle": "dropdown"});
-    if (el.parentNode.classList.contains('col-sm-8')) {
+    const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-toggle": "menu"});
+    if (el.parentNode.classList.contains("sm:col-8")) {
         button.style.right = '1rem';
     }
     button.style.cursor = 'default';
     el.parentNode.insertBefore(button, el.nextElementSibling);
     el.dropdownButton = button;
     el.filterResult = filterResult;
-    el.classList.add('innerButton');
-    if (el.classList.contains('alwaysEnabled')) {
-        el.button.classList.add('alwaysEnabled');
+    el.classList.add("myMPDinnerButton");
+    if (el.classList.contains("myMPDalwaysEnabled")) {
+        button.classList.add("myMPDalwaysEnabled");
     }
     setData(el, 'value', el.value);
     el.setValue = function(value, valueTn) {
@@ -377,32 +375,28 @@ function setSelectSearch(el) {
         event.stopPropagation();
         el.value = event.target.textContent;
         setData(el, 'value', getData(event.target, 'value'));
-        BSN.Dropdown.getInstance(el.nextElementSibling).hide();
+        MympdBootstrap.Menu.getOrCreateInstance(el.nextElementSibling).hide();
         const changeEvent = new Event('change');
         el.dispatchEvent(changeEvent);
     }, false);
     el.addFilterResult = function(text, value) {
-        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "clickable"]}, text);
+        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, text);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
     el.addFilterResultPlain = function(value) {
-        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "clickable"]}, value);
+        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, value);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
-    new BSN.Dropdown(el.dropdownButton);
+    MympdBootstrap.Menu.getOrCreateInstance(el.dropdownButton);
     if (userAgentData.isMobile === true) {
         //scrolling optimization for mobile browsers
-        el.parentNode.addEventListener('shown.bs.dropdown', function() {
+        el.parentNode.addEventListener('shown.bs.menu', function() {
             domCache.body.style.overflow = 'hidden';
         }, false);
-        el.parentNode.addEventListener('hidden.bs.dropdown', function() {
+        el.parentNode.addEventListener('hidden.bs.menu', function() {
             domCache.body.style.overflow = 'initial';
         }, false);
     }
-    el.dropdownButton.addEventListener('click', function(event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }, false);
 }

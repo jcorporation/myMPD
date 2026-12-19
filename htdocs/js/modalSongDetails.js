@@ -29,7 +29,7 @@ function initModalSongDetails() {
                 elHide(event.target);
                 event.target.parentNode.appendChild(spinner);
             }
-            else if (event.target.classList.contains('external') === true) {
+            else if (event.target.classList.contains("myMPDexternal") === true) {
                  //do nothing, link opens in new browser window
             }
             else if (getData(event.target.parentNode, 'tag') !== undefined) {
@@ -94,11 +94,11 @@ function songDetails(uri) {
 function parseFingerprint(obj) {
     if (obj.error) {
         elReplaceChildId('fingerprint',
-            elCreateTextTn('div', {"class": ["alert", "alert-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, obj.error.message, obj.error.data)
         );
         return;
     }
-    const textarea = elCreateEmpty('textarea', {"class": ["form-control", "font-monospace", "breakAll"], "rows": 5});
+    const textarea = elCreateEmpty('textarea', {"class": ["form-control", "font-monospace", "myMPDbreakAll"], "rows": 5});
     textarea.value = obj.result.fingerprint;
     elReplaceChildId('fingerprint', textarea);
 }
@@ -165,12 +165,12 @@ function parseSongDetails(obj) {
         {
             if (typeof obj.result[settings.tagList[i]] === 'string') {
                 td.appendChild(
-                    elCreateText('a', {"class": ["text-success"], "href": "#"}, obj.result[settings.tagList[i]])
+                    elCreateText('a', {"class": ["fg-success"], "href": "#"}, obj.result[settings.tagList[i]])
                 );
             }
             else {
                 td.appendChild(
-                    elCreateText('a', {"class": ["text-success"], "href": "#"}, obj.result[settings.tagList[i]].join(', '))
+                    elCreateText('a', {"class": ["fg-success"], "href": "#"}, obj.result[settings.tagList[i]].join(', '))
                 );
             }
         }
@@ -194,7 +194,7 @@ function parseSongDetails(obj) {
     }
 
     const shortName = basename(rUri, false) + (isCuesheet === true ? ' (' + cuesheetTrack(obj.result.uri) + ')' : '');
-    const openFolderBtn = elCreateText('button', {"id": "gotoContainingFolder", "class": ["btn", "btn-secondary", "mi"],
+    const openFolderBtn = elCreateText('button', {"id": "gotoContainingFolder", "class": ["btn-solid", "theme-secondary", "myMPDmi"],
         "data-title-phrase": "Open folder"}, 'folder_open');
     setData(openFolderBtn, 'folder', dirname(obj.result.uri));
     tbody.appendChild(
@@ -219,7 +219,7 @@ function parseSongDetails(obj) {
     if (features.featFingerprint === true &&
         isCuesheet === false)
     {
-        const a = elCreateTextTn('a', {"class": ["text-success"], "id": "calcFingerprint", "href": "#"}, 'Calculate');
+        const a = elCreateTextTn('a', {"class": ["fg-success"], "id": "calcFingerprint", "href": "#"}, 'Calculate');
         setData(a, 'uri', obj.result.uri);
         tbody.appendChild(songDetailsRow('Fingerprint', a));
         tbody.lastChild.lastChild.setAttribute('id', 'fingerprint');
@@ -227,13 +227,13 @@ function parseSongDetails(obj) {
     if (obj.result.bookletPath !== '') {
         tbody.appendChild(
             songDetailsRow('Booklet',
-                elCreateTextTn('a', {"class": ["text-success"],
+                elCreateTextTn('a', {"class": ["fg-success"],
                     "href": myEncodeURI(subdir + obj.result.bookletPath), "target": "_blank"}, 'Download')
             )
         );
     }
     if (obj.result.infoTxtPath !== '') {
-        const infoTxtEl = elCreateTextTn('span', {"class": ["text-success", "clickable"]}, 'Show');
+        const infoTxtEl = elCreateTextTn('span', {"class": ["fg-success", "myMPDclickable"]}, 'Show');
         setData(infoTxtEl, 'uri', obj.result.infoTxtPath);
         infoTxtEl.addEventListener('click', function(event) {
             showInfoTxt(event.target);
@@ -245,7 +245,7 @@ function parseSongDetails(obj) {
     if (features.featStickers === true) {
         tbody.appendChild(
             elCreateNode('tr', {},
-                elCreateNode('th', {"colspan": "2", "class": ["pt-3"]},
+                elCreateNode('th', {"colspan": "2", "class": ["pt-5"]},
                     elCreateTextTn('h5', {}, 'Statistics')
                 )
             )
@@ -282,18 +282,18 @@ function parseSongDetails(obj) {
                 }
             }
             else if (sticker === 'elapsed') {
-                const div = elCreateNodes('div', {'class': ['row']}, [
-                    elCreateEmpty('div', {'class': ['col', 'colMaxContent']}),
-                    elCreateNode('div', {'class': ['col']}, printValue(sticker, obj.result[sticker], obj.result))
+                const div = elCreateNodes('div', {'class': ["row"]}, [
+                    elCreateEmpty('div', {'class': ["col", "myMPDcolMaxContent"]}),
+                    elCreateNode('div', {'class': ["col"]}, printValue(sticker, obj.result[sticker], obj.result))
                 ]);
                 if (obj.result[sticker] > 0 &&
                     obj.result[sticker] < obj.result.Duration)
                 {
                     const resumeBtn = pEl.resumeBtn.cloneNode(true);
-                    resumeBtn.classList.add("me-3");
+                    resumeBtn.classList.add("me-5");
                     div.firstElementChild.appendChild(resumeBtn);
                     setData(resumeBtn, 'uri', obj.result.uri);
-                    new BSN.Dropdown(resumeBtn.firstElementChild);
+                    MympdBootstrap.Menu.getOrCreateInstance(resumeBtn.firstElementChild);
                     resumeBtn.lastElementChild.firstElementChild.addEventListener('click', function(event) {
                         clickResumeSong(event);
                     }, false);
@@ -310,7 +310,7 @@ function parseSongDetails(obj) {
         }
         tbody.appendChild(
             elCreateNode('tr', {},
-                elCreateText('th', {"colspan": "2", "class": ["pt-3"]}, 'Sticker')
+                elCreateText('th', {"colspan": "2", "class": ["pt-5"]}, 'Sticker')
             )
         );
         let i = 0;

@@ -139,13 +139,13 @@ function isThumbnailfile(uri) {
  */
 //eslint-disable-next-line no-unused-vars
 function zoomPicture(el) {
-    if (el.classList.contains('booklet')) {
+    if (el.classList.contains("myMPDbooklet")) {
         window.open(getData(el, 'href'));
         return;
     }
 
-    if (el.classList.contains('carousel') ||
-        el.parentNode.classList.contains('carousel'))
+    if (el.classList.contains("carousel") ||
+        el.parentNode.classList.contains("carousel"))
     {
         let images;
         let embeddedImageCount;
@@ -241,7 +241,7 @@ function _createImgCarousel(imgEl, name, images) {
                 elCreateEmpty('button', {"type": "button", "data-bs-target": "#" + name, "data-bs-slide-to": i})
             );
             if (i === 0) {
-                carouselIndicators.lastChild.classList.add('active');
+                carouselIndicators.lastChild.classList.add("active");
             }
         }
         carousel.appendChild(carouselIndicators);
@@ -255,7 +255,7 @@ function _createImgCarousel(imgEl, name, images) {
         carouselItem.style.backgroundImage = 'url("' + images[i] + '")';
         carouselInner.appendChild(carouselItem);
         if (i === 0) {
-            carouselItem.classList.add('active');
+            carouselItem.classList.add("active");
         }
     }
     carousel.appendChild(carouselInner);
@@ -274,7 +274,7 @@ function _createImgCarousel(imgEl, name, images) {
 
     elClear(imgEl);
     imgEl.appendChild(carousel);
-    uiElements.albumartCarousel = new BSN.Carousel(carousel, {
+    uiElements.albumartCarousel = new MympdBootstrap.Carousel(carousel, {
         interval: false,
         pause: false
     });

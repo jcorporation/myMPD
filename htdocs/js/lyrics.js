@@ -53,8 +53,8 @@ function getLyrics(uri, el) {
  * @returns {void}
  */
 function createLyricsTabs(el, obj) {
-    const lyricsTabs = elCreateEmpty('div', {"class": [ "lyricsTabs", "btn-toolbar"]});
-    const lyrics = elCreateEmpty('div', {"class": ["lyricsTextContainer", "mt-3"]});
+    const lyricsTabs = elCreateEmpty('div', {"class": ["myMPDlyricsTabs", "btn-toolbar"]});
+    const lyrics = elCreateEmpty('div', {"class": ["myMPDlyricsTextContainer", "mt-5"]});
     const currentLyrics = el.parentNode.getAttribute('id') === 'currentLyrics' ? true : false;
     showSyncedLyrics = false;
     for (let i = 0; i < obj.result.returnedEntities; i++) {
@@ -69,23 +69,23 @@ function createLyricsTabs(el, obj) {
             ht = i;
         }
         lyricsTabs.appendChild(
-            elCreateText('button', {"data-num": i, "class": ["btn", "btn-sm", "btn-outline-secondary", "me-2", "lyricsChangeButton", "text-truncate"],
+            elCreateText('button', {"data-num": i, "class": ["btn-solid", "btn-sm", "btn-outline", "theme-secondary", "me-3", "myMPDlyricsChangeButton", "text-truncate"],
                 "title": (obj.result.data[i].synced === true ? tn('Synced lyrics') : tn('Unsynced lyrics')) + ': ' + ht}, ht)
         );
         if (i === 0) {
-            lyricsTabs.lastChild.classList.add('active');
+            lyricsTabs.lastChild.classList.add("active");
         }
 
-        const div = elCreateEmpty('div', {"class": ["lyricsText"]});
+        const div = elCreateEmpty('div', {"class": ["myMPDlyricsText"]});
         if (i > 0) {
-            div.classList.add('d-none');
+            div.classList.add("d-none");
         }
         if (currentLyrics === false) {
             //full height for lyrics in song details modal
-            div.classList.add('fullHeight');
+            div.classList.add("myMPDfullHeight");
         }
         if (obj.result.data[i].synced === true) {
-            div.classList.add('lyricsSyncedText');
+            div.classList.add("myMPDlyricsSyncedText");
             parseSyncedLyrics(div, obj.result.data[i].text, currentLyrics);
         }
         else {
@@ -97,14 +97,14 @@ function createLyricsTabs(el, obj) {
             showSyncedLyrics = true;
         }
     }
-    const lyricsHeader = elCreateEmpty('div', {"class": ["lyricsHeader", "btn-toolbar", "mt-2"]});
+    const lyricsHeader = elCreateEmpty('div', {"class": ["myMPDlyricsHeader", "btn-toolbar", "mt-3"]});
     if (currentLyrics === true) {
         //buttons for lyris in playback view
         lyricsHeader.appendChild(
-            elCreateText('button', {"data-title-phrase": "Toggle autoscrolling", "class": ["btn", "btn-sm", "me-2", "active", "d-none", "mi"], "id": "lyricsScroll"}, 'autorenew')
+            elCreateText('button', {"data-title-phrase": "Toggle autoscrolling", "class": ["btn-solid", "btn-sm", "me-3", "active", "d-none", "myMPDmi"], "id": "lyricsScroll"}, 'autorenew')
         );
         lyricsHeader.appendChild(
-            elCreateText('button', {"data-title-phrase": "Resize", "class": ["btn", "btn-sm", "me-2", "active", "mi"], "id": "lyricsResize"}, 'aspect_ratio')
+            elCreateText('button', {"data-title-phrase": "Resize", "class": ["btn-solid", "btn-sm", "me-3", "active", "myMPDmi"], "id": "lyricsResize"}, 'aspect_ratio')
         );
     }
     elClear(el);
@@ -113,12 +113,12 @@ function createLyricsTabs(el, obj) {
         lyricsHeader.appendChild(lyricsTabs);
         el.appendChild(lyricsHeader);
         el.appendChild(lyrics);
-        el.querySelector('.lyricsTabs').addEventListener('click', function(event) {
+        el.querySelector('.myMPDlyricsTabs').addEventListener('click', function(event) {
             if (event.target.nodeName === 'BUTTON') {
-                event.target.parentNode.querySelector('.active').classList.remove('active');
-                event.target.classList.add('active');
+                event.target.parentNode.querySelector('.active').classList.remove("active");
+                event.target.classList.add("active");
                 const nr = Number(event.target.getAttribute('data-num'));
-                const tEls = el.querySelectorAll('.lyricsText');
+                const tEls = el.querySelectorAll('.myMPDlyricsText');
                 for (let i = 0, j = tEls.length; i < j; i++) {
                     if (i === nr) {
                         elShow(tEls[i]);
@@ -142,10 +142,10 @@ function createLyricsTabs(el, obj) {
                 elShow(ls);
                 ls.addEventListener('click', function(event) {
                     toggleBtn(event.target, undefined);
-                    scrollSyncedLyrics = event.target.classList.contains('active');
+                    scrollSyncedLyrics = event.target.classList.contains("active");
                 }, false);
                 //seek to position on click
-                const textEls = el.querySelectorAll('.lyricsSyncedText');
+                const textEls = el.querySelectorAll('.myMPDlyricsSyncedText');
                 for (let i = 0, j = textEls.length; i < j; i++) {
                     textEls[i].addEventListener('click', function(event) {
                         const sec = event.target.getAttribute('data-sec');
@@ -164,8 +164,8 @@ function createLyricsTabs(el, obj) {
         if (lr !== null) {
             lr.addEventListener('click', function(event) {
                 toggleBtn(event.target, undefined);
-                const mh = event.target.classList.contains('active') ? '16rem' : 'unset';
-                const lt = document.querySelectorAll('.lyricsText');
+                const mh = event.target.classList.contains("active") ? '16rem' : 'unset';
+                const lt = document.querySelectorAll('.myMPDlyricsText');
                 for (const l of lt) {
                     l.style.maxHeight = mh;
                 }
@@ -224,7 +224,7 @@ function parseSyncedLyrics(parent, lyrics, currentLyrics) {
             for (let i = 0, j = ts.length; i < j; i++) {
                 const span = elCreateText('span', {"data-sec": ts[i], "title": fmtSongDuration(ts[i])}, text[i]);
                 if (currentLyrics === true) {
-                    span.classList.add('clickable');
+                    span.classList.add("myMPDclickable");
                 }
                 p.appendChild(span);
             }

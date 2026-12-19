@@ -4,7 +4,7 @@
 
 // https://code.visualstudio.com/docs/nodejs/working-with-javascript
 
-declare var BSN: object;
+declare var MympdBootstrap: object;
 declare var i18n: object;
 
 interface ChildNode {
@@ -97,13 +97,16 @@ interface Node {
 }
 
 interface Object {
-    Carousel: any; //BSN
-    Collapse: any; //BSN
-    Dropdown: any; //BSN
-    Modal: any; //BSN
-    Offcanvas: any; //BSN
-    Popover: any; //BSN
-    Toast: any; //BSN
+    Alert: any;
+    Button: any;
+    Carousel: any;
+    Collapse: any;
+    Dialog: any;
+    Drawer: any;
+    Menu: any;
+    Popover: any;
+    Tab: any;
+    Toast: any;
 }
 
 interface ParentNode {

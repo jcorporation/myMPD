@@ -14,7 +14,7 @@ function initOutputs() {
         setVolume();
     }, false);
 
-    elGetById('volumeMenu').parentNode.addEventListener('show.bs.dropdown', function() {
+    elGetById('volumeMenu').parentNode.addEventListener('show.bs.menu', function() {
         sendAPI("MYMPD_API_PLAYER_OUTPUT_LIST", {
             "offset": 0,
             "limit": 100
@@ -24,7 +24,7 @@ function initOutputs() {
     elGetById('outputs').addEventListener('click', function(event) {
         if (event.target.nodeName === 'A') {
             event.preventDefault();
-            BSN.Dropdown.getInstance(elGetById('volumeMenu')).toggle();
+            MympdBootstrap.Menu.getOrCreateInstance(elGetById('volumeMenu')).toggle();
             showModalOutputAttributes(getData(event.target.parentNode, 'output-name'));
         }
         else {
@@ -32,7 +32,7 @@ function initOutputs() {
             event.preventDefault();
             sendAPI("MYMPD_API_PLAYER_OUTPUT_TOGGLE", {
                 "outputId": Number(getData(target, 'output-id')),
-                "enabled": (target.classList.contains('active') ? false : true)
+                "enabled": (target.classList.contains("active") ? false : true)
             }, null, false);
             toggleBtn(target, undefined);
         }
@@ -49,13 +49,13 @@ function parseOutputs(obj) {
     elClear(outputList);
     if (obj.error) {
         outputList.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "alert-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger"]}, obj.error.message, obj.error.data)
         );
         return;
     }
     if (obj.result.returnedEntities === 0) {
         outputList.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "alert-secondary"]}, 'No outputs found')
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary"]}, 'No outputs found')
         );
         return;
     }
@@ -69,15 +69,15 @@ function parseOutputs(obj) {
             ? settings.webuiSettings.outputLigatures[obj.result.data[i].plugin]
             : settings.webuiSettings.outputLigatures.default;
         const buttonTitle = tn('Plugin') + ': ' + tn(obj.result.data[i].plugin);
-        const btn = elCreateNodes('button', {"class": ["btn", "btn-secondary", "d-flex", "justify-content-between"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
-            elCreateText('span', {"class": ["mi", "align-self-center"]}, icon),
-            elCreateText('span', {"class": ["mx-2", "align-self-center"]}, obj.result.data[i].name),
-            elCreateText('a', {"class": ["mi", "align-self-center"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'settings')
+        const btn = elCreateNodes('button', {"class": ["btn-solid", "theme-secondary", "d-flex", "justify-content-between"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
+            elCreateText('span', {"class": ["myMPDmi", "align-self-center"]}, icon),
+            elCreateText('span', {"class": ["mx-3", "align-self-center"]}, obj.result.data[i].name),
+            elCreateText('a', {"class": ["myMPDmi", "align-self-center"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'settings')
         ]);
         setData(btn, 'output-name', obj.result.data[i].name);
         setData(btn, 'output-id', obj.result.data[i].id);
         if (obj.result.data[i].enabled === true) {
-            btn.classList.add('active');
+            btn.classList.add("active");
         }
         outputList.appendChild(btn);
     }

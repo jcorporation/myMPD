@@ -18,7 +18,7 @@ function initModalAbout() {
     for (const key of keys) {
         if (keymap[key].cmd === undefined) {
             tab.appendChild(
-                elCreateNode('div', {"class": ["row", "mb-2", "mt-3"]},
+                elCreateNode('div', {"class": ["row", "mb-3", "mt-5"]},
                     elCreateNode('div', {"class": ["col-12"]},
                         elCreateTextTn('h5', {}, keymap[key].desc)
                     )
@@ -29,13 +29,13 @@ function initModalAbout() {
             );
             continue;
         }
-        const col = elCreateEmpty('div', {"class": ["col", "col-6", "mb-3", "align-items-center"]});
+        const col = elCreateEmpty('div', {"class": ["col", "col-6", "mb-5", "align-items-center"]});
         if (keymap[key].feature !== undefined) {
             col.classList.add(keymap[key].feature);
         }
-        const k = elCreateText('div', {"class": ["key", "float-start", "rounded-2"]}, (keymap[key].key !== undefined ? keymap[key].key : key));
+        const k = elCreateText('div', {"class": ["myMPDkey", "float-start", "rounded-4"]}, (keymap[key].key !== undefined ? keymap[key].key : key));
         if (keymap[key].key && keymap[key].key.length > 1) {
-            k.classList.add('mi', 'mi-sm');
+            k.classList.add("myMPDmi", "myMPDmiSm");
         }
         col.appendChild(k);
         col.appendChild(
@@ -44,7 +44,7 @@ function initModalAbout() {
         tab.lastChild.appendChild(col);
     }
 
-    elGetById('modalAbout').addEventListener('show.bs.modal', function () {
+    elGetById('modalAbout').addEventListener('show.bs.dialog', function () {
         sendAPI("MYMPD_API_STATS", {}, parseStats, false);
         getServerinfo();
     }, false);
@@ -80,7 +80,7 @@ function parseStats(obj) {
        )
     {
         mpdInfoVersionEl.appendChild(
-            elCreateTextTn('div', {"class": ["alert", "alert-warning", "mt-2", "mb-1"]}, 'MPD version is outdated')
+            elCreateTextTn('div', {"class": ["alert", "theme-warning", "mt-3", "mb-1"]}, 'MPD version is outdated')
         );
     }
 }

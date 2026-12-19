@@ -50,7 +50,7 @@ function initModalSettingsConnection() {
         }
     }, false);
 
-    elGetById('modalConnection').addEventListener('show.bs.modal', function() {
+    elGetById('modalConnection').addEventListener('show.bs.dialog', function() {
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
                 cleanupModalId('modalConnection');

@@ -127,7 +127,7 @@ function elCreateEmpty(tagName, attributes) {
  * @returns {HTMLElement} created dom node
  */
 function elCreateChkBtn(value) {
-    const classes = ['btn', 'btn-sm', 'btn-secondary', 'mi', 'chkBtn'];
+    const classes = ['btn-solid', 'btn-sm', 'theme-secondary', 'myMPDmi', 'myMPDchkBtn'];
     if (value === true) {
         classes.push('active');
     }
@@ -174,7 +174,7 @@ function elGetById(id) {
  * @returns {void}
  */
 function elHideId(id) {
-    elGetById(id).classList.add('d-none');
+    elGetById(id).classList.add("d-none");
 }
 
 /**
@@ -183,7 +183,7 @@ function elHideId(id) {
  * @returns {void}
  */
 function elShowId(id) {
-    elGetById(id).classList.remove('d-none');
+    elGetById(id).classList.remove("d-none");
 }
 
 /**
@@ -201,7 +201,7 @@ function elClearId(id) {
  * @returns {void}
  */
 function elHide(el) {
-    el.classList.add('d-none');
+    el.classList.add("d-none");
 }
 
 /**
@@ -210,7 +210,7 @@ function elHide(el) {
  * @returns {void}
  */
 function elShow(el) {
-    el.classList.remove('d-none');
+    el.classList.remove("d-none");
 }
 
 /**
@@ -470,7 +470,7 @@ function getRadioBoxValueId(id) {
  * @returns {string|null} radio box value
  */
 function getRadioBoxValue(el) {
-    const radiobuttons = el.querySelectorAll('.form-check-input');
+    const radiobuttons = el.querySelectorAll('.check');
     for(const button of radiobuttons) {
         if (button.checked === true){
             return button.value;
@@ -534,7 +534,7 @@ function elGetIndex(el) {
  */
 function btnWaiting(btn, waiting) {
     if (waiting === true) {
-        const spinner = elCreateEmpty('span', {"class": ["spinner-border", "spinner-border-sm", "me-2"]});
+        const spinner = elCreateEmpty('span', {"class": ["spinner-border", "spinner-border-sm", "me-3"]});
         btn.insertBefore(spinner, btn.firstChild);
         elDisable(btn);
     }
@@ -546,7 +546,7 @@ function btnWaiting(btn, waiting) {
                 return;
             }
             if (btn.firstChild.nodeName === 'SPAN' &&
-                btn.firstChild.classList.contains('spinner-border'))
+                btn.firstChild.classList.contains("spinner-border"))
             {
                 btn.firstChild.remove();
             }
@@ -582,10 +582,10 @@ function toggleBtnGroupValue(btngrp, value) {
             b = btns[i];
         }
         else {
-            btns[i].classList.remove('active');
+            btns[i].classList.remove("active");
         }
     }
-    b.classList.add('active');
+    b.classList.add("active");
     return b;
 }
 
@@ -599,10 +599,10 @@ function toggleBtnGroupValue(btngrp, value) {
 function toggleBtnGroupValueCollapse(btngrp, collapseId, value) {
     const activeBtn = toggleBtnGroupValue(btngrp, value);
     if (activeBtn.getAttribute('data-collapse') === 'show') {
-        elGetById(collapseId).classList.add('show');
+        elGetById(collapseId).classList.add("show");
     }
     else {
-        elGetById(collapseId).classList.remove('show');
+        elGetById(collapseId).classList.remove("show");
     }
 }
 
@@ -625,10 +625,10 @@ function toggleBtnGroup(btn) {
     const btns = btn.parentNode.querySelectorAll('button');
     for (let i = 0, j = btns.length; i < j; i++) {
         if (btns[i] === btn) {
-            btns[i].classList.add('active');
+            btns[i].classList.add("active");
         }
         else {
-            btns[i].classList.remove('active');
+            btns[i].classList.remove("active");
         }
     }
     return btn;
@@ -644,7 +644,7 @@ function toggleBtnGroup(btn) {
 function toggleBtnGroupCollapse(el, collapseId) {
     const activeBtn = toggleBtnGroup(el);
     if (activeBtn.getAttribute('data-collapse') === 'show') {
-        if (elGetById(collapseId).classList.contains('show') === false) {
+        if (elGetById(collapseId).classList.contains("show") === false) {
             uiElements[collapseId].show();
         }
     }
@@ -687,14 +687,14 @@ function toggleBtnId(id, state) {
 function toggleBtn(btn, state) {
     if (state === undefined) {
         //toggle state
-        state = btn.classList.contains('active') ? false : true;
+        state = btn.classList.contains("active") ? false : true;
     }
 
     if (state === true) {
-        btn.classList.add('active');
+        btn.classList.add("active");
     }
     else {
-        btn.classList.remove('active');
+        btn.classList.remove("active");
     }
 }
 
@@ -716,10 +716,10 @@ function mirrorBtnId(id, mirror) {
  */
 function mirrorBtn(btn, mirror) {
     if (mirror === true) {
-        btn.classList.add('mirror');
+        btn.classList.add("myMPDmirror");
     }
     else {
-        btn.classList.remove('mirror');
+        btn.classList.remove("myMPDmirror");
     }
 }
 
@@ -739,7 +739,7 @@ function getBtnChkValueId(id) {
  * @returns {boolean} enabled = true, disabled = false
  */
 function getBtnChkValue(btn) {
-    return btn.classList.contains('active');
+    return btn.classList.contains("active");
 }
 
 /**
@@ -761,16 +761,16 @@ function toggleBtnChkId(id, state) {
 function toggleBtnChk(btn, state) {
     if (state === undefined) {
         //toggle state
-        state = btn.classList.contains('active') ? false : true;
+        state = btn.classList.contains("active") ? false : true;
     }
 
     if (state === true) {
-        btn.classList.add('active');
+        btn.classList.add("active");
         btn.textContent = 'check';
         return true;
     }
     else {
-        btn.classList.remove('active');
+        btn.classList.remove("active");
         btn.textContent = 'radio_button_unchecked';
         return false;
     }
@@ -797,10 +797,10 @@ function toggleBtnChkCollapseId(id, collapseId, state) {
 function toggleBtnChkCollapse(btn, collapseId, state) {
     const checked = toggleBtnChk(btn, state);
     if (checked === true) {
-        elGetById(collapseId).classList.add('show');
+        elGetById(collapseId).classList.add("show");
     }
     else {
-        elGetById(collapseId).classList.remove('show');
+        elGetById(collapseId).classList.remove("show");
     }
 }
 
@@ -812,7 +812,7 @@ function toggleBtnChkCollapse(btn, collapseId, state) {
 function getScrollPosY(el) {
     // element in scrolling modal
     if (el) {
-        const modal = el.closest('.modal');
+        const modal = el.closest('.dialog');
         if (modal) {
             let scrollPos = window.scrollY;
             scrollPos += modal.scrollTop;

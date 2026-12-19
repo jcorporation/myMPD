@@ -14,22 +14,22 @@ function dragAndDropGrid(gridId) {
     const gridBody = elGetById(gridId);
 
     gridBody.addEventListener('dragstart', function(event) {
-        const target = event.target.classList.contains('col')
+        const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
         if (target === null) {
             return false;
         }
-        event.target.classList.add('opacity05');
+        event.target.classList.add("myMPDopacity05");
         // @ts-expect-error
         event.dataTransfer.setDragImage(event.target, 0, 0);
         event.dataTransfer.effectAllowed = 'move';
         dragEl = target;
-        gridBody.classList.add('dragging');
+        gridBody.classList.add("myMPDdragging");
     }, false);
 
     gridBody.addEventListener('dragenter', function(event) {
-        const target = event.target.classList.contains('col')
+        const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
         if (target === null) {
@@ -38,12 +38,12 @@ function dragAndDropGrid(gridId) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover-left');
+            target.classList.add("myMPDdragoverLeft");
         }
     }, false);
 
     gridBody.addEventListener('dragleave', function(event) {
-        const target = event.target.classList.contains('col')
+        const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
         if (target === null) {
@@ -52,7 +52,7 @@ function dragAndDropGrid(gridId) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.remove('dragover-left');
+            target.classList.remove("myMPDdragoverLeft");
         }
     }, false);
 
@@ -60,7 +60,7 @@ function dragAndDropGrid(gridId) {
         // prevent default to allow drop
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
-        const target = event.target.classList.contains('col')
+        const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
         if (target === null) {
@@ -69,7 +69,7 @@ function dragAndDropGrid(gridId) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover-left');
+            target.classList.add("myMPDdragoverLeft");
         }
     }, false);
 
@@ -77,17 +77,17 @@ function dragAndDropGrid(gridId) {
         event.stopPropagation();
         event.preventDefault();
         if (dragEl === undefined ||
-            dragEl.classList.contains('col') === false)
+            dragEl.classList.contains("col") === false)
         {
             return;
         }
-        const target = event.target.classList.contains('col')
+        const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
         if (target === null) {
             return false;
         }
-        target.classList.remove('dragover-left');
+        target.classList.remove("myMPDdragoverLeft");
         const newPos = getData(target.firstElementChild, 'pos');
         const oldPos = getData(dragEl.firstElementChild, 'pos');
         const homeNoMove = app.current.view === 'Home' && oldPos < newPos && newPos - oldPos === 1;
@@ -117,9 +117,9 @@ function dragAndDropGrid(gridId) {
     }, false);
 
     gridBody.addEventListener('dragend', function() {
-        dragEl.classList.remove('opacity05');
+        dragEl.classList.remove("myMPDopacity05");
         dragEl = undefined;
-        gridBody.classList.remove('dragging');
+        gridBody.classList.remove("myMPDdragging");
     }, false);
 }
 
@@ -168,7 +168,7 @@ function replaceGridCol(inSelectMode, col, el) {
 function copyGridSelection(colCard, elCard) {
     if (colCard.lastElementChild.lastElementChild.textContent === ligatures.checked) {
         elCard.lastElementChild.lastElementChild.textContent = ligatures.checked;
-        elCard.classList.add('selected');
+        elCard.classList.add("selected");
     }
 }
 
@@ -191,11 +191,11 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
         ? true
         : false;
 
-    const footer = elCreateEmpty('div', {"class": ["card-footer", "card-footer-grid", "p-0", "d-flex", "justify-content-center"]});
+    const footer = elCreateEmpty('div', {"class": ["card-footer", "myMPDcardFooterGrid", "p-0", "d-flex", "justify-content-center"]});
     addActionLinks(footer);
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const card = elCreateEmpty('div', {"class": ["card", "card-grid", "clickable", "h-100"]});
+        const card = elCreateEmpty('div', {"class": ["card", "myMPDcardGrid", "myMPDclickable", "h-100"]});
         if (isFunction(perCardCallback) === true) {
             perCardCallback(card, obj.result.data[i], obj.result);
         }
@@ -204,13 +204,13 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             obj.result.data[i].Thumbnail !== undefined)
         {
             card.appendChild(
-                elCreateNode('div', {"class": ["card-title", "cover-grid", "d-flex"]},
+                elCreateNode('div', {"class": ["card-title", "myMPDcoverGrid", "d-flex"]},
                     elCreateEmpty('img', {"width": settings.webuiSettings.gridSize, "height": settings.webuiSettings.gridSize,
                         "loading": "lazy", "src": obj.result.data[i].Thumbnail})
                 )
             );
         }
-        const body = elCreateEmpty('div', {"class": ["card-body", "card-body-grid", "p-2"]});
+        const body = elCreateEmpty('div', {"class": ["card-body", "myMPDcardBodyGrid", "p-3"]});
         if (isFunction(createCardBodyCallback) === true) {
             //custom body content
             createCardBodyCallback(body, obj.result.data[i], obj.result);
@@ -222,7 +222,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
         card.appendChild(body);
         if (isFunction(createCardActionsCallback) === true) {
             //custom footer content
-            const customFooter = elCreateEmpty('div', {"class": ["card-footer", "card-footer-grid", "p-0", "d-flex", "justify-content-center"]});
+            const customFooter = elCreateEmpty('div', {"class": ["card-footer", "myMPDcardFooterGrid", "p-0", "d-flex", "justify-content-center"]});
             createCardActionsCallback(customFooter, obj.result.data[i], obj.result);
             card.appendChild(customFooter);
         }
@@ -230,7 +230,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             //default footer content
             card.appendChild(footer.cloneNode(true));
         }
-        const col = elCreateNode('div', {"class": ["col", "px-0", "mb-2", "flex-grow-0"]}, card);
+        const col = elCreateNode('div', {"class": ["col", "px-0", "mb-3", "flex-grow-0"]}, card);
         if (features.featPagination === true ||
             obj.result.offset === 0)
         {

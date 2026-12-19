@@ -232,7 +232,7 @@ function resetDuration(playingRow) {
         durationTd.textContent = fmtSongDuration(getData(playingRow, 'duration'));
     }
 
-    playingRow.classList.remove('queue-playing');
+    playingRow.classList.remove("myMPDqueuePlaying");
     playingRow.style.removeProperty('background');
 }
 
@@ -249,7 +249,7 @@ function resetSongPos(playingRow) {
     }
     const posTd = playingRow.querySelector('[data-col=Pos]');
     if (posTd) {
-        posTd.classList.remove('mi');
+        posTd.classList.remove("myMPDmi");
         posTd.textContent = getData(playingRow, 'pos') + 1;
     }
 }
@@ -300,14 +300,14 @@ function setPlayingRow(playingRow) {
     if (playingRow !== null) {
         const posTd = playingRow.querySelector('[data-col=Pos]');
         if (posTd !== null) {
-            posTd.classList.add('mi');
+            posTd.classList.add("myMPDmi");
             posTd.textContent = currentState.state === 'play'
                 ? 'play_arrow'
                 : currentState.state === 'pause'
                     ? 'pause'
                     : 'stop';
         }
-        playingRow.classList.add('queue-playing');
+        playingRow.classList.add("myMPDqueuePlaying");
     }
 }
 

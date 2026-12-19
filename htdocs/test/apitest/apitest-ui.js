@@ -17,8 +17,8 @@ let testsRunning = false;
  */
 function showDetails(target) {
     const row = target.closest('tr');
-    row.querySelector('.request').classList.toggle('d-none');
-    row.querySelector('.response').classList.toggle('responseHide');
+    row.querySelector('.myMPDrequest').classList.toggle('d-none');
+    row.querySelector('.myMPDresponse').classList.toggle('myMPDresponseHide');
 }
 
 /**
@@ -41,7 +41,7 @@ function updateTestCount(stats) {
     ];
     for (const [label, color] of counters) {
         const badge = document.createElement('span');
-        badge.classList.add('badge', color, 'me-1');
+        badge.classList.add("badge", "me-1", color);
         badge.textContent = label;
         summary.appendChild(badge);
     }
@@ -56,7 +56,7 @@ function renderRequestResult(result) {
     counter++;
     const row = document.createElement('tr');
     const countCell = document.createElement('td');
-    countCell.className = 'counter';
+    countCell.className = 'myMPDcounter';
     countCell.textContent = String(counter);
     countCell.addEventListener('click', (event) => showDetails(event.currentTarget));
 
@@ -66,7 +66,7 @@ function renderRequestResult(result) {
     method.className = 'd-block';
     method.textContent = result.request.method;
     const requestDetails = document.createElement('div');
-    requestDetails.className = 'request d-none';
+    requestDetails.className = 'myMPDrequest d-none';
     requestDetails.textContent = JSON.stringify(result.request);
     testCell.append(method, requestDetails);
 
@@ -76,7 +76,7 @@ function renderRequestResult(result) {
 
     const responseCell = document.createElement('td');
     const responseDetails = document.createElement('div');
-    responseDetails.className = 'response responseHide';
+    responseDetails.className = 'myMPDresponse myMPDresponseHide';
     responseDetails.textContent = result.response;
     responseCell.appendChild(responseDetails);
 
@@ -101,10 +101,10 @@ function renderRequestResult(result) {
  */
 function renderCategoryStart(testName) {
     const row = document.createElement('tr');
-    row.classList.add('testCategoryStart');
+    row.classList.add("myMPDtestCategoryStart");
     row.dataset.testName = testName;
     const cell = document.createElement('td');
-    cell.className = 'testCategoryStart';
+    cell.className = 'myMPDtestCategoryStart';
     cell.colSpan = 4;
     const heading = document.createElement('h4');
     heading.textContent = testName;
@@ -120,7 +120,7 @@ function renderCategoryStart(testName) {
  */
 function renderCategoryComplete(category) {
     const color = category.rc ? 'green' : 'red';
-    for (const heading of document.querySelectorAll('tr.testCategoryStart')) {
+    for (const heading of document.querySelectorAll('tr.myMPDtestCategoryStart')) {
         if (heading.dataset.testName === category.name) {
             heading.style.backgroundColor = color;
             break;
@@ -128,7 +128,7 @@ function renderCategoryComplete(category) {
     }
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.className = 'testCategory';
+    cell.className = 'myMPDtestCategory';
     cell.colSpan = 4;
     cell.textContent = category.name + ': ' + category.msg;
     row.appendChild(cell);
@@ -158,20 +158,20 @@ function initializeTestSelection() {
     const container = document.getElementById('testCategories');
     for (let i = 0; i < apiTests.length; i++) {
         const checkbox = document.createElement('input');
-        checkbox.className = 'form-check-input';
+        checkbox.className = 'check';
         checkbox.type = 'checkbox';
         checkbox.value = i;
 
         const name = document.createElement('span');
-        name.className = 'form-check-label';
+        name.className = 'm-0';
         name.textContent = apiTests[i].name;
 
         const label = document.createElement('label');
-        label.className = 'form-check form-check-inline';
+        label.className = 'd-flex align-items-center gap-2';
         label.append(checkbox, name);
 
         const col = document.createElement('div');
-        col.className = 'col-6 col-sm-4 col-md-3 col-lg-2';
+        col.className = 'col-6 sm:col-4 md:col-3 lg:col-2';
         col.appendChild(label);
         container.appendChild(col);
     }

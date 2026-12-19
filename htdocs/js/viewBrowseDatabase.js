@@ -230,7 +230,7 @@ function parseDatabaseTagListUpdate(card, data, result) {
     setData(card, 'name', data.Value);
     const rowTitle = tn(settings.tagListAlbum.includes(result.tag) ? 'Show albums' : 'Show songs');
     card.setAttribute('title', rowTitle);
-    card.classList.add('no-contextmenu');
+    card.classList.add("myMPDnoContextmenu");
 }
 
 /**
@@ -299,7 +299,7 @@ function parseAlbumDetails(obj) {
     );
     for (const col of settings.viewBrowseDatabaseAlbumDetailInfo.fields) {
         infoEl.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, col),
                 elCreateNode('p', {},
                     printValue(col, obj.result[col])
@@ -310,17 +310,17 @@ function parseAlbumDetails(obj) {
 
     if (obj.result.bookletPath !== '') {
         infoEl.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
-                elCreateText('span', {"class": ["mi", "me-2"]}, 'description'),
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
+                elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'description'),
                 elCreateTextTn('a', {"target": "_blank", "href": subdir + myEncodeURI(obj.result.bookletPath)}, 'Download booklet')
             ])
         );
     }
 
     if (obj.result.infoTxtPath !== '') {
-        const infoTxtEl = elCreateNodes('div', {"class": ["col-xl-6"]}, [
-            elCreateText('span', {"class": ["mi", "me-2"]}, 'article'),
-            elCreateTextTn('span', {"class": ["clickable"]}, 'Album info')
+        const infoTxtEl = elCreateNodes('div', {"class": ["xl:col-6"]}, [
+            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'article'),
+            elCreateTextTn('span', {"class": ["myMPDclickable"]}, 'Album info')
         ]);
         setData(infoTxtEl, 'uri', obj.result.infoTxtPath);
         infoTxtEl.addEventListener('click', function(event) {
@@ -338,15 +338,14 @@ function parseAlbumDetails(obj) {
         obj.result.lastPlayedSong.pos < obj.result.totalEntities - 1)
     {
         const resumeBtn = pEl.resumeBtn.cloneNode(true);
-        resumeBtn.classList.add('ms-3', 'dropdown');
-        resumeBtn.classList.remove('dropup');
+        resumeBtn.classList.add('ms-5');
         setData(resumeBtn, 'pos', obj.result.lastPlayedSong.pos);
-        new BSN.Dropdown(resumeBtn.firstElementChild);
+        MympdBootstrap.Menu.getOrCreateInstance(resumeBtn.firstElementChild);
         resumeBtn.lastElementChild.firstElementChild.addEventListener('click', function(event) {
             clickResumeAlbum(event);
         }, false);
         infoEl.appendChild(
-            elCreateNodes('div', {"class": ["col-xl-6"]}, [
+            elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Last played'),
                 elCreateNodes('p', {}, [
                     document.createTextNode(obj.result.lastPlayedSong.title),
@@ -369,7 +368,7 @@ function parseAlbumDetails(obj) {
     });
 
     elReplaceChild(tfoot,
-        elCreateNode('tr', {"class": ["not-clickable"]},
+        elCreateNode('tr', {"class": ["myMPDnotClickable"]},
             elCreateNode('td', {"colspan": colspan + 1},
                 elCreateNodes('small', {}, [
                     elCreateTextTnNr('span', {}, 'Num songs', obj.result.returnedEntities),

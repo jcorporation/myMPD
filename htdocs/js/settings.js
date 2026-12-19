@@ -131,7 +131,7 @@ function parseSettings(obj) {
         document.documentElement.style.setProperty('--mympd-backgroundcolor', settings.webuiSettings.bgColor);
     }
 
-    const albumartbg = document.querySelectorAll('body > div.albumartbg');
+    const albumartbg = document.querySelectorAll('body > div.myMPDalbumArtBg');
     for (let i = 0, j = albumartbg.length; i < j; i++) {
         albumartbg[i].style.filter = settings.webuiSettings.bgCssFilter;
     }
@@ -522,10 +522,10 @@ function parseMPDSettings() {
             let colWidth;
             switch(settings.viewPlayback.fields[i]) {
                 case 'Lyrics':
-                    colWidth = "col-xl-12";
+                    colWidth = "xl:col-12";
                     break;
                 default:
-                    colWidth = "col-xl-6";
+                    colWidth = "xl:col-6";
             }
             const div = elCreateNodes('div', {"id": "current" + settings.viewPlayback.fields[i],"class": [colWidth]}, [
                 elCreateTextTn('small', {}, settings.viewPlayback.fields[i]),
@@ -536,7 +536,7 @@ function parseMPDSettings() {
         }
         //musicbrainz
         pbtl.appendChild(
-            elCreateEmpty('div', {"id": "currentMusicbrainz", "class": ["col-xl-6"]})
+            elCreateEmpty('div', {"id": "currentMusicbrainz", "class": ["xl:col-6"]})
         );
         //fill blank card with currentSongObj
         if (currentSongObj !== null) {
@@ -627,7 +627,7 @@ function setNavbarIcons() {
         container.appendChild(
             elCreateNode('div', {"class": ["nav-item", "flex-fill", "text-center"]},
                 elCreateNode('a', {"data-title-phrase": "History back", "title": tn("History back"), "href": "#", "class": ["nav-link"]},
-                    elCreateText('span', {"class": ["mi"]}, "arrow_back_ios")
+                    elCreateText('span', {"class": ["myMPDmi"]}, "arrow_back_ios")
                 )
             )
         );
@@ -638,7 +638,7 @@ function setNavbarIcons() {
         const id = "nav" + icon.id;
         const btn = elCreateEmpty('div', {"id": id, "class": ["nav-item", "flex-fill", "text-center"]});
         if (app.views[app.current.view].navIds.includes(id)) {
-            btn.classList.add('active');
+            btn.classList.add("active");
         }
         if (features.featHome === false &&
             icon.view === 'Home')
@@ -646,7 +646,7 @@ function setNavbarIcons() {
             elHide(btn);
         }
         const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
-            elCreateText('span', {"class": ["mi"]}, icon.ligature)
+            elCreateText('span', {"class": ["myMPDmi"]}, icon.ligature)
         );
         if (icon.contextMenu !== undefined) {
             a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);

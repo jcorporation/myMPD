@@ -75,56 +75,56 @@ let settings = {
 const severities = {
     "emerg": {
         "icon": "bolt",
-        "class": "text-danger",
+        "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 0,
         "delay": 5000
     },
     "alert": {
         "icon": "bolt",
-        "class": "text-danger",
+        "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 1,
         "delay": 5000
     },
     "crit": {
         "icon": "dangerous",
-        "class": "text-danger",
+        "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 2,
         "delay": 5000
     },
     "error": {
         "icon": "dangerous",
-        "class": "text-danger",
+        "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 3,
         "delay": 5000
     },
     "warn": {
         "icon": "warning",
-        "class": "text-warning",
+        "class": "fg-warning",
         "bgclass": "bg-warning",
         "severity": 4,
         "delay": 5000
     },
     "notice": {
         "icon": "info",
-        "class": "text-success",
+        "class": "fg-success",
         "bgclass": "bg-success",
         "severity": 5,
         "delay": 2500
     },
     "info": {
         "icon": "info",
-        "class": "text-success",
+        "class": "fg-success",
         "bgclass": "bg-success",
         "severity": 6,
         "delay": 2500
     },
     "debug": {
         "icon": "bug_report",
-        "class": "text-info",
+        "class": "fg-info",
         "bgclass": "bg-secondary",
         "severity": 7,
         "delay": 2500
@@ -319,7 +319,7 @@ const settingsLocalFields = {
         "form": "modalSettingsThemeFrm2",
         "hintIcon": ligatures['browserSpecific'],
         "hintText": "Browser specific setting",
-        "cssClass": ["featMobile"],
+        "cssClass": ["myMPDfeatMobile"],
         "validate": {
             "cmd": "validateFloatEl",
             "options": []
@@ -478,7 +478,7 @@ const settingsFields = {
         "title": "Filenames Small",
         "form": "modalSettingsAlbumartFrm",
         "help": "helpSettingsImageNames",
-        "cssClass": ["featLibrary"]
+        "cssClass": ["myMPDfeatLibrary"]
     },
     "imageNamesMd": {
         "defaultValue": defaults["MYMPD_IMAGE_NAMES_MD"],
@@ -486,7 +486,7 @@ const settingsFields = {
         "title": "Filenames Medium",
         "form": "modalSettingsAlbumartFrm",
         "help": "helpSettingsImageNames",
-        "cssClass": ["featLibrary"]
+        "cssClass": ["myMPDfeatLibrary"]
     },
     "imageNamesLg": {
         "defaultValue": defaults["MYMPD_IMAGE_NAMES_LG"],
@@ -494,7 +494,7 @@ const settingsFields = {
         "title": "Filenames Large",
         "form": "modalSettingsAlbumartFrm",
         "help": "helpSettingsImageNames",
-        "cssClass": ["featLibrary"]
+        "cssClass": ["myMPDfeatLibrary"]
     },
     "smartpls": {
         "defaultValue": defaults["MYMPD_SMARTPLS"],
@@ -933,7 +933,7 @@ const settingsWebuiFields = {
         "sort": 1
     },
     "bgColor": {
-        "defaultValue": "#060708",
+        "defaultValue": "#343a40",
         "inputType": "color",
         "title": "Color",
         "form": "modalSettingsBgFrm",
@@ -1091,7 +1091,7 @@ const settingsConnectionFields = {
         "title": "MPD host",
         "form": "modalConnectionFrm",
         "help": "helpConnectionMPDHost",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdPort": {
         "defaultValue": defaults["MYMPD_MPD_PORT"],
@@ -1100,7 +1100,7 @@ const settingsConnectionFields = {
         "title": "MPD port",
         "form": "modalConnectionFrm",
         "help": "helpConnectionMPDPort",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdPass": {
         "defaultValue": defaults["MYMPD_MPD_PASS"],
@@ -1108,7 +1108,7 @@ const settingsConnectionFields = {
         "title": "MPD password",
         "form": "modalConnectionAdvFrm1",
         "help": "helpConnectionMPDPassword",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdTimeout": {
         "defaultValue": defaults["MYMPD_MPD_TIMEOUT_SEC"],
@@ -1117,7 +1117,7 @@ const settingsConnectionFields = {
         "form": "modalConnectionAdvFrm2",
         "help": "helpConnectionTimeout",
         "unit": "Seconds",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdKeepalive": {
         "defaultValue": defaults["MYMPD_MPD_KEEPALIVE"],
@@ -1125,7 +1125,7 @@ const settingsConnectionFields = {
         "title": "Keepalive",
         "form": "modalConnectionAdvFrm2",
         "help": "helpConnectionKeepalive",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdBinarylimit": {
         "defaultValue": defaults["MYMPD_MPD_BINARYLIMIT"] / 1024,
@@ -1134,7 +1134,7 @@ const settingsConnectionFields = {
         "form": "modalConnectionAdvFrm2",
         "help": "helpConnectionBinaryLimit",
         "unit": "kB",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "mpdStringnormalization": {
         "defaultValue": defaults["MYMPD_MPD_STRINGNORMALIZATION"],
@@ -1142,7 +1142,7 @@ const settingsConnectionFields = {
         "title": "String normalization",
         "form": "modalConnectionAdvFrm2",
         "help": "helpConnectionStringnormalization",
-        "class": ["alwaysEnabled", "featStringnormalization"]
+        "class": ["myMPDalwaysEnabled", "myMPDfeatStringnormalization"]
     },
     "stickerdbMpdHost": {
         "defaultValue": defaults["MYMPD_MPD_HOST"],
@@ -1150,7 +1150,7 @@ const settingsConnectionFields = {
         "title": "MPD host",
         "form": "modalConnectionStickerdbFrm",
         "help": "helpConnectionMPDHost",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "stickerdbMpdPort": {
         "defaultValue": defaults["MYMPD_MPD_PORT"],
@@ -1159,7 +1159,7 @@ const settingsConnectionFields = {
         "title": "MPD port",
         "form": "modalConnectionStickerdbFrm",
         "help": "helpConnectionMPDPort",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "stickerdbMpdPass": {
         "defaultValue": defaults["MYMPD_MPD_PASS"],
@@ -1167,7 +1167,7 @@ const settingsConnectionFields = {
         "title": "MPD password",
         "form": "modalConnectionStickerdbFrm",
         "help": "helpConnectionMPDPassword",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "stickerdbMpdTimeout": {
         "defaultValue": defaults["MYMPD_MPD_TIMEOUT_SEC"],
@@ -1176,7 +1176,7 @@ const settingsConnectionFields = {
         "form": "modalConnectionStickerdbFrm",
         "help": "helpConnectionTimeout",
         "unit": "Seconds",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
     "stickerdbMpdKeepalive": {
         "defaultValue": defaults["MYMPD_MPD_KEEPALIVE"],
@@ -1184,7 +1184,7 @@ const settingsConnectionFields = {
         "title": "Keepalive",
         "form": "modalConnectionStickerdbFrm",
         "help": "helpConnectionKeepalive",
-        "class": ["alwaysEnabled"]
+        "class": ["myMPDalwaysEnabled"]
     },
 };
 
@@ -1243,7 +1243,7 @@ const settingsPlaybackFields = {
         "title": "Playlist",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxPlaylist",
-        "class": ["jukeboxSongOnly"]
+        "class": ["myMPDjukeboxSongOnly"]
     },
     "jukeboxQueueLength": {
         "inputType": "text",
@@ -1252,7 +1252,7 @@ const settingsPlaybackFields = {
         "title": "Keep queue length",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxQueueLength",
-        "class": ["jukeboxSongOnly"]
+        "class": ["myMPDjukeboxSongOnly"]
     },
     "jukeboxAutostart": {
         "inputType": "checkbox",
@@ -1276,7 +1276,7 @@ const settingsPlaybackFields = {
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxLastPlayed",
         "unit": "Hours ago",
-        "class": ["featAdvAlbum"]
+        "class": ["myMPDfeatAdvAlbum"]
     },
     "jukeboxIgnoreHated": {
         "inputType": "checkbox",
@@ -1284,7 +1284,7 @@ const settingsPlaybackFields = {
         "title": "Ignore hated songs",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxIgnoreHated",
-        "class": ["jukeboxSongOnly"]
+        "class": ["myMPDjukeboxSongOnly"]
     },
     "jukeboxMinSongDuration": {
         "inputType": "text",
@@ -1293,7 +1293,7 @@ const settingsPlaybackFields = {
         "title": "Min. song duration",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxMinSongDuration",
-        "class": ["jukeboxSongOnly"],
+        "class": ["myMPDjukeboxSongOnly"],
         "unit": "Seconds"
     },
     "jukeboxMaxSongDuration": {
@@ -1303,7 +1303,7 @@ const settingsPlaybackFields = {
         "title": "Max. song duration",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxMaxSongDuration",
-        "class": ["jukeboxSongOnly"],
+        "class": ["myMPDjukeboxSongOnly"],
         "unit": "Seconds"
     },
     "jukeboxFilterInclude": {
@@ -1526,18 +1526,19 @@ domCache.progressPos = elGetById('footerProgressPos');
 domCache.volumeBar = elGetById('volumeBar');
 domCache.localPlayerProgress = elGetById('localPlayerProgress');
 
-//Get BSN object references for fast access
+//Get Bootstrap object references for fast access
 const uiElements = {};
-//all modals
-for (const m of document.querySelectorAll('.modal')) {
-    uiElements[m.id] = BSN.Modal.getInstance(m);
-    m.addEventListener('shown.bs.modal', function(event) {
+//all dialogs
+for (const dialog of document.querySelectorAll('dialog.dialog')) {
+    dialog.classList.add('dialog-scrollable');
+    uiElements[dialog.id] = MympdBootstrap.Dialog.getOrCreateInstance(dialog);
+    dialog.addEventListener('shown.bs.dialog', function(event) {
         focusFirstInput(event.target);
     }, false);
 }
-//other directly accessed BSN objects
-uiElements.modalHomeIconLigatureDropdown = BSN.Dropdown.getInstance(elGetById('modalHomeIconLigatureBtn'));
-uiElements.modalMountsNeighborsDropdown = BSN.Dropdown.getInstance(elGetById('modalMountsNeighborsBtn'));
+//other directly accessed Bootstrap objects
+uiElements.modalHomeIconLigatureMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalHomeIconLigatureBtn'));
+uiElements.modalMountsNeighborsMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalMountsNeighborsBtn'));
 
 const LUAfunctions = {
     "json.decode": {

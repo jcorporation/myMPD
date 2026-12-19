@@ -14,7 +14,7 @@ function dragAndDropTable(tableId) {
     const tableBody = document.querySelector('#' + tableId + ' > tbody');
     tableBody.addEventListener('dragstart', function(event) {
         if (event.target.nodeName === 'TR') {
-            event.target.classList.add('opacity05');
+            event.target.classList.add("myMPDopacity05");
             // @ts-expect-error
             event.dataTransfer.setDragImage(event.target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
@@ -29,7 +29,7 @@ function dragAndDropTable(tableId) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.add('dragover');
+            target.classList.add("myMPDdragover");
         }
     }, false);
 
@@ -40,7 +40,7 @@ function dragAndDropTable(tableId) {
         if (dragEl !== undefined &&
             dragEl.nodeName === target.nodeName)
         {
-            target.classList.remove('dragover');
+            target.classList.remove("myMPDdragover");
         }
     }, false);
 
@@ -58,7 +58,7 @@ function dragAndDropTable(tableId) {
             return;
         }
         const target = event.target.closest('TR');
-        target.classList.remove('dragover');
+        target.classList.remove("myMPDdragover");
         const newPos = getData(target, 'pos');
         const oldPos = getData(dragEl, 'pos');
         if (oldPos === newPos) {
@@ -83,7 +83,7 @@ function dragAndDropTable(tableId) {
     }, false);
 
     tableBody.addEventListener('dragend', function() {
-        dragEl.classList.remove('opacity05');
+        dragEl.classList.remove("myMPDopacity05");
         dragEl = undefined;
     }, false);
 }
@@ -169,7 +169,7 @@ function replaceTblRow(inSelectMode, row, el) {
 function copyRowSelection(row, el) {
     if (row.lastElementChild.lastElementChild.textContent === ligatures.checked) {
         el.lastElementChild.lastElementChild.textContent = ligatures.checked;
-        el.classList.add('selected');
+        el.classList.add("selected");
     }
 }
 
@@ -184,9 +184,9 @@ function copyRowSelection(row, el) {
 function addDiscRow(disc, albumId, albumName, colspan) {
     const actionTd = elCreateEmpty('td', {"data-col": "Action"});
     addActionLinks(actionTd, 'disc');
-    const row = elCreateNodes('tr', {"class": ["not-clickable"]}, [
+    const row = elCreateNodes('tr', {"class": ["myMPDnotClickable"]}, [
         elCreateNode('td', {},
-            elCreateText('span', {"class": ["mi"]}, 'album')
+            elCreateText('span', {"class": ["myMPDmi"]}, 'album')
         ),
         elCreateTextTnNr('td', {"colspan": (colspan - 1)}, 'Discnum', disc),
         actionTd
@@ -210,9 +210,9 @@ function addDiscRow(disc, albumId, albumName, colspan) {
 function addWorkRow(work, albumId, albumName, colspan) {
     const actionTd = elCreateEmpty('td', {"data-col": "Action"});
     addActionLinks(actionTd, 'work');
-    const row = elCreateNodes('tr', {"class": ["not-clickable"]}, [
+    const row = elCreateNodes('tr', {"class": ["myMPDnotClickable"]}, [
         elCreateNode('td', {},
-            elCreateText('span', {"class": ["mi"]}, 'music_note')
+            elCreateText('span', {"class": ["myMPDmi"]}, 'music_note')
         ),
         elCreateText('td', {"colspan": (colspan - 1)}, work),
         actionTd
@@ -250,10 +250,10 @@ function updateTable(obj, list, perRowCallback, createRowCellsCallback) {
     const smallWidth = uiSmallWidthTagRows();
 
     if (smallWidth === true) {
-        table.classList.add('smallWidth');
+        table.classList.add("myMPDsmallWidth");
     }
     else {
-        table.classList.remove('smallWidth');
+        table.classList.remove("myMPDsmallWidth");
     }
 
     const actionTd = elCreateEmpty('td', {"data-col": "Action"});
@@ -412,7 +412,7 @@ function uiSmallWidthTagRows() {
 function addTblFooter(tfoot, content) {
     const colspan = settings['view' + app.current.view].fields.length + 1;
     tfoot.appendChild(
-        elCreateNode('tr', {"class": ["not-clickable"]},
+        elCreateNode('tr', {"class": ["myMPDnotClickable"]},
             elCreateNode('td', {"colspan": colspan}, content)
         )
     );

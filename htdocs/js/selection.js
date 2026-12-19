@@ -17,15 +17,15 @@ function switchListMode(target) {
 
     if (mode === null) {
         list.setAttribute('data-mode', 'select');
-        target.classList.add('selected');
-        target.classList.remove('rounded-end');
-        target.nextElementSibling.classList.remove('d-none');
+        target.classList.add("myMPDselected");
+        target.classList.remove("rounded-end");
+        target.nextElementSibling.classList.remove("d-none");
     }
     else {
         list.removeAttribute('data-mode');
-        target.classList.remove('selected');
-        target.classList.add('rounded-end');
-        target.nextElementSibling.classList.add('d-none');
+        target.classList.remove("myMPDselected");
+        target.classList.add("rounded-end");
+        target.nextElementSibling.classList.add("d-none");
         selectAllEntries(list, false);
     }
 }
@@ -45,7 +45,7 @@ function selectAllEntries(list, select) {
             : list.querySelectorAll('.list-group-item');
     let firstType = undefined;
     for (const entry of entries) {
-        if (entry.classList.contains('not-clickable') === false &&
+        if (entry.classList.contains("myMPDnotClickable") === false &&
             entry.lastElementChild.lastElementChild !== null)
         {
             firstType = getData(entry, 'type');
@@ -56,23 +56,23 @@ function selectAllEntries(list, select) {
         const check = viewMode === 'table'
             ? entry.lastElementChild.lastElementChild
             : viewMode === 'grid'
-                ? entry.querySelector('.card-footer > button')
-                : entry.querySelector('.list-actions > button');
+                ? entry.querySelector('.card-footer > .myMPDaction')
+                : entry.querySelector('.myMPDlistActions > .myMPDaction');
         if (check === null ||
-            entry.classList.contains('not-clickable') ||
+            entry.classList.contains("myMPDnotClickable") ||
             (getData(entry, 'type') !== firstType && select === true))
         {
-            // Skip entries with no select button and entries with different types
+            // Skip entries with no select link and entries with different types
             continue;
         }
         if (select === true) {
             if (viewMode === 'table' ||
                 viewMode === 'list')
             {
-                entry.classList.add('selected');
+                entry.classList.add("myMPDselected");
             }
             else {
-                entry.firstElementChild.classList.add('selected');
+                entry.firstElementChild.classList.add("myMPDselected");
             }
             check.textContent = ligatures['checked'];
         }
@@ -80,10 +80,10 @@ function selectAllEntries(list, select) {
             if (viewMode === 'table' ||
                 viewMode === 'list')
             {
-                entry.classList.remove('selected');
+                entry.classList.remove("myMPDselected");
             }
             else {
-                entry.firstElementChild.classList.remove('selected');
+                entry.firstElementChild.classList.remove("myMPDselected");
             }
             check.textContent = ligatures['unchecked'];
         }
@@ -100,8 +100,11 @@ function selectEntry(event) {
     const list = settings['view' + app.current.view].mode === 'table'
         ? event.target.closest('TABLE')
         : settings['view' + app.current.view].mode === 'grid'
-            ? event.target.closest('.mympd-grid')
+            ? event.target.closest('.myMPDgrid')
             : event.target.closest('.list-group');
+    if (list === null) {
+        return false;
+    }
     const mode = list.getAttribute('data-mode');
     if (event.ctrlKey &&
         mode === null)
@@ -118,7 +121,7 @@ function selectEntry(event) {
         : settings['view' + app.current.view].mode === 'grid'
             ? event.target.closest('.card')
             : event.target.closest('.list-group-item');
-    if (entry.classList.contains('not-clickable') &&
+    if (entry.classList.contains("myMPDnotClickable") &&
         event.target.parentNode.nodeName !== 'TH') {
         return true;
     }
@@ -194,20 +197,20 @@ function selectSingleEntry(entry, select) {
     const check = settings['view' + app.current.view].mode === 'table'
         ? entry.lastElementChild.lastElementChild
         : settings['view' + app.current.view].mode === 'grid'
-            ? entry.querySelector('.card-footer > button')
-            : entry.querySelector('.list-actions > button');
+            ? entry.querySelector('.card-footer > .myMPDaction')
+            : entry.querySelector('.myMPDlistActions > .myMPDaction');
     if (check === null) {
         return;
     }
-    if ((select === null && entry.classList.contains('selected')) ||
+    if ((select === null && entry.classList.contains("myMPDselected")) ||
         select === false)
     {
         check.textContent = ligatures['unchecked'];
-        entry.classList.remove('selected');
+        entry.classList.remove("myMPDselected");
     }
     else {
         check.textContent = ligatures['checked'];
-        entry.classList.add('selected');
+        entry.classList.add("myMPDselected");
     }
 }
 
@@ -219,8 +222,8 @@ function showSelectionCount() {
     const list = elGetById(app.current.view + 'List');
     const dropdown = document.querySelector('#' + app.current.view + 'SelectionDropdown');
     const entries = settings['view' + app.current.view].mode === 'table'
-        ? list.querySelectorAll('tbody > tr.selected')
-        : list.querySelectorAll('div > div.selected');
+        ? list.querySelectorAll('tbody > tr.myMPDselected')
+        : list.querySelectorAll('div > div.myMPDselected');
     const count = entries.length;
     let validSelection = true;
     if (count > 1) {

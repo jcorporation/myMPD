@@ -32,7 +32,7 @@ function initModalTrigger() {
         selectTriggerActionChange();
     }, false);
 
-    elGetById('modalTrigger').addEventListener('show.bs.modal', function () {
+    elGetById('modalTrigger').addEventListener('show.bs.dialog', function () {
         showListTrigger();
     });
 }
@@ -182,7 +182,7 @@ function parseTriggerList(obj) {
             elCreateTextTn('td', {}, obj.result.data[i].eventName),
             elCreateText('td', {}, obj.result.data[i].script),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["mi", "color-darkgrey"]}, 'delete')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'delete')
             )
         ]);
         setData(row, 'trigger-id', obj.result.data[i].id);

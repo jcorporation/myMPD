@@ -12,7 +12,7 @@
 function appPrepare() {
     if (app.current.view !== app.last.view) {
         for (let i = 0; i < domCache.navbarBtnsLen; i++) {
-            domCache.navbarBtns[i].classList.remove('active');
+            domCache.navbarBtns[i].classList.remove("active");
         }
         for (const viewId of Object.keys(app.views)) {
             elHideId(viewId);
@@ -22,7 +22,7 @@ function appPrepare() {
         for (const navId of view.navIds) {
             const nav = elGetById(navId);
             if (nav) {
-                nav.classList.add('active');
+                nav.classList.add("active");
                 break;
             }
         }

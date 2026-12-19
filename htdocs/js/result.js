@@ -13,11 +13,11 @@
  */
 function emptyMsgEl(colspan, mode) {
     if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "not-clickable", "alert", "alert-secondary"]}, 'Empty list');
+        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-secondary"]}, 'Empty list');
     }
-    return elCreateNode('tr', {"class": ["not-clickable"]},
+    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
         elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "alert-secondary"]}, 'Empty list')
+            elCreateTextTn('div', {"class": ["alert", "theme-secondary"]}, 'Empty list')
         )
     );
 }
@@ -31,11 +31,11 @@ function emptyMsgEl(colspan, mode) {
 //eslint-disable-next-line no-unused-vars
 function loadingMsgEl(colspan, mode) {
     if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "not-clickable", "alert", "alert-secondary"]}, 'Loading...');
+        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-secondary"]}, 'Loading...');
     }
-    return elCreateNode('tr', {"class": ["not-clickable"]},
+    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
         elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "alert-secondary"]}, 'Loading...')
+            elCreateTextTn('div', {"class": ["alert", "theme-secondary"]}, 'Loading...')
         )
     );
 }
@@ -49,11 +49,11 @@ function loadingMsgEl(colspan, mode) {
  */
 function errorMsgEl(obj, colspan, mode) {
     if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "not-clickable", "alert", "alert-danger"]}, obj.error.message, obj.error.data);
+        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-danger"]}, obj.error.message, obj.error.data);
     }
-    return elCreateNode('tr', {"class": ["not-clickable"]},
+    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
         elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "alert-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, obj.error.message, obj.error.data)
         )
     );
 }
@@ -68,11 +68,11 @@ function errorMsgEl(obj, colspan, mode) {
 //eslint-disable-next-line no-unused-vars
 function warningMsgEl(message, colspan, mode) {
     if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "not-clickable", "alert", "alert-warning"]}, message);
+        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-warning"]}, message);
     }
-    return elCreateNode('tr', {"class": ["not-clickable"]},
+    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
         elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "alert-warning"]}, message)
+            elCreateTextTn('div', {"class": ["alert", "theme-warning"]}, message)
         )
     );
 }

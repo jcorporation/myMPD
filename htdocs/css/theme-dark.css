@@ -5,46 +5,44 @@
 */
 
 html[data-bs-theme="dark"] {
-  --bs-dropdown-divider-bg: var(--bs-gray-600);
-  --bs-dropdown-link-hover-bg: var(--bs-gray-700);
+  color-scheme: dark;
+
+  --bs-bg-body: #343a40;
+  --bs-fg-body: #f1f2f3;
+  --bs-theme-fg: var(--bs-fg-body);
+  --bs-theme-bg: var(--bs-bg-body);
+  --mympd-bg-hover: #080a0c;
 }
 
-html[data-bs-theme="dark"] .dropdown-divider2 {
-  border-top: 1px solid var(--bs-light);
+.myMPDcardFooterGrid {
+  background-color: rgba(248,249,250,0.2);
 }
 
-html[data-bs-theme="dark"] .navbar {
-  background-color: var(--bs-gray-800);
+.myMPDcardGrid {
+  background-color: rgba(248,249,250,0.1);
 }
 
-html[data-bs-theme="dark"] #navbar-main div.active {
-  background-color: var(--bs-gray-900);
+.myMPDcardGrid:hover {
+  background-color: var(--mympd-bg-hover);
 }
 
-html[data-bs-theme="dark"] .breadcrumb {
-  background-color: var(--bs-gray-600);
+.table {
+  --bs-table-bg: transparent;
 }
 
-html[data-bs-theme="dark"] caption {
-  color: var(--bs-body-color);
+tbody > tr:hover {
+  background-color: var(--mympd-bg-hover);
 }
 
-html[data-bs-theme="dark"] table {
-  --bs-table-hover-bg: var(--bs-gray-800);
+.list-group {
+  --bs-list-group-bg: rgba(248,249,250,0.1);
+  --bs-list-group-hover-bg: var(--mympd-bg-hover);
 }
 
-html[data-bs-theme="dark"] .form-range::-moz-range-track {
-  background-color: var(--bs-gray-300);
+footer button {
+  color: var(--bs-theme-fg);
 }
 
-html[data-bs-theme="dark"] .dropdown-menu {
-  --bs-dropdown-header-color: var(--bs-gray-200);
-}
-
-html[data-bs-theme="dark"] .form-control:disabled {
-  background-color: var(--bs-gray-700);
-}
-
-html[data-bs-theme="dark"] .form-control::placeholder {
-  color: var(--bs-gray-600);
+footer button:hover {
+  color: var(--bs-theme-fg-emphasis), var(--bs-nav-link-hover-color);
 }

@@ -161,7 +161,7 @@ function populatePlaylistSelect(obj, playlistSelectId, selectedPlaylist) {
     for (let i = 0; i < obj.result.returnedEntities; i++) {
         selectEl.addFilterResultPlain(obj.result.data[i].uri);
         if (obj.result.data[i].uri === selectedPlaylist) {
-            selectEl.filterResult.lastChild.classList.add('active');
+            selectEl.filterResult.lastChild.classList.add("active");
         }
     }
 }

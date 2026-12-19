@@ -142,7 +142,7 @@ function saveSmartPlaylist(target) {
             break;
         }
         default:
-            elGetById('modalSmartPlaylistEditTypeInput').classList.add('is-invalid');
+            elGetById('modalSmartPlaylistEditTypeInput').classList.add("is-invalid");
             btnWaiting(target, false);
     }
 }

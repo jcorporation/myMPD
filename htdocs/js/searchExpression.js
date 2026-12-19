@@ -29,7 +29,7 @@ const searchTagsTimestamp = [
 function toggleSearchExpr(event) {
     event.preventDefault();
     const target = event.target;
-    if (target.nextElementSibling.classList.contains('d-none')) {
+    if (target.nextElementSibling.classList.contains("d-none")) {
         elShow(target.nextElementSibling);
         elShow(target.parentNode.nextElementSibling);
     }
@@ -152,7 +152,7 @@ function initSearchExpression(appid) {
     }
 
     elGetById(appid + 'SearchCrumb').addEventListener('click', function(event) {
-        if (event.target.classList.contains('badge')) {
+        if (event.target.classList.contains("badge")) {
             //remove search expression
             event.preventDefault();
             event.stopPropagation();
@@ -160,7 +160,7 @@ function initSearchExpression(appid) {
             execSearchExpression('', 0);
             elGetById(appid + 'SearchStr').updateBtn();
         }
-        else if (event.target.classList.contains('btn')) {
+        else if (event.target.classList.contains("btn-solid")) {
             //edit search expression
             event.preventDefault();
             event.stopPropagation();
@@ -271,9 +271,9 @@ function createSearchCrumb(filter, op, value) {
     if (op === undefined) {
         op = '';
     }
-    const btn = elCreateNodes('div', {"class": ["btn", "btn-dark", "me-2"]}, [
+    const btn = elCreateNodes('div', {"class": ["btn-solid", "theme-inverse", "me-3"]}, [
         document.createTextNode(tn(filter) + ' ' + tn(op) + ' \'' + value + '\''),
-        elCreateText('div', {"class": ["ml-2", "badge", "bg-secondary", "clickable"]}, '×')
+        elCreateText('div', {"class": ["ms-2", "badge", "bg-secondary", "myMPDclickable"]}, '×')
     ]);
     setData(btn, 'filter-tag', filter);
     setData(btn, 'filter-op', op);

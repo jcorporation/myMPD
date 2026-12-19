@@ -17,11 +17,11 @@ function setStateIcon() {
         ? settings.partition.highlightColor
         : '#6c757d';
 
-    const logoFgs = document.querySelectorAll('.logoFg');
+    const logoFgs = document.querySelectorAll('.myMPDlogoFg');
     for (const logoFg of logoFgs) {
         logoFg.setAttribute('fill', fgColor);
     }
-    const logoBgs = document.querySelectorAll('.logoBg');
+    const logoBgs = document.querySelectorAll('.myMPDlogoBg');
     for (const logoBg of logoBgs) {
         logoBg.setAttribute('fill', bgColor);
     }
@@ -46,12 +46,12 @@ function toggleAlert(alertBoxId, state, msg) {
     }
     else if (alertBoxEl === null) {
         //create new alert
-        alertBoxEl = elCreateNode('div', {"id": alertBoxId, "class": ["alert", "top-alert", "d-flex", "flex-row"]},
+        alertBoxEl = elCreateNode('div', {"id": alertBoxId, "class": ["alert", "myMPDtopAlert", "d-flex", "flex-row"]},
             elCreateText('span', {}, msg)
         );
         switch(alertBoxId) {
             case 'alertCrit': {
-                alertBoxEl.classList.add('alert-danger', 'top-alert-dismissible');
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -61,7 +61,7 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             case 'alertMpdStatusError': {
-                alertBoxEl.classList.add('alert-danger', 'top-alert-dismissible');
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -71,7 +71,7 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             case 'alertJukeboxStatusError': {
-                alertBoxEl.classList.add('alert-danger', 'top-alert-dismissible');
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -82,12 +82,12 @@ function toggleAlert(alertBoxId, state, msg) {
             }
             case 'alertUpdateDBState':
             case 'alertUpdateCacheState': {
-                alertBoxEl.classList.add('alert-success');
+                alertBoxEl.classList.add("alert", "theme-success");
                 break;
             }
             case 'alertMympdState': {
-                alertBoxEl.classList.add('alert-danger', 'top-alert-dismissible');
-                const clBtn = elCreateText('button', {"class": ["alwaysEnabled", "btn-retry", "mi"], "title": tn('Reconnect'), "data-title-phrase": "Reconnect"}, "refresh");
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
+                const clBtn = elCreateText('button', {"class": ["myMPDalwaysEnabled", "myMPDbtnRetry", "myMPDmi"], "title": tn('Reconnect'), "data-title-phrase": "Reconnect"}, "refresh");
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
                     event.preventDefault();
@@ -96,7 +96,7 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             default:
-                alertBoxEl.classList.add('alert-danger');
+                alertBoxEl.classList.add("alert", "theme-danger");
         }
         topAlert.appendChild(alertBoxEl);
     }
@@ -145,7 +145,7 @@ const facilities = {
 function createSeverityIcon(severity) {
     const severityName = severityNames[severity];
     return elCreateText('span', {"data-title-phrase": severityName,
-        "class": ["mi", "text-light", "px-3"]}, severities[severityName].icon);
+        "class": ["myMPDmi", "fg-white", "px-5"]}, severities[severityName].icon);
 }
 
 /**
@@ -156,7 +156,7 @@ function createSeverityIcon(severity) {
 function createSeverityIconList(severity) {
     const severityName = severityNames[severity];
     return elCreateText('span', {"data-title-phrase": severityName,
-        "class": ["mi", severities[severityName].class, "me-2"]}, severities[severityName].icon);
+        "class": ["myMPDmi", severities[severityName].class, "me-2"]}, severities[severityName].icon);
 }
 
 /**
@@ -208,14 +208,16 @@ function showNotification(message, facility, severityName) {
         setTimeout(notification.close.bind(notification), 3000);
     }
     if (settings.webuiSettings.notifyPage === true) {
-        const toast = elCreateNodes('div', {"class": ["toast", "mt-2"]}, [
+        const toast = elCreateNodes('div', {"class": ["toast", "mt-3"]}, [
             elCreateNodes('div', {"class": ["toast-header", "p-0", severities[severityName].bgclass, "rounded"]}, [
                 createSeverityIcon(severity),
-                elCreateText('span', {"class": ["p-2", "ps-3", "bg-dark", "w-100", "rounded-end"]}, message)
+                elCreateText('span', {"class": ["p-3", "ps-5", "bg-body", "w-100", "rounded-end"]}, message)
             ])
         ]);
         elGetById('alertBox').prepend(toast);
-        const toastInit = new BSN.Toast(toast, {delay: severities[severityName].delay});
+        const toastInit = new MympdBootstrap.Toast(toast, {
+            delay: severities[severityName].delay
+        });
         toast.addEventListener('hidden.bs.toast', function() {
             this.remove();
         }, false);
@@ -258,7 +260,7 @@ function logNotification(message, facility, severity) {
         }
     }
     //update notification messages overview if shown
-    if (elGetById('modalNotifications').classList.contains('show')) {
+    if (elGetById('modalNotifications').open) {
         showMessages();
     }
 }
@@ -326,13 +328,13 @@ function toggleUI() {
  */
 function showModalAlert(obj) {
     const aModal = getOpenModal();
-    const activeAlert = aModal.querySelector('.modalAlert');
-    const div = elCreateTextTn('div', {"class": ["alert", "alert-danger", "modalAlert"]}, obj.error.message, obj.error.data);
+    const activeAlert = aModal.querySelector('.myMPDmodalAlert');
+    const div = elCreateTextTn('div', {"class": ["alert", "theme-danger", "myMPDmodalAlert"]}, obj.error.message, obj.error.data);
     if (activeAlert === null) {
-        aModal.querySelector('.modal-body').appendChild(div);
+        aModal.querySelector('.dialog-body').appendChild(div);
     }
     else {
-        aModal.querySelector('.modal-body').replaceChild(div, activeAlert);
+        aModal.querySelector('.dialog-body').replaceChild(div, activeAlert);
     }
 }
 
@@ -343,13 +345,13 @@ function showModalAlert(obj) {
  */
 function showModalInfo(message) {
     const aModal = getOpenModal();
-    const activeAlert = aModal.querySelector('.modalAlert');
-    const div = elCreateTextTn('div', {"class": ["alert", "alert-success", "modalAlert"]}, message);
+    const activeAlert = aModal.querySelector('.myMPDmodalAlert');
+    const div = elCreateTextTn('div', {"class": ["alert", "theme-success", "myMPDmodalAlert"]}, message);
     if (activeAlert === null) {
-        aModal.querySelector('.modal-body').appendChild(div);
+        aModal.querySelector('.dialog-body').appendChild(div);
     }
     else {
-        aModal.querySelector('.modal-body').replaceChild(div, activeAlert);
+        aModal.querySelector('.dialog-body').replaceChild(div, activeAlert);
     }
 }
 
@@ -359,7 +361,7 @@ function showModalInfo(message) {
  * @returns {void}
  */
 function hideModalAlert(el) {
-    const activeAlerts = el.querySelectorAll('.modalAlert');
+    const activeAlerts = el.querySelectorAll('.myMPDmodalAlert');
     for (let i = 0, j = activeAlerts.length; i < j; i++) {
         activeAlerts[i].remove();
     }

@@ -115,7 +115,7 @@ function addToPlaylist(target) {
         entities[0] = streamUrlEl.value;
     }
     btnWaiting(target, true);
-    if (elGetById('modalPlaylistAddToPlaylistFrm').classList.contains('d-none') === false) {
+    if (elGetById('modalPlaylistAddToPlaylistFrm').classList.contains("d-none") === false) {
         // add to playlist
         const plistEl = elGetById('modalPlaylistAddToPlistInput');
         switch(mode) {

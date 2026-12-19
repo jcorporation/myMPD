@@ -22,7 +22,7 @@ function initModalPartitionOutputs() {
         }
     }, false);
 
-    elGetById('modalPartitionOutputs').addEventListener('show.bs.modal', function() {
+    elGetById('modalPartitionOutputs').addEventListener('show.bs.dialog', function() {
         //get all outputs
         sendAPIpartition("default", "MYMPD_API_PLAYER_OUTPUT_LIST", {
             "offset": 0,
@@ -101,7 +101,7 @@ function parsePartitionOutputsList(allOutputs, partitionOutputs) {
         }
     }
 
-    const selBtn = elCreateText('button', {"class": ["btn", "btn-secondary", "btn-xs", "mi", "mi-sm", "me-3"]}, 'radio_button_unchecked');
+    const selBtn = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm", "me-5"]}, 'radio_button_unchecked');
     let count = 0;
     for (let i = 0; i < allOutputs.result.returnedEntities; i++) {
         if (curOutputs.includes(allOutputs.result.data[i].name) === false) {

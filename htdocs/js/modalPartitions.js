@@ -31,7 +31,7 @@ function initModalPartitions() {
         }
     }, false);
 
-    elGetById('modalPartitions').addEventListener('show.bs.modal', function () {
+    elGetById('modalPartitions').addEventListener('show.bs.dialog', function () {
         showListPartitions();
     });
 }
@@ -68,8 +68,8 @@ function savePartitionCheckError(obj) {
 //eslint-disable-next-line no-unused-vars
 function showNewPartition() {
     cleanupModalId('modalPartitions');
-    elGetById('modalPartitionsListTab').classList.remove('active');
-    elGetById('modalPartitionsNewTab').classList.add('active');
+    elGetById('modalPartitionsListTab').classList.remove("active");
+    elGetById('modalPartitionsNewTab').classList.add("active");
     elHideId('modalPartitionsListFooter');
     elShowId('modalPartitionsNewFooter');
     const nameEl = elGetById('modalPartitionsNameInput');
@@ -83,8 +83,8 @@ function showNewPartition() {
  */
 function showListPartitions() {
     cleanupModalId('modalPartitions');
-    elGetById('modalPartitionsListTab').classList.add('active');
-    elGetById('modalPartitionsNewTab').classList.remove('active');
+    elGetById('modalPartitionsListTab').classList.add("active");
+    elGetById('modalPartitionsNewTab').classList.remove("active");
     elShowId('modalPartitionsListFooter');
     elHideId('modalPartitionsNewFooter');
     sendAPI("MYMPD_API_PARTITION_LIST", {
@@ -171,15 +171,15 @@ function parsePartitionList(obj) {
             tr.setAttribute('title', tn('Switch to'));
         }
         else {
-            tr.classList.add('not-clickable');
+            tr.classList.add("myMPDnotClickable");
             tr.setAttribute('title', tn('Active partition'));
         }
-        const tdColor = elCreateText('span', {"class": ["mi", "me-2"]}, 'dashboard');
+        const tdColor = elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'dashboard');
         tdColor.style.color = obj.result.data[i].highlightColor;
         const td = elCreateEmpty('td', {});
         td.appendChild(tdColor);
         if (obj.result.data[i].name === localSettings.partition) {
-            td.classList.add('fw-bold');
+            td.classList.add("fw-bold");
             td.appendChild(document.createTextNode(obj.result.data[i].name + ' (' + tn('current') + ')'));
         }
         else {
@@ -191,7 +191,7 @@ function parsePartitionList(obj) {
             obj.result.data[i].name !== localSettings.partition)
         {
             partitionActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["mi", "color-darkgrey", "me-2"]}, 'delete')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "myMPDcolorDarkgrey", "me-3"]}, 'delete')
             );
         }
         tr.appendChild(partitionActionTd);

@@ -15,12 +15,12 @@ function showPopover(target, contextMenuType) {
     hidePopover(target);
     //context menu is shown
     if (target.getAttribute('aria-describedby') !== null ||
-        target.classList.contains('not-clickable'))
+        target.classList.contains("myMPDnotClickable"))
     {
         return;
     }
     //check for existing popover instance
-    let popoverInit = BSN.Popover.getInstance(target);
+    let popoverInit = MympdBootstrap.Popover.getInstance(target);
     //create it, if no popover instance is found
     if (popoverInit === null) {
         switch (contextMenuType) {
@@ -35,10 +35,10 @@ function showPopover(target, contextMenuType) {
                     updatePlaybackControls();
                 }, false);
                 domCache.footer.addEventListener('show.bs.popover', function() {
-                    elGetById('advPlaybackControlsBtn').classList.add('active');
+                    elGetById('advPlaybackControlsBtn').classList.add("active");
                 }, false);
                 domCache.footer.addEventListener('hidden.bs.popover', function() {
-                    elGetById('advPlaybackControlsBtn').classList.remove('active');
+                    elGetById('advPlaybackControlsBtn').classList.remove("active");
                 }, false);
                 break;
             // No Default
@@ -59,7 +59,7 @@ function hidePopover(thisEl) {
             //do not hide popover that should be opened
             continue;
         }
-        BSN.Popover.getInstance(el).hide();
+        MympdBootstrap.Popover.getInstance(el).hide();
     }
     if (popoverEls.length === 0) {
         //handle popover dom nodes without a trigger element
@@ -78,8 +78,8 @@ function hidePopover(thisEl) {
  */
 function createPopoverBody(template) {
     if (template === 'tabs') {
-        return elCreateNodes('div', {"class": ["popover-tabs", "py-2"]}, [
-                   elCreateNodes('ul', {"class": ["nav", "nav-tabs", "px-2"]}, [
+        return elCreateNodes('div', {"class": ["myMPDpopoverTabs", "py-3"]}, [
+                   elCreateNodes('ul', {"class": ["nav", "nav-tabs", "px-3"]}, [
                        elCreateNode('li', {"class": ["nav-item"]},
                            elCreateEmpty('a', {"class": ["nav-link", "active"], "href": "#"})
                        ),
@@ -88,8 +88,8 @@ function createPopoverBody(template) {
                        )
                    ]),
                    elCreateNodes('div', {"class": ["tab-content"]}, [
-                       elCreateEmpty('div', {"class": ["tab-pane", "pt-2", "active", "show"], "id": "popoverTab0"}),
-                       elCreateEmpty('div', {"class": ["tab-pane", "pt-2"], "id": "popoverTab1"})
+                       elCreateEmpty('div', {"class": ["tab-pane", "pt-3", "active", "show"], "id": "popoverTab0"}),
+                       elCreateEmpty('div', {"class": ["tab-pane", "pt-3"], "id": "popoverTab1"})
                    ])
                ]);
     }
@@ -97,11 +97,11 @@ function createPopoverBody(template) {
 }
 
 /**
- * Creates a new BSN popover
+ * Creates a new Bootstrap popover
  * @param {EventTarget} target triggering element
  * @param {string} title popover title
  * @param {string} [bodyTemplate] the popover body
- * @returns {object} BSN popover object
+ * @returns {object} Bootstrap popover instance
  */
 function createPopoverInit(target, title, bodyTemplate) {
     const template = elCreateNodes('div', {"class": ["popover"]}, [
@@ -115,7 +115,7 @@ function createPopoverInit(target, title, bodyTemplate) {
         delay: 0,
         dismissible: false,
         title: (title !== '' ? elCreateText('span', {}, title) : ''),
-        template: template, content: document.createTextNode('dummy')
+        template: template.outerHTML, content: 'dummy'
     };
 
     let popoverType = target.getAttribute('data-contextmenu');
@@ -136,7 +136,7 @@ function createPopoverInit(target, title, bodyTemplate) {
             break;
         // No Default
     }
-    return new BSN.Popover(target, options);
+    return new MympdBootstrap.Popover(target, options);
 }
 
 /**
@@ -171,15 +171,15 @@ function createPopoverClickHandler(el) {
  * Creates a simple popover
  * @param {EventTarget} target triggering element
  * @param {string} title popover title
- * @param {Function} contentCallback callback to create the popover content
- * @returns {object} BSN popover object
+ * @param {Function} contentCallback the callback to create the popover content
+ * @returns {object} Bootstrap popover instance
  */
 function createPopoverSimple(target, title, contentCallback) {
     const popoverInit = createPopoverInit(target, tn(title));
-    //update content on each show event
-    target.addEventListener('show.bs.popover', function() {
+    //update content after the popover is inserted
+    target.addEventListener('inserted.bs.popover', function() {
         const popoverBody = elCreateEmpty('div', {"class": ["popover-body", "px-0"]});
-        popoverInit.tooltip.querySelector('.popover-body').replaceWith(popoverBody);
+        popoverInit.tip.querySelector('.popover-body').replaceWith(popoverBody);
         contentCallback(target, popoverBody);
         createPopoverClickHandler(popoverBody);
     }, false);
@@ -191,23 +191,24 @@ function createPopoverSimple(target, title, contentCallback) {
  * @param {EventTarget} target triggering element
  * @param {Function} tab1Callback callback to create the popover content for the first tab
  * @param {Function} tab2Callback callback to create the popover content for the second tab
- * @returns {object} BSN popover object
+ * @returns {object} Bootstrap popover instance
  */
 //eslint-disable-next-line no-unused-vars
 function createPopoverTabs(target, tab1Callback, tab2Callback) {
     const popoverInit = createPopoverInit(target, '', 'tabs');
-    //update content on each show event
-    target.addEventListener('show.bs.popover', function() {
-        popoverInit.tooltip.querySelector('.popover-tabs').replaceWith(createPopoverBody('tabs'));
-        const tabHeader = popoverInit.tooltip.querySelectorAll('.nav-link');
-        const tabPanes = popoverInit.tooltip.querySelectorAll('.tab-pane');
+    //update content after the popover is inserted
+    target.addEventListener('inserted.bs.popover', function() {
+        const popoverBody = popoverInit.tip.querySelector('.popover-body');
+        popoverBody.replaceChildren(createPopoverBody('tabs'));
+        const tabHeader = popoverInit.tip.querySelectorAll('.nav-link');
+        const tabPanes = popoverInit.tip.querySelectorAll('.tab-pane');
         for (let i = 0; i < 2; i++) {
             tabHeader[i].addEventListener('click', function(event) {
-                tabHeader[i].classList.add('active');
-                tabPanes[i].classList.add('active', 'show');
+                tabHeader[i].classList.add("active");
+                tabPanes[i].classList.add("active", "show");
                 const j = i === 0 ? 1 : 0;
-                tabHeader[j].classList.remove('active');
-                tabPanes[j].classList.remove('active', 'show');
+                tabHeader[j].classList.remove("active");
+                tabPanes[j].classList.remove("active", "show");
                 event.preventDefault();
                 event.stopPropagation();
             }, false);
@@ -221,7 +222,7 @@ function createPopoverTabs(target, tab1Callback, tab2Callback) {
                 createPopoverClickHandler(tabPanes[i]);
             }
             else {
-                popoverInit.tooltip.querySelector('.popover-header').textContent = tabHeader[0].textContent;
+                popoverInit.tip.querySelector('.popover-header').textContent = tabHeader[0].textContent;
                 tabHeader[0].parentNode.parentNode.remove();
             }
         }
@@ -240,24 +241,24 @@ function addActionsPopoverFooter(target, popoverBody) {
         ? fmtSongDuration(currentState.elapsedTime)
         : '0:00';
     popoverBody.appendChild(
-        elCreateNodes('form', {"class": ["px-3"]}, [
-            elCreateNodes('div', {"class": ["btn-group-vertical", "playbackPopoverBtns"]}, [
+        elCreateNodes('form', {"class": ["px-5"]}, [
+            elCreateNodes('div', {"class": ["btn-group-vertical", "myMPDplaybackPopoverBtns"]}, [
                 elCreateNodes('div', {"class": ["btn-group"]}, [
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-start"], "id": "popoverFooterPrevBtn", "data-href": '{"cmd": "clickPrev", "options": []}'}, 'skip_previous'),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi"], "id": "popoverFooterPlayBtn", "data-href": '{"cmd": "togglePlay", "options": []}'}, 'play_arrow'),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi"], "id": "popoverFooterStopBtn", "data-href": '{"cmd": "clickStop", "options": []}'}, 'stop'),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-end"], "id": "popoverFooterNextBtn", "data-href": '{"cmd": "clickNext", "options": []}'}, 'skip_next')
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "rounded-start"], "id": "popoverFooterPrevBtn", "data-href": '{"cmd": "clickPrev", "options": []}'}, 'skip_previous'),
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi"], "id": "popoverFooterPlayBtn", "data-href": '{"cmd": "togglePlay", "options": []}'}, 'play_arrow'),
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi"], "id": "popoverFooterStopBtn", "data-href": '{"cmd": "clickStop", "options": []}'}, 'stop'),
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "rounded-end"], "id": "popoverFooterNextBtn", "data-href": '{"cmd": "clickNext", "options": []}'}, 'skip_next')
                 ]),
-                elCreateTextTn('div', {"class": ["w-100", "text-center", "p-2"]}, 'Seek seconds'),
+                elCreateTextTn('div', {"class": ["w-100", "text-center", "p-3"]}, 'Seek seconds'),
                 elCreateNodes('div', {"class": ["btn-group"]}, [
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-start"], "id": "popoverFooterFastRewindBtn", "data-href": '{"cmd": "clickFastRewindValue", "options": []}'}, 'fast_rewind'),
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "rounded-start"], "id": "popoverFooterFastRewindBtn", "data-href": '{"cmd": "clickFastRewindValue", "options": []}'}, 'fast_rewind'),
                     elCreateEmpty('input', {"class": ["form-control", "rounded-0", "text-center"], "id": "popoverFooterSeekInput", "value": lastSeekStep.toString()}),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-end"], "id": "popoverFooterFastForwardBtn", "data-href": '{"cmd": "clickFastForwardValue", "options": []}'}, 'fast_forward')
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "rounded-end"], "id": "popoverFooterFastForwardBtn", "data-href": '{"cmd": "clickFastForwardValue", "options": []}'}, 'fast_forward')
                 ]),
-                elCreateTextTn('div', {"class": ["w-100", "text-center", "p-2"]}, 'Goto position'),
+                elCreateTextTn('div', {"class": ["w-100", "text-center", "p-3"]}, 'Goto position'),
                 elCreateNodes('div', {"class": ["btn-group"]}, [
                     elCreateEmpty('input', {"class": ["form-control", "rounded-start", "rounded-end-0"], "id": "popoverFooterGotoInput", "value": elapsed}),
-                    elCreateText('button', {"class": ["btn", "btn-secondary", "mi", "rounded-end"], "id": "popoverFooterGotoBtn", "data-href": '{"cmd": "clickGotoPos", "options": []}'}, 'play_for_work')
+                    elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "rounded-end"], "id": "popoverFooterGotoBtn", "data-href": '{"cmd": "clickGotoPos", "options": []}'}, 'play_for_work')
                 ])
             ])
         ])

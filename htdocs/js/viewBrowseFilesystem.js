@@ -27,7 +27,7 @@ function handleBrowseFilesystem() {
     //Create breadcrumb
     const crumbEl = elGetById('BrowseFilesystemBreadcrumb');
     elClear(crumbEl);
-    const home = elCreateText('a', {"class": ["mi"], "href": "#"}, 'home');
+    const home = elCreateText('a', {"class": ["myMPDmi"], "href": "#"}, 'home');
     setData(home, 'uri', '/');
     crumbEl.appendChild(
         elCreateNode('li', {"class": ["breadcrumb-item"]}, home)
@@ -128,7 +128,7 @@ function viewBrowseFilesystemListClickHandler(event, target) {
     if (showImageBar === true) {
         elShow(imageList);
         if (obj.result.bookletPath !== '') {
-            const img = elCreateEmpty('div', {"class": ["booklet"], "title": tn('Booklet')});
+            const img = elCreateEmpty('div', {"class": ["myMPDbooklet"], "title": tn('Booklet')});
             img.style.backgroundImage = 'url("' + subdir + '/assets/coverimage-booklet")';
             setData(img, 'href', subdir + myEncodeURI(obj.result.bookletPath));
             imageList.appendChild(img);

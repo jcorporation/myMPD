@@ -16,7 +16,7 @@ function initPresets() {
             if (event.target.nodeName === 'BUTTON') {
                 applyPreset(event.target.textContent);
                 const d = event.target.parentNode.parentNode.previousElementSibling;
-                BSN.Dropdown.getInstance(d).hide();
+                MympdBootstrap.Menu.getOrCreateInstance(d).hide();
             }
         }, false);
     }
@@ -89,7 +89,7 @@ function populatePresetDropdowns() {
         elCreateTextTn('option', {"value": ""}, 'No preset')
     );
     for (const preset of settings.partition.presets) {
-        const a = elCreateText('button', {"type":"button", "class": ["btn", "btn-secondary", "btn-sm"]}, preset);
+        const a = elCreateText('button', {"type":"button", "class": ["btn-solid", "theme-secondary", "btn-sm"]}, preset);
         for (const d of presetDropdowns) {
             d.appendChild(a.cloneNode(true));
         }
