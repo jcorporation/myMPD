@@ -824,7 +824,7 @@ function getScrollPosY(el) {
         return document.body.scrollTop ? document.body.scrollTop : document.documentElement.scrollTop;
     }
     // scrolling container
-    const container = elGetById(app.id + 'List');
+    const container = elGetById(app.current.view + 'List');
     if (container) {
         return container.parentNode.scrollTop;
     }

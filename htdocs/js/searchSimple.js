@@ -66,9 +66,8 @@ function initSearchSimpleInput(el, cb) {
  * @returns {void}
  */
 function execSearchSimple(value) {
-    appGoto(app.current.card, app.current.tab, app.current.view,
-        0, app.current.limit, app.current.filter, app.current.sort, app.current.tag, value);
+    appGoto({...app.current, offset: 0, search: value});
     // Reset scrollpos
-    const container = elGetById(app.id + 'Container');
+    const container = elGetById(app.current.view + 'Container');
     scrollToPosY(container, 0);
 }

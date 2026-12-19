@@ -49,9 +49,10 @@ function loginOrLogout() {
  * @param {object} params json object of the original api request
  * @param {Function|null} callback callback function of the original api request
  * @param {boolean} onerror true = execute callback also on error
+ * @param {Function} [isCurrent] returns whether the original request is still relevant
  * @returns {void}
  */
-function createEnterPinFooter(footers, method, params, callback, onerror) {
+function createEnterPinFooter(footers, method, params, callback, onerror, isCurrent) {
     const enterBtnId = method + 'EnterBtn';
     const input = elCreateEmpty('input', {"type": "password", "autocomplete": "off", "class": ["form-control", "border-secondary"]});
     const btn = elCreateTextTn('button', {"class": ["btn", "btn-success"], "id": enterBtnId}, 'Enter');
@@ -99,7 +100,9 @@ function createEnterPinFooter(footers, method, params, callback, onerror) {
                 removeEnterPinFooter(newFooter);
                 if (method !== undefined) {
                     //call original API
-                    sendAPI(method, params, callback, onerror);
+                    if (isCurrent === undefined || isCurrent() === true) {
+                        sendAPI(method, params, callback, onerror, isCurrent);
+                    }
                 }
             }
         }, true);
@@ -117,9 +120,13 @@ function createEnterPinFooter(footers, method, params, callback, onerror) {
  * @param {object} params json object of the original api request
  * @param {Function|null} callback callback function of the original api request
  * @param {boolean} onerror true = execute callback also on error
+ * @param {Function} [isCurrent] returns whether the original request is still relevant
  * @returns {void}
  */
-function enterPin(method, params, callback, onerror) {
+function enterPin(method, params, callback, onerror, isCurrent) {
+    if (isCurrent !== undefined && isCurrent() === false) {
+        return;
+    }
     session.timeout = 0;
     setSessionState();
     const modal = getOpenModal();
@@ -127,7 +134,7 @@ function enterPin(method, params, callback, onerror) {
         logDebug('Show pin dialog in modal');
         //a modal is already opened, show enter pin dialog in footer
         const footer = modal.querySelectorAll('.modal-footer');
-        createEnterPinFooter(footer, method, params, callback, onerror);
+        createEnterPinFooter(footer, method, params, callback, onerror, isCurrent);
     }
     else {
         logDebug('Open pin modal');
@@ -152,7 +159,9 @@ function enterPin(method, params, callback, onerror) {
                         uiElements.modalEnterPin.hide();
                         if (method !== undefined) {
                             //call original API
-                            sendAPI(method, params, callback, onerror);
+                            if (isCurrent === undefined || isCurrent() === true) {
+                                sendAPI(method, params, callback, onerror, isCurrent);
+                            }
                         }
                     }
                 }, true);

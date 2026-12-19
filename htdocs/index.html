@@ -101,8 +101,8 @@
 <!-- Alerts end -->
 <!-- Main content start-->
   <main>
-<!-- Home start-->
-    <div class="card" id="cardHome">
+<!-- Flat application view roots -->
+    <div class="card app-view" id="Home">
       <div class="card-body">
         <div id="homeActions" class="btn-group">
           <button data-title-phrase="Homescreen" class="btn btn-xs btn-transparent dropdown-toggle mi mi-sm" type="button" data-bs-toggle="dropdown">add_to_home_screen</button>
@@ -118,10 +118,9 @@
           <div id="HomeList" class="mympd-grid noInitChilds"></div>
         </div>
       </div>
+
     </div>
-<!-- Home end -->
-<!-- Playback start -->
-    <div class="card" id="cardPlayback">
+    <div class="card app-view d-none" id="Playback">
       <div class="card-body">
         <div class="btn-toolbar card-toolbar">
           <div id="PlaybackSongFeedback" class="btn-group me-2 not-clickable featStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
@@ -159,19 +158,88 @@
           </div>
         </div>
       </div>
+
     </div>
-<!-- Playback end -->
-    <div class="card d-none" id="cardQueue">
-<!-- Queue current start-->
-      <div class="card-body d-none" id="tabQueueCurrent">
+    <div class="card app-view d-none" id="Search">
+      <div class="card-body">
+        <div class="btn-toolbar card-toolbar">
+          <div class="input-group me-2 flex-grow-1">
+            <div class="btn-group">
+              <button class="btn btn-secondary mi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+              <button data-title-phrase="Select tag to search" class="btn btn-secondary dropdown-toggle dropdown-toggle-split rounded-end-0 d-none" type="button" data-bs-toggle="dropdown">
+                <span data-phrase="Any Tag" id="SearchSearchTagsDesc" class="me-2"></span>
+              </button>
+              <div class="dropdown-menu px-2" id="SearchSearchTags"></div>
+            </div>
+            <select class="form-select rounded-0 no-flex d-none" id="SearchSearchMatch">
+              <option data-phrase="contains" value="contains"></option>
+              <option data-phrase="starts_with" value="starts_with" class="featPcreOrStartsWith"></option>
+              <option value="==">==</option>
+              <option value="=~" class="featPcre">=~</option>
+              <option value="!=">!=</option>
+              <option value="!~" class="featPcre">!~</option>
+            </select>
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="SearchSearchStr"/>
+          </div>
+          <div class="btn-group me-2">
+            <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn btn-secondary mi" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'>library_add</button>
+            <button id="SearchAddAllSongsDropdownBtn" class="btn btn-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown"></button>
+            <div class="dropdown-menu px-2 dropdownWide">
+              <div class="d-grid gap-2">
+                <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromSearch", "options": ["appendPlay"]}' data-phrase="Append to queue and play" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromSearch", "options": ["insertAfterCurrent"]}' data-phrase="Insert after current playing song" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromSearch", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromSearch", "options": ["replacePlay"]}' data-phrase="Replace queue and play" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "showAddToPlaylistCurrentSearch", "options": []}' data-phrase="Add to playlist" type="button" class="btn btn-secondary btn-sm featPlaylists"></button>
+                <button data-href='{"cmd": "saveSearchAsSmartPlaylist", "options": []}' data-phrase="Save as smart playlist" type="button" class="btn btn-secondary btn-sm featSmartpls"></button>
+                <button data-href='{"cmd": "addSearchToHome", "options": []}' data-phrase="Add to homescreen" type="button" class="btn btn-secondary btn-sm featHome"></button>
+              </div>
+            </div>
+          </div>
+          <div class="btn-group me-2">
+            <button id="SearchSortDropdown" data-title-phrase="Sort by" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">sort</button>
+            <div class="dropdown-menu px-2" id="SearchSortTags">
+              <div id="SearchSortTagsList"></div>
+              <div class="dropdown-divider"></div>
+              <div class="form-check">
+                <button class="btn btn-secondary btn-xs mi mi-sm" id="SearchSortDesc">radio_button_unchecked</button>&nbsp;
+                <label class="form-check-label" for="SearchSortDesc" data-phrase="Descending"></label>
+              </div>
+            </div>
+          </div>
+          <div class="btn-group me-2">
+            <button data-title-phrase="Select" id="SearchSelectModeBtn" data-href='{"cmd": "switchListMode", "options": ["target"]}' type="button" class="btn btn-secondary mi rounded-end">checklist_rtl</button>
+            <button data-title-phrase="Action for selection" class="btn btn-secondary dropdown-toggle mi d-none" type="button" data-bs-toggle="dropdown">add_task</button>
+            <div class="dropdown-menu px-2 dropdownWide" id="SearchSelectionDropdown">
+              <h2 data-phrase="Action for selection" class="dropdown-header"></h2>
+              <div class="d-grid gap-2"></div>
+              <div class="dropdown-divider"></div>
+              <small class="mb-0 px-2"></small>
+            </div>
+          </div>
+          <div class="btn-group me-2 featTags">
+            <button data-title-phrase="View settings" data-contextmenu="viewSettings" data-href='{"cmd": "showContextMenu", "options": ["event"]}' class="btn btn-secondary mi" type="button" data-bs-toggle="dropdown">settings</button>
+          </div>
+          <div id="SearchPaginationTop" class="btn-group me-2 pagination featPagination"></div>
+        </div>
+        <div class="breadcrumb p-2 rounded-2 d-none" id="SearchSearchCrumb"></div>
+        <h1 data-phrase="Search songs" class="viewTitle"></h1>
+        <div id="SearchContainer"></div>
+        <div class="btn-toolbar d-none justify-content-between" id="SearchButtonsBottom"></div>
+      </div>
+
+    </div>
+    <div class="card app-view d-none" id="QueueCurrent">
+      <div class="card-body">
         <div class="btn-toolbar card-toolbar">
           <div class="input-group me-2 flex-grow-1">
             <div class="btn-group me-2">
               <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
               <div class="dropdown-menu px-2">
                 <div class="d-grid gap-2">
-                  <button data-phrase="Queue" class="btn btn-sm btn-secondary active" data-href='{"cmd": "appGoto", "options": ["Queue", "Current"]}'></button>
-                  <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "LastPlayed"]}'></button>
+                  <button data-phrase="Queue" class="btn btn-sm btn-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                  <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
                   <button data-phrase="Jukebox" class="btn btn-sm btn-secondary" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                 </div>
               </div>
@@ -262,18 +330,19 @@
         <h1 data-phrase="Queue" class="viewTitle"></h1>
         <div id="QueueCurrentContainer"></div>
         <div class="btn-toolbar d-none justify-content-between" id="QueueCurrentButtonsBottom"></div>
+
       </div>
-<!-- Queue current end-->
-<!-- Last played start-->
-      <div class="card-body d-none" id="tabQueueLastPlayed">
+    </div>
+    <div class="card app-view d-none" id="QueueLastPlayed">
+      <div class="card-body">
         <div class="btn-toolbar card-toolbar">
           <div class="input-group me-2 flex-grow-1">
             <div class="btn-group me-2">
               <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
               <div class="dropdown-menu px-2">
                 <div class="d-grid gap-2">
-                  <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "Current"]}'></button>
-                  <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary active" data-href='{"cmd": "appGoto", "options": ["Queue", "LastPlayed"]}'></button>
+                  <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                  <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
                   <button data-phrase="Jukebox" class="btn btn-sm btn-secondary" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                 </div>
               </div>
@@ -318,19 +387,19 @@
         <h1 data-phrase="Last played" class="viewTitle"></h1>
         <div id="QueueLastPlayedContainer"></div>
         <div class="btn-toolbar d-none justify-content-between" id="QueueLastPlayedButtonsBottom"></div>
+
       </div>
-<!-- Last played end -->
-      <div class="card-body d-none" id="tabQueueJukebox">
-<!-- Jukebox song start -->
-        <div id="viewQueueJukeboxSong">
+    </div>
+    <div class="card app-view d-none" id="QueueJukeboxSong">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
                 <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
                 <div class="dropdown-menu px-2">
                   <div class="d-grid gap-2">
-                    <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "Current"]}'></button>
-                    <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "LastPlayed"]}'></button>
+                    <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                    <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
                     <button data-phrase="Jukebox" class="btn btn-sm btn-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                   </div>
                 </div>
@@ -382,18 +451,19 @@
           <div id="QueueJukeboxSongStatus"></div>
           <div id="QueueJukeboxSongContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="QueueJukeboxSongButtonsBottom"></div>
-        </div>
-<!-- Jukebox song end -->
-<!-- Jukebox album start -->
-        <div id="viewQueueJukeboxAlbum">
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="QueueJukeboxAlbum">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
                 <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
                 <div class="dropdown-menu px-2">
                   <div class="d-grid gap-2">
-                    <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "Current"]}'></button>
-                    <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": ["Queue", "LastPlayed"]}'></button>
+                    <button data-phrase="Queue" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                    <button data-phrase="LastPlayed" class="btn btn-sm btn-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
                     <button data-phrase="Jukebox" class="btn btn-sm btn-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                   </div>
                 </div>
@@ -445,14 +515,60 @@
           <div id="QueueJukeboxAlbumStatus"></div>
           <div  id="QueueJukeboxAlbumContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="QueueJukeboxAlbumButtonsBottom"></div>
-        </div>
+
       </div>
     </div>
-<!-- Jukebox album end -->
-    <div class="card d-none" id="cardBrowse">
-      <div class="card-body d-none" id="tabBrowsePlaylist">
-<!-- Playlists start -->
-        <div id="viewBrowsePlaylistList">
+    <div class="card app-view d-none" id="BrowseFilesystem">
+      <div class="card-body">
+        <div class="btn-toolbar card-toolbar">
+          <div class="input-group me-2 flex-grow-1">
+            <div class="btn-group me-2">
+              <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
+              <div class="dropdown-menu px-2" id="BrowseFilesystemNavDropdown"></div>
+            </div>
+            <span class="input-group-text bg-secondary mi">search</span>
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseFilesystemSearchStr"/>
+          </div>
+          <div class="btn-group me-2" id="BrowseFilesystemAddAllSongsGrp">
+            <button data-title-phrase="Append to queue" data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}' id="BrowseFilesystemAddAllSongs" class="btn btn-secondary mi">library_add</button>
+            <button id="BrowseFilesystemAddAllSongsBtn" class="btn btn-secondary dropdown-toggle dropdown-toggle-split rounded-end" type="button" data-bs-toggle="dropdown"></button>
+            <div class="dropdown-menu px-2 dropdownWide" id="BrowseFilesystemAddAllSongsDropdown">
+              <div class="d-grid gap-2">
+                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["appendPlay"]}' data-phrase="Append to queue and play" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["insertAfterCurrent"]}' data-phrase="Insert after current playing song" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["replacePlay"]}' data-phrase="Replace queue and play" type="button" class="btn btn-secondary btn-sm"></button>
+                <button data-href='{"cmd": "showAddToPlaylistFromFilesystem", "options": []}' data-phrase="Add to playlist" type="button" class="btn btn-secondary btn-sm featPlaylists"></button>
+                <button data-href='{"cmd": "addSearchDirToHome", "options": []}' data-phrase="Add to homescreen" type="button" class="btn btn-secondary btn-sm featHome"></button>
+              </div>
+            </div>
+          </div>
+          <div class="btn-group me-2">
+            <button data-title-phrase="Select" id="BrowseFilesystemSelectModeBtn" data-href='{"cmd": "switchListMode", "options": ["target"]}' type="button" class="btn btn-secondary mi rounded-end">checklist_rtl</button>
+            <button data-title-phrase="Action for selection" class="btn btn-secondary dropdown-toggle mi d-none" type="button" data-bs-toggle="dropdown">add_task</button>
+            <div class="dropdown-menu px-2 dropdownWide" id="BrowseFilesystemSelectionDropdown">
+              <h2 data-phrase="Action for selection" class="dropdown-header"></h2>
+              <div class="d-grid gap-2"></div>
+              <div class="dropdown-divider"></div>
+              <small class="mb-0 px-2"></small>
+            </div>
+          </div>
+          <div class="btn-group me-2 featTags">
+            <button data-title-phrase="View settings" data-contextmenu="viewSettings" data-href='{"cmd": "showContextMenu", "options": ["event"]}' class="btn btn-secondary mi" type="button" data-bs-toggle="dropdown">settings</button>
+          </div>
+          <div id="BrowseFilesystemPaginationTop" class="btn-group me-2 pagination featPagination"></div>
+        </div>
+        <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-2 rounded-2 overflow-auto nowrap"></ol>
+        <div id="BrowseFilesystemImages" class="featLibrary not-clickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
+        <h1 data-phrase="Filesystem" class="viewTitle"></h1>
+        <div id="BrowseFilesystemContainer"></div>
+        <div class="btn-toolbar d-none justify-content-between" id="BrowseFilesystemButtonsBottom"></div>
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="BrowsePlaylistList">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
@@ -510,14 +626,15 @@
           <h1 data-phrase="Playlists" class="viewTitle"></h1>
           <div id="BrowsePlaylistListContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistListButtonsBottom"></div>
-        </div>
-<!--  Playlists end -->
-<!--  Playlist content start -->
-        <div id="viewBrowsePlaylistDetail">
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="BrowsePlaylistDetail">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
-                <button data-title-phrase="Playlists" data-href='{"cmd": "appGoto", "options": ["Browse", "Playlist", "List"]}' id="btnBrowsePlaylistAll" type="button" class="btn btn-secondary mi">apps</button>
+                <button data-title-phrase="Playlists" data-href='{"cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}]}' id="btnBrowsePlaylistAll" type="button" class="btn btn-secondary mi">apps</button>
               </div>
               <div class="btn-group">
                 <button class="btn btn-secondary mi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
@@ -625,12 +742,11 @@
           <div id="PlaylistDetailScriptOutput" class="mt-3"></div>
           <div id="BrowsePlaylistDetailContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistDetailButtonsBottom"></div>
-        </div>
+
       </div>
-<!-- Playlist content end -->
-      <div class="card-body d-none" id="tabBrowseDatabase">
-<!-- Tag list start -->
-        <div id="viewBrowseDatabaseTagList">
+    </div>
+    <div class="card app-view d-none" id="BrowseDatabaseTagList">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
@@ -654,10 +770,11 @@
           <h1 id="BrowseDatabaseTagListTitle" class="viewTitle"></h1>
           <div id="BrowseDatabaseTagListContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseTagListButtonsBottom"></div>
-        </div>
-<!-- Tag list end -->
-<!-- Album list start -->
-        <div id="viewBrowseDatabaseAlbumList">
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="BrowseDatabaseAlbumList">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
@@ -715,10 +832,11 @@
           <h1 data-phrase="Albums" class="viewTitle"></h1>
           <div id="BrowseDatabaseAlbumListContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseAlbumListButtonsBottom"></div>
-        </div>
-<!-- Album list end -->
-<!-- Album detail start -->
-        <div id="viewBrowseDatabaseAlbumDetail">
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="BrowseDatabaseAlbumDetail">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2">
               <button class="btn btn-secondary mi" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'>apps</button>
@@ -776,60 +894,11 @@
               </table>
             </div>
           </div>
-        </div>
+
       </div>
-<!-- Album detail end -->
-<!-- Filesystem start -->
-      <div class="card-body d-none" id="tabBrowseFilesystem">
-        <div class="btn-toolbar card-toolbar">
-          <div class="input-group me-2 flex-grow-1">
-            <div class="btn-group me-2">
-              <button data-title-phrase="Select view" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">layers</button>
-              <div class="dropdown-menu px-2" id="BrowseFilesystemNavDropdown"></div>
-            </div>
-            <span class="input-group-text bg-secondary mi">search</span>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseFilesystemSearchStr"/>
-          </div>
-          <div class="btn-group me-2" id="BrowseFilesystemAddAllSongsGrp">
-            <button data-title-phrase="Append to queue" data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}' id="BrowseFilesystemAddAllSongs" class="btn btn-secondary mi">library_add</button>
-            <button id="BrowseFilesystemAddAllSongsBtn" class="btn btn-secondary dropdown-toggle dropdown-toggle-split rounded-end" type="button" data-bs-toggle="dropdown"></button>
-            <div class="dropdown-menu px-2 dropdownWide" id="BrowseFilesystemAddAllSongsDropdown">
-              <div class="d-grid gap-2">
-                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["appendPlay"]}' data-phrase="Append to queue and play" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["insertAfterCurrent"]}' data-phrase="Insert after current playing song" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromFilesystem", "options": ["replacePlay"]}' data-phrase="Replace queue and play" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "showAddToPlaylistFromFilesystem", "options": []}' data-phrase="Add to playlist" type="button" class="btn btn-secondary btn-sm featPlaylists"></button>
-                <button data-href='{"cmd": "addSearchDirToHome", "options": []}' data-phrase="Add to homescreen" type="button" class="btn btn-secondary btn-sm featHome"></button>
-              </div>
-            </div>
-          </div>
-          <div class="btn-group me-2">
-            <button data-title-phrase="Select" id="BrowseFilesystemSelectModeBtn" data-href='{"cmd": "switchListMode", "options": ["target"]}' type="button" class="btn btn-secondary mi rounded-end">checklist_rtl</button>
-            <button data-title-phrase="Action for selection" class="btn btn-secondary dropdown-toggle mi d-none" type="button" data-bs-toggle="dropdown">add_task</button>
-            <div class="dropdown-menu px-2 dropdownWide" id="BrowseFilesystemSelectionDropdown">
-              <h2 data-phrase="Action for selection" class="dropdown-header"></h2>
-              <div class="d-grid gap-2"></div>
-              <div class="dropdown-divider"></div>
-              <small class="mb-0 px-2"></small>
-            </div>
-          </div>
-          <div class="btn-group me-2 featTags">
-            <button data-title-phrase="View settings" data-contextmenu="viewSettings" data-href='{"cmd": "showContextMenu", "options": ["event"]}' class="btn btn-secondary mi" type="button" data-bs-toggle="dropdown">settings</button>
-          </div>
-          <div id="BrowseFilesystemPaginationTop" class="btn-group me-2 pagination featPagination"></div>
-        </div>
-        <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-2 rounded-2 overflow-auto nowrap"></ol>
-        <div id="BrowseFilesystemImages" class="featLibrary not-clickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
-        <h1 data-phrase="Filesystem" class="viewTitle"></h1>
-        <div id="BrowseFilesystemContainer"></div>
-        <div class="btn-toolbar d-none justify-content-between" id="BrowseFilesystemButtonsBottom"></div>
-      </div>
-<!-- Filesystem end -->
-      <div class="card-body d-none" id="tabBrowseRadio">
-<!-- Radio favorites start -->
-        <div id="viewBrowseRadioFavorites">
+    </div>
+    <div class="card app-view d-none" id="BrowseRadioFavorites">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
@@ -891,10 +960,11 @@
           <h1 data-phrase="Webradio favorites" class="viewTitle"></h1>
           <div id="BrowseRadioFavoritesContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioFavoritesButtonsBottom"></div>
-        </div>
-<!-- Radio favorites end -->
-<!-- WebradioDB start -->
-        <div id="viewBrowseRadioWebradiodb">
+
+      </div>
+    </div>
+    <div class="card app-view d-none" id="BrowseRadioWebradiodb">
+      <div class="card-body">
           <div class="btn-toolbar card-toolbar">
             <div class="input-group me-2 flex-grow-1">
               <div class="btn-group me-2">
@@ -953,84 +1023,10 @@
           <h1 data-phrase="WebradioDB" class="viewTitle"></h1>
           <div id="BrowseRadioWebradiodbContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioWebradiodbButtonsBottom"></div>
-        </div>
-<!-- WebradioDB end -->
+
       </div>
     </div>
-<!-- Search start -->
-    <div class="card d-none" id="cardSearch">
-      <div class="card-body">
-        <div class="btn-toolbar card-toolbar">
-          <div class="input-group me-2 flex-grow-1">
-            <div class="btn-group">
-              <button class="btn btn-secondary mi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
-              <button data-title-phrase="Select tag to search" class="btn btn-secondary dropdown-toggle dropdown-toggle-split rounded-end-0 d-none" type="button" data-bs-toggle="dropdown">
-                <span data-phrase="Any Tag" id="SearchSearchTagsDesc" class="me-2"></span>
-              </button>
-              <div class="dropdown-menu px-2" id="SearchSearchTags"></div>
-            </div>
-            <select class="form-select rounded-0 no-flex d-none" id="SearchSearchMatch">
-              <option data-phrase="contains" value="contains"></option>
-              <option data-phrase="starts_with" value="starts_with" class="featPcreOrStartsWith"></option>
-              <option value="==">==</option>
-              <option value="=~" class="featPcre">=~</option>
-              <option value="!=">!=</option>
-              <option value="!~" class="featPcre">!~</option>
-            </select>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="SearchSearchStr"/>
-          </div>
-          <div class="btn-group me-2">
-            <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn btn-secondary mi" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'>library_add</button>
-            <button id="SearchAddAllSongsDropdownBtn" class="btn btn-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown"></button>
-            <div class="dropdown-menu px-2 dropdownWide">
-              <div class="d-grid gap-2">
-                <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromSearch", "options": ["appendPlay"]}' data-phrase="Append to queue and play" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromSearch", "options": ["insertAfterCurrent"]}' data-phrase="Insert after current playing song" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromSearch", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "addAllFromSearch", "options": ["replacePlay"]}' data-phrase="Replace queue and play" type="button" class="btn btn-secondary btn-sm"></button>
-                <button data-href='{"cmd": "showAddToPlaylistCurrentSearch", "options": []}' data-phrase="Add to playlist" type="button" class="btn btn-secondary btn-sm featPlaylists"></button>
-                <button data-href='{"cmd": "saveSearchAsSmartPlaylist", "options": []}' data-phrase="Save as smart playlist" type="button" class="btn btn-secondary btn-sm featSmartpls"></button>
-                <button data-href='{"cmd": "addSearchToHome", "options": []}' data-phrase="Add to homescreen" type="button" class="btn btn-secondary btn-sm featHome"></button>
-              </div>
-            </div>
-          </div>
-          <div class="btn-group me-2">
-            <button id="SearchSortDropdown" data-title-phrase="Sort by" class="btn btn-secondary dropdown-toggle mi" type="button" data-bs-toggle="dropdown">sort</button>
-            <div class="dropdown-menu px-2" id="SearchSortTags">
-              <div id="SearchSortTagsList"></div>
-              <div class="dropdown-divider"></div>
-              <div class="form-check">
-                <button class="btn btn-secondary btn-xs mi mi-sm" id="SearchSortDesc">radio_button_unchecked</button>&nbsp;
-                <label class="form-check-label" for="SearchSortDesc" data-phrase="Descending"></label>
-              </div>
-            </div>
-          </div>
-          <div class="btn-group me-2">
-            <button data-title-phrase="Select" id="SearchSelectModeBtn" data-href='{"cmd": "switchListMode", "options": ["target"]}' type="button" class="btn btn-secondary mi rounded-end">checklist_rtl</button>
-            <button data-title-phrase="Action for selection" class="btn btn-secondary dropdown-toggle mi d-none" type="button" data-bs-toggle="dropdown">add_task</button>
-            <div class="dropdown-menu px-2 dropdownWide" id="SearchSelectionDropdown">
-              <h2 data-phrase="Action for selection" class="dropdown-header"></h2>
-              <div class="d-grid gap-2"></div>
-              <div class="dropdown-divider"></div>
-              <small class="mb-0 px-2"></small>
-            </div>
-          </div>
-          <div class="btn-group me-2 featTags">
-            <button data-title-phrase="View settings" data-contextmenu="viewSettings" data-href='{"cmd": "showContextMenu", "options": ["event"]}' class="btn btn-secondary mi" type="button" data-bs-toggle="dropdown">settings</button>
-          </div>
-          <div id="SearchPaginationTop" class="btn-group me-2 pagination featPagination"></div>
-        </div>
-        <div class="breadcrumb p-2 rounded-2 d-none" id="SearchSearchCrumb"></div>
-        <h1 data-phrase="Search songs" class="viewTitle"></h1>
-        <div id="SearchContainer"></div>
-        <div class="btn-toolbar d-none justify-content-between" id="SearchButtonsBottom"></div>
-      </div>
-    </div>
-<!-- Search end -->
-<!-- Notifications start -->
     <div id="alertBox"></div>
-<!-- Notifications end -->
   </main>
 <!-- Main content end -->
 <!-- Footer start -->

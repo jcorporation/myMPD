@@ -46,11 +46,10 @@ function gotoPage(offset, limit) {
             app.current.offset = Math.floor(app.current.offset / app.current.limit);
         }
     }
-    appGoto(app.current.card, app.current.tab, app.current.view,
-        app.current.offset, app.current.limit, app.current.filter, app.current.sort, app.current.tag, app.current.search, 0);
+    appGoto({...app.current, scrollPos: 0});
 
     // Reset scrollpos
-    const container = elGetById(app.id + 'Container');
+    const container = elGetById(app.current.view + 'Container');
     scrollToPosY(container, 0);
 }
 
@@ -59,10 +58,10 @@ function gotoPage(offset, limit) {
  * @returns {void}
  */
 function setEndlessScroll() {
-    const obEl = elGetById(app.id + 'List').lastElementChild;
+    const obEl = elGetById(app.current.view + 'List').lastElementChild;
     const rootEl = userAgentData.isMobile === true
         ? null
-        : elGetById(app.id + 'Container');
+        : elGetById(app.current.view + 'Container');
     if (obEl) {
         const options = {
             root: rootEl,
@@ -73,9 +72,7 @@ function setEndlessScroll() {
             if (entries[0].isIntersecting === true) {
                 observer.unobserve(entries[0].target);
                 const limit =  app.current.limit + settings.webuiSettings.maxElementsPerPage;
-                appGoto(app.current.card, app.current.tab, app.current.view,
-                    0, limit, app.current.filter, app.current.sort,
-                    app.current.tag, app.current.search, undefined, true);
+                appGoto({...app.current, offset: 0, limit: limit, append: true});
             }
         }, options);
         io.observe(obEl);
@@ -97,7 +94,7 @@ function setPagination(total, returned) {
         }
         return;
     }
-    const curPaginationTop = elGetById(app.id + 'PaginationTop');
+    const curPaginationTop = elGetById(app.current.view + 'PaginationTop');
     if (curPaginationTop === null) {
         return;
     }
@@ -123,7 +120,7 @@ function setPagination(total, returned) {
     curPaginationTop.replaceWith(paginationTop);
 
     //bottom
-    const bottomBar = elGetById(app.id + 'ButtonsBottom');
+    const bottomBar = elGetById(app.current.view + 'ButtonsBottom');
     elClear(bottomBar);
     if (domCache.body.classList.contains('not-mobile') ||
         returned < 25)

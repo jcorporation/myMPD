@@ -13,9 +13,9 @@ function handleQueueCurrent() {
     handleSearchExpression('QueueCurrent');
     toggleBtnChkId('QueueCurrentSortDesc', app.current.sort.desc);
     selectTag('QueueCurrentSortTagsList', undefined, app.current.sort.tag);
-    const searchMatchEl = elGetById(app.id + 'SearchMatch');
+    const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 
-    sendAPI("MYMPD_API_QUEUE_SEARCH", {
+    sendAPIview("MYMPD_API_QUEUE_SEARCH", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "sort": app.current.sort.tag,
@@ -85,7 +85,7 @@ function parseQueue(obj) {
         }
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const colspan = settings['viewQueueCurrent'].fields.length;
         const smallWidth = uiSmallWidthTagRows();
         const tfoot = table.querySelector('tfoot');
@@ -93,11 +93,11 @@ function parseQueue(obj) {
         const actionTd = elCreateEmpty('td', {"data-col": "Action"});
         addActionLinks(actionTd);
 
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseQueueUpdate(row, data);
             parseQueueBody(row, data);
         }, function(row, data) {
-            tableRow(row, data, app.id, colspan, smallWidth, actionTd);
+            tableRow(row, data, app.current.view, colspan, smallWidth, actionTd);
         });
 
         if (obj.result.totalEntities > 0) {
@@ -113,20 +113,20 @@ function parseQueue(obj) {
         }
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseQueueUpdate(card, data);
             parseQueueBody(card, data);
         }, function(card, data) {
-            createGridBody(card, data, app.id);
+            createGridBody(card, data, app.current.view);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseQueueUpdate(card, data);
         parseQueueBody(card, data);
     }, function(card, data) {
-        createListBody(card, data, app.id);
+        createListBody(card, data, app.current.view);
     });
     queueSetCurrentSong();
 }
@@ -268,7 +268,7 @@ function setQueueCounter(playingRow, counterText) {
     }
     //safari does not support gradient backgrounds at row level
     if (userAgentData.isSafari === true &&
-        settings['view' + app.id].mode === 'table')
+        settings['view' + app.current.view].mode === 'table')
     {
         return;
     }
@@ -331,7 +331,6 @@ function gotoPlayingSong() {
     }
     else {
         const limit = Math.ceil(currentState.songPos / app.current.limit) * app.current.limit;
-        appGoto(app.current.card, app.current.tab, app.current.view,
-            0, limit, app.current.filter, app.current.sort, app.current.tag, app.current.search, undefined);
+        appGoto({...app.current, offset: 0, limit: limit});
     }
 }

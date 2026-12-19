@@ -106,7 +106,7 @@ async function appInitStart() {
     //update table height on window resize
     const resizeObserver = new ResizeObserver(function() {
         requestAnimationFrame(() => {
-            const list = elGetById(app.id + 'List');
+            const list = elGetById(app.current.view + 'List');
             if (list) {
                 setScrollViewHeight(list);
             }
@@ -330,7 +330,7 @@ function onShow(eventName) {
         logDebug(eventName + ': update player state');
         websocketKeepAlive();
         getState();
-        if (app.id === 'QueueCurrent') {
+        if (app.current.view === 'QueueCurrent') {
             execSearchExpression(elGetById('QueueCurrentSearchStr').value, 0);
         }
     }

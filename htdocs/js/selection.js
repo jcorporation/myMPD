@@ -12,7 +12,7 @@
  */
 //eslint-disable-next-line no-unused-vars
 function switchListMode(target) {
-    const list = elGetById(app.id + 'List');
+    const list = elGetById(app.current.view + 'List');
     const mode = list.getAttribute('data-mode');
 
     if (mode === null) {
@@ -37,7 +37,7 @@ function switchListMode(target) {
  * @returns {void}
  */
 function selectAllEntries(list, select) {
-    const viewMode = settings['view' + app.id].mode;
+    const viewMode = settings['view' + app.current.view].mode;
     const entries = viewMode === 'table'
         ? list.querySelectorAll('tbody > tr')
         : viewMode === 'grid'
@@ -97,9 +97,9 @@ function selectAllEntries(list, select) {
  * @returns {boolean} true if list is in select mode, else false
  */
 function selectEntry(event) {
-    const list = settings['view' + app.id].mode === 'table'
+    const list = settings['view' + app.current.view].mode === 'table'
         ? event.target.closest('TABLE')
-        : settings['view' + app.id].mode === 'grid'
+        : settings['view' + app.current.view].mode === 'grid'
             ? event.target.closest('.mympd-grid')
             : event.target.closest('.list-group');
     const mode = list.getAttribute('data-mode');
@@ -107,15 +107,15 @@ function selectEntry(event) {
         mode === null)
     {
         //enable select mode
-        switchListMode(elGetById(app.id + 'SelectModeBtn'));
+        switchListMode(elGetById(app.current.view + 'SelectModeBtn'));
     }
     else if (mode === null) {
         return false;
     }
     //in list select mode
-    const entry = settings['view' + app.id].mode === 'table'
+    const entry = settings['view' + app.current.view].mode === 'table'
         ? event.target.closest('TR')
-        : settings['view' + app.id].mode === 'grid'
+        : settings['view' + app.current.view].mode === 'grid'
             ? event.target.closest('.card')
             : event.target.closest('.list-group-item');
     if (entry.classList.contains('not-clickable') &&
@@ -136,7 +136,7 @@ function selectEntry(event) {
         if (lastPos === undefined) {
             lastPos = 0;
         }
-        const pos = settings['view' + app.id].mode === 'table'
+        const pos = settings['view' + app.current.view].mode === 'table'
             ? elGetIndex(entry)
             : elGetIndex(entry.parentNode);
         setData(list, 'last-selected', pos);
@@ -150,7 +150,7 @@ function selectEntry(event) {
             first = pos;
             last = lastPos;
         }
-        const viewMode = settings['view' + app.id].mode;
+        const viewMode = settings['view' + app.current.view].mode;
         const entries = viewMode === 'table'
             ? list.querySelector('tbody').querySelectorAll('tr')
             : viewMode === 'grid'
@@ -171,7 +171,7 @@ function selectEntry(event) {
     }
     else {
         selectSingleEntry(entry, null);
-        if (settings['view' + app.id].mode === 'table') {
+        if (settings['view' + app.current.view].mode === 'table') {
             setData(list, 'last-selected', elGetIndex(entry));
         }
         else {
@@ -191,9 +191,9 @@ function selectEntry(event) {
  * @returns {void}
  */
 function selectSingleEntry(entry, select) {
-    const check = settings['view' + app.id].mode === 'table'
+    const check = settings['view' + app.current.view].mode === 'table'
         ? entry.lastElementChild.lastElementChild
-        : settings['view' + app.id].mode === 'grid'
+        : settings['view' + app.current.view].mode === 'grid'
             ? entry.querySelector('.card-footer > button')
             : entry.querySelector('.list-actions > button');
     if (check === null) {
@@ -216,9 +216,9 @@ function selectSingleEntry(entry, select) {
  * @returns {void}
  */
 function showSelectionCount() {
-    const list = elGetById(app.id + 'List');
-    const dropdown = document.querySelector('#' + app.id + 'SelectionDropdown');
-    const entries = settings['view' + app.id].mode === 'table'
+    const list = elGetById(app.current.view + 'List');
+    const dropdown = document.querySelector('#' + app.current.view + 'SelectionDropdown');
+    const entries = settings['view' + app.current.view].mode === 'table'
         ? list.querySelectorAll('tbody > tr.selected')
         : list.querySelectorAll('div > div.selected');
     const count = entries.length;

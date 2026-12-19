@@ -10,151 +10,116 @@
  * @returns {void}
  */
 function appPrepare() {
-    if (app.current.card !== app.last.card ||
-        app.current.tab !== app.last.tab ||
-        app.current.view !== app.last.view)
-    {
-        //Hide all cards + nav
+    if (app.current.view !== app.last.view) {
         for (let i = 0; i < domCache.navbarBtnsLen; i++) {
             domCache.navbarBtns[i].classList.remove('active');
         }
-        for (const card of allCards) {
-            elHideId(card);
+        for (const viewId of Object.keys(app.views)) {
+            elHideId(viewId);
         }
-        //show active card
-        elShowId('card' + app.current.card);
-        //show active tab
-        if (app.current.tab !== undefined &&
-            app.current.tab !== '')
-        {
-            elShowId('tab' + app.current.card + app.current.tab);
-        }
-        //show active view
-        if (app.current.view !== undefined &&
-            app.current.view !== '')
-        {
-            elShowId('view' + app.current.card + app.current.tab + app.current.view);
-        }
-        //highlight active navbar icon
-        let nav = elGetById('nav' + app.current.card + app.current.tab);
-        if (nav) {
-            nav.classList.add('active');
-        }
-        else {
-            nav = elGetById('nav' + app.current.card);
+        const view = app.views[app.current.view];
+        elShowId(app.current.view);
+        for (const navId of view.navIds) {
+            const nav = elGetById(navId);
             if (nav) {
-                elGetById('nav' + app.current.card).classList.add('active');
+                nav.classList.add('active');
+                break;
             }
         }
     }
-    const list = elGetById(app.id + 'List');
+    const list = elGetById(app.current.view + 'List');
     if (list) {
         setUpdateView(list);
     }
 }
 
+
+
 /**
- * Calculates the location hash and calls appRoute
- * @param {string} card card element name
- * @param {string} [tab] tab element name
- * @param {string} [view] view element name
- * @param {number} [offset] list offset
- * @param {number} [limit] list limit
- * @param {string | object} [filter] filter
- * @param {object} [sort] sort object
- * @param {string} [tag] tag name
- * @param {string | object} [search] search object or string
- * @param {number} [newScrollPos] new scrolling position
- * @param {boolean} [append] Append the result to current result
+ * Fills route defaults and rejects unknown view IDs.
+ * @param {object} route requested route
+ * @returns {object|undefined} normalized route
+ */
+function normalizeRoute(route) {
+    if (route === null ||
+        typeof route !== 'object' ||
+        typeof route.view !== 'string' ||
+        Object.prototype.hasOwnProperty.call(app.views, route.view) === false)
+    {
+        return undefined;
+    }
+    const normalized = {...route};
+    if (typeof normalized.profile !== 'string') {
+        normalized.profile = normalized.view === app.current.view
+            ? app.current.profile ?? ''
+            : '';
+    }
+    if (normalized.profile !== '' && Array.isArray(settings.viewProfiles) &&
+        settings.viewProfiles.some(item => item.view === 'view' + normalized.view && item.name === normalized.profile) === false)
+    {
+        normalized.profile = '';
+    }
+    const options = app.views[normalized.view];
+    for (const key of ['offset', 'limit', 'filter', 'sort', 'tag', 'search']) {
+        if (isDefined(normalized[key]) === false) {
+            normalized[key] = options[key];
+        }
+    }
+    const offset = Number(normalized.offset);
+    const limit = Number(normalized.limit);
+    normalized.offset = Number.isInteger(offset) && offset >= 0 ? offset : options.offset;
+    normalized.limit = Number.isInteger(limit) && limit >= 0 ? limit : options.limit;
+    if (typeof normalized.tag !== 'string' && Array.isArray(normalized.tag) === false) {
+        normalized.tag = '';
+    }
+    if (typeof normalized.search !== 'string' && Array.isArray(normalized.search) === false) {
+        normalized.search = '';
+    }
+    return normalized;
+}
+
+
+/**
+ * Navigates to a route, updates its hash, and renders it.
+ * @param {object} route route and optional view state
  * @returns {void}
  */
-function appGoto(card, tab, view, offset, limit, filter, sort, tag, search, newScrollPos, append) {
-    //old app
-    const oldptr = app.cards[app.current.card].offset !== undefined
-        ? app.cards[app.current.card]
-        : app.cards[app.current.card].tabs[app.current.tab].offset !== undefined
-            ? app.cards[app.current.card].tabs[app.current.tab]
-            : app.cards[app.current.card].tabs[app.current.tab].views[app.current.view];
-
-    //get default active tab or view from state
-    if (app.cards[card].tabs) {
-        if (tab === undefined) {
-            tab = app.cards[card].active;
-        }
-        if (app.cards[card].tabs[tab].views) {
-            if (view === undefined) {
-                view = app.cards[card].tabs[tab].active;
-            }
-        }
+function appGoto(route) {
+    const target = normalizeRoute(route);
+    if (target === undefined) {
+        appGoto(startupView());
+        return;
+    }
+    const oldOptions = app.views[app.current.view];
+    const options = app.views[target.view];
+    if (oldOptions !== options) {
+        oldOptions.scrollPos = getScrollPosY();
+    }
+    if (target.scrollPos !== undefined) {
+        options.scrollPos = target.scrollPos;
     }
 
-    //overwrite view for jukebox queue view
-    if (card === 'Queue' &&
-        tab === 'Jukebox')
-    {
-        view = settings.partition.jukeboxMode === 'album'
-            ? 'Album'
-            : 'Song';
-    }
-
-    //get ptr to new app
-    const ptr = app.cards[card].offset !== undefined
-        ? app.cards[card]
-        : app.cards[card].tabs[tab].offset !== undefined
-            ? app.cards[card].tabs[tab]
-            : app.cards[card].tabs[tab].views[view];
-
-    //save scrollPos of old app
-    if (oldptr !== ptr) {
-        oldptr.scrollPos = getScrollPosY();
-    }
-
-    //set options to default, if not defined
-    if (isDefined(offset) === false) { offset = ptr.offset; }
-    if (isDefined(limit) === false)  { limit = ptr.limit; }
-    if (isDefined(filter) === false) { filter = ptr.filter; }
-    if (isDefined(sort) === false)   { sort = ptr.sort; }
-    if (isDefined(tag) === false)    { tag = ptr.tag; }
-    if (isDefined(search) === false) { search = ptr.search; }
-    //enforce number type
-    offset = Number(offset);
-    limit = Number(limit);
-    //set new scrollpos
-    if (newScrollPos !== undefined) {
-        ptr.scrollPos = newScrollPos;
-    }
-    //build hash
-    app.goto = true;
-    const newHash = myEncodeURIComponent(
-        JSON.stringify({
-            "card": card,
-            "tab": tab,
-            "view": view,
-            "offset": offset,
-            "limit": limit,
-            "filter": filter,
-            "sort": sort,
-            "tag": tag,
-            "search": search
-        })
-    );
+    const newHash = myEncodeURIComponent(JSON.stringify({
+        "view": target.view,
+        "profile": target.profile,
+        "offset": target.offset,
+        "limit": target.limit,
+        "filter": target.filter,
+        "sort": target.sort,
+        "tag": target.tag,
+        "search": target.search
+    }));
     if (location.hash !== '#' + newHash) {
+        app.goto = true;
         location.hash = newHash;
     }
-    appRoute(card, tab, view, offset, limit, filter, sort, tag, search, append);
+    if (settingsParsed === 'false') {
+        appInitStart();
+        return;
+    }
+    appApplyRoute(target);
 }
 
-/**
- * Checks if obj is string or object
- * @param {string | object} obj object to check
- * @returns {boolean} true if obj is object or string, else false
- */
-function isArrayOrString(obj) {
-    if (typeof obj === 'string') {
-        return true;
-    }
-    return Array.isArray(obj);
-}
 
 /**
  * Returns the default startup view
@@ -168,190 +133,132 @@ function defaultStartupView() {
 
 /**
  * Checks and sets the startup view of myMPD
- * @returns {Array} Startup path (card/tab/view)
+ * @returns {object} Startup route
  */
 function startupView() {
-    if (settings.webuiSettings.startupView === undefined) {
-        // Set default startup view
-        settings.webuiSettings.startupView = defaultStartupView();
+    let view = settings.webuiSettings.startupView ?? defaultStartupView();
+    if (view === 'Home' && features.featHome === false) {
+        view = 'Playback';
     }
-    else if (settings.webuiSettings.startupView === 'Home' &&
-        features.featHome === false)
-    {
-        // Home feature is disabled
-        settings.webuiSettings.startupView = 'Playback';
+    if (Object.prototype.hasOwnProperty.call(app.views, view) === false) {
+        view = defaultStartupView();
     }
-    else {
-        // Check for valid startup view
-        const path = settings.webuiSettings.startupView.split('/');
-        try {
-            if ((path.length === 1 && app.cards[path[0]] === undefined) ||
-                (path.length === 2 && app.cards[path[0]].tabs[path[1]] === undefined) ||
-                (path.length === 3 && app.cards[path[0]].tabs[path[1]].views[path[2]] === undefined) ||
-                path.length === 0 ||
-                path.length > 3)
-            {
-                settings.webuiSettings.startupView = defaultStartupView();
-            }
-        }
-        catch(err) {
-            logError("Invalid startupview", err);
-            settings.webuiSettings.startupView = defaultStartupView();
-        }
-    }
-
-    return settings.webuiSettings.startupView.split('/');
+    settings.webuiSettings.startupView = view;
+    return {view: view};
 }
 
+app.routeGeneration = 0;
+
+const routeHandlers = {
+    'Home': () => handleHome(),
+    'Playback': () => handlePlayback(),
+    'QueueCurrent': () => handleQueueCurrent(),
+    'QueueLastPlayed': () => handleQueueLastPlayed(),
+    'QueueJukeboxSong': () => handleQueueJukeboxSong(),
+    'QueueJukeboxAlbum': () => handleQueueJukeboxAlbum(),
+    'BrowsePlaylistList': () => handleBrowsePlaylistList(),
+    'BrowsePlaylistDetail': () => handleBrowsePlaylistDetail(),
+    'BrowseFilesystem': () => handleBrowseFilesystem(),
+    'BrowseDatabaseTagList': () => handleBrowseDatabaseTagList(),
+    'BrowseDatabaseAlbumList': () => handleBrowseDatabaseAlbumList(),
+    'BrowseDatabaseAlbumDetail': () => handleBrowseDatabaseAlbumDetail(),
+    'BrowseRadioFavorites': () => handleBrowseRadioFavorites(),
+    'BrowseRadioWebradiodb': () => handleBrowseRadioWebradiodb(),
+    'Search': () => handleSearch()
+};
+
 /**
- * Executes the actions after the view is shown
- * @param {string} [card] card element name
- * @param {string} [tab] tab element name
- * @param {string} [view] view element name
- * @param {number} [offset] list offset
- * @param {number} [limit] list limit
- * @param {string | object} [filter] filter
- * @param {object} [sort] sort object
- * @param {string} [tag] tag name
- * @param {string | object} [search] search object or string
- * @param {boolean} [append] Append the result to current result
+ * Applies a route from navigation or the location hash.
+ * @param {object} [route] route and optional view state
  * @returns {void}
  */
-function appRoute(card, tab, view, offset, limit, filter, sort, tag, search, append) {
+function appRoute(route) {
     if (settingsParsed === 'false') {
         appInitStart();
         return;
     }
-    if (isDefined(card) === false) {
+    if (route === undefined) {
         const hash = location.hash.match(/^#(.*)$/);
-        let jsonHash = null;
         if (hash !== null) {
             try {
-                jsonHash = JSON.parse(decodeURIComponent(hash[1]));
-                const hashCard = typeof jsonHash.card === 'string' ? jsonHash.card : undefined;
-                const hashTab = typeof jsonHash.tab === 'string' ? jsonHash.tab : undefined;
-                const hashView = typeof jsonHash.view === 'string' ? jsonHash.view : undefined;
-                let routeOptions = app.cards[hashCard];
-                if (routeOptions !== undefined && routeOptions.offset === undefined) {
-                    routeOptions = routeOptions.tabs[hashTab];
-                    if (routeOptions !== undefined && routeOptions.offset === undefined) {
-                        routeOptions = routeOptions.views[hashView];
-                    }
-                }
-                if (routeOptions === undefined) {
-                    jsonHash = null;
-                }
-                else {
-                    app.current.card = hashCard;
-                    app.current.tab = hashTab;
-                    app.current.view = hashView;
-                    app.current.offset = typeof jsonHash.offset === 'number' ? jsonHash.offset : '';
-                    app.current.limit = typeof jsonHash.limit === 'number' ? jsonHash.limit : '';
-                    app.current.filter = jsonHash.filter;
-                    app.current.sort = jsonHash.sort;
-                    app.current.tag = isArrayOrString(jsonHash.tag) ? jsonHash.tag : '';
-                    app.current.search = isArrayOrString(jsonHash.search) ? jsonHash.search : '';
-                }
+                route = JSON.parse(decodeURIComponent(hash[1]));
             }
             catch(error) {
-                //do nothing
                 logDebug(error);
             }
         }
-        if (jsonHash === null) {
-            appPrepare();
-            const path = startupView();
-            // @ts-expect-error
-            appGoto(...path);
-            return;
+    }
+    route = normalizeRoute(route);
+    if (route === undefined) {
+        appGoto(startupView());
+        return;
+    }
+    appApplyRoute(route);
+}
+
+/**
+ * Applies a normalized route to the application.
+ * @param {object} route normalized route
+ * @returns {void}
+ */
+function appApplyRoute(route) {
+    app.routeGeneration++;
+    const profileKey = route.view + ':' + route.profile;
+    if (settings.appliedViewProfile !== profileKey) {
+        applyViewProfile(route.view, route.profile);
+        settings.appliedViewProfile = profileKey;
+        if (route.view !== 'Playback') {
+            setView(route.view);
+            if (settings['view' + route.view].mode === 'table') {
+                setCols(route.view);
+            }
         }
+    }
+    app.current.view = route.view;
+    app.current.profile = route.profile;
+
+    if (route.view.indexOf('BrowseDatabase') === 0) {
+        app.lastBrowseDatabaseView = route.view;
+    }
+
+    if (route.append === true) {
+        // In append mode, fetch only the newly requested page while preserving the total limit.
+        app.current.offset = route.limit;
+        app.current.limit = settings.webuiSettings.maxElementsPerPage;
     }
     else {
-        app.current.card = card;
-        app.current.tab = tab;
-        app.current.view = view;
-        if (append === true) {
-            // In append mode (endless scrolling) the limit is the offset we get results for.
-            // This will be switch back below, after fetching the results.
-            app.current.offset = limit;
-            app.current.limit = settings.webuiSettings.maxElementsPerPage;
-        }
-        else {
-            app.current.offset = offset;
-            app.current.limit = limit;
-        }
-        app.current.filter = filter;
-        app.current.sort = sort;
-        app.current.tag = tag;
-        app.current.search = search;
+        app.current.offset = route.offset;
+        app.current.limit = route.limit;
     }
-    app.id = app.current.card +
-        (app.current.tab === undefined ? '' : app.current.tab) +
-        (app.current.view === undefined ? '' : app.current.view);
+    app.current.filter = route.filter;
+    app.current.sort = route.sort;
+    app.current.tag = route.tag;
+    app.current.search = route.search;
 
-    //get ptr to app options and set active tab/view
-    let ptr;
-    if (app.cards[app.current.card].offset !== undefined) {
-        ptr = app.cards[app.current.card];
-    }
-    else if (app.cards[app.current.card].tabs[app.current.tab].offset !== undefined) {
-        ptr = app.cards[app.current.card].tabs[app.current.tab];
-        app.cards[app.current.card].active = app.current.tab;
-    }
-    else if (app.cards[app.current.card].tabs[app.current.tab].views[app.current.view].offset !== undefined) {
-        ptr = app.cards[app.current.card].tabs[app.current.tab].views[app.current.view];
-        app.cards[app.current.card].active = app.current.tab;
-        app.cards[app.current.card].tabs[app.current.tab].active = app.current.view;
-    }
-    //set app options
-    //ptr.offset = app.current.offset;
-    //ptr.limit = app.current.limit;
-
-    //get last scrolling position
-    app.current.scrollPos = ptr.scrollPos;
+    const options = app.views[route.view];
+    app.current.scrollPos = options.scrollPos;
     appPrepare();
 
-    switch(app.id) {
-        case 'Home':                      handleHome(); break;
-        case 'Playback':                  handlePlayback(); break;
-        case 'QueueCurrent':              handleQueueCurrent(); break;
-        case 'QueueLastPlayed':           handleQueueLastPlayed(); break;
-        case 'QueueJukeboxSong':          handleQueueJukeboxSong(); break;
-        case 'QueueJukeboxAlbum':         handleQueueJukeboxAlbum(); break;
-        case 'BrowsePlaylistList':        handleBrowsePlaylistList(); break;
-        case 'BrowsePlaylistDetail':      handleBrowsePlaylistDetail(); break;
-        case 'BrowseFilesystem':          handleBrowseFilesystem(); break;
-        case 'BrowseDatabaseTagList':     handleBrowseDatabaseTagList(); break;
-        case 'BrowseDatabaseAlbumList':   handleBrowseDatabaseAlbumList(); break;
-        case 'BrowseDatabaseAlbumDetail': handleBrowseDatabaseAlbumDetail(); break;
-        case 'BrowseRadioFavorites':      handleBrowseRadioFavorites(); break;
-        case 'BrowseRadioWebradiodb':     handleBrowseRadioWebradiodb(); break;
-        case 'Search':                    handleSearch(); break;
-        default: {
-            const path = startupView();
-            // @ts-expect-error
-            appGoto(...path);
-        }
+    const handler = routeHandlers[app.current.view];
+    if (handler === undefined) {
+        appGoto(startupView());
+        return;
     }
+    handler();
 
-    //Save app options
-    if (append === true) {
-        app.current.offset = offset;
-        app.current.limit = limit;
+    if (route.append === true) {
+        app.current.offset = route.offset;
+        app.current.limit = route.limit;
     }
-    ptr.filter = app.current.filter;
-    ptr.sort = app.current.sort;
-    ptr.tag = app.current.tag;
-    ptr.search = app.current.search;
-    ptr.offset = app.current.offset;
-    ptr.limit = app.current.limit;
+    options.filter = app.current.filter;
+    options.sort = app.current.sort;
+    options.tag = app.current.tag;
+    options.search = app.current.search;
+    options.offset = app.current.offset;
+    options.limit = app.current.limit;
 
-    // Set last active view
-    app.last.card = app.current.card;
-    app.last.tab = app.current.tab;
     app.last.view = app.current.view;
 
-    // Trigger background change
     if (settings.webuiSettings.dynamicBackground === 'trigger') {
         setBackgroundImage(domCache.body, currentSongObj.uri);
     }

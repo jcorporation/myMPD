@@ -979,14 +979,15 @@ const settingsWebuiFields = {
         "validValues": {
             "Home": "Home",
             "Playback": "Playback",
-            "Queue/Current": "Queue",
-            "Queue/LastPlayed": "LastPlayed",
-            "Queue/Jukebox": "Jukebox Queue",
-            "Browse/Database": "Database",
-            "Browse/Playlist": "Playlists",
-            "Browse/Filesystem": "Filesystem",
-            "Browse/Radio/Favorites": "Webradio Favorites",
-            "Browse/Radio/Webradiodb": "WebradioDB",
+            "QueueCurrent": "Queue",
+            "QueueLastPlayed": "LastPlayed",
+            "QueueJukeboxSong": "Jukebox Queue (songs)",
+            "QueueJukeboxAlbum": "Jukebox Queue (albums)",
+            "BrowseDatabaseAlbumList": "Database",
+            "BrowsePlaylistList": "Playlists",
+            "BrowseFilesystem": "Filesystem",
+            "BrowseRadioFavorites": "Webradio Favorites",
+            "BrowseRadioWebradiodb": "WebradioDB",
             "Search": "Search"
         },
         "inputType": "select",
@@ -1411,262 +1412,39 @@ const stickerListSongs = stickerListAll.concat([
     'elapsed'
 ]);
 
-//ID's of cards/tabs/views
-const allCards = ['cardHome', 'cardPlayback', 'cardSearch',
-    'cardQueue', 'tabQueueCurrent', 'tabQueueLastPlayed',
-    'tabQueueJukebox', 'viewQueueJukeboxSong', 'viewQueueJukeboxAlbum',
-    'cardBrowse', 'tabBrowseFilesystem',
-    'tabBrowseRadio', 'viewBrowseRadioFavorites', 'viewBrowseRadioWebradiodb',
-    'tabBrowsePlaylist', 'viewBrowsePlaylistDetail', 'viewBrowsePlaylistList',
-    'tabBrowseDatabase', 'viewBrowseDatabaseTagList', 'viewBrowseDatabaseAlbumDetail', 'viewBrowseDatabaseAlbumList'];
 
 //application state
 const app = {};
-app.cards = {
-    "Home": {
-        "offset": 0,
-        "limit": 100,
-        "filter": "",
-        "sort": {
-            "tag": "",
-            "desc": false
-        },
-        "tag": "",
-        "search": "",
-        "scrollPos": 0
-    },
-    "Playback": {
-        "offset": 0,
-        "limit": 100,
-        "filter": "",
-        "sort": {
-            "tag": "",
-            "desc": false
-        },
-        "tag": "",
-        "search": "",
-        "scrollPos": 0
-    },
-    "Queue": {
-        "active": "Current",
-        "tabs": {
-            "Current": {
-                "offset": 0,
-                "limit": 100,
-                "filter": "any",
-                "sort": {
-                    "tag": "Priority",
-                    "desc": false
-                },
-                "tag": "",
-                "search": "",
-                "scrollPos": 0
-            },
-            "LastPlayed": {
-                "offset": 0,
-                "limit": 100,
-                "filter": "any",
-                "sort": {
-                    "tag": "",
-                    "desc": false
-                },
-                "tag": "",
-                "search": "",
-                "scrollPos": 0
-            },
-            "Jukebox": {
-                "active": "Song",
-                "views": {
-                    "Song": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    },
-                    "Album": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    }
-                }
-            }
-        }
-    },
-    "Browse": {
-        "active": "Database",
-        "tabs": {
-            "Filesystem": {
-                "offset": 0,
-                "limit": 100,
-                "filter": "/",
-                "sort": {
-                    "tag": "",
-                    "desc": false
-                },
-                "tag": "dir",
-                "search": "",
-                "scrollPos": 0
-            },
-            "Playlist": {
-                "active": "List",
-                "views": {
-                    "List": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "",
-                        "sort": {
-                            "tag": "Name",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    },
-                    "Detail": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    }
-                }
-            },
-            "Database": {
-                "active": "AlbumList",
-                "views": {
-                    "TagList": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "Album",
-                        "search": "",
-                        "scrollPos": 0
-                    },
-                    "AlbumList": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "Album",
-                        "search": "",
-                        "scrollPos": 0
-                    },
-                    "AlbumDetail": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "",
-                        "sort": {
-                            "tag": "",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    }
-                }
-            },
-            "Radio": {
-                "active": "Favorites",
-                "views": {
-                    "Favorites": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "Name",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    },
-                    "Webradiodb": {
-                        "offset": 0,
-                        "limit": 100,
-                        "filter": "any",
-                        "sort": {
-                            "tag": "Name",
-                            "desc": false
-                        },
-                        "tag": "",
-                        "search": "",
-                        "scrollPos": 0
-                    }
-                }
-            }
-        }
-    },
-    "Search": {
-        "offset": 0,
-        "limit": 100,
-        "filter": "any",
-        "sort": {
-            "tag": "Title",
-            "desc": false
-        },
-        "tag": "",
-        "search": "",
-        "scrollPos": 0
-    }
-};
-
-app.id = 'Home';
-app.current = {
-    "card": "Home",
-    "tab": undefined,
-    "view": undefined,
+const createViewState = (filter, sortTag, tag) => ({
     "offset": 0,
     "limit": 100,
-    "filter": "",
+    "filter": filter,
+    "sort": {"tag": sortTag, "desc": false},
+    "tag": tag,
     "search": "",
-    "sort": {
-        "tag": "",
-        "desc": false
-    },
-    "tag": "",
     "scrollPos": 0
+});
+app.views = {
+    "Home": {...createViewState("", "", ""), "navIds": ["navHome"]},
+    "Playback": {...createViewState("", "", ""), "navIds": ["navPlayback"]},
+    "Search": {...createViewState("any", "Title", ""), "navIds": ["navSearch"]},
+    "QueueCurrent": {...createViewState("any", "Priority", ""), "navIds": ["navQueueCurrent", "navQueue"]},
+    "QueueLastPlayed": {...createViewState("any", "", ""), "navIds": ["navQueueLastPlayed", "navQueue"]},
+    "QueueJukeboxSong": {...createViewState("any", "", ""), "navIds": ["navQueueJukebox", "navQueue"]},
+    "QueueJukeboxAlbum": {...createViewState("any", "", ""), "navIds": ["navQueueJukebox", "navQueue"]},
+    "BrowseFilesystem": {...createViewState("/", "", "dir"), "navIds": ["navBrowseFilesystem", "navBrowse"]},
+    "BrowsePlaylistList": {...createViewState("", "Name", ""), "navIds": ["navBrowsePlaylist", "navBrowse"]},
+    "BrowsePlaylistDetail": {...createViewState("any", "", ""), "navIds": ["navBrowsePlaylist", "navBrowse"]},
+    "BrowseDatabaseTagList": {...createViewState("any", "", "Album"), "navIds": ["navBrowseDatabase", "navBrowse"]},
+    "BrowseDatabaseAlbumList": {...createViewState("any", "", "Album"), "navIds": ["navBrowseDatabase", "navBrowse"]},
+    "BrowseDatabaseAlbumDetail": {...createViewState("", "", ""), "navIds": ["navBrowseDatabase", "navBrowse"]},
+    "BrowseRadioFavorites": {...createViewState("any", "Name", ""), "navIds": ["navBrowseRadio", "navBrowse"]},
+    "BrowseRadioWebradiodb": {...createViewState("any", "Name", ""), "navIds": ["navBrowseRadio", "navBrowse"]}
 };
 
-app.last = {
-    "card": undefined,
-    "tab": undefined,
-    "view": undefined,
-    "offset": 0,
-    "limit": 100,
-    "filter": "",
-    "search": "",
-    "sort": {
-        "tag": "",
-        "desc": false
-    },
-    "tag": "",
-    "scrollPos": 0
-};
+app.current = {"view": "Home", "profile": "", ...createViewState("", "", "")};
+app.last = {"view": ""};
+app.lastBrowseDatabaseView = "BrowseDatabaseAlbumList";
 app.goto = false;
 
 //features
@@ -1723,16 +1501,16 @@ const keymap = {
         "?": {"order": 207, "cmd": "openModal", "options": ["modalAbout"], "desc": "Open about"},
 
     "navigation": {"order": 300, "desc": "Navigation"},
-        "0": {"order": 301, "cmd": "appGoto", "options": ["Home"], "desc": "Show home", "feature": "featHome"},
-        "1": {"order": 302, "cmd": "appGoto", "options": ["Playback"], "desc": "Show playback"},
-        "2": {"order": 303, "cmd": "appGoto", "options": ["Queue", "Current"], "desc": "Show queue"},
-        "3": {"order": 304, "cmd": "appGoto", "options": ["Queue", "LastPlayed"], "desc": "Show last played"},
+        "0": {"order": 301, "cmd": "appGoto", "options": [{"view": "Home"}], "desc": "Show home", "feature": "featHome"},
+        "1": {"order": 302, "cmd": "appGoto", "options": [{"view": "Playback"}], "desc": "Show playback"},
+        "2": {"order": 303, "cmd": "appGoto", "options": [{"view": "QueueCurrent"}], "desc": "Show queue"},
+        "3": {"order": 304, "cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}], "desc": "Show last played"},
         "4": {"order": 305, "cmd": "gotoJukebox", "options": [], "desc": "Show jukebox queue"},
-        "5": {"order": 306, "cmd": "appGoto", "options": ["Browse", "Database"], "desc": "Show browse database", "feature": "featTags"},
-        "6": {"order": 307, "cmd": "appGoto", "options": ["Browse", "Playlist"], "desc": "Show browse playlists", "feature": "featPlaylists"},
-        "7": {"order": 308, "cmd": "appGoto", "options": ["Browse", "Filesystem"], "desc": "Show browse filesystem"},
-        "8": {"order": 308, "cmd": "appGoto", "options": ["Browse", "Radio"], "desc": "Show browse webradio"},
-        "9": {"order": 309, "cmd": "appGoto", "options": ["Search"], "desc": "Show search"},
+        "5": {"order": 306, "cmd": "appGoto", "options": [{"view": "BrowseDatabaseAlbumList"}], "desc": "Show browse database", "feature": "featTags"},
+        "6": {"order": 307, "cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}], "desc": "Show browse playlists", "feature": "featPlaylists"},
+        "7": {"order": 308, "cmd": "appGoto", "options": [{"view": "BrowseFilesystem"}], "desc": "Show browse filesystem"},
+        "8": {"order": 308, "cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}], "desc": "Show browse webradio"},
+        "9": {"order": 309, "cmd": "appGoto", "options": [{"view": "Search"}], "desc": "Show search"},
         "/": {"order": 310, "cmd": "focusSearch", "options": [], "desc": "Focus search"}
 };
 

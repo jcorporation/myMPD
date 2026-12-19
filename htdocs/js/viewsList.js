@@ -79,7 +79,7 @@ function dragAndDropList(listId) {
         elHide(dragEl);
         // apply new order
         setUpdateViewId(listId);
-        switch(app.id) {
+        switch(app.current.view) {
             case 'QueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
@@ -151,15 +151,15 @@ function copyListSelection(item, el) {
  */
 function getBadgeText(data) {
     // A badge is only displayed if a thumbnail is shown
-    if (settings['view' + app.id].fields.includes('Thumbnail') === false ||
+    if (settings['view' + app.current.view].fields.includes('Thumbnail') === false ||
         data.Thumbnail === undefined)
     {
         return [null, null];
     }
-    if (settings['view' + app.id].fields.includes('Pos')) {
+    if (settings['view' + app.current.view].fields.includes('Pos')) {
         return [data.Pos + 1, 'Pos'];
     }
-    if (settings['view' + app.id].fields.includes('Track')) {
+    if (settings['view' + app.current.view].fields.includes('Track')) {
         return [data.Track, 'Track'];
     }
     return [null, null];
@@ -194,7 +194,7 @@ function updateList(obj, list, perCardCallback, createCardBodyCallback, createCa
             perCardCallback(card, obj.result.data[i], obj.result);
         }
         setEntryData(card, obj.result.data[i]);
-        if (settings['view' + app.id].fields.includes('Thumbnail') &&
+        if (settings['view' + app.current.view].fields.includes('Thumbnail') &&
             obj.result.data[i].Thumbnail !== undefined)
         {
             const badgeText = getBadgeText(obj.result.data[i])[0];

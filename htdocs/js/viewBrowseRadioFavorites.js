@@ -13,9 +13,9 @@ function handleBrowseRadioFavorites() {
     handleSearchExpression('BrowseRadioFavorites');
     toggleBtnChkId('BrowseRadioFavoritesSortDesc', app.current.sort.desc);
     selectTag('BrowseRadioFavoritesSortTagsList', undefined, app.current.sort.tag);
-    const searchMatchEl = elGetById(app.id + 'SearchMatch');
+    const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 
-    sendAPI("MYMPD_API_WEBRADIO_FAVORITE_SEARCH", {
+    sendAPIview("MYMPD_API_WEBRADIO_FAVORITE_SEARCH", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "expression": app.current.search,
@@ -24,14 +24,14 @@ function handleBrowseRadioFavorites() {
     }, parseRadioFavoritesList, true);
 
     if (app.current.filter === 'Bitrate') {
-        elShowId(app.id + 'SearchBitrateMatch');
+        elShowId(app.current.view + 'SearchBitrateMatch');
         searchMatchEl.value = '>=';
     }
     else {
         if (getSelectValue(searchMatchEl) === '>=') {
             searchMatchEl.value = 'contains';
         }
-        elHideId(app.id + 'SearchBitrateMatch');
+        elHideId(app.current.view + 'SearchBitrateMatch');
     }
 }
 
@@ -66,19 +66,19 @@ function parseRadioFavoritesList(obj) {
         return;
     }
 
-    if (settings['view' + app.id].mode === 'table') {
-        updateTable(obj, app.id, function(row, data) {
+    if (settings['view' + app.current.view].mode === 'table') {
+        updateTable(obj, app.current.view, function(row, data) {
             parseRadioFavoritesListUpdate(row, data);
         });
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseRadioFavoritesListUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseRadioFavoritesListUpdate(card, data);
     });
 }

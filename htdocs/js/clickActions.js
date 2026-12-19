@@ -15,7 +15,7 @@ function clickQuickRemove(target) {
     if (dataNode.classList.contains('row')) {
         dataNode = dataNode.parentNode;
     }
-    switch(app.id) {
+    switch(app.current.view) {
         case 'QueueCurrent': {
             const songId = getData(dataNode, 'songid');
             removeFromQueueIDs([songId]);
@@ -39,7 +39,7 @@ function clickQuickRemove(target) {
             break;
         }
         default:
-            logError('Invalid appid' + app.id);
+            logError('Invalid appid' + app.current.view);
     }
 }
 
@@ -210,8 +210,8 @@ function clickFilesystemPlaylist(uri, event) {
                 "scrollPos": document.body.scrollTop ? document.body.scrollTop : document.documentElement.scrollTop
             };
             //reset search and show playlist
-            app.current.search = '';
-            appGoto('Browse', 'Filesystem', undefined, 0, app.current.limit, uri, app.current.sort, 'plist', '', 0);
+            appGoto({...app.current, view: 'BrowseFilesystem', offset: 0,
+                            filter: uri, tag: 'plist', search: '', scrollPos: 0});
             break;
         case 'context': return showContextMenu(event);
         default: logError('Invalid action: ' + settings.webuiSettings.clickFilesystemPlaylist);
@@ -230,8 +230,8 @@ function clickFolder(uri) {
         "scrollPos": getScrollPosY()
     };
     //reset search and open folder
-    app.current.search = '';
-    appGoto('Browse', 'Filesystem', undefined, 0, app.current.limit, uri, app.current.sort, 'dir', '', 0);
+    appGoto({...app.current, view: 'BrowseFilesystem', offset: 0,
+            filter: uri, tag: 'dir', search: '', scrollPos: 0});
 }
 
 /**
@@ -259,7 +259,7 @@ function togglePlay() {
             break;
         default:
             // Get playstate if it is unknown
-            sendAPI("MYMPD_API_PLAYER_STATE", {}, function (obj) {
+            getState(function(obj) {
                 if (obj.result.partition !== localSettings.partition) {
                     return;
                 }
@@ -273,7 +273,7 @@ function togglePlay() {
                     default:
                         logError('Unknown playstate: ' + currentState.state);
                 }
-            }, false);
+            });
     }
 }
 
@@ -295,7 +295,7 @@ function clickPlay() {
             break;
         default:
             // Get playstate if it is unknown
-            sendAPI("MYMPD_API_PLAYER_STATE", {}, function (obj) {
+            getState(function(obj) {
                 if (obj.result.partition !== localSettings.partition) {
                     return;
                 }
@@ -309,7 +309,7 @@ function clickPlay() {
                     default:
                         logError('Unknown playstate: ' + currentState.state);
                 }
-            }, false);
+            });
     }
 }
 

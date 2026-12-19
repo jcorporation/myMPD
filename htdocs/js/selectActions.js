@@ -45,7 +45,7 @@ function initSelectActions() {
  */
 function addSelectActionButtons(el, dropdownId) {
     elClear(el);
-    const parent = elGetById(app.id + 'List');
+    const parent = elGetById(app.current.view + 'List');
     const firstSelection = parent.querySelector('.selected');
     const type = firstSelection !== null
         ? getData(firstSelection, 'type')
@@ -162,7 +162,7 @@ function getExecSelectActionAttribute(type, action) {
  */
 //eslint-disable-next-line no-unused-vars
 function execSelectAction(type, action) {
-    const parent = elGetById(app.id + 'List');
+    const parent = elGetById(app.current.view + 'List');
     const attribute = getExecSelectActionAttribute(type, action);
     const data = getSelectionData(parent, attribute);
     const names = getSelectionData(parent, 'name');

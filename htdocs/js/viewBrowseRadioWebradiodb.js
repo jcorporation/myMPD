@@ -13,9 +13,9 @@ function handleBrowseRadioWebradiodb() {
     handleSearchExpression('BrowseRadioWebradiodb');
     toggleBtnChkId('BrowseRadioWebradiodbSortDesc', app.current.sort.desc);
     selectTag('BrowseRadioWebradiodbSortTagsList', undefined, app.current.sort.tag);
-    const searchMatchEl = elGetById(app.id + 'SearchMatch');
+    const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 
-    sendAPI("MYMPD_API_WEBRADIODB_SEARCH", {
+    sendAPIview("MYMPD_API_WEBRADIODB_SEARCH", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "expression": app.current.search,
@@ -24,14 +24,14 @@ function handleBrowseRadioWebradiodb() {
     }, parseSearchWebradiodb, true);
 
     if (app.current.filter === 'Bitrate') {
-        elShowId(app.id + 'SearchBitrateMatch');
+        elShowId(app.current.view + 'SearchBitrateMatch');
         searchMatchEl.value = '>=';
     }
     else {
         if (getSelectValue(searchMatchEl) === '>=') {
             searchMatchEl.value = 'contains';
         }
-        elHideId(app.id + 'SearchBitrateMatch');
+        elHideId(app.current.view + 'SearchBitrateMatch');
     }
 }
 
@@ -78,10 +78,10 @@ function parseSearchWebradiodb(obj) {
         return;
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseSearchWebradiodbUpdate(row, data);
         });
 
@@ -92,13 +92,13 @@ function parseSearchWebradiodb(obj) {
         }
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseSearchWebradiodbUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseSearchWebradiodbUpdate(card, data);
     });
 }

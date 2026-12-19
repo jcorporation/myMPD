@@ -11,8 +11,17 @@
  */
 //eslint-disable-next-line no-unused-vars
 function addViewToHome() {
-    _addHomeIcon('appGoto', '', 'preview', '', [app.current.card, app.current.tab, app.current.view,
-        app.current.offset, app.current.limit, app.current.filter, app.current.sort, app.current.tag, app.current.search]);
+    const route = {
+        view: app.current.view,
+        profile: app.current.profile,
+        offset: app.current.offset,
+        limit: app.current.limit,
+        filter: app.current.filter,
+        sort: app.current.sort,
+        tag: app.current.tag,
+        search: app.current.search
+    };
+    _addHomeIcon('appGoto', '', 'preview', '', [JSON.stringify(route)]);
 }
 
 /**
@@ -251,7 +260,8 @@ function homeIconGoto(type, options) {
             break;
         case 'search':
             elGetById('SearchSearchStr').value = '';
-            appGoto('Search', undefined, undefined, 0, undefined, 'any', {'tag': options[1], 'desc': options[2]}, '', options[0]);
+            appGoto({view: 'Search', offset: 0, filter: 'any',
+                            sort: {'tag': options[1], 'desc': options[2]}, tag: '', search: options[0]});
             break;
         case 'album':
             //uri = AlbumId

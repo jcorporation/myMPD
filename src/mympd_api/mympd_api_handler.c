@@ -16,6 +16,7 @@
 #include "src/lib/api/request.h"
 #include "src/lib/api/response.h"
 #include "src/lib/cache/cache_rax_album.h"
+#include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"
@@ -343,75 +344,31 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
     // Home screen
+        case MYMPD_API_HOME_ICON_SAVE:
+        case MYMPD_API_HOME_WIDGET_IFRAME_SAVE:
         case MYMPD_API_HOME_WIDGET_SCRIPT_SAVE: {
+            bool is_icon = request->cmd_id == MYMPD_API_HOME_ICON_SAVE;
+            const char *item_type = is_icon == true
+                ? "icon"
+                : request->cmd_id == MYMPD_API_HOME_WIDGET_IFRAME_SAVE
+                    ? "widget_iframe"
+                    : "widget_script";
+            const char *error_message = is_icon == true ? "Can not save home icon" : "Can not save widget";
             if (mympd_state->home_list.length > LIST_HOME_ICONS_MAX) {
                 response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
                 break;
             }
-            struct t_list options;
-            list_init(&options);
-            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.script", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.size", 1, NAME_LEN_MAX, &sds_buf3, vcb_isalnum, &parse_error) == true &&
-                json_get_object_string(request->data, "$.params.arguments", &options, vcb_isname, vcb_isname, 10, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.refresh", 0, HOME_WIDGET_REFRESH_MAX, &uint_buf2, &parse_error) == true)
+            if (parse_home_item_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf0,
+                    item_type, &parse_error) == true)
             {
-                rc = mympd_api_home_widget_save(&mympd_state->home_list, bool_buf1, uint_buf1, HOME_WIDGET_SCRIPT,
-                        sds_buf1, uint_buf2, sds_buf3, sds_buf2, &options);
+                rc = mympd_api_home_item_save(&mympd_state->home_list, bool_buf1, uint_buf1, sds_buf0);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, "Can not save widget");
+                        JSONRPC_FACILITY_HOME, error_message);
                 if (rc == true) {
                     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
                 }
             }
-            list_clear(&options);
-            break;
-        }
-        case MYMPD_API_HOME_WIDGET_IFRAME_SAVE: {
-            if (mympd_state->home_list.length > LIST_HOME_ICONS_MAX) {
-                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                        JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
-                break;
-            }
-            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
-                json_get_string(request->data, "$.params.uri", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.size", 1, NAME_LEN_MAX, &sds_buf3, vcb_isalnum, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.refresh", 0, HOME_WIDGET_REFRESH_MAX, &uint_buf2, &parse_error) == true)
-            {
-                rc = mympd_api_home_widget_save(&mympd_state->home_list, bool_buf1, uint_buf1, HOME_WIDGET_IFRAME,
-                        sds_buf1, uint_buf2, sds_buf3, sds_buf2, NULL);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, "Can not save widget");
-                if (rc == true) {
-                    send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
-                }
-            }
-            break;
-        }
-        case MYMPD_API_HOME_ICON_SAVE: {
-            if (mympd_state->home_list.length > LIST_HOME_ICONS_MAX) {
-                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                        JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
-                break;
-            }
-            struct t_sds_array *options = sds_array_new(0);
-            if (parse_home_icon_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf1, &parse_error) == true &&
-                json_get_string_max(request->data, "$.params.ligature", &sds_buf2, vcb_isalnum, &parse_error) == true &&
-                json_get_string(request->data, "$.params.bgcolor", 1, 7, &sds_buf3, vcb_ishexcolor, &parse_error) == true &&
-                json_get_string(request->data, "$.params.color", 1, 7, &sds_buf4, vcb_ishexcolor, &parse_error) == true &&
-                json_get_string(request->data, "$.params.image", 0, FILEPATH_LEN_MAX, &sds_buf5, vcb_isuri, &parse_error) == true &&
-                json_get_string_max(request->data, "$.params.cmd", &sds_buf6, vcb_isalnum, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.options", options, vcb_isname, 10, &parse_error) == true)
-            {
-                rc = mympd_api_home_icon_save(&mympd_state->home_list, bool_buf1, uint_buf1, sds_buf1, sds_buf2, sds_buf3, sds_buf4, sds_buf5, sds_buf6, options);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, "Can not save home icon");
-                if (rc == true) {
-                    send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
-                }
-            }
-            sds_array_free(options);
             break;
         }
         case MYMPD_API_HOME_ICON_MOVE:
@@ -491,6 +448,29 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         }
+        case MYMPD_API_VIEW_PROFILE_SAVE: {
+            sds_buf3 = sdsempty();
+            if (json_get_string(request->data, "$.params.view", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
+                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf4, vcb_isname, &parse_error) == true &&
+                json_get_string(request->data, "$.params.mode", 1, NAME_LEN_MAX, &sds_buf2, vcb_isalnum, &parse_error) == true &&
+                json_get_fields_as_string(request->data, &sds_buf3, &parse_error) == true)
+            {
+                rc = mympd_api_settings_view_profile_save(mympd_state, sds_buf1, sds_buf4,
+                        sds_buf2, sds_buf3);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                        JSONRPC_FACILITY_GENERAL, "Could not save fields");
+            }
+            break;
+        }
+        case MYMPD_API_VIEW_RM:
+            if (json_get_string(request->data, "$.params.view", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
+                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true)
+            {
+                rc = mympd_api_settings_view_profile_delete(mympd_state, sds_buf1, sds_buf2);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                        JSONRPC_FACILITY_GENERAL, "Could not delete view");
+            }
+            break;
         case MYMPD_API_SETTINGS_SET: {
             if (json_iterate_object(request->data, "$.params", mympd_api_settings_set, mympd_state, NULL, NULL, 1000, &parse_error) == true) {
                 if (partition_state->conn_state == MPD_CONNECTED) {

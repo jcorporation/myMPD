@@ -69,7 +69,7 @@ function dragAndDropTable(tableId) {
         elHide(dragEl);
         // apply new order
         setUpdateViewId(tableId);
-        switch(app.id) {
+        switch(app.current.view) {
             case 'QueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
@@ -410,7 +410,7 @@ function uiSmallWidthTagRows() {
  * @returns {void}
  */
 function addTblFooter(tfoot, content) {
-    const colspan = settings['view' + app.id].fields.length + 1;
+    const colspan = settings['view' + app.current.view].fields.length + 1;
     tfoot.appendChild(
         elCreateNode('tr', {"class": ["not-clickable"]},
             elCreateNode('td', {"colspan": colspan}, content)

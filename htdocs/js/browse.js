@@ -31,34 +31,31 @@ function navBrowseHandler(event) {
         if (tag === 'Playlist' ||
             tag === 'Filesystem')
         {
-            appGoto('Browse', tag, undefined);
+            appGoto({view: tag === 'Filesystem' ? 'BrowseFilesystem' : 'BrowsePlaylistList'});
             return;
         }
 
         if (tag === 'RadioFavorites') {
-            appGoto('Browse', 'Radio', 'Favorites');
+            appGoto({view: 'BrowseRadioFavorites'});
             return;
         }
         if (tag === 'RadioWebradiodb') {
-            appGoto('Browse', 'Radio', 'Webradiodb');
+            appGoto({view: 'BrowseRadioWebradiodb'});
             return;
         }
 
-        if (app.current.card === 'Browse' &&
-            app.current.tab !== 'Database')
-        {
-            appGoto('Browse', 'Database', app.cards.Browse.tabs.Database.active);
+        if (app.current.view.indexOf('BrowseDatabase') !== 0) {
+            appGoto({view: app.lastBrowseDatabaseView});
             return;
         }
         if (tag === 'Album') {
             elGetById('BrowseDatabaseAlbumListSearchMatch').value = 'contains';
-            appGoto('Browse', 'Database', 'AlbumList',
-                0, undefined, undefined, undefined, undefined, '');
+            appGoto({view: 'BrowseDatabaseAlbumList', offset: 0, search: ''});
             return;
         }
         // other tags
-        appGoto('Browse', 'Database', 'TagList',
-            0, undefined, tag, {'tag': tag, 'desc': false}, tag, '');
+        appGoto({view: 'BrowseDatabaseTagList', offset: 0,
+            filter: tag, sort: {'tag': tag, 'desc': false}, tag: tag, search: ''});
     }
 }
 
@@ -129,7 +126,7 @@ function gotoBrowse(event) {
  */
 //eslint-disable-next-line no-unused-vars
 function gotoAlbum(albumId) {
-    appGoto('Browse', 'Database', 'AlbumDetail', 0, undefined, albumId);
+    appGoto({view: 'BrowseDatabaseAlbumDetail', offset: 0, filter: albumId});
 }
 
 /**
@@ -153,7 +150,9 @@ function gotoAlbumList(tag, value) {
         expression += '(' + tag + ' == \'' + escapeMPD(value[i]) + '\')';
     }
     expression += ')';
-    appGoto('Browse', 'Database', 'AlbumList', 0, undefined, 'any', {'tag': settings.webuiSettings.browseDatabaseAlbumListSort, 'desc': false}, 'Album', expression);
+    appGoto({view: 'BrowseDatabaseAlbumList', offset: 0, filter: 'any',
+            sort: {'tag': settings.webuiSettings.browseDatabaseAlbumListSort, 'desc': false},
+            tag: 'Album', search: expression});
 }
 
 /**
@@ -165,7 +164,8 @@ function gotoAlbumList(tag, value) {
 //eslint-disable-next-line no-unused-vars
 function gotoFilesystem(uri, type) {
     elGetById('BrowseFilesystemSearchStr').value = '';
-    appGoto('Browse', 'Filesystem', undefined, 0, undefined, uri, {'tag':'', 'desc': false}, type, '');
+    appGoto({view: 'BrowseFilesystem', offset: 0, filter: uri,
+            sort: {'tag': '', 'desc': false}, tag: type, search: ''});
 }
 
 /**
@@ -185,5 +185,6 @@ function gotoSearch(tag, value) {
         }
     }
     const expression = '(' + filters.join(' AND ') + ')';
-    appGoto('Search', undefined, undefined, 0, undefined, tag, {'tag':app.cards.Search.sort.tag, 'desc': false}, tag, expression);
+    appGoto({view: 'Search', offset: 0, filter: tag,
+            sort: {'tag': app.views.Search.sort.tag, 'desc': false}, tag: tag, search: expression});
 }

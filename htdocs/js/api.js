@@ -21,10 +21,31 @@ const ignoreMessages = [
  * @param {object} params jsonrpc parameters
  * @param {Function|null} callback callback function
  * @param {boolean} onerror true = execute callback also on error
+ * @param {Function} [isCurrent] returns whether this response is still relevant
  * @returns {void}
  */
-function sendAPI(method, params, callback, onerror) {
-    sendAPIpartition(localSettings.partition, method, params, callback, onerror);
+function sendAPI(method, params, callback, onerror, isCurrent) {
+    sendAPIpartition(localSettings.partition, method, params, callback, onerror, isCurrent);
+}
+
+/** @type {Map<string, number>} */
+const apiViewRequestIds = new Map();
+
+/**
+ * Sends a view read request and ignores responses for stale routes or queries.
+ * @param {string} method jsonrpc api method
+ * @param {object} params jsonrpc parameters
+ * @param {Function} callback callback function
+ * @param {boolean} onerror true = execute callback also on error
+ * @returns {void}
+ */
+function sendAPIview(method, params, callback, onerror) {
+    const routeGeneration = app.routeGeneration;
+    const requestId = (apiViewRequestIds.get(method) ?? 0) + 1;
+    apiViewRequestIds.set(method, requestId);
+    const isCurrent = () => app.routeGeneration === routeGeneration &&
+        apiViewRequestIds.get(method) === requestId;
+    sendAPI(method, params, callback, onerror, isCurrent);
 }
 
 /**
@@ -56,9 +77,11 @@ function getMethod(method) {
  * @param {object} params jsonrpc parameters
  * @param {Function|null} callback callback function
  * @param {boolean} onerror true = execute callback also on error
+ * @param {Function} [isCurrent] returns whether this response is still relevant
  * @returns {Promise<void>}
  */
-async function sendAPIpartition(partition, method, params, callback, onerror) {
+async function sendAPIpartition(partition, method, params, callback, onerror, isCurrent) {
+    const responseIsCurrent = () => isCurrent === undefined || isCurrent();
     const methodDefinition = getMethod(method);
     if (methodDefinition === null) {
         logError('Method "' + method + '" is not defined');
@@ -70,7 +93,7 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         methodDefinition["x-protected"] === true)
     {
         logDebug('Request must be authorized but we have no session');
-        enterPin(method, params, callback, onerror);
+        enterPin(method, params, callback, onerror, isCurrent);
         return;
     }
 
@@ -98,6 +121,9 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         });
     }
     catch(err) {
+        if (responseIsCurrent() === false) {
+            return;
+        }
         showNotification(tn('API error') + '\n' +
             tn('Error accessing %{uri}', {"uri": uri}),
             'general', 'error'
@@ -112,6 +138,9 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         return;
     }
 
+    if (responseIsCurrent() === false) {
+        return;
+    }
     if (response.redirected === true) {
         logError('Request was redirect, reloading application');
         window.location.reload();
@@ -122,7 +151,7 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
     {
         //myMPD session authentication
         logDebug('Authorization required for ' + method);
-        enterPin(method, params, callback, onerror);
+        enterPin(method, params, callback, onerror, isCurrent);
         return;
     }
     if (response.ok === false) {
@@ -157,6 +186,9 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         obj = await response.json();
     }
     catch(err) {
+        if (responseIsCurrent() === false) {
+            return;
+        }
         showNotification(tn('API error') + '\n' +
             tn('Failed to parse response from %{uri}', {"uri": uri}),
             'general', 'error'
@@ -170,7 +202,7 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         }
         return;
     }
-    checkAPIresponse(obj, callback, onerror);
+    checkAPIresponse(obj, callback, onerror, isCurrent);
 }
 
 /**
@@ -178,9 +210,13 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
  * @param {object} obj parsed json rpc response object
  * @param {Function|null} callback callback function
  * @param {boolean} onerror true = execute callback also on error
+ * @param {Function} [isCurrent] returns whether this response is still relevant
  * @returns {void}
  */
-function checkAPIresponse(obj, callback, onerror) {
+function checkAPIresponse(obj, callback, onerror, isCurrent) {
+    if (isCurrent !== undefined && isCurrent() === false) {
+        return;
+    }
     if (settings.loglevel === 7) {
         logDebug('Got API response: ' + JSON.stringify(obj));
     }

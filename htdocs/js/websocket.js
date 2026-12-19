@@ -123,7 +123,7 @@ function webSocketConnect() {
                 //rename param to result
                 obj.result = obj.params;
                 delete obj.params;
-                if (app.id === 'QueueCurrent' &&
+                if (app.current.view === 'QueueCurrent' &&
                     obj.method === 'update_queue')
                 {
                     handleQueueCurrent();
@@ -169,8 +169,8 @@ function webSocketConnect() {
                 parseVolume(obj);
                 break;
             case 'update_stored_playlist':
-                if (app.id === 'BrowsePlaylistList') {
-                    sendAPI('MYMPD_API_PLAYLIST_LIST', {
+                if (app.current.view === 'BrowsePlaylistList') {
+                    sendAPIview('MYMPD_API_PLAYLIST_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "searchstr": app.current.search,
@@ -180,8 +180,8 @@ function webSocketConnect() {
                         "fields": settings.viewBrowsePlaylistList.fields
                     }, parsePlaylistList, false);
                 }
-                else if (app.id === 'BrowsePlaylistDetail') {
-                    sendAPI('MYMPD_API_PLAYLIST_CONTENT_LIST', {
+                else if (app.current.view === 'BrowsePlaylistDetail') {
+                    sendAPIview('MYMPD_API_PLAYLIST_CONTENT_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "expression": app.current.search,
@@ -191,8 +191,8 @@ function webSocketConnect() {
                 }
                 break;
             case 'update_last_played':
-                if (app.id === 'QueueLastPlayed') {
-                    sendAPI('MYMPD_API_LAST_PLAYED_LIST', {
+                if (app.current.view === 'QueueLastPlayed') {
+                    sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "fields": settings.viewQueueLastPlayedFetch.fields,
@@ -201,18 +201,18 @@ function webSocketConnect() {
                 }
                 break;
             case 'update_home':
-                if (app.id === 'Home') {
-                    sendAPI("MYMPD_API_HOME_ICON_LIST", {
+                if (app.current.view === 'Home') {
+                    sendAPIview("MYMPD_API_HOME_ICON_LIST", {
                         "offset": 0,
                         "limit": 100
                     }, parseHomeIcons, false);
                 }
                 break;
             case 'update_jukebox':
-                if (app.id === 'QueueJukeboxSong' ||
-                    app.id === 'QueueJukeboxAlbum')
+                if (app.current.view === 'QueueJukeboxSong' ||
+                    app.current.view === 'QueueJukeboxAlbum')
                 {
-                    getJukeboxList(app.id);
+                    getJukeboxList(app.current.view);
                 }
                 break;
             case 'update_cache_started':
@@ -220,8 +220,8 @@ function webSocketConnect() {
                 toggleAlert('alertUpdateCacheState', true, tn('Updating caches'));
                 break;
             case 'update_cache_finished':
-                if (app.id === 'BrowseDatabaseAlbumList') {
-                    sendAPI("MYMPD_API_DATABASE_ALBUM_LIST", {
+                if (app.current.view === 'BrowseDatabaseAlbumList') {
+                    sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "expression": app.current.search,
@@ -361,7 +361,7 @@ function websocketKeepAlive() {
         }
         // Check if home widgets should be refreshed
         if (widgetRefresh.length > 0 &&
-            app.current.card === 'Home')
+            app.current.view === 'Home')
         {
             homeWidgetsRefresh();
         }

@@ -90,7 +90,7 @@ function dragAndDropGrid(gridId) {
         target.classList.remove('dragover-left');
         const newPos = getData(target.firstElementChild, 'pos');
         const oldPos = getData(dragEl.firstElementChild, 'pos');
-        const homeNoMove = app.id === 'Home' && oldPos < newPos && newPos - oldPos === 1;
+        const homeNoMove = app.current.view === 'Home' && oldPos < newPos && newPos - oldPos === 1;
         if (oldPos === newPos || homeNoMove) {
             return;
         }
@@ -99,7 +99,7 @@ function dragAndDropGrid(gridId) {
         elHide(dragEl);
         // apply new order
         setUpdateViewId(gridId);
-        switch(app.id) {
+        switch(app.current.view) {
             case 'Home': {
                 homeMoveIcon(oldPos, newPos);
                 break;
@@ -200,7 +200,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             perCardCallback(card, obj.result.data[i], obj.result);
         }
         setEntryData(card, obj.result.data[i]);
-        if (settings['view' + app.id].fields.includes('Thumbnail') &&
+        if (settings['view' + app.current.view].fields.includes('Thumbnail') &&
             obj.result.data[i].Thumbnail !== undefined)
         {
             card.appendChild(

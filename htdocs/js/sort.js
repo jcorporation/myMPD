@@ -16,7 +16,7 @@ function initSortBtns(appid) {
         event.preventDefault();
         toggleBtnChk(this, undefined);
         app.current.sort.desc = app.current.sort.desc === true ? false : true;
-        appGoto(app.current.card, app.current.tab, app.current.view, 0, app.current.limit, app.current.filter, app.current.sort, app.current.tag, app.current.search);
+        appGoto({...app.current, offset: 0});
     }, false);
 
     elGetById(appid + 'SortTags').addEventListener('click', function(event) {
@@ -24,7 +24,7 @@ function initSortBtns(appid) {
             event.preventDefault();
             event.stopPropagation();
             app.current.sort.tag = getData(event.target, 'tag');
-            appGoto(app.current.card, app.current.tab, app.current.view, 0, app.current.limit, app.current.filter, app.current.sort, app.current.tag, app.current.search);
+            appGoto({...app.current, offset: 0});
         }
     }, false);
 }

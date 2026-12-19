@@ -13,10 +13,14 @@
 
 #include "src/config/state_files.h"
 #include "src/lib/json/json_print.h"
+#include "src/lib/json/json_query.h"
+#include "src/lib/list/list.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/sds/sds_file.h"
+#include "src/lib/validate.h"
 
-#include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 
 /**
@@ -97,4 +101,155 @@ bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, s
     FREE_SDS(view_name);
     FREE_SDS(def);
     return rc;
+}
+
+/// Maximum number of named layout profiles.
+#define VIEW_PROFILE_MAX 100
+
+
+/**
+ * Builds a unique key for a view profile.
+ * @param view route view ID
+ * @param name profile name
+ * @return allocated profile key
+ */
+static sds view_profile_key(const char *view, const char *name) {
+    return sdscatfmt(sdsempty(), "%s:%s", view, name);
+}
+
+/**
+ * Serializes a saved profile as one state-file line.
+ * @param buffer output buffer
+ * @param current profile node
+ * @param newline append newline
+ * @return updated output buffer
+ */
+static sds view_profile_to_line(sds buffer, struct t_list_node *current, bool newline) {
+    buffer = sdscatsds(buffer, current->value_p);
+    if (newline == true) {
+        buffer = sdscatlen(buffer, "\n", 1);
+    }
+    return buffer;
+}
+
+/**
+ * Persists all saved layout profiles.
+ * @param mympd_state central state
+ * @return true on success, else false
+ */
+static bool view_profiles_write(struct t_mympd_state *mympd_state) {
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", mympd_state->config->workdir,
+        DIR_WORK_STATE, "view_profiles");
+    bool rc = list_write_to_disk(filepath, &mympd_state->view_profiles, view_profile_to_line);
+    FREE_SDS(filepath);
+    return rc;
+}
+
+/**
+ * Loads named layout profiles from the state file.
+ * @param mympd_state central state
+ */
+void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", mympd_state->config->workdir,
+        DIR_WORK_STATE, "view_profiles");
+    FILE *fp = fopen(filepath, OPEN_FLAGS_READ);
+    FREE_SDS(filepath);
+    if (fp == NULL) {
+        return;
+    }
+
+    sds line = sdsempty();
+    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
+        sds view = NULL;
+        sds name = NULL;
+        sds mode = NULL;
+        sds fields = json_get_key_as_sds(line, "$.fields");
+        if (validate_json_object(line) == true &&
+            json_get_string(line, "$.view", 1, NAME_LEN_MAX, &view, vcb_isalnum, NULL) == true &&
+            json_get_string(line, "$.name", 1, NAME_LEN_MAX, &name, vcb_isname, NULL) == true &&
+            json_get_string(line, "$.mode", 1, NAME_LEN_MAX, &mode, vcb_isalnum, NULL) == true &&
+            fields != NULL && validate_json_array(fields) == true &&
+            (strcmp(mode, "table") == 0 || strcmp(mode, "grid") == 0 || strcmp(mode, "list") == 0))
+        {
+            sds key = view_profile_key(view, name);
+            if (list_get_node(&mympd_state->view_profiles, key) == NULL &&
+                mympd_state->view_profiles.length < VIEW_PROFILE_MAX)
+            {
+                list_push(&mympd_state->view_profiles, key, 0, line, NULL);
+            }
+            FREE_SDS(key);
+        }
+        FREE_SDS(view);
+        FREE_SDS(name);
+        FREE_SDS(mode);
+        FREE_SDS(fields);
+    }
+    FREE_SDS(line);
+    (void) fclose(fp);
+}
+
+/**
+ * Adds or updates a named layout profile.
+ * @param mympd_state central state
+ * @param view route view ID
+ * @param name profile name
+ * @param mode display mode
+ * @param fields JSON array of display fields
+ * @return true on success, else false
+ */
+bool mympd_api_settings_view_profile_save(struct t_mympd_state *mympd_state,
+        sds view, sds name, sds mode, sds fields)
+{
+    if (vcb_isalnum(view) == false ||
+        vcb_isname(name) == false ||
+        (strcmp(mode, "table") != 0 && strcmp(mode, "list") != 0 && strcmp(mode, "grid") != 0))
+    {
+        return false;
+    }
+    sds key = view_profile_key(view, name);
+    sds profile = sdscatfmt(sdsempty(), "{\"view\":\"%s\",\"name\":\"%s\",\"mode\":\"%s\",\"fields\":%S}",
+        view, name, mode, fields);
+    unsigned idx = list_get_node_idx(&mympd_state->view_profiles, key);
+    bool rc = idx < mympd_state->view_profiles.length
+        ? list_replace(&mympd_state->view_profiles, idx, key, 0, profile, NULL)
+        : mympd_state->view_profiles.length < VIEW_PROFILE_MAX &&
+            list_push(&mympd_state->view_profiles, key, 0, profile, NULL);
+    FREE_SDS(profile);
+    FREE_SDS(key);
+    return rc == true && view_profiles_write(mympd_state) == true;
+}
+
+/**
+ * Deletes a named layout profile.
+ * @param mympd_state central state
+ * @param view route view ID
+ * @param name profile name
+ * @return true on success, else false
+ */
+bool mympd_api_settings_view_profile_delete(struct t_mympd_state *mympd_state, sds view, sds name) {
+    if (vcb_isalnum(view) == false || vcb_isname(name) == false) {
+        return false;
+    }
+    sds key = view_profile_key(view, name);
+    bool rc = list_remove_node_by_key(&mympd_state->view_profiles, key);
+    FREE_SDS(key);
+    return rc == true && view_profiles_write(mympd_state) == true;
+}
+
+/**
+ * Appends all named profiles to the settings response.
+ * @param mympd_state central state
+ * @param buffer JSON settings buffer
+ * @return updated JSON settings buffer
+ */
+sds mympd_api_settings_view_profiles_print(struct t_mympd_state *mympd_state, sds buffer) {
+    buffer = sdscat(buffer, "\"viewProfiles\":[");
+    struct t_list_node *current = mympd_state->view_profiles.head;
+    for (unsigned i = 0; current != NULL; i++, current = current->next) {
+        if (i > 0) {
+            buffer = sdscatlen(buffer, ",", 1);
+        }
+        buffer = sdscatsds(buffer, current->value_p);
+    }
+    return sdscat(buffer, "],");
 }

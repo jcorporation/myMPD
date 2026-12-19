@@ -35,28 +35,40 @@ async function testHomeIcons() {
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_SAVE', {
         "replace": false,
         "oldpos": 0,
-        "name": "Test-Icon",
-        "ligature": "preview",
-        "bgcolor": "#28a745",
-        "color": "#f8f9fa",
-        "image": "",
-        "cmd": "appGoto",
-        "options": ["Browse", "Database", "AlbumList", "0", "100", "any", "{\"tag\":\"Added\",\"desc\":false}", "Album", ""]
+        "item": {
+            "type": "icon",
+            "name": "Test-Icon",
+            "ligature": "preview",
+            "bgcolor": "#28a745",
+            "color": "#f8f9fa",
+            "image": "",
+            "cmd": "appGoto",
+            "route": {"view":"BrowseDatabaseAlbumList","profile":"RecentlyAdded","offset":0,"limit":100,"filter":"any","sort":{"tag":"Added","desc":false},"tag":"Album","search":""},
+            "options": [],
+            "customData": {"key":"preserved"}
+        }
     }, 'Save home icon');
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 0
     }, 'Verify saved home icon', function(obj) {
-        return obj.result.data.name === 'Test-Icon';
+        return obj.result.data.name === 'Test-Icon' &&
+            obj.result.data.route.view === 'BrowseDatabaseAlbumList' &&
+            obj.result.data.route.profile === 'RecentlyAdded' &&
+            obj.result.data.options.length === 0 &&
+            obj.result.data.customData.key === 'preserved';
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_WIDGET_IFRAME_SAVE', {
         "replace": false,
         "oldpos": 0,
-        "name": "test-iframe-widget",
-        "refresh": 0,
-        "size": "2x2",
-        "uri": "http://localhost/"
+        "item": {
+            "type": "widget_iframe",
+            "name": "test-iframe-widget",
+            "refresh": 0,
+            "size": "2x2",
+            "uri": "http://localhost/"
+        }
     }, 'Save home widget iframe');
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
@@ -68,11 +80,14 @@ async function testHomeIcons() {
     await runApiTest(failures, 'MYMPD_API_HOME_WIDGET_SCRIPT_SAVE', {
         "replace": false,
         "oldpos": 0,
-        "name": "test-script-widget",
-        "refresh": 0,
-        "size": "2x2",
-        "script": "test",
-        "arguments": {}
+        "item": {
+            "type": "widget_script",
+            "name": "test-script-widget",
+            "refresh": 0,
+            "size": "2x2",
+            "script": "test",
+            "arguments": {}
+        }
     }, 'Save home widget script');
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {

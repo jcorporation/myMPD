@@ -53,6 +53,13 @@ function parseSettings(obj) {
         return false;
     }
     settings = obj.result;
+    settings.viewProfiles = settings.viewProfiles ?? [];
+    settings.viewDefaults = {};
+    for (const [key, value] of Object.entries(settings)) {
+        if (key.startsWith('view') && Array.isArray(value?.fields)) {
+            settings.viewDefaults[key] = value;
+        }
+    }
 
     //check for old cached javascript
     if ('serviceWorker' in navigator && settings.mympdVersion !== myMPDversion) {
@@ -129,9 +136,6 @@ function parseSettings(obj) {
         albumartbg[i].style.filter = settings.webuiSettings.bgCssFilter;
     }
 
-    //Navigation and footer
-    setNavbarIcons();
-
     //Mobile view
     setMobileView();
     setUserAgentData();
@@ -189,6 +193,9 @@ function parseSettings(obj) {
         logWarn('Skip parsing MPD settings');
     }
 
+    //Navigation and footer
+    setNavbarIcons();
+
     //Info in about modal
     elGetById('modalAboutConnection').textContent = settings.mpdHost.indexOf('/') !== 0 ?
         settings.mpdHost + ':' + settings.mpdPort : settings.mpdHost;
@@ -197,26 +204,17 @@ function parseSettings(obj) {
     document.documentElement.style.setProperty('--mympd-highlightcolor', settings.partition.highlightColor);
     document.documentElement.style.setProperty('--mympd-highlightcolor-contrast', settings.partition.highlightColorContrast);
 
-    //default limit for all cards
+    //default limit for all views
     let limit = settings.webuiSettings.maxElementsPerPage;
     if (limit === 0) {
         limit = maxElementsPerPage;
     }
-    app.cards.Home.limit = limit;
-    app.cards.Playback.limit = limit;
-    app.cards.Queue.tabs.Current.limit = limit;
-    app.cards.Queue.tabs.LastPlayed.limit = limit;
-    app.cards.Queue.tabs.Jukebox.limit = limit;
-    app.cards.Browse.tabs.Filesystem.limit = limit;
-    app.cards.Browse.tabs.Playlist.views.List.limit = limit;
-    app.cards.Browse.tabs.Playlist.views.Detail.limit = limit;
-    app.cards.Browse.tabs.Database.views.TagList.limit = limit;
-    app.cards.Browse.tabs.Database.views.AlbumList.limit = limit;
-    app.cards.Browse.tabs.Database.views.AlbumDetail.limit = limit;
-    app.cards.Search.limit = limit;
+    for (const view in app.views) {
+        app.views[view].limit = limit;
+    }
 
-    if (app.cards.Browse.tabs.Database.views.AlbumList.sort.tag === '') {
-        app.cards.Browse.tabs.Database.views.AlbumList.sort.tag = settings.webuiSettings.browseDatabaseAlbumListSort;
+    if (app.views.BrowseDatabaseAlbumList.sort.tag === '') {
+        app.views.BrowseDatabaseAlbumList.sort.tag = settings.webuiSettings.browseDatabaseAlbumListSort;
     }
 
     //scripts
@@ -300,9 +298,7 @@ function parseSettings(obj) {
 
     //goto view
     //overwrite hash to reflect current settings
-    appRoute(app.current.card, app.current.tab, app.current.view,
-        app.current.offset, app.current.limit, app.current.filter,
-        app.current.sort, app.current.tag, app.current.search);
+    appRoute({...app.current});
 
     //mediaSession support
     if (features.featMediaSession === true) {
@@ -341,6 +337,80 @@ function parseSettings(obj) {
     settingsParsed = 'parsed';
     myMPDready = true;
     return true;
+}
+
+/**
+ * Applies the selected layout profile to a route view.
+ * @param {string} viewName route view ID
+ * @param {string} profileName selected profile name, or empty for the default
+ * @returns {void}
+ */
+function applyViewProfile(viewName, profileName) {
+    const previousView = settings.appliedViewProfile?.split(':')[0];
+    if (previousView && previousView !== viewName) {
+        const previousKey = 'view' + previousView;
+        settings[previousKey] = settings.viewDefaults[previousKey];
+        updateViewFetchSettings(previousView);
+    }
+
+    const key = 'view' + viewName;
+    const profile = profileName === ''
+        ? undefined
+        : settings.viewProfiles.find(item => item.view === key && item.name === profileName);
+    settings[key] = profile === undefined
+        ? settings.viewDefaults[key]
+        : {...profile, fields: profile.fields.slice()};
+    if (settings[key] === undefined) {
+        return;
+    }
+    if (viewName !== 'Home') {
+        filterFields(viewName);
+    }
+    updateViewFetchSettings(viewName);
+}
+
+/**
+ * Rebuilds API field lists for the active profile.
+ * @param {string} viewName route view ID
+ * @returns {void}
+ */
+function updateViewFetchSettings(viewName) {
+    const key = 'view' + viewName;
+    const fetchKey = key + 'Fetch';
+    const config = settings[key];
+    if (config === undefined || settings[fetchKey] === undefined) {
+        return;
+    }
+
+    const fields = config.fields.slice();
+    if (['Search', 'QueueCurrent', 'QueueLastPlayed', 'QueueJukeboxSong', 'QueueJukeboxAlbum',
+            'BrowsePlaylistDetail', 'BrowseFilesystem', 'BrowseDatabaseTagList', 'BrowseDatabaseAlbumList',
+            'BrowseDatabaseAlbumDetail'].includes(viewName))
+    {
+        for (const tag of settings.tagListBrowse ?? []) {
+            if (fields.includes(tag) === false) {
+                fields.push(tag);
+            }
+        }
+    }
+    if (viewName === 'QueueCurrent' && settings.tagList.includes('Name') && fields.includes('Name') === false) {
+        fields.push('Name');
+    }
+    if (viewName === 'BrowseDatabaseAlbumList') {
+        for (const tag of ['Album', tagAlbumArtist]) {
+            if (fields.includes(tag) === false) {
+                fields.push(tag);
+            }
+        }
+    }
+    if (viewName === 'BrowseDatabaseAlbumDetail') {
+        for (const tag of ['Disc', 'Work']) {
+            if (settings.tagList.includes(tag) && fields.includes(tag) === false) {
+                fields.push(tag);
+            }
+        }
+    }
+    settings[fetchKey] = {mode: config.mode, fields: fields};
 }
 
 /**
@@ -432,9 +502,10 @@ function parseMPDSettings() {
     }
 
     if (features.featTags === false) {
-        app.cards.Search.sort.tag = 'filename';
-        app.cards.Search.filter = 'filename';
-        app.cards.Queue.tabs.Current.filter = 'filename';
+
+        app.views.Search.sort.tag = 'filename';
+        app.views.Search.filter = 'filename';
+        app.views.QueueCurrent.filter = 'filename';
         settings.viewQueueCurrent.fields = ["Pos", "Title", "Duration"];
         settings.viewQueueLastPlayed.fields = ["Pos", "Title", "LastPlayed"];
         settings.viewQueueJukeboxSong.fields = ["Pos", "Title"];
@@ -473,12 +544,8 @@ function parseMPDSettings() {
         }
     }
 
-    if (features.featTags === false) {
-        app.cards.Browse.active = 'Filesystem';
-    }
-
     if (settings.tagList.includes('Title')) {
-        app.cards.Search.sort.tag = 'Title';
+        app.views.Search.sort.tag = 'Title';
     }
 
     //fallback from AlbumArtist to Artist
@@ -487,11 +554,11 @@ function parseMPDSettings() {
     }
     else if (settings.tagList.includes('Artist')) {
         tagAlbumArtist = 'Artist';
-        if (app.cards.Browse.tabs.Database.views.AlbumList.filter === 'AlbumArtist') {
-            app.cards.Browse.tabs.Database.views.AlbumList.filter = tagAlbumArtist;
+        if (app.views.BrowseDatabaseAlbumList.filter === 'AlbumArtist') {
+            app.views.BrowseDatabaseAlbumList.filter = tagAlbumArtist;
         }
-        if (app.cards.Browse.tabs.Database.views.AlbumList.sort.tag === 'AlbumArtist') {
-            app.cards.Browse.tabs.Database.views.AlbumList.sort.tag = tagAlbumArtist;
+        if (app.views.BrowseDatabaseAlbumList.sort.tag === 'AlbumArtist') {
+            app.views.BrowseDatabaseAlbumList.sort.tag = tagAlbumArtist;
         }
     }
 
@@ -568,36 +635,34 @@ function setNavbarIcons() {
     }
 
     for (const icon of settings.navbarIcons) {
-        const id = "nav" + icon.options.join('');
+        const id = "nav" + icon.id;
         const btn = elCreateEmpty('div', {"id": id, "class": ["nav-item", "flex-fill", "text-center"]});
-        if (id === 'nav' + app.current.card) {
+        if (app.views[app.current.view].navIds.includes(id)) {
             btn.classList.add('active');
         }
         if (features.featHome === false &&
-            icon.options[0] === 'Home')
+            icon.view === 'Home')
         {
             elHide(btn);
         }
         const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
             elCreateText('span', {"class": ["mi"]}, icon.ligature)
         );
-        if (icon.options.length === 1 &&
-            (icon.options[0] === 'Browse' ||
-             icon.options[0] === 'Queue' ||
-             icon.options[0] === 'Playback'))
-        {
-            a.setAttribute('data-contextmenu', 'Navbar' + icon.options.join(''));
+        if (icon.contextMenu !== undefined) {
+            a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);
         }
-        if (icon.options[0] === 'Queue' &&
-            icon.options.length === 1)
-        {
+        if (icon.badgeQueueItems === true) {
             a.appendChild(
                 elCreateText('span', {"id": "badgeQueueItems", "class": ["badge", "bg-secondary"]}, oldQueueLength.toString())
             );
         }
         btn.appendChild(a);
         container.appendChild(btn);
-        setData(a, 'href', {"cmd": "appGoto", "options": icon.options});
+        const route = {"view": icon.view};
+        if (typeof icon.profile === 'string') {
+            route.profile = icon.profile;
+        }
+        setData(a, 'href', {"cmd": "appGoto", "options": [route]});
     }
 
     //cache elements, reused in appPrepare

@@ -83,7 +83,7 @@ function getJukeboxList(view) {
         event.preventDefault();
         openModal('modalPlayback');
     }, false);
-    sendAPI("MYMPD_API_JUKEBOX_LIST", {
+    sendAPIview("MYMPD_API_JUKEBOX_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "fields": settings['view' + view + 'Fetch'].fields,
@@ -100,8 +100,8 @@ function parseJukeboxList(obj) {
     const view = settings.partition.jukeboxMode === 'album'
         ? 'Album'
         : 'Song';
-    if (app.id !== 'QueueJukebox' + view) {
-        appGoto('Queue', 'Jukebox', view);
+    if (app.current.view !== 'QueueJukebox' + view) {
+        appGoto({view: view === 'Album' ? 'QueueJukeboxAlbum' : 'QueueJukeboxSong'});
     }
 
     if (settings.partition.jukeboxMode === 'off') {
@@ -113,7 +113,7 @@ function parseJukeboxList(obj) {
         elEnableId('QueueJukeboxSongRefillBtn');
     }
 
-    const table = elGetById(app.id + 'List');
+    const table = elGetById(app.current.view + 'List');
     if (checkResult(obj, table, undefined) === false) {
         const alertBox = table.querySelector('.alert-secondary');
         if (alertBox) {
@@ -123,10 +123,10 @@ function parseJukeboxList(obj) {
         return;
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseJukeboxListUpdate(row, data);
         });
         if (obj.result.totalEntities > 0) {
@@ -136,13 +136,13 @@ function parseJukeboxList(obj) {
         }
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseJukeboxListUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseJukeboxListUpdate(card, data);
     });
 }
@@ -173,7 +173,7 @@ function gotoJukebox() {
     const view = settings.partition.jukeboxMode === 'album'
         ? 'Album'
         : 'Song';
-    appGoto('Queue', 'Jukebox', view);
+    appGoto({view: view === 'Album' ? 'QueueJukeboxAlbum' : 'QueueJukeboxSong'});
 }
 
 /**

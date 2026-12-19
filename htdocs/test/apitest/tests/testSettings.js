@@ -40,7 +40,46 @@ async function testSettings() {
         "view": "viewQueueCurrent",
         "mode": "table",
         "fields": ["Artist","Album","Title"]
-    }, "Save view");
+    }, "Save default view");
+
+    await runApiTest(failures, 'MYMPD_API_VIEW_PROFILE_SAVE', {
+        "view": "viewFutureView",
+        "name": "TestProfile",
+        "mode": "list",
+        "fields": ["Album"]
+    }, "Save named view profile");
+
+    await runApiTest(failures, 'MYMPD_API_VIEW_PROFILE_SAVE', {
+        "view": "viewFutureView",
+        "name": "SecondProfile",
+        "mode": "grid",
+        "fields": ["Artist"]
+    }, "Save second profile for the same view");
+
+    const profileSettings = await runApiTest(failures, 'MYMPD_API_SETTINGS_GET', {}, 'Get saved view profiles');
+    if (profileSettings.success) {
+        const profiles = profileSettings.obj.result.viewProfiles.filter(item =>
+            item.view === 'viewFutureView'
+        );
+        const profile = profiles.find(item => item.name === 'TestProfile');
+        const secondProfile = profiles.find(item => item.name === 'SecondProfile');
+        if (profiles.length < 2 || profile === undefined || profile.mode !== 'list' ||
+            profile.fields[0] !== 'Album' || secondProfile === undefined ||
+            secondProfile.mode !== 'grid' || secondProfile.fields[0] !== 'Artist')
+        {
+            failures.push('Saved view profiles were not returned separately in settings');
+        }
+    }
+
+    await runApiTest(failures, 'MYMPD_API_VIEW_RM', {
+        "view": "viewFutureView",
+        "name": "TestProfile"
+    }, 'Delete named view profile');
+
+    await runApiTest(failures, 'MYMPD_API_VIEW_RM', {
+        "view": "viewFutureView",
+        "name": "SecondProfile"
+    }, 'Delete second view profile');
 
     return testResult(failures);
 }

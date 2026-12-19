@@ -99,6 +99,7 @@ set(TEST_SOURCES
   ../src/mympd_api/settings/common.c
   ../src/mympd_api/settings/mpd.c
   ../src/mympd_api/settings/settings.c
+  ../src/mympd_api/settings/views.c
   ../src/mympd_api/settings/webserver.c
   ../src/mympd_api/status.c
   ../src/mympd_api/sticker.c

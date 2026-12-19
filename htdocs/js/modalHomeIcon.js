@@ -151,7 +151,9 @@ function _editHomeIcon(pos, replace, title) {
 
         populateHomeIconCmdSelect(obj.result.data.cmd, obj.result.data.options[0]);
         elGetById('modalHomeIconCmdInput').value = obj.result.data.cmd;
-        showHomeIconCmdOptions(obj.result.data.options);
+        showHomeIconCmdOptions(obj.result.data.cmd === 'appGoto'
+            ? [JSON.stringify(obj.result.data.route)]
+            : obj.result.data.options);
         getHomeIconPictureList();
         elGetById('modalHomeIconImageInput').value = obj.result.data.image === ''
             ? tn('Use ligature')
@@ -205,16 +207,39 @@ function saveHomeIcon(target) {
     }
     const image = getDataId('modalHomeIconImageInput', 'value');
     const modal = elGetById('modalHomeIcon');
-    sendAPI("MYMPD_API_HOME_ICON_SAVE", {
-        "replace": getData(modal, 'replace'),
-        "oldpos": getData(modal, 'oldpos'),
+    const cmd = elGetById('modalHomeIconCmdInput').value;
+    let route;
+    if (cmd === 'appGoto') {
+        try {
+            route = JSON.parse(options[0]);
+            if (route === null || typeof route !== 'object' || Array.isArray(route)) {
+                throw new Error('Invalid view route');
+            }
+            route.profile = options[1] ?? '';
+        }
+        catch {
+            btnWaiting(target, false);
+            showNotification(tn('Invalid view route'), 'general', 'error');
+            return;
+        }
+    }
+    const item = {
+        "type": "icon",
         "name": elGetById('modalHomeIconNameInput').value,
         "ligature": (image === '' ? elGetById('modalHomeIconLigatureInput').value : ''),
         "bgcolor": elGetById('modalHomeIconBgcolorInput').value,
         "color": elGetById('modalHomeIconColorInput').value,
         "image": image,
-        "cmd": elGetById('modalHomeIconCmdInput').value,
-        "options": options
+        "cmd": cmd,
+        "options": cmd === 'appGoto' ? [] : options
+    };
+    if (route !== undefined) {
+        item.route = route;
+    }
+    sendAPI("MYMPD_API_HOME_ICON_SAVE", {
+        "replace": getData(modal, 'replace'),
+        "oldpos": getData(modal, 'oldpos'),
+        "item": item
     }, modalClose, true);
 }
 
@@ -299,7 +324,7 @@ function populateHomeIconCmdSelect(cmd, type) {
             modalHomeIconCmdInput.appendChild(
                 elCreateTextTn('option', {"value": "appGoto"}, 'Goto view')
             );
-            setData(modalHomeIconCmdInput.lastChild, 'options', {"options": ["App", "Tab", "View", "Offset", "Limit", "Filter", "Sort", "Tag", "Search"]});
+            setData(modalHomeIconCmdInput.lastChild, 'options', {"options": ["View", "Profile"]});
             break;
         }
         case 'openExternalLink': {
@@ -401,17 +426,80 @@ function showHomeIconCmdOptions(values) {
                 oldOptions[i] !== undefined) {
                 value = oldOptions[i];
             }
+            if (options.options[i] === 'Profile' && value === '') {
+                const routeInput = modalHomeIconCmdOptions.querySelector('[name="View"]');
+                if (routeInput !== null) {
+                    try {
+                        value = JSON.parse(routeInput.value).profile ?? '';
+                    }
+                    catch {
+                        value = '';
+                    }
+                }
+            }
             if (typeof value === 'object') {
                 value = JSON.stringify(value);
             }
             const row = elCreateNodes('div', {"class": ["mb-3", "row"]}, [
-                elCreateTextTn('label', {"class": ["col-sm-4"]}, options.options[i]),
-                elCreateNode('div', {"class": ["col-sm-8"]}, 
+                elCreateTextTn('label', {"class": ["col-sm-4"]}, options.options[i] === 'Profile' ? 'Layout profile' : options.options[i]),
+                elCreateNode('div', {"class": ["col-sm-8"]},
                     createHomeIconCmdOptionEl(options.options[i], value)
                 )
             ]);
             modalHomeIconCmdOptions.appendChild(row);
         }
+    }
+
+    const routeInput = modalHomeIconCmdOptions.querySelector('[name="View"]');
+    const profileSelect = modalHomeIconCmdOptions.querySelector('[name="Profile"]');
+    if (routeInput !== null && profileSelect !== null) {
+        updateHomeIconProfileSelect(routeInput, profileSelect);
+        routeInput.addEventListener('change', function() {
+            updateHomeIconProfileSelect(routeInput, profileSelect);
+        });
+        profileSelect.addEventListener('change', function() {
+            try {
+                const route = JSON.parse(routeInput.value);
+                route.profile = profileSelect.value;
+                routeInput.value = JSON.stringify(route);
+            }
+            catch {
+                // The route input validation reports malformed JSON when saving.
+            }
+        });
+    }
+}
+
+/**
+ * Updates the home icon profile choices for the route in the editor.
+ * @param {HTMLInputElement} routeInput route JSON input
+ * @param {HTMLSelectElement} profileSelect profile selector
+ * @returns {void}
+ */
+function updateHomeIconProfileSelect(routeInput, profileSelect) {
+    let route;
+    try {
+        route = JSON.parse(routeInput.value);
+        if (route === null || typeof route !== 'object' || Array.isArray(route)) {
+            route = {};
+        }
+    }
+    catch {
+        route = {};
+    }
+    elClear(profileSelect);
+    profileSelect.appendChild(elCreateTextTn('option', {"value": ""}, 'Default layout'));
+    if (typeof route.view === 'string') {
+        for (const profile of settings.viewProfiles.filter(item => item.view === 'view' + route.view)) {
+            profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
+        }
+    }
+    profileSelect.value = typeof route.profile === 'string'
+        ? route.profile
+        : '';
+    if (profileSelect.value !== route.profile && route.profile !== undefined) {
+        route.profile = '';
+        routeInput.value = JSON.stringify(route);
     }
 }
 
@@ -423,6 +511,8 @@ function showHomeIconCmdOptions(values) {
  */
 function createHomeIconCmdOptionEl(name, value) {
     switch(name) {
+        case 'Profile':
+            return elCreateEmpty('select', {"class": ["form-select", "border-secondary"], "name": name});
         case 'Modal': {
             const sel = elCreateEmpty('select', {"class": ["form-select", "border-secondary"], "name": name});
             for (const v of ["modalConnection", "modalSettings", "modalMaintenance", "modalScripts",

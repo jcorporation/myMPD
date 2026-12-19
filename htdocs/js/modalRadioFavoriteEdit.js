@@ -114,7 +114,7 @@ function saveRadioFavorite(target) {
 function saveRadioFavoriteCheckError(obj) {
     if (modalApply(obj) === true) {
         uiElements.modalRadioFavoriteEdit.hide();
-        if (app.id === 'BrowseRadioFavorites') {
+        if (app.current.view === 'BrowseRadioFavorites') {
             handleBrowseRadioFavorites();
         }
     }

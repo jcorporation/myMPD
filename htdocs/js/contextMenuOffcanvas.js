@@ -11,11 +11,13 @@
  */
 function initContextMenuOffcanvas() {
     document.querySelector('#offcanvasContext > .offcanvas-body').addEventListener('click', function(event) {
-        if (event.target.nodeName === 'A') {
-            const cmd = getData(event.target, 'href');
-            if (cmd) {
-                parseCmd(event, cmd);
-            }
+        const link = event.target.closest('a');
+        if (link === null) {
+            return;
+        }
+        const cmd = getData(link, 'href');
+        if (cmd) {
+            parseCmd(event, cmd);
         }
         event.preventDefault();
         const contextMenuEl = elGetById('offcanvasContext');

@@ -114,8 +114,11 @@ Invalid json value type: JSON_TOK_INVALID
 Invalid json value type: JSON_TOK_NULL
 Invalid json value type: JSON_TOK_UNKNOWN
 Invalid response
+Invalid view route
 jack
 Jukebox Queue
+Jukebox Queue (albums)
+Jukebox Queue (songs)
 Label
 language
 Languages

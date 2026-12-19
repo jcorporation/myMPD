@@ -284,12 +284,12 @@ function filetype(uri, long) {
  */
 //eslint-disable-next-line no-unused-vars
 function focusSearch() {
-    const searchInput = elGetById(app.id + 'SearchStr');
+    const searchInput = elGetById(app.current.view + 'SearchStr');
     if (searchInput !== null) {
         searchInput.focus();
     }
     else {
-        appGoto('Search');
+        appGoto({view: 'Search'});
     }
 }
 

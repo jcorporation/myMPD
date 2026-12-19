@@ -191,9 +191,8 @@ function initSearchExpression(appid) {
  * @returns {void}
  */
 function execSearchExpression(value, offset) {
-    const expression = createSearchExpression(elGetById(app.id + 'SearchCrumb'), app.current.filter, getSelectValueId(app.id + 'SearchMatch'), value);
-    appGoto(app.current.card, app.current.tab, app.current.view,
-        offset, app.current.limit, app.current.filter, app.current.sort, app.current.tag, expression, 0);
+    const expression = createSearchExpression(elGetById(app.current.view + 'SearchCrumb'), app.current.filter, getSelectValueId(app.current.view + 'SearchMatch'), value);
+    appGoto({...app.current, offset: offset, search: expression, scrollPos: 0});
 }
 
 /**
@@ -291,7 +290,7 @@ function createSearchCrumb(filter, op, value) {
  */
 function createSearchExpressionComponent(tag, op, value) {
     if (op === 'starts_with' &&
-        app.id !== 'BrowseDatabaseList' &&
+        app.current.view !== 'BrowseDatabaseList' &&
         features.featStartsWith === false)
     {
         //mpd does not support starts_with, convert it to regex

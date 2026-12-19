@@ -10,7 +10,7 @@
  * @returns {void}
  */
 function handleHome() {
-    sendAPI("MYMPD_API_HOME_ICON_LIST", {
+    sendAPIview("MYMPD_API_HOME_ICON_LIST", {
         "offset": 0,
         "limit": 100
     }, parseHomeIcons, false);
@@ -229,18 +229,10 @@ function createHomeIcon(data, pos) {
     const card = elCreateEmpty('div', {"data-contextmenu": "homeIcon", "class": ["card", "home-icons", "py-0"], "draggable": "true",
         "title": tn(homeType) + ':' + smallSpace + data.name +
         '\n' + tn(actionType)});
-    //decode json options
-    for (let j = 0, k = data.options.length; j < k; j++) {
-        if (data.options[j].indexOf('{"') === 0 ||
-            data.options[j].indexOf('["') === 0)
-        {
-            data.options[j] = JSON.parse(data.options[j]);
-        }
-    }
 
     setData(card, 'type', 'icon');
     setData(card, 'name', data.name);
-    setData(card, 'href', {"cmd": data.cmd, "options": data.options});
+    setData(card, 'href', {"cmd": data.cmd, "options": data.cmd === 'appGoto' ? [data.route] : data.options});
     setData(card, 'pos', pos);
     const cardBody = elCreateEmpty('div', {"class": ["card-body", "clickable"]});
     const cardIcon = elCreateText('div', {"class": ["mi", "rounded", "clickable", "cardIcon"]}, data.ligature);

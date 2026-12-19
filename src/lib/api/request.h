@@ -58,7 +58,7 @@ bool parse_sticker_uri_type(sds request, size_t uri_min, sds *uri, sds *type_nam
         enum mympd_sticker_type *type, struct t_json_parse_error *parse_error);
 bool parse_queue_position(sds request, unsigned *to, unsigned *whence,
         struct t_json_parse_error *parse_error);
-bool parse_home_icon_save_common(sds request, bool *replace, unsigned *oldpos, sds *name,
-        struct t_json_parse_error *parse_error);
+bool parse_home_item_save_common(sds request, bool *replace, unsigned *oldpos, sds *item,
+        const char *type, struct t_json_parse_error *parse_error);
 
 #endif

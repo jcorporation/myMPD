@@ -7124,6 +7124,20 @@
                     }
                   }
                 },
+                "viewProfiles": {
+                  "description": "Named layout profiles associated with route views.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "view": {"type": "string"},
+                      "name": {"type": "string"},
+                      "mode": {"type": "string", "enum": ["table", "grid", "list"]},
+                      "fields": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["view", "name", "mode", "fields"]
+                  }
+                },
                 "navbarIcons": {
                   "description": "Web UI setting controlling which icons appear in the navigation bar.",
                   "type": "array",
@@ -7138,14 +7152,28 @@
                         "type": "string",
                         "description": "Phrase used as the navigation item's title or label."
                       },
-                      "options": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "description": "Route arguments passed when opening the navigation item."
+                      "id": {
+                        "type": "string",
+                        "description": "Stable identifier used to highlight the navbar item."
+                      },
+                      "contextMenu": {
+                        "type": "string",
+                        "description": "Optional navbar context-menu group."
+                      },
+                      "badgeQueueItems": {
+                        "type": "boolean",
+                        "description": "Whether to display the current queue item count."
+                      },
+                      "view": {
+                        "type": "string",
+                        "description": "Flat route ID opened when the navigation item is clicked."
+                      },
+                      "profile": {
+                        "type": "string",
+                        "description": "Optional named layout profile; an empty string selects the default layout."
                       }
-                    }
+                    },
+                    "required": ["id", "ligature", "title", "view"]
                   }
                 },
                 "tagDiscEmptyIsFirst": {
@@ -7467,14 +7495,16 @@
                       "enum": [
                         "Home",
                         "Playback",
-                        "Queue/Current",
-                        "Queue/LastPlayed",
-                        "Queue/Jukebox",
-                        "Browse/Database",
-                        "Browse/Playlist",
-                        "Browse/Filesystem",
-                        "Browse/Radio/Favorites",
-                        "Browse/Radio/Webradiodb",
+                        "QueueCurrent",
+                        "QueueLastPlayed",
+                        "QueueJukeboxSong",
+                        "QueueJukeboxAlbum",
+                        "BrowseDatabaseAlbumList",
+                        "BrowsePlaylistList",
+                        "BrowseFilesystem",
+                        "BrowseRadioFavorites",
+                        "BrowseRadioWebradiodb",
+
                         "Search"
                       ],
                       "examples": [
@@ -8362,14 +8392,16 @@
                 "enum": [
                   "Home",
                   "Playback",
-                  "Queue/Current",
-                  "Queue/LastPlayed",
-                  "Queue/Jukebox",
-                  "Browse/Database",
-                  "Browse/Playlist",
-                  "Browse/Filesystem",
-                  "Browse/Radio/Favorites",
-                  "Browse/Radio/Webradiodb",
+                  "QueueCurrent",
+                  "QueueLastPlayed",
+                  "QueueJukeboxSong",
+                  "QueueJukeboxAlbum",
+                  "BrowseDatabaseAlbumList",
+                  "BrowsePlaylistList",
+                  "BrowseFilesystem",
+                  "BrowseRadioFavorites",
+                  "BrowseRadioWebradiodb",
+
                   "Search"
                 ],
                 "examples": [
@@ -8858,8 +8890,80 @@
       "x-async": false
     },
     {
+      "name": "MYMPD_API_VIEW_PROFILE_SAVE",
+      "description": "Creates or updates a named layout profile for a route view.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "view",
+          "description": "View ID that owns the profile; any alphanumeric view ID is accepted.",
+          "schema": {
+            "type": "string",
+            "examples": ["viewBrowseDatabaseAlbumList", "viewFutureView"]
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Profile name.",
+          "schema": {"type": "string", "examples": ["RecentlyAdded"]},
+          "required": true
+        },
+        {
+          "name": "mode",
+          "description": "View mode: table, grid or list.",
+          "schema": {"type": "string", "enum": ["table", "grid", "list"]},
+          "required": true
+        },
+        {"$ref": "#/components/contentDescriptors/MetadataFields"}
+      ],
+      "result": {
+        "name": "result",
+        "description": "Successful JSON-RPC response.",
+        "schema": {
+          "allOf": [
+            {"$ref": "#/components/schemas/MyMPDResult"},
+            {"type": "object", "properties": {"method": {"const": "MYMPD_API_VIEW_PROFILE_SAVE"}, "data": {"$ref": "#/components/schemas/MyMPDEmptyResultData"}}, "additionalProperties": true}
+          ]
+        }
+      },
+      "x-protected": false,
+      "x-async": false
+    },
+    {
+      "name": "MYMPD_API_VIEW_RM",
+      "description": "Deletes a named view layout profile.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "view",
+          "description": "Route view ID that owns the profile.",
+          "schema": {"type": "string", "examples": ["viewBrowseDatabaseAlbumList"]},
+          "required": true
+        },
+        {
+          "name": "name",
+          "description": "Profile name.",
+          "schema": {"type": "string", "examples": ["RecentlyAdded"]},
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "description": "Successful JSON-RPC response.",
+        "schema": {
+          "allOf": [
+            {"$ref": "#/components/schemas/MyMPDResult"},
+            {"type": "object", "properties": {"method": {"const": "MYMPD_API_VIEW_RM"}, "data": {"$ref": "#/components/schemas/MyMPDEmptyResultData"}}, "additionalProperties": true}
+          ]
+        }
+      },
+      "x-protected": false,
+      "x-async": false
+    },
+    {
       "name": "MYMPD_API_VIEW_SAVE",
-      "description": "Saves options for a view.",
+      "description": "Saves the default layout for a view.",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8872,15 +8976,18 @@
               "viewQueueCurrent",
               "viewQueueLastPlayed",
               "viewSearch",
+              "viewBrowseDatabaseAlbumDetailInfo",
               "viewBrowseDatabaseAlbumDetail",
               "viewBrowseDatabaseAlbumList",
+              "viewBrowseDatabaseTagList",
               "viewBrowsePlaylistDetail",
+              "viewBrowsePlaylistList",
               "viewBrowseFilesystem",
               "viewPlayback",
-              "viewQueueJukeboxAlbum",
               "viewQueueJukeboxSong",
-              "viewBrowseRadioFavorites",
-              "viewBrowseRadioWebradiodb"
+              "viewQueueJukeboxAlbum",
+              "viewBrowseRadioWebradiodb",
+              "viewBrowseRadioFavorites"
             ],
             "examples": [
               "viewQueueCurrent"
@@ -8888,6 +8995,7 @@
           },
           "required": true
         },
+
         {
           "name": "mode",
           "description": "View mode: table, grid or list",
@@ -11028,93 +11136,10 @@
           "required": true
         },
         {
-          "name": "name",
-          "description": "Name of the home icon.",
+          "name": "item",
+          "description": "Opaque home item object. Its type must be icon.",
           "schema": {
-            "description": "Name of the home icon.",
-            "type": "string",
-            "examples": [
-              "test home icon"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "ligature",
-          "description": "Icon glyph or ligature shown for this home-screen item.",
-          "schema": {
-            "description": "Icon glyph or ligature shown for this home-screen item.",
-            "type": "string",
-            "examples": [
-              "new_releases"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "bgcolor",
-          "description": "Background color used to render the home-screen item.",
-          "schema": {
-            "description": "Background color used to render the home-screen item.",
-            "type": "string",
-            "examples": [
-              "#ffee00"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "color",
-          "description": "Foreground color used for the icon glyph or ligature.",
-          "schema": {
-            "description": "Foreground color used for the icon glyph or ligature.",
-            "type": "string",
-            "examples": [
-              "#ffee00"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "image",
-          "description": "Relative path for an image (/pics/ is the root).",
-          "schema": {
-            "description": "Relative path for an image (/pics/ is the root).",
-            "type": "string",
-            "examples": [
-              "home-icon-1.png"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "cmd",
-          "description": "Valid values: replaceQueue = replace queue with a playlist, appGoto = goto a view, execScriptFromOptions = execute script",
-          "schema": {
-            "description": "Valid values: replaceQueue = replace queue with a playlist, appGoto = goto a view, execScriptFromOptions = execute script",
-            "type": "string",
-            "examples": [
-              "replaceQueue"
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "options",
-          "description": "Array of cmd optionsfor replaceQueue: [\"plist\",\"nas/Webradios/swr1.m3u\",\"swr1.m3u\"], for appGoto: [\"Browse\",\"Database\",\"List\",\"0\",\"AlbumArtist\",\"-Last-Modified\",\"Album\",\"\"], for execScriptFromOptions: [\"Scriptname\",\"scriptarg1\"]",
-          "schema": {
-            "description": "Array of cmd optionsfor replaceQueue: [\"plist\",\"nas/Webradios/swr1.m3u\",\"swr1.m3u\"], for appGoto: [\"Browse\",\"Database\",\"List\",\"0\",\"AlbumArtist\",\"-Last-Modified\",\"Album\",\"\"], for execScriptFromOptions: [\"Scriptname\",\"scriptarg1\"]",
-            "type": "array",
-            "examples": [
-              [
-                "plist",
-                "nas/Webradios/swr1.m3u",
-                "swr1.m3u"
-              ]
-            ],
-            "items": {
-              "type": "string"
-            }
+            "$ref": "#/components/schemas/MyMPDHomeItem"
           },
           "required": true
         }
@@ -11147,7 +11172,7 @@
     },
     {
       "name": "MYMPD_API_HOME_WIDGET_IFRAME_SAVE",
-      "description": "Saves a home icon",
+      "description": "Saves a home iframe widget",
       "paramStructure": "by-name",
       "params": [
         {
@@ -11157,23 +11182,10 @@
           "$ref": "#/components/contentDescriptors/Oldpos"
         },
         {
-          "$ref": "#/components/contentDescriptors/HomeWidgetName"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Refresh"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Size"
-        },
-        {
-          "name": "uri",
-          "description": "URL loaded by the embedded iframe widget.",
+          "name": "item",
+          "description": "Opaque home item object. Its type must be widget_iframe.",
           "schema": {
-            "description": "URL loaded by the embedded iframe widget.",
-            "type": "string",
-            "examples": [
-              "https://github.com/jcorporation"
-            ]
+            "$ref": "#/components/schemas/MyMPDHomeItem"
           },
           "required": true
         }
@@ -11206,7 +11218,7 @@
     },
     {
       "name": "MYMPD_API_HOME_WIDGET_SCRIPT_SAVE",
-      "description": "Saves a home icon",
+      "description": "Saves a home script widget",
       "paramStructure": "by-name",
       "params": [
         {
@@ -11216,19 +11228,12 @@
           "$ref": "#/components/contentDescriptors/Oldpos"
         },
         {
-          "$ref": "#/components/contentDescriptors/HomeWidgetName"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Refresh"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Size"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Script"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/ScriptArguments"
+          "name": "item",
+          "description": "Opaque home item object. Its type must be widget_script.",
+          "schema": {
+            "$ref": "#/components/schemas/MyMPDHomeItem"
+          },
+          "required": true
         }
       ],
       "result": {
@@ -14537,7 +14542,7 @@
         "oneOf": [
           {
             "type": "object",
-            "description": "Home-screen icon serialized by mympd_api_home_icon_save().",
+            "description": "Opaque home-screen icon object.",
             "properties": {
               "type": {
                 "type": "string",
@@ -14568,6 +14573,16 @@
                 "type": "string",
                 "description": "Command invoked by the icon."
               },
+              "route": {
+                "type": "object",
+                "description": "Route opened by the icon when cmd is appGoto.",
+                "properties": {
+                  "profile": {
+                    "type": "string",
+                    "description": "Named layout profile to open; an empty string selects the default layout."
+                  }
+                }
+              },
               "options": {
                 "type": "array",
                 "items": {
@@ -14580,7 +14595,7 @@
           },
           {
             "type": "object",
-            "description": "Script widget serialized by mympd_api_home_widget_save().",
+            "description": "Opaque home-screen script widget object.",
             "properties": {
               "type": {
                 "type": "string",
@@ -14615,7 +14630,7 @@
           },
           {
             "type": "object",
-            "description": "Iframe widget serialized by mympd_api_home_widget_save().",
+            "description": "Opaque home-screen iframe widget object.",
             "properties": {
               "type": {
                 "type": "string",

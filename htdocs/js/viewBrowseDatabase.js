@@ -16,7 +16,7 @@ function handleBrowseDatabaseAlbumList() {
     toggleBtnChkId('BrowseDatabaseAlbumListSortDesc', app.current.sort.desc);
     selectTag('BrowseDatabaseAlbumListSortTags', undefined, app.current.sort.tag);
 
-    sendAPI("MYMPD_API_DATABASE_ALBUM_LIST", {
+    sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "expression": app.current.search,
@@ -34,7 +34,7 @@ function handleBrowseDatabaseTagList() {
     handleSearchSimple('BrowseDatabaseTag');
     selectTag('BrowseDatabaseTagListTagDropdown', 'btnBrowseDatabaseTagListTagDesc', app.current.tag);
     mirrorBtnId('BrowseDatabaseTagListSortDesc', app.current.sort.desc);
-    sendAPI("MYMPD_API_DATABASE_TAG_LIST", {
+    sendAPIview("MYMPD_API_DATABASE_TAG_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "searchstr": app.current.search,
@@ -48,7 +48,7 @@ function handleBrowseDatabaseTagList() {
  * @returns {void}
  */
 function handleBrowseDatabaseAlbumDetail() {
-    sendAPI("MYMPD_API_DATABASE_ALBUM_DETAIL", {
+    sendAPIview("MYMPD_API_DATABASE_ALBUM_DETAIL", {
         "albumid": app.current.filter,
         "fields": settings.viewBrowseDatabaseAlbumDetailFetch.fields
     }, parseAlbumDetails, true);
@@ -65,7 +65,7 @@ function initViewBrowseDatabase() {
         event.stopPropagation();
         event.preventDefault();
         app.current.sort.desc = app.current.sort.desc === true ? false : true;
-        appGoto(app.current.card, app.current.tab, app.current.view, 0, app.current.limit, app.current.filter, app.current.sort, app.current.tag, app.current.search);
+        appGoto({...app.current, offset: 0});
     }, false);
 
     initSortBtns('BrowseDatabaseAlbumList');
@@ -109,7 +109,8 @@ function viewBrowseDatabaseTagListListClickHandler(event, target) {
  * @returns {void}
  */
 function viewBrowseDatabaseAlbumListListClickHandler(event, target) {
-    appGoto('Browse', 'Database', 'AlbumDetail', 0, undefined, getData(target, 'AlbumId'));
+    appGoto({view: 'BrowseDatabaseAlbumDetail',
+            offset: 0, filter: getData(target, 'AlbumId')});
 }
 
 /**
@@ -132,10 +133,10 @@ function parseDatabaseAlbumList(obj) {
     if (checkResult(obj, cardContainer, undefined) === false) {
         return;
     }
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = cardContainer.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseDatabaseAlbumListUpdate(row, data);
         });
         addTblFooter(tfoot,
@@ -143,13 +144,13 @@ function parseDatabaseAlbumList(obj) {
         );
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseDatabaseAlbumListUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseDatabaseAlbumListUpdate(card, data);
     });
 }
@@ -182,32 +183,32 @@ function parseDatabaseAlbumListUpdate(card, data) {
     }
     elGetById('BrowseDatabaseTagListTitle').textContent = tn(obj.result.tag);
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = cardContainer.querySelector('tfoot');
-        const colspan = settings['view' + app.id].fields.length;
+        const colspan = settings['view' + app.current.view].fields.length;
         const smallWidth = uiSmallWidthTagRows();
         const actionTd = elCreateEmpty('td', {"data-col": "Action"});
         addActionLinks(actionTd, obj.result.tag);
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data, result) {
+        updateTable(obj, app.current.view, function(row, data, result) {
             parseDatabaseTagListUpdate(row, data, result);
         }, function(row, data) {
-            tableRow(row, data, app.id, colspan, smallWidth, actionTd);
+            tableRow(row, data, app.current.view, colspan, smallWidth, actionTd);
         });
         addTblFooter(tfoot,
             elCreateTextTnNr('span', {}, 'Num entries', obj.result.totalEntities)
         );
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data, result) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data, result) {
             parseDatabaseTagListUpdate(card, data, result);
         }, undefined, function(footer, data, result) {
             addActionLinks(footer, result.tag);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data, result) {
+    updateList(obj, app.current.view, function(card, data, result) {
         parseDatabaseTagListUpdate(card, data, result);
     }, undefined, function(footer, data, result) {
         addActionLinks(footer, result.tag);
@@ -403,7 +404,7 @@ function parseAlbumDetails(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function backToAlbumGrid() {
-    appGoto('Browse', 'Database', 'AlbumList');
+    appGoto({view: 'BrowseDatabaseAlbumList'});
 }
 
 /**

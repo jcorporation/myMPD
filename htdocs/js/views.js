@@ -76,7 +76,7 @@ function viewClickHandler(event) {
         return;
     }
     let target;
-    const mode = settings['view' + app.id].mode;
+    const mode = settings['view' + app.current.view].mode;
     if (mode === 'table') {
         // Links
         if (event.target.nodeName === 'A') {
@@ -133,7 +133,7 @@ function viewClickHandler(event) {
     }
     event.preventDefault();
     event.stopPropagation();
-    switch(app.id) {
+    switch(app.current.view) {
         case 'BrowseDatabaseTagList':
             viewBrowseDatabaseTagListListClickHandler(event, target);
             break;
@@ -184,7 +184,7 @@ function viewClickHandler(event) {
  * @returns {void}
  */
 function viewRightClickHandler(event) {
-    const mode = settings['view' + app.id].mode;
+    const mode = settings['view' + app.current.view].mode;
     if (mode === 'table') {
         if (event.target.parentNode.classList.contains('not-clickable') ||
             event.target.parentNode.parentNode.classList.contains('not-clickable') ||
@@ -271,7 +271,7 @@ function handleViewActionClick(event) {
  * @returns {Array} array of dom nodes
  */
 function getActionLinks(userData) {
-    switch(app.id) {
+    switch(app.current.view) {
         case 'BrowsePlaylistDetail':
             return pEl.actionPlaylistDetailIcons;
         case 'QueueCurrent':
@@ -304,7 +304,7 @@ function getActionLinks(userData) {
 }
 
 /**
- * Appends action links as child nodes by app.id
+ * Appends action links as child nodes by app.current.view
  * @param {Element} container container to append the action links as child nodes
  * @param {*} [userData] custom user data
  * @returns {void}
@@ -319,28 +319,44 @@ function addActionLinks(container, userData) {
 /**
  * Saves the fields for views
  * @param {string} viewName table name
+ * @param {string} [profileName] name to save the layout as
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function saveView(viewName) {
+function saveView(viewName, profileName) {
     const modeEl = elGetById('viewSettingsMode');
     const mode = modeEl === null
         ? settings["view" + viewName].mode
         : getBtnGroupValueId('viewSettingsMode');
+    if (viewName === app.current.view && profileName === undefined) {
+        profileName = app.current.profile;
+    }
     const params = {
         "view": "view" + viewName,
         "mode": mode,
         "fields": []
     };
+    if (profileName !== undefined && profileName !== '') {
+        params.name = profileName;
+    }
     const fieldsForm = elGetById(viewName + 'FieldsSelect');
     const fields = fieldsForm.querySelector('ul').querySelectorAll('li');
     for (let i = 0, j = fields.length; i < j; i++) {
         params.fields.push(fields[i].getAttribute('data-field'));
     }
     app.current.offset = 0;
-    sendAPI("MYMPD_API_VIEW_SAVE", params, function() {
-        // refresh the settings
-        getSettings(parseSettings);
+    const method = profileName !== undefined && profileName !== ''
+        ? 'MYMPD_API_VIEW_PROFILE_SAVE'
+        : 'MYMPD_API_VIEW_SAVE';
+    sendAPI(method, params, function() {
+        getSettings(function(obj) {
+            if (parseSettings(obj) === true) {
+                if (profileName !== undefined && profileName !== '') {
+                    appGoto({...app.current, profile: profileName});
+                }
+                BSN.Offcanvas.getInstance(elGetById('offcanvasContext')).hide();
+            }
+        });
     }, true);
 }
 
@@ -470,7 +486,6 @@ function dragFieldList(list) {
             : event.target.closest('li');
         if (target.nodeName === 'LI') {
             target.classList.add('opacity05');
-            // @ts-expect-error
             event.dataTransfer.setDragImage(target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
             dragEl = target;
@@ -742,6 +757,7 @@ function setEntryData(entry, data) {
 }
 
 const scriptWidgetBodiesWithClickHandler = new WeakSet();
+const scriptWidgetRequestIds = new WeakMap();
 
 /**
  * Handles clicks on script widget content.
@@ -774,6 +790,8 @@ function scriptWidgetClickHandler(event) {
  * @returns {void}
  */
 function updateScriptWidget(card, data) {
+    const requestId = (scriptWidgetRequestIds.get(card) ?? 0) + 1;
+    scriptWidgetRequestIds.set(card, requestId);
     const query = [];
     for (const key in data.arguments) {
         query.push(myEncodeURIComponent(key) + '=' + myEncodeURIComponent(data.arguments[key]));
@@ -781,10 +799,15 @@ function updateScriptWidget(card, data) {
     setData(card, 'lastUpdate', getTimestamp());
     httpGet(getMyMPDuri('http') + '/script/' +  localSettings.partition + '/' + myEncodeURIComponent(data.script) + '?' + query.join('&'),
         function (response) {
+            if (scriptWidgetRequestIds.get(card) !== requestId) {
+                return;
+            }
             const refreshLink = card.querySelector('.card-title a');
             if (refreshLink !== null) {
                 setTimeout(function () {
-                    refreshLink.textContent = 'refresh';
+                    if (scriptWidgetRequestIds.get(card) === requestId) {
+                        refreshLink.textContent = 'refresh';
+                    }
                 }, 200);
             }
             let body = card.querySelector('.card-body');

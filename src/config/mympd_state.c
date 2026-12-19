@@ -121,6 +121,8 @@ void mympd_state_default(struct t_mympd_state *mympd_state, struct t_config *con
     mympd_mpd_state_default(mympd_state->stickerdb->mpd_state, config);
     //triggers;
     list_init(&mympd_state->trigger_list);
+    //named view layouts
+    list_init(&mympd_state->view_profiles);
     //home icons
     list_init(&mympd_state->home_list);
     //timer
@@ -146,6 +148,8 @@ void mympd_state_free(struct t_mympd_state *mympd_state) {
     mympd_api_trigger_list_clear(&mympd_state->trigger_list);
     //home icons
     list_clear(&mympd_state->home_list);
+    //named view layouts
+    list_clear(&mympd_state->view_profiles);
     //timer
     mympd_api_timer_timerlist_clear(&mympd_state->timer_list);
     //mpd shared state

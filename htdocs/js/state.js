@@ -109,12 +109,34 @@ function setCounter() {
     });
 }
 
+/** @type {number} */
+let playerStateRequestId = 0;
+/** @type {number} */
+let playerStateRevision = 0;
+
+
 /**
  * Gets the player state
+ * @param {Function} [callback] callback to run with the state response
  * @returns {void}
  */
-function getState() {
-    sendAPI("MYMPD_API_PLAYER_STATE", {}, parseState, false);
+function getState(callback) {
+    const requestId = ++playerStateRequestId;
+    const stateRevision = playerStateRevision;
+    sendAPI("MYMPD_API_PLAYER_STATE", {}, function(obj) {
+        if (requestId !== playerStateRequestId) {
+            if (callback !== undefined) {
+                callback(stateRevision === playerStateRevision ? obj : {result: currentState});
+            }
+            return;
+        }
+        if (callback === undefined) {
+            parseState(obj);
+        }
+        else {
+            callback(obj);
+        }
+    }, false);
 }
 
 /**
@@ -127,6 +149,9 @@ function parseState(obj) {
         logDebug('State is undefined');
         return;
     }
+    //Invalidate player state requests started before this state update.
+    playerStateRequestId++;
+    playerStateRevision++;
     //Get current song if songid or queueVersion has changed
     //On stream updates only the queue version will change
     if (currentState.currentSongId !== obj.result.currentSongId ||
@@ -139,7 +164,7 @@ function parseState(obj) {
     // set state of playback controls
     updatePlaybackControls();
     // update playing row in current queue view
-    if (app.id === 'QueueCurrent') {
+    if (app.current.view === 'QueueCurrent') {
         setPlayingRow();
     }
     //media session

@@ -13,8 +13,8 @@ function handleSearch() {
     handleSearchExpression('Search');
     toggleBtnChkId('SearchSortDesc', app.current.sort.desc);
     selectTag('SearchSortTagsList', undefined, app.current.sort.tag);
-    const searchStrEl = elGetById(app.id + 'SearchStr');
-    const searchCrumbEl = elGetById(app.id + 'SearchCrumb');
+    const searchStrEl = elGetById(app.current.view + 'SearchStr');
+    const searchCrumbEl = elGetById(app.current.view + 'SearchCrumb');
     if (searchStrEl.value.length >= 2 ||
         searchCrumbEl.children.length > 0)
     {
@@ -23,7 +23,7 @@ function handleSearch() {
                 ? 'Title'
                 : '';
         }
-        sendAPI("MYMPD_API_DATABASE_SEARCH", {
+        sendAPIview("MYMPD_API_DATABASE_SEARCH", {
             "offset": app.current.offset,
             "limit": app.current.limit,
             "sort": app.current.sort.tag,
@@ -35,7 +35,7 @@ function handleSearch() {
     else {
         // clear list if no search is defined
         const SearchListEl = elGetById('SearchList');
-        if (settings['view' + app.id].mode === 'table') {
+        if (settings['view' + app.current.view].mode === 'table') {
             elClear(SearchListEl.querySelector('tbody'));
             elClear(SearchListEl.querySelector('tfoot'));
         }
@@ -89,10 +89,10 @@ function parseSearch(obj) {
         elDisableId('SearchAddAllSongsDropdownBtn');
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseSearchUpdate(row, data);
         });
 
@@ -103,13 +103,13 @@ function parseSearch(obj) {
         }
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseSearchUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseSearchUpdate(card, data);
     });
 }

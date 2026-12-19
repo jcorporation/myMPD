@@ -12,7 +12,7 @@
 function handleBrowsePlaylistDetail() {
     handleSearchExpression('BrowsePlaylistDetail');
 
-    sendAPI("MYMPD_API_PLAYLIST_CONTENT_LIST", {
+    sendAPIview("MYMPD_API_PLAYLIST_CONTENT_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "expression": app.current.search,
@@ -30,7 +30,7 @@ function handleBrowsePlaylistList() {
     toggleBtnChkId('BrowsePlaylistListSortDesc', app.current.sort.desc);
     selectTag('BrowsePlaylistListSortTagsList', undefined, app.current.sort.tag);
 
-    sendAPI("MYMPD_API_PLAYLIST_LIST", {
+    sendAPIview("MYMPD_API_PLAYLIST_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "searchstr": app.current.search,
@@ -110,7 +110,7 @@ function parsePlaylistList(obj) {
         return;
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
         updateTable(obj, 'BrowsePlaylistList', function(row, data) {
@@ -121,13 +121,13 @@ function parsePlaylistList(obj) {
         );
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parsePlaylistListUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parsePlaylistListUpdate(card, data);
     });
 }
@@ -268,10 +268,10 @@ function parsePlaylistDetail(obj) {
         });
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             if (rw === true) {
                 row.setAttribute('draggable', 'true');
                 row.setAttribute('tabindex', 0);
@@ -281,8 +281,8 @@ function parsePlaylistDetail(obj) {
         setPlaylistDetailListInfo(obj.result.totalEntities, obj.result.totalTime);
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             if (rw === true) {
                 card.setAttribute('draggable', 'true');
                 card.setAttribute('tabindex', '0');
@@ -292,7 +292,7 @@ function parsePlaylistDetail(obj) {
         setPlaylistDetailListInfo(obj.result.totalEntities, obj.result.totalTime);
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         if (rw === true) {
             card.setAttribute('draggable', 'true');
             card.setAttribute('tabindex', '0');
@@ -349,7 +349,7 @@ function setPlaylistDetailListInfo(entities, playtime) {
  */
 function currentPlaylistEnumerate() {
     btnWaitingId('BrowsePlaylistDetailEnumerateBtn', true);
-    sendAPI("MYMPD_API_PLAYLIST_CONTENT_ENUMERATE", {
+    sendAPIview("MYMPD_API_PLAYLIST_CONTENT_ENUMERATE", {
         "plist": getDataId('BrowsePlaylistDetailList', 'uri')
     }, function(obj) {
         if (obj.result) {
@@ -369,7 +369,8 @@ function currentPlaylistEnumerate() {
 //eslint-disable-next-line no-unused-vars
 function gotoPlaylist(uri) {
     setUpdateViewId('BrowsePlaylistDetailList');
-    appGoto('Browse', 'Playlist', 'Detail', 0, undefined, undefined, {'tag': '', 'desc': false}, uri, '');
+    appGoto({view: 'BrowsePlaylistDetail', offset: 0,
+            sort: {'tag': '', 'desc': false}, tag: uri, search: ''});
 }
 
 /**

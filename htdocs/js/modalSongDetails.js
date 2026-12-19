@@ -13,9 +13,17 @@ function initModalSongDetails() {
     elGetById('modalSongDetailsTagsList').addEventListener('click', function(event) {
         if (event.target.nodeName === 'A') {
             if (event.target.id === 'calcFingerprint') {
+                const uri = getData(event.target, 'uri');
+                const requestId = songDetailsRequestId;
                 sendAPI("MYMPD_API_SONG_FINGERPRINT", {
-                    "uri": getData(event.target, 'uri')
-                }, parseFingerprint, true);
+                    "uri": uri
+                }, function(obj) {
+                    if (requestId === songDetailsRequestId &&
+                        getDataId('modalSongDetails', 'uri') === uri)
+                    {
+                        parseFingerprint(obj);
+                    }
+                }, true);
                 event.preventDefault();
                 const spinner = elCreateEmpty('div', {"class": ["spinner-border", "spinner-border-sm"]});
                 elHide(event.target);
@@ -35,7 +43,9 @@ function initModalSongDetails() {
                 case 'gotoContainingFolder': {
                     uiElements.modalSongDetails.hide();
                     event.preventDefault();
-                    appGoto('Browse', 'Filesystem', undefined, 0, undefined, getData(event.target, 'folder'), {'tag': '', 'desc': false}, '', '', 0);
+                    appGoto({view: 'BrowseFilesystem', offset: 0,
+                                            filter: getData(event.target, 'folder'), sort: {'tag': '', 'desc': false},
+                                            tag: '', search: '', scrollPos: 0});
                     break;
                 }
                 case 'downloadSong': {
@@ -55,16 +65,24 @@ function initModalSongDetails() {
     }, false);
 }
 
+/** @type {number} */
+let songDetailsRequestId = 0;
+
 /**
  * Shows the song details modal
  * @param {string} uri song uri
  * @returns {void}
  */
 function songDetails(uri) {
+    const requestId = ++songDetailsRequestId;
     setUpdateViewId('modalSongDetailsTagsList');
     sendAPI("MYMPD_API_SONG_DETAILS", {
         "uri": uri
-    }, parseSongDetails, true);
+    }, function(obj) {
+        if (requestId === songDetailsRequestId) {
+            parseSongDetails(obj);
+        }
+    }, true);
     uiElements.modalSongDetails.show();
 }
 
@@ -113,18 +131,18 @@ function songDetailsRow(thContent, tdContent) {
  */
 function parseSongDetails(obj) {
     const modal = elGetById('modalSongDetails');
+    const table = elGetById('modalSongDetailsTagsList');
+    const tbody = table.querySelector('tbody');
+    elClear(tbody);
+    if (checkResult(obj, table, 'table') === false) {
+        return;
+    }
     setData(modal, 'uri', obj.result.uri);
     modal.querySelector('.album-cover').style.backgroundImage = getCssImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(obj.result.uri));
 
     const elH1s = modal.querySelectorAll('h1');
     for (let i = 0, j = elH1s.length; i < j; i++) {
         elH1s[i].textContent = obj.result.Title;
-    }
-    const table = elGetById('modalSongDetailsTagsList');
-    const tbody = table.querySelector('tbody');
-    elClear(tbody);
-    if (checkResult(obj, table, 'table') === false) {
-        return;
     }
     for (let i = 0, j = settings.tagList.length; i < j; i++) {
         if (settings.tagList[i] === 'Title' ||
@@ -327,10 +345,17 @@ function parseSongDetails(obj) {
  * @returns {void}
  */
 function getComments(uri) {
+    const requestId = songDetailsRequestId;
     setUpdateViewId('modalSongDetailsCommentsList');
     sendAPI("MYMPD_API_SONG_COMMENTS", {
         "uri": uri
-    }, parseComments, true);
+    }, function(obj) {
+        if (requestId === songDetailsRequestId &&
+            getDataId('modalSongDetails', 'uri') === uri)
+        {
+            parseComments(obj);
+        }
+    }, true);
 }
 
 /**

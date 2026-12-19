@@ -639,25 +639,19 @@ function parseScriptList(obj) {
     elClear(tbodyScripts);
     const mainmenuScripts = elGetById('scripts');
     elClear(mainmenuScripts);
-    const triggerScripts = elGetById('modalTriggerScriptInput');
-    elClear(triggerScripts);
-    const widgetScripts = elGetById('modalHomeWidgetScriptInput');
-    elClear(widgetScripts);
-    const settingsScriptWidgetPlayback = elGetById('modalSettingsScriptWidgetPlaybackInput');
-    elClear(settingsScriptWidgetPlayback);
-    settingsScriptWidgetPlayback.appendChild(
-        elCreateEmpty('option', {'value': ''})
-    );
-    const settingsScriptWidgetAlbumDetail = elGetById('modalSettingsScriptWidgetAlbumDetailInput');
-    elClear(settingsScriptWidgetAlbumDetail);
-    settingsScriptWidgetAlbumDetail.appendChild(
-        elCreateEmpty('option', {'value': ''})
-    );
-    const settingsScriptWidgetPlaylistDetail = elGetById('modalSettingsScriptWidgetPlaylistDetailInput');
-    elClear(settingsScriptWidgetPlaylistDetail);
-    settingsScriptWidgetPlaylistDetail.appendChild(
-        elCreateEmpty('option', {'value': ''})
-    );
+    const scriptSelects = [
+        elGetById('modalTriggerScriptInput'),
+        elGetById('modalHomeWidgetScriptInput'),
+        elGetById('modalSettingsScriptWidgetPlaybackInput'),
+        elGetById('modalSettingsScriptWidgetAlbumDetailInput'),
+        elGetById('modalSettingsScriptWidgetPlaylistDetailInput')
+    ];
+    for (const select of scriptSelects) {
+        if (select !== null) {
+            elClear(select);
+            select.appendChild(elCreateEmpty('option', {'value': ''}));
+        }
+    }
 
     if (checkResult(obj, table, 'modalTable') === false) {
         return;
@@ -698,11 +692,11 @@ function parseScriptList(obj) {
             //script list select for timers, triggers, home widgets and settings
             const option = elCreateText('option', {"value": obj.result.data[i].name}, obj.result.data[i].name);
             addOptionToScriptSelect(timerActions, option, obj.result.data[i].metadata.arguments);
-            addOptionToScriptSelect(triggerScripts, option, obj.result.data[i].metadata.arguments);
-            addOptionToScriptSelect(widgetScripts, option, obj.result.data[i].metadata.arguments);
-            addOptionToScriptSelect(settingsScriptWidgetPlayback, option, obj.result.data[i].metadata.arguments);
-            addOptionToScriptSelect(settingsScriptWidgetAlbumDetail, option, obj.result.data[i].metadata.arguments);
-            addOptionToScriptSelect(settingsScriptWidgetPlaylistDetail, option, obj.result.data[i].metadata.arguments);
+            for (const select of scriptSelects) {
+                if (select !== null) {
+                    addOptionToScriptSelect(select, option, obj.result.data[i].metadata.arguments);
+                }
+            }
         }
     }
 

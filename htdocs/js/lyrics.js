@@ -5,6 +5,8 @@
 
 /** @module lyrics_js */
 
+const lyricsRequestIds = new WeakMap();
+
 /**
  * Gets the lyrics
  * @param {string} uri song uri
@@ -12,16 +14,22 @@
  * @returns {void}
  */
 function getLyrics(uri, el) {
+    const requestId = (lyricsRequestIds.get(el) ?? 0) + 1;
+    lyricsRequestIds.set(el, requestId);
     if (isValidUri(uri) === false ||
         isStreamUri(uri) === true)
     {
         el.textContent = tn('No lyrics found');
+        unsetUpdateView(el);
         return;
     }
     setUpdateView(el);
     sendAPI("MYMPD_API_LYRICS_GET", {
         "uri": uri
     }, function(obj) {
+        if (lyricsRequestIds.get(el) !== requestId) {
+            return;
+        }
         if (obj.error) {
             el.textContent = tn(obj.error.message);
         }

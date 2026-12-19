@@ -15,7 +15,7 @@ function handleBrowseFilesystem() {
         //default type is dir
         app.current.tag = 'dir';
     }
-    sendAPI("MYMPD_API_DATABASE_FILESYSTEM_LIST", {
+    sendAPIview("MYMPD_API_DATABASE_FILESYSTEM_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "path": app.current.filter,
@@ -71,7 +71,8 @@ function initViewBrowseFilesystem() {
             const scrollPos = browseFilesystemHistory[uri] !== undefined
                 ? browseFilesystemHistory[uri].scrollPos
                 : 0;
-            appGoto('Browse', 'Filesystem', undefined, offset, app.current.limit, uri, app.current.sort, 'dir', '', scrollPos);
+            appGoto({...app.current, view: 'BrowseFilesystem', offset: offset,
+                            filter: uri, tag: 'dir', search: '', scrollPos: scrollPos});
         }
     }, false);
 
@@ -119,7 +120,7 @@ function viewBrowseFilesystemListClickHandler(event, target) {
         return;
     }
 
-    const showImageBar = settings['view' + app.id].mode === 'table'
+    const showImageBar = settings['view' + app.current.view].mode === 'table'
         ? (obj.result.images !== undefined && obj.result.images.length > 0) ||
           (obj.result.images !== undefined && obj.result.bookletPath !== '')
         : false;
@@ -146,10 +147,10 @@ function viewBrowseFilesystemListClickHandler(event, target) {
         elHide(imageList);
     }
 
-    if (settings['view' + app.id].mode === 'table') {
+    if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.id, function(row, data) {
+        updateTable(obj, app.current.view, function(row, data) {
             parseFilesystemUpdate(row, data);
         });
         addTblFooter(tfoot,
@@ -157,13 +158,13 @@ function viewBrowseFilesystemListClickHandler(event, target) {
         );
         return;
     }
-    if (settings['view' + app.id].mode === 'grid') {
-        updateGrid(obj, app.id, function(card, data) {
+    if (settings['view' + app.current.view].mode === 'grid') {
+        updateGrid(obj, app.current.view, function(card, data) {
             parseFilesystemUpdate(card, data);
         });
         return;
     }
-    updateList(obj, app.id, function(card, data) {
+    updateList(obj, app.current.view, function(card, data) {
         parseFilesystemUpdate(card, data);
     });
 }

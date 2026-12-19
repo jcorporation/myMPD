@@ -86,7 +86,7 @@ function warningMsgEl(message, colspan, mode) {
  */
 function checkResultId(obj, parentid, mode) {
     if (mode === undefined) {
-        mode = settings['view' + app.id].mode;
+        mode = settings['view' + app.current.view].mode;
     }
     return checkResult(obj, document.querySelector('#' + parentid), mode);
 }
@@ -102,7 +102,7 @@ function checkResultId(obj, parentid, mode) {
 function checkResult(obj, parent, mode) {
     if (mode === undefined) {
         /** @type {string} */
-        mode = settings['view' + app.id].mode;
+        mode = settings['view' + app.current.view].mode;
     }
     //remove old alert
     const alert = parent.querySelector('.alert');
