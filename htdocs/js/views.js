@@ -317,47 +317,117 @@ function addActionLinks(container, userData) {
 }
 
 /**
- * Saves the fields for views
- * @param {string} viewName table name
- * @param {string} [profileName] name to save the layout as
+ * Returns view settings that are edited and saved as one profile.
+ * @param {string} viewName route view ID
+ * @returns {Array<string>} setting view IDs
+ */
+function getViewProfileTargets(viewName) {
+    return viewName === 'BrowseDatabaseAlbumDetail'
+        ? ['BrowseDatabaseAlbumDetailInfo', viewName]
+        : [viewName];
+}
+
+/**
+ * Copies a view settings object for use as a profile draft.
+ * @param {object} config view settings
+ * @returns {object} copied settings
+ */
+function cloneViewSettings(config) {
+    return {
+        ...config,
+        fields: config.fields.slice(),
+        ...(config.sort === undefined ? {} : {sort: {...config.sort}})
+    };
+}
+
+/**
+ * Loads the settings draft for a profile without applying it to the current view.
+ * @param {string} viewName route view ID
+ * @param {string} profileName selected profile name
+ * @returns {object} draft settings keyed by settings view ID
+ */
+function createViewProfileDraft(viewName, profileName) {
+    const owner = 'view' + viewName;
+    const name = profileName === '' ? 'Default' : profileName;
+    const profile = settings.viewProfiles.find(item => item.view === owner && item.name === name);
+    const draft = {};
+    for (const target of getViewProfileTargets(viewName)) {
+        const key = 'view' + target;
+        const defaults = settings.viewDefaults[key];
+        const stored = profile?.settings?.[key];
+        draft[key] = {
+            ...cloneViewSettings(defaults),
+            ...(stored ?? {}),
+            fields: stored?.fields?.slice() ?? defaults.fields.slice()
+        };
+        if (target === viewName) {
+            draft[key].sort = stored?.sort?.tag
+                ? {...stored.sort}
+                : {...app.defaultViews[viewName].sort};
+        }
+    }
+    return draft;
+}
+
+/**
+ * Collects view settings from the drawer editor.
+ * @param {string} viewName route view ID
+ * @returns {object} profile settings object
+ */
+function collectViewProfileSettings(viewName) {
+    const profileSettings = {};
+    for (const target of getViewProfileTargets(viewName)) {
+        const key = 'view' + target;
+        const config = cloneViewSettings(app.viewProfileDraft[key]);
+        config.fields = Array.from(elGetById(target + 'FieldsSelect').querySelectorAll('.myMPDfieldsEnabled > li'), field =>
+            field.getAttribute('data-field')
+        );
+        if (target === viewName) {
+            const mode = elGetById('viewSettingsMode');
+            if (mode !== null) {
+                config.mode = getBtnGroupValueId('viewSettingsMode');
+            }
+            if (viewName === 'BrowseDatabaseAlbumDetail') {
+                config.sort = {
+                    tag: elGetById('viewSettingsSort').value,
+                    desc: getBtnChkValueId('viewSettingsSortDesc')
+                };
+            }
+        }
+        profileSettings[key] = config;
+    }
+    return profileSettings;
+}
+
+/**
+ * Saves view settings or a named profile, then applies it.
+ * @param {string} viewName route view ID
+ * @param {string} [profileName] profile name, or empty for the reserved default profile
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function saveView(viewName, profileName) {
-    const modeEl = elGetById('viewSettingsMode');
-    const mode = modeEl === null
-        ? settings["view" + viewName].mode
-        : getBtnGroupValueId('viewSettingsMode');
-    if (viewName === app.current.view && profileName === undefined) {
-        profileName = app.current.profile;
-    }
-    const params = {
-        "view": "view" + viewName,
-        "mode": mode,
-        "fields": []
-    };
-    if (profileName !== undefined && profileName !== '') {
-        params.name = profileName;
-    }
-    const fieldsForm = elGetById(viewName + 'FieldsSelect');
-    const fields = fieldsForm.querySelector('ul').querySelectorAll('li');
-    for (let i = 0, j = fields.length; i < j; i++) {
-        params.fields.push(fields[i].getAttribute('data-field'));
-    }
-    app.current.offset = 0;
-    const method = profileName !== undefined && profileName !== ''
-        ? 'MYMPD_API_VIEW_PROFILE_SAVE'
-        : 'MYMPD_API_VIEW_SAVE';
-    sendAPI(method, params, function() {
+    const settingsByView = collectViewProfileSettings(viewName);
+    const applySavedView = function() {
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
-                if (profileName !== undefined && profileName !== '') {
-                    appGoto({...app.current, profile: profileName});
+                const route = {
+                    ...app.current,
+                    profile: profileName === 'Default' ? '' : profileName ?? ''
+                };
+                if (viewName === 'BrowseDatabaseAlbumDetail') {
+                    route.sort = settingsByView['view' + viewName].sort;
                 }
+                appGoto(route);
                 MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasContext')).hide();
             }
         });
-    }, true);
+    };
+    sendAPI('MYMPD_API_VIEW_SAVE', {
+        "view": 'view' + viewName,
+        "name": profileName === undefined || profileName === '' ? 'Default' : profileName,
+        "settings": settingsByView
+    }, applySavedView, true);
 }
 
 /**
@@ -437,14 +507,15 @@ function fieldClick(event) {
  * Creates the view settings offcanvas body
  * @param {string} tableName table name
  * @param {HTMLElement} menu element to populate
+ * @param {object} config view settings
  * @returns {void}
  */
-function setViewOptions(tableName, menu) {
+function setViewOptions(tableName, menu, config = settings['view' + tableName]) {
     menu.appendChild(
         elCreateTextTn('h6', {"class": ["menu-header"]}, 'Selected')
     );
     const enabledList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsEnabled"]});
-    for (const field of settings['view' + tableName].fields) {
+    for (const field of config.fields) {
         enabledList.appendChild(
             createFieldItem(field)
         );
@@ -460,7 +531,7 @@ function setViewOptions(tableName, menu) {
     const allFields = setFields(tableName);
     const availableList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsAvailable"]});
     for (const field of allFields) {
-        if (settings['view' + tableName].fields.includes(field) === true) {
+        if (config.fields.includes(field) === true) {
             continue;
         }
         availableList.appendChild(

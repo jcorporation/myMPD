@@ -14,7 +14,7 @@
 #include "src/config/mympd_state.h"
 
 sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
-        sds buffer, unsigned request_id, sds albumid, const struct t_fields *tagcols);
+        sds buffer, unsigned request_id, sds albumid, sds sort, bool sortdesc, const struct t_fields *tagcols);
 sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
         sds buffer, unsigned request_id, sds expression, sds sort, bool sortdesc, unsigned offset, unsigned limit,
         const struct t_fields *tagcols);

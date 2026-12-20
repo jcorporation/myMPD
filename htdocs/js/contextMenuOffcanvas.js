@@ -68,11 +68,13 @@ function showContextMenuOffcanvas(target, contextMenuType) {
 function createContextMenuOffcanvasInit(contextMenuEl, type) {
     const contextMenuHeader = contextMenuEl.querySelector('.drawer-header');
     const contextMenuBody = contextMenuEl.querySelector('.drawer-body');
+    const contextMenuFooter = contextMenuEl.querySelector('.drawer-footer');
     contextMenuBody.removeAttribute('id');
     contextMenuBody.classList.remove("px-5");
     contextMenuBody.scrollTop = 0;
     elClear(contextMenuHeader);
     elClear(contextMenuBody);
+    elClear(contextMenuFooter);
     //title
     if (type !== '') {
         contextMenuHeader.appendChild(
@@ -104,16 +106,17 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
  */
 function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback1, contentCallback2) {
     createContextMenuOffcanvasInit(contextMenuEl, type);
-    const contextMenuBody = contextMenuEl.querySelector('.drawer-body');
     const contextMenuTitle = contextMenuEl.querySelector('.drawer-title');
-    contentCallback1(target, contextMenuTitle, contextMenuBody);
+    const contextMenuBody = contextMenuEl.querySelector('.drawer-body');
+    const contextMenuFooter = contextMenuEl.querySelector('.drawer-footer');
+    contentCallback1(target, contextMenuTitle, contextMenuBody, contextMenuFooter);
     if (isFunction(contentCallback2) === true) {
         contextMenuBody.appendChild(
             elCreateEmpty('div', {"class": ["myMPDdropdownDivider2"]})
         );
         const contextMenuSubtitle = elCreateEmpty('h4', {"class": ["drawer-title", "ms-5", "mt-7", "mb-3"]});
         contextMenuBody.appendChild(contextMenuSubtitle);
-        contentCallback2(target, contextMenuSubtitle, contextMenuBody);
+        contentCallback2(target, contextMenuSubtitle, contextMenuBody, contextMenuFooter);
         //remove empty secondary menu
         let lastChild = contextMenuBody.lastElementChild;
         while (lastChild.nodeName !== 'A') {

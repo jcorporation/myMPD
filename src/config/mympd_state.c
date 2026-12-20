@@ -18,6 +18,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/webradio.h"
 #include "src/mympd_api/home.h"
+#include "src/mympd_api/settings/views.h"
 #include "src/mympd_api/timer.h"
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/presets.h"
@@ -44,6 +45,7 @@ void mympd_state_save(struct t_mympd_state *mympd_state, bool free_data) {
         partition_state = partition_state->next;
     }
     mympd_api_home_file_save(&mympd_state->home_list, mympd_state->config->workdir);
+    mympd_api_settings_view_profiles_save(mympd_state);
     mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir);
     mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir);
     webradios_save_to_disk(mympd_state->config, mympd_state->webradio_favorites, FILENAME_WEBRADIO_FAVORITES);

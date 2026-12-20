@@ -50,6 +50,8 @@ function handleBrowseDatabaseTagList() {
 function handleBrowseDatabaseAlbumDetail() {
     sendAPIview("MYMPD_API_DATABASE_ALBUM_DETAIL", {
         "albumid": app.current.filter,
+        "sort": app.current.sort.tag,
+        "sortdesc": app.current.sort.desc,
         "fields": settings.viewBrowseDatabaseAlbumDetailFetch.fields
     }, parseAlbumDetails, true);
 }

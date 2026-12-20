@@ -1430,10 +1430,14 @@ app.views = {
     "BrowsePlaylistDetail": {...createViewState("any", "", ""), "navIds": ["navBrowsePlaylist", "navBrowse"]},
     "BrowseDatabaseTagList": {...createViewState("any", "", "Album"), "navIds": ["navBrowseDatabase", "navBrowse"]},
     "BrowseDatabaseAlbumList": {...createViewState("any", "", "Album"), "navIds": ["navBrowseDatabase", "navBrowse"]},
-    "BrowseDatabaseAlbumDetail": {...createViewState("", "", ""), "navIds": ["navBrowseDatabase", "navBrowse"]},
+    "BrowseDatabaseAlbumDetail": {...createViewState("", "Track", ""), "navIds": ["navBrowseDatabase", "navBrowse"]},
     "BrowseRadioFavorites": {...createViewState("any", "Name", ""), "navIds": ["navBrowseRadio", "navBrowse"]},
     "BrowseRadioWebradiodb": {...createViewState("any", "Name", ""), "navIds": ["navBrowseRadio", "navBrowse"]}
 };
+app.defaultViews = Object.fromEntries(Object.entries(app.views).map(([view, state]) => [view, {
+    ...state,
+    sort: {...state.sort}
+}]));
 
 app.current = {"view": "Home", "profile": "", ...createViewState("", "", "")};
 app.last = {"view": ""};

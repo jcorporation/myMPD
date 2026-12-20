@@ -38,34 +38,50 @@ async function testSettings() {
 
     await runApiTest(failures, 'MYMPD_API_VIEW_SAVE', {
         "view": "viewQueueCurrent",
-        "mode": "table",
-        "fields": ["Artist","Album","Title"]
-    }, "Save default view");
+        "name": "Default",
+        "settings": {
+            "viewQueueCurrent": {"mode": "table", "fields": ["Artist", "Album", "Title"]}
+        }
+    }, "Save default view profile");
 
-    await runApiTest(failures, 'MYMPD_API_VIEW_PROFILE_SAVE', {
+    await runApiTest(failures, 'MYMPD_API_VIEW_SAVE', {
         "view": "viewFutureView",
         "name": "TestProfile",
-        "mode": "list",
-        "fields": ["Album"]
+        "settings": {
+            "viewBrowseDatabaseAlbumDetail": {"mode": "list", "fields": ["Album"]},
+            "viewBrowseDatabaseAlbumDetailInfo": {"mode": "table", "fields": ["Artist"]}
+        }
     }, "Save named view profile");
 
-    await runApiTest(failures, 'MYMPD_API_VIEW_PROFILE_SAVE', {
+    await runApiTest(failures, 'MYMPD_API_VIEW_SAVE', {
         "view": "viewFutureView",
         "name": "SecondProfile",
-        "mode": "grid",
-        "fields": ["Artist"]
+        "settings": {
+            "viewFutureView": {"mode": "grid", "fields": ["Artist"], "custom": {"enabled": true}}
+        }
     }, "Save second profile for the same view");
 
     const profileSettings = await runApiTest(failures, 'MYMPD_API_SETTINGS_GET', {}, 'Get saved view profiles');
     if (profileSettings.success) {
+        const defaultProfile = profileSettings.obj.result.viewProfiles.find(item =>
+            item.view === 'viewQueueCurrent' && item.name === 'Default'
+        );
         const profiles = profileSettings.obj.result.viewProfiles.filter(item =>
             item.view === 'viewFutureView'
         );
         const profile = profiles.find(item => item.name === 'TestProfile');
         const secondProfile = profiles.find(item => item.name === 'SecondProfile');
-        if (profiles.length < 2 || profile === undefined || profile.mode !== 'list' ||
-            profile.fields[0] !== 'Album' || secondProfile === undefined ||
-            secondProfile.mode !== 'grid' || secondProfile.fields[0] !== 'Artist')
+        if (defaultProfile?.settings?.viewQueueCurrent?.fields?.[0] !== 'Artist' ||
+            profiles.length < 2 || profile === undefined || profile.settings === undefined ||
+            profile.settings.viewBrowseDatabaseAlbumDetail.mode !== 'list' ||
+            profile.settings.viewBrowseDatabaseAlbumDetail.fields[0] !== 'Album' ||
+            profile.settings.viewBrowseDatabaseAlbumDetailInfo.mode !== 'table' ||
+            profile.settings.viewBrowseDatabaseAlbumDetailInfo.fields[0] !== 'Artist' ||
+            secondProfile === undefined || secondProfile.settings === undefined ||
+            secondProfile.settings.viewFutureView.mode !== 'grid' ||
+            secondProfile.settings.viewFutureView.fields[0] !== 'Artist' ||
+            secondProfile.settings.viewFutureView.custom.enabled !== true ||
+            'mode' in profile || 'fields' in profile)
         {
             failures.push('Saved view profiles were not returned separately in settings');
         }

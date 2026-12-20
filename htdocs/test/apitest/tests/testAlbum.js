@@ -28,6 +28,8 @@ async function testAlbum() {
 
     await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_DETAIL', {
         "albumid": albumId,
+        "sort": "",
+        "sortdesc": false,
         "fields": ["AlbumArtist", "Album"]
     }, 'Search for album');
 

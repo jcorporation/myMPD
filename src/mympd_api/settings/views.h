@@ -14,14 +14,18 @@
 #include "dist/sds/sds.h"
 #include "src/config/mympd_state.h"
 
-bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, sds mode, sds fields);
-/** Adds or updates a named layout profile. */
-bool mympd_api_settings_view_profile_save(struct t_mympd_state *mympd_state, sds view, sds name, sds mode, sds fields);
+/** Reserved name for the default layout profile. */
+#define VIEW_PROFILE_DEFAULT "Default"
+
+/** Adds or updates a layout profile. */
+bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, sds name, sds settings);
 /** Deletes a named layout profile. */
 bool mympd_api_settings_view_profile_delete(struct t_mympd_state *mympd_state, sds view, sds name);
 /** Appends saved profiles to the settings response. */
 sds mympd_api_settings_view_profiles_print(struct t_mympd_state *mympd_state, sds buffer);
-/** Loads named layout profiles from the state file. */
+/** Loads named profiles from one state file per view. */
 void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state);
+/** Saves named profiles to one state file per view. */
+bool mympd_api_settings_view_profiles_save(struct t_mympd_state *mympd_state);
 
 #endif

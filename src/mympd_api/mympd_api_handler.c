@@ -436,32 +436,18 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 response->data = mympd_api_settings_picture_list(mympd_state->config->workdir, response->data, request->id, sds_buf1, uint_buf1, uint_buf2);
             }
             break;
-        case MYMPD_API_VIEW_SAVE: {
-            sds_buf3 = sdsempty();
+        case MYMPD_API_VIEW_SAVE:
             if (json_get_string(request->data, "$.params.view", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
-                json_get_string(request->data, "$.params.mode", 1, NAME_LEN_MAX, &sds_buf2, vcb_isalnum, &parse_error) == true &&
-                json_get_fields_as_string(request->data, &sds_buf3, &parse_error) == true)
+                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf4, vcb_isname, &parse_error) == true)
             {
-                rc = mympd_api_settings_view_save(mympd_state, sds_buf1, sds_buf2, sds_buf3);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_GENERAL, "Could not save fields");
+                sds_buf3 = json_get_key_as_sds(request->data, "$.params.settings");
+                if (sds_buf3 != NULL && validate_json_object(sds_buf3) == true) {
+                    rc = mympd_api_settings_view_save(mympd_state, sds_buf1, sds_buf4, sds_buf3);
+                    response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                            JSONRPC_FACILITY_GENERAL, "Could not save view");
+                }
             }
             break;
-        }
-        case MYMPD_API_VIEW_PROFILE_SAVE: {
-            sds_buf3 = sdsempty();
-            if (json_get_string(request->data, "$.params.view", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
-                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf4, vcb_isname, &parse_error) == true &&
-                json_get_string(request->data, "$.params.mode", 1, NAME_LEN_MAX, &sds_buf2, vcb_isalnum, &parse_error) == true &&
-                json_get_fields_as_string(request->data, &sds_buf3, &parse_error) == true)
-            {
-                rc = mympd_api_settings_view_profile_save(mympd_state, sds_buf1, sds_buf4,
-                        sds_buf2, sds_buf3);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_GENERAL, "Could not save fields");
-            }
-            break;
-        }
         case MYMPD_API_VIEW_RM:
             if (json_get_string(request->data, "$.params.view", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true)
@@ -1820,10 +1806,30 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_DATABASE_ALBUM_DETAIL: {
             struct t_fields tagcols;
             fields_reset(&tagcols);
+            bool sort_valid = true;
+            sds sort_key = json_get_key_as_sds(request->data, "$.params.sort");
+            if (sort_key == NULL || strcmp(sort_key, "\"\"") == 0) {
+                FREE_SDS(sort_key);
+                sds_buf2 = sdsnew("Disc");
+            }
+            else {
+                FREE_SDS(sort_key);
+                sort_valid = json_get_string(request->data, "$.params.sort", 1, NAME_LEN_MAX, &sds_buf2, vcb_ismpdtag, &parse_error);
+            }
+            sds sortdesc_key = json_get_key_as_sds(request->data, "$.params.sortdesc");
+            if (sortdesc_key == NULL) {
+                bool_buf1 = false;
+            }
+            else {
+                FREE_SDS(sortdesc_key);
+                sort_valid = json_get_bool(request->data, "$.params.sortdesc", &bool_buf1, &parse_error) && sort_valid;
+            }
             if (json_get_string(request->data, "$.params.albumid", 1, NAME_LEN_MAX, &sds_buf1, vcb_isalnum, &parse_error) == true &&
+                sort_valid == true &&
                 json_get_fields(request->data, "$.params.fields", &tagcols, FIELDS_MAX, &parse_error) == true)
             {
-                response->data = mympd_api_album_detail(mympd_state, partition_state, response->data, request->id, sds_buf1, &tagcols);
+                response->data = mympd_api_album_detail(mympd_state, partition_state, response->data, request->id,
+                        sds_buf1, sds_buf2, bool_buf1, &tagcols);
             }
             break;
         }

@@ -30,7 +30,9 @@ async function testPlaylistContentAlbums() {
     for (let i=0; i<albums.obj.result.returnedEntities; i++) {
         albumDetails.push(await runApiTest(failures, 'MYMPD_API_DATABASE_ALBUM_DETAIL', {
             "albumid": albums.obj.result.data[i].AlbumId,
-            "fields": ["AlbumArtist", "Album"]
+            "sort": "Track",
+            "sortdesc": false,
+            "fields": ["AlbumArtist", "Album", "Disc"]
         }, 'Get details for all albums'));
     }
 

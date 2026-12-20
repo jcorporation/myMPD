@@ -336,6 +336,18 @@
           "$ref": "#/components/contentDescriptors/Albumid"
         },
         {
+          "name": "sort",
+          "description": "MPD tag used to sort album songs; defaults to Disc.",
+          "schema": {"type": "string", "examples": ["Track"]},
+          "required": false
+        },
+        {
+          "name": "sortdesc",
+          "description": "Whether to sort album songs descending; defaults to false.",
+          "schema": {"type": "boolean", "examples": [false]},
+          "required": false
+        },
+        {
           "$ref": "#/components/contentDescriptors/AlbumMetadataFields"
         }
       ],
@@ -7132,10 +7144,9 @@
                     "properties": {
                       "view": {"type": "string"},
                       "name": {"type": "string"},
-                      "mode": {"type": "string", "enum": ["table", "grid", "list"]},
-                      "fields": {"type": "array", "items": {"type": "string"}}
+                      "settings": {"type": "object", "additionalProperties": true}
                     },
-                    "required": ["view", "name", "mode", "fields"]
+                    "required": ["view", "name", "settings"]
                   }
                 },
                 "navbarIcons": {
@@ -7170,7 +7181,7 @@
                       },
                       "profile": {
                         "type": "string",
-                        "description": "Optional named layout profile; an empty string selects the default layout."
+                        "description": "Optional layout profile name; use Default to select the reserved default layout profile. An empty or omitted value also uses the default layout."
                       }
                     },
                     "required": ["id", "ligature", "title", "view"]
@@ -8889,50 +8900,10 @@
       "x-protected": false,
       "x-async": false
     },
-    {
-      "name": "MYMPD_API_VIEW_PROFILE_SAVE",
-      "description": "Creates or updates a named layout profile for a route view.",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "name": "view",
-          "description": "View ID that owns the profile; any alphanumeric view ID is accepted.",
-          "schema": {
-            "type": "string",
-            "examples": ["viewBrowseDatabaseAlbumList", "viewFutureView"]
-          },
-          "required": true
-        },
-        {
-          "name": "name",
-          "description": "Profile name.",
-          "schema": {"type": "string", "examples": ["RecentlyAdded"]},
-          "required": true
-        },
-        {
-          "name": "mode",
-          "description": "View mode: table, grid or list.",
-          "schema": {"type": "string", "enum": ["table", "grid", "list"]},
-          "required": true
-        },
-        {"$ref": "#/components/contentDescriptors/MetadataFields"}
-      ],
-      "result": {
-        "name": "result",
-        "description": "Successful JSON-RPC response.",
-        "schema": {
-          "allOf": [
-            {"$ref": "#/components/schemas/MyMPDResult"},
-            {"type": "object", "properties": {"method": {"const": "MYMPD_API_VIEW_PROFILE_SAVE"}, "data": {"$ref": "#/components/schemas/MyMPDEmptyResultData"}}, "additionalProperties": true}
-          ]
-        }
-      },
-      "x-protected": false,
-      "x-async": false
-    },
+
     {
       "name": "MYMPD_API_VIEW_RM",
-      "description": "Deletes a named view layout profile.",
+      "description": "Deletes a named view layout profile. The reserved Default profile cannot be deleted.",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8963,58 +8934,26 @@
     },
     {
       "name": "MYMPD_API_VIEW_SAVE",
-      "description": "Saves the default layout for a view.",
+      "description": "Creates or updates a layout profile for any route view. The reserved profile name Default stores the default layout and cannot be deleted.",
       "paramStructure": "by-name",
       "params": [
         {
           "name": "view",
-          "description": "View to save.",
-          "schema": {
-            "description": "View to save.",
-            "type": "string",
-            "enum": [
-              "viewQueueCurrent",
-              "viewQueueLastPlayed",
-              "viewSearch",
-              "viewBrowseDatabaseAlbumDetailInfo",
-              "viewBrowseDatabaseAlbumDetail",
-              "viewBrowseDatabaseAlbumList",
-              "viewBrowseDatabaseTagList",
-              "viewBrowsePlaylistDetail",
-              "viewBrowsePlaylistList",
-              "viewBrowseFilesystem",
-              "viewPlayback",
-              "viewQueueJukeboxSong",
-              "viewQueueJukeboxAlbum",
-              "viewBrowseRadioWebradiodb",
-              "viewBrowseRadioFavorites"
-            ],
-            "examples": [
-              "viewQueueCurrent"
-            ]
-          },
-          "required": true
-        },
-
-        {
-          "name": "mode",
-          "description": "View mode: table, grid or list",
-          "schema": {
-            "description": "View mode: table, grid or list",
-            "type": "string",
-            "enum": [
-              "table",
-              "grid",
-              "list"
-            ],
-            "examples": [
-              "table"
-            ]
-          },
+          "description": "View ID that owns the profile; any alphanumeric view ID is accepted.",
+          "schema": {"type": "string", "examples": ["viewBrowseDatabaseAlbumList", "viewFutureView"]},
           "required": true
         },
         {
-          "$ref": "#/components/contentDescriptors/MetadataFields"
+          "name": "name",
+          "description": "Profile name. Use Default for the reserved default layout profile.",
+          "schema": {"type": "string", "examples": ["Default", "RecentlyAdded"]},
+          "required": true
+        },
+        {
+          "name": "settings",
+          "description": "Arbitrary JSON object of settings for the view.",
+          "schema": {"type": "object", "additionalProperties": true},
+          "required": true
         }
       ],
       "result": {

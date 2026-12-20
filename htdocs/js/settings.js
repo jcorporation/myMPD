@@ -348,24 +348,33 @@ function parseSettings(obj) {
 function applyViewProfile(viewName, profileName) {
     const previousView = settings.appliedViewProfile?.split(':')[0];
     if (previousView && previousView !== viewName) {
-        const previousKey = 'view' + previousView;
-        settings[previousKey] = settings.viewDefaults[previousKey];
+        for (const target of getViewProfileTargets(previousView)) {
+            const key = 'view' + target;
+            settings[key] = cloneViewSettings(settings.viewDefaults[key]);
+        }
         updateViewFetchSettings(previousView);
     }
 
-    const key = 'view' + viewName;
-    const profile = profileName === ''
-        ? undefined
-        : settings.viewProfiles.find(item => item.view === key && item.name === profileName);
-    settings[key] = profile === undefined
-        ? settings.viewDefaults[key]
-        : {...profile, fields: profile.fields.slice()};
-    if (settings[key] === undefined) {
-        return;
+    const viewKey = 'view' + viewName;
+    const name = profileName === '' ? 'Default' : profileName;
+    const profile = settings.viewProfiles.find(item => item.view === viewKey && item.name === name);
+    for (const target of getViewProfileTargets(viewName)) {
+        const key = 'view' + target;
+        const defaults = settings.viewDefaults[key];
+        const saved = profile?.settings?.[key];
+        settings[key] = {
+            ...cloneViewSettings(defaults),
+            ...(saved ?? {}),
+            fields: saved?.fields?.slice() ?? defaults.fields.slice()
+        };
+        if (target !== 'Home') {
+            filterFields(target);
+        }
     }
-    if (viewName !== 'Home') {
-        filterFields(viewName);
-    }
+    const savedSort = profile?.settings?.[viewKey]?.sort;
+    app.views[viewName].sort = savedSort?.tag
+        ? {...savedSort}
+        : {...app.defaultViews[viewName].sort};
     updateViewFetchSettings(viewName);
 }
 

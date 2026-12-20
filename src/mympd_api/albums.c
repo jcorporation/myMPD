@@ -45,11 +45,13 @@ static bool check_album_sort_tag(enum sort_by_type sort_by, enum mpd_tag_type so
  * @param buffer sds string to append response
  * @param request_id jsonrpc request id
  * @param albumid id of the album (key in the album_cache)
+ * @param sort MPD tag to sort songs by
+ * @param sortdesc true to sort descending
  * @param tagcols t_fields struct of song tags to print
  * @return pointer to buffer
  */
 sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
-        sds buffer, unsigned request_id, sds albumid, const struct t_fields *tagcols)
+        sds buffer, unsigned request_id, sds albumid, sds sort, bool sortdesc, const struct t_fields *tagcols)
 {
     enum mympd_cmd_ids cmd_id = MYMPD_API_DATABASE_ALBUM_DETAIL;
 
@@ -70,7 +72,7 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
 
     if (mpd_search_db_songs(partition_state->conn, true) == false ||
         mpd_search_add_expression(partition_state->conn, expression) == false ||
-        mpd_search_add_sort_tag(partition_state->conn, MPD_TAG_DISC, false) == false ||
+        mpd_search_add_sort_tag(partition_state->conn, mpd_tag_name_iparse(sort), sortdesc) == false ||
         mympd_client_add_search_window(partition_state->conn, 0, MPD_RESULTS_MAX) == false)
     {
         mpd_search_cancel(partition_state->conn);

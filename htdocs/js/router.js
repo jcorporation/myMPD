@@ -60,10 +60,24 @@ function normalizeRoute(route) {
         normalized.profile = '';
     }
     const options = app.views[normalized.view];
-    for (const key of ['offset', 'limit', 'filter', 'sort', 'tag', 'search']) {
+    for (const key of ['offset', 'limit', 'filter', 'tag', 'search']) {
         if (isDefined(normalized[key]) === false) {
             normalized[key] = options[key];
         }
+    }
+    const profile = settings.viewProfiles?.find(item =>
+        item.view === 'view' + normalized.view &&
+        item.name === (normalized.profile === '' ? 'Default' : normalized.profile)
+    );
+    const profileSort = profile?.settings?.['view' + normalized.view]?.sort;
+    const defaultSort = profileSort?.tag
+        ? profileSort
+        : (options.sort?.tag ? options.sort : app.defaultViews[normalized.view].sort);
+    if (isDefined(normalized.sort) === false ||
+        (normalized.view === 'BrowseDatabaseAlbumDetail' &&
+            (typeof normalized.sort?.tag !== 'string' || normalized.sort.tag === '')))
+    {
+        normalized.sort = defaultSort;
     }
     const offset = Number(normalized.offset);
     const limit = Number(normalized.limit);

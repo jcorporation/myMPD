@@ -488,17 +488,20 @@ function updateHomeIconProfileSelect(routeInput, profileSelect) {
         route = {};
     }
     elClear(profileSelect);
-    profileSelect.appendChild(elCreateTextTn('option', {"value": ""}, 'Default layout'));
+    profileSelect.appendChild(elCreateTextTn('option', {"value": "Default"}, 'Default layout'));
     if (typeof route.view === 'string') {
-        for (const profile of settings.viewProfiles.filter(item => item.view === 'view' + route.view)) {
+        for (const profile of settings.viewProfiles.filter(item =>
+            item.view === 'view' + route.view && item.name !== 'Default'
+        )) {
             profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
         }
     }
-    profileSelect.value = typeof route.profile === 'string'
+    const profile = typeof route.profile === 'string' && route.profile !== ''
         ? route.profile
-        : '';
-    if (profileSelect.value !== route.profile && route.profile !== undefined) {
-        route.profile = '';
+        : 'Default';
+    profileSelect.value = profile;
+    if (profileSelect.value !== profile || route.profile !== profileSelect.value) {
+        route.profile = profileSelect.value || 'Default';
         routeInput.value = JSON.stringify(route);
     }
 }
