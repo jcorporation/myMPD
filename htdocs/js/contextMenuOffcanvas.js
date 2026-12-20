@@ -78,12 +78,12 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
     //title
     if (type !== '') {
         contextMenuHeader.appendChild(
-            elCreateTextTn('h4', {"class": ["drawer-title", "ms-5", 'myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1)]}, typeFriendly[type])
+            elCreateTextTn('h3', {"class": ["drawer-title", "ms-5", 'myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1)]}, typeFriendly[type])
         );
     }
     else {
         contextMenuHeader.appendChild(
-            elCreateTextTn('h4', {"class": ["drawer-title", "ms-5"]}, '')
+            elCreateTextTn('h3', {"class": ["drawer-title", "ms-5"]}, '')
         );
     }
     contextMenuHeader.style.borderBottom = '';
@@ -112,9 +112,9 @@ function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback
     contentCallback1(target, contextMenuTitle, contextMenuBody, contextMenuFooter);
     if (isFunction(contentCallback2) === true) {
         contextMenuBody.appendChild(
-            elCreateEmpty('div', {"class": ["myMPDdropdownDivider2"]})
+            elCreateEmpty('hr', {"class": ["menu-divider"]})
         );
-        const contextMenuSubtitle = elCreateEmpty('h4', {"class": ["drawer-title", "ms-5", "mt-7", "mb-3"]});
+        const contextMenuSubtitle = elCreateEmpty('h3', {"class": ["drawer-title", "ms-5", "mt-7", "mb-3"]});
         contextMenuBody.appendChild(contextMenuSubtitle);
         contentCallback2(target, contextMenuSubtitle, contextMenuBody, contextMenuFooter);
         //remove empty secondary menu

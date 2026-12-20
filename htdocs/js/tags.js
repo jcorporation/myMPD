@@ -248,6 +248,21 @@ function addTagListSelect(elId, list) {
             );
         }
     }
+    else if (elId === 'viewSettingsSort') {
+        for (let i = 0, j = settings[list].length; i < j; i++) {
+            select.appendChild(
+                elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])
+            );
+        }
+        select.appendChild(
+            elCreateTextTn('option', {"value": "Last-Modified"}, 'Last-Modified')
+        );
+        if (features.featDbAdded === true) {
+            select.appendChild(
+                elCreateTextTn('option', {"value": "Added"}, 'Added')
+            );
+        }
+    }
 }
 
 /**
@@ -367,7 +382,7 @@ function printValue(key, value, userData) {
             return elCreateText('span', {"class": ["myMPDmi"]},
                 value === 0
                     ? 'thumb_down'
-                    : value === 1 
+                    : value === 1
                         ? 'horizontal_rule'
                         : 'thumb_up'
             );

@@ -150,7 +150,7 @@ let uiEnabled = true;
 let settingsParsed = 'no';
 
 // Reference to dom node for drag & drop
-/** @type {EventTarget} */
+/** @type {HTMLElement | undefined} */
 let dragEl = undefined;
 
 /** @type {boolean} */

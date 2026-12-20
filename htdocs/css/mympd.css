@@ -1049,15 +1049,6 @@ button.myMPDweekday {
   transform: scale(1, -1);
 }
 
-.myMPDdropdownDivider2 {
-  height: 0;
-  margin-top: 1.5rem;
-  margin-left: -1rem;
-  margin-right: -1rem;
-  overflow: hidden;
-  opacity: 1;
-}
-
 table[data-mode="select"] > thead > tr > th[data-col="Action"] > a.myMPDaction,
 table[data-mode="select"] > tbody > tr > td[data-col="Action"] > a.myMPDaction,
 div[data-mode="select"] .card-footer > a.myMPDaction,
@@ -1197,20 +1188,14 @@ h4.myMPDdrawerTitleStream::before {
   max-width: 6rem;
 }
 
-.myMPDfieldsEnabled > li > div.myMPDfieldsAvailableBtns {
-  display: none;
-}
-
-.myMPDfieldsAvailable > li > div.myMPDfieldsEnabledBtns {
-  display: none;
-}
-
 .myMPDfieldsEnabled > li:last-child > div.myMPDfieldsEnabledBtns > button:last-child {
-  visibility: hidden;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .myMPDfieldsEnabled > li:first-child > div.myMPDfieldsEnabledBtns > button:nth-child(2) {
-  visibility: hidden;
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .myMPDcolMaxContent {

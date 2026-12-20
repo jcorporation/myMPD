@@ -77,7 +77,7 @@ function createForm(defaultFields, prefix, forms) {
             elClear(forms[form]);
         }
         // create the form field
-        const col = elCreateNode('div', {"class": ["sm:col-8", "position-relative"]},
+        const col = elCreateNode('div', {"class": ["sm:col-8", "position-relative", "form-field"]},
             elCreateNode('div', {"class": ["input-group"]},
                 elCreateEmpty('div', {"class": ["flex-grow-1", "position-relative"]})
             )
@@ -170,7 +170,7 @@ function createForm(defaultFields, prefix, forms) {
         }
         // invalid feedback element for local validation
         if (defaultFields[key].invalid !== undefined) {
-            col.firstChild.appendChild(
+            col.appendChild(
                 elCreateTextTn('div', {"class": ["invalid-feedback"]}, defaultFields[key].invalid)
             );
         }

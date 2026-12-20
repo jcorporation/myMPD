@@ -446,196 +446,174 @@ function filterFields(tableName) {
 }
 
 /**
- * Creates the list element for fields
+ * Creates a selected-field row with reorder and remove controls.
  * @param {string} field field name
- * @returns {HTMLElement} li element
+ * @returns {HTMLElement} list item
  */
 function createFieldItem(field) {
     return elCreateNodes('li', {"class": ["list-group-item", "myMPDclickable"], "draggable": "true", "data-field": field}, [
         document.createTextNode(tn(field)),
         elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsEnabledBtns"]}, [
-            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'close'),
-            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow_upward'),
-            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow_downward'),
-        ]),
-        elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsAvailableBtns"]}, [
-            elCreateText('button', {"class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'add', 'title': tn('Add')}, 'add')
+            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'close'),
+            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow_upward'),
+            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow_downward')
         ])
     ]);
 }
 
 /**
- * Handles click events for fields
- * @param {Event} event click event
+ * Updates available field options after selected fields change.
+ * @param {string} tableName view ID
+ * @param {HTMLElement} form field settings form
  * @returns {void}
  */
-function fieldClick(event) {
-    event.stopPropagation();
-    event.preventDefault();
-    const target = event.target;
-    const ul = target.closest('ul');
-    const li = target.closest('li');
-    if (target.nodeName === 'LI') {
-        if (ul.classList.contains("myMPDfieldsEnabled")) {
-            ul.parentNode.querySelectorAll('ul')[1].appendChild(li);
-        }
-        else {
-            ul.parentNode.querySelector('ul').appendChild(li);
-        }
-    }
-    else if (target.nodeName === 'BUTTON') {
-        const action = target.getAttribute('data-action');
-        switch(action) {
-            case 'remove':
-                ul.parentNode.querySelectorAll('ul')[1].appendChild(li);
-                break;
-            case 'add':
-                ul.parentNode.querySelector('ul').appendChild(li);
-                break;
-            case 'up':
-                ul.insertBefore(li, li.previousSibling);
-                break;
-            case 'down':
-                li.nextSibling.after(li);
-                break;
-            //No Default
+function updateAvailableFieldOptions(tableName, form) {
+    const selected = new Set(Array.from(form.querySelectorAll('.myMPDfieldsEnabled > li'), field =>
+        field.getAttribute('data-field')
+    ));
+    const select = /** @type {HTMLSelectElement} */ (form.querySelector('.myMPDfieldsAvailable'));
+    elClear(select);
+    for (const field of setFields(tableName)) {
+        if (selected.has(field) === false) {
+            select.appendChild(elCreateText('option', {"value": field}, tn(field)));
         }
     }
 }
 
 /**
- * Creates the view settings offcanvas body
- * @param {string} tableName table name
- * @param {HTMLElement} menu element to populate
+ * Handles changes to selected fields.
+ * @param {Event} event change or click event
+ * @param {string} tableName view ID
+ * @returns {void}
+ */
+function fieldClick(event, tableName) {
+    event.stopPropagation();
+    event.preventDefault();
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === null) {
+        return;
+    }
+    const item = target.closest('li');
+    const list = item?.closest('ul');
+    if (item === null || list == null) {
+        return;
+    }
+    if (target === item) {
+        item.remove();
+        const form = list.closest('form');
+        if (form !== null) {
+            updateAvailableFieldOptions(tableName, form);
+        }
+        return;
+    }
+    if (target.nodeName !== 'BUTTON') {
+        return;
+    }
+    switch(target.getAttribute('data-action')) {
+        case 'remove': {
+            item.remove();
+            const form = list.closest('form');
+            if (form !== null) {
+                updateAvailableFieldOptions(tableName, form);
+            }
+            break;
+        }
+        case 'up':
+            if (item.previousElementSibling !== null) {
+                list.insertBefore(item, item.previousElementSibling);
+            }
+            break;
+        case 'down': {
+            const next = item.nextElementSibling;
+            if (next !== null) {
+                list.insertBefore(item, next.nextElementSibling);
+            }
+            break;
+        }
+        // No default
+    }
+}
+
+/**
+ * Populates the selected-field layout and available-field select.
+ * @param {string} tableName view ID
+ * @param {HTMLElement} form field settings form
  * @param {object} config view settings
  * @returns {void}
  */
-function setViewOptions(tableName, menu, config = settings['view' + tableName]) {
-    menu.appendChild(
-        elCreateTextTn('h6', {"class": ["menu-header"]}, 'Selected')
-    );
+function setViewOptions(tableName, form, config = settings['view' + tableName]) {
+    form.appendChild(elCreateTextTn('h4', {}, 'Selected fields'));
     const enabledList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsEnabled"]});
     for (const field of config.fields) {
-        enabledList.appendChild(
-            createFieldItem(field)
-        );
+        enabledList.appendChild(createFieldItem(field));
     }
-    menu.appendChild(enabledList);
+    form.appendChild(enabledList);
     enabledList.addEventListener('click', function(event) {
-        fieldClick(event);
-    }, false);
+        fieldClick(event, tableName);
+    });
     dragAndDropFieldList(enabledList);
-    menu.appendChild(
-        elCreateTextTn('h6', {"class": ["menu-header", "mt-3"]}, 'Available')
-    );
-    const allFields = setFields(tableName);
-    const availableList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsAvailable"]});
-    for (const field of allFields) {
-        if (config.fields.includes(field) === true) {
-            continue;
+
+    form.appendChild(elCreateTextTn('h4', {"class": ["mt-5"]}, 'Available fields'));
+    const availableFields = /** @type {HTMLSelectElement} */ (elCreateEmpty('select', {
+        "class": ["form-control", "myMPDfieldsAvailable"],
+        "aria-label": tn('Available fields')
+    }));
+    form.appendChild(availableFields);
+    updateAvailableFieldOptions(tableName, form);
+    availableFields.addEventListener('change', function() {
+        if (availableFields.value === '') {
+            return;
         }
-        availableList.appendChild(
-            createFieldItem(field)
-        );
-    }
-    menu.appendChild(availableList);
-    availableList.addEventListener('click', function(event) {
-        fieldClick(event);
-    }, false);
-    dragFieldList(availableList);
+        enabledList.appendChild(createFieldItem(availableFields.value));
+        updateAvailableFieldOptions(tableName, form);
+    });
 }
 
 /**
- * Initializes a list-group for drag of list-items
- * @param {object} list list to enable drag and drop
+ * Initializes a selected-field list for drag and drop.
+ * @param {HTMLElement} list list to enable drag and drop
  * @returns {void}
  */
 function dragFieldList(list) {
     list.addEventListener('dragstart', function(event) {
-        const target = event.target.nodeName === 'LI'
-            ? event.target
-            : event.target.closest('li');
-        if (target.nodeName === 'LI') {
-            target.classList.add("myMPDopacity05");
-            event.dataTransfer.setDragImage(target, 0, 0);
-            event.dataTransfer.effectAllowed = 'move';
-            dragEl = target;
+        const target = event.target instanceof Element ? event.target.closest('li') : null;
+        if (target === null || event.dataTransfer === null) {
+            return;
         }
-    }, false);
+        target.classList.add("myMPDopacity05");
+        event.dataTransfer.setDragImage(target, 0, 0);
+        event.dataTransfer.effectAllowed = 'move';
+        dragEl = target;
+    });
 }
 
 /**
- * Initializes a list-group for drag and drop of list-items
- * @param {object} list list to enable drag and drop
+ * Initializes drag and drop ordering for selected fields.
+ * @param {HTMLElement} list list to enable drag and drop
  * @returns {void}
  */
 function dragAndDropFieldList(list) {
     dragFieldList(list);
-
-    list.addEventListener('dragenter', function(event) {
-        if (event.target.closest('form') !== dragEl.closest('form')) {
-            return;
-        }
-        const target = event.target.nodeName === 'LI'
-            ? event.target
-            : event.target.closest('li');
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragover");
-        }
-    }, false);
-
-    list.addEventListener('dragleave', function(event) {
-        if (event.target.closest('form') !== dragEl.closest('form')) {
-            return;
-        }
-        const target = event.target.nodeName === 'LI'
-            ? event.target
-            : event.target.closest('li');
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.remove("myMPDdragover");
-        }
-    }, false);
-
     list.addEventListener('dragover', function(event) {
-        if (event.target.closest('form') !== dragEl.closest('form')) {
-            event.dataTransfer.dropEffect = 'none';
-            return;
-        }
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-    }, false);
-
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.dropEffect = 'move';
+        }
+    });
     list.addEventListener('drop', function(event) {
-        event.stopPropagation();
         event.preventDefault();
-        if (event.target.closest('form') !== dragEl.closest('form')) {
+        const source = dragEl;
+        const target = event.target instanceof Element ? event.target.closest('li') : null;
+        if (source === undefined || target === null || source === target || source.parentNode !== list) {
             return;
         }
-        if (dragEl === undefined ||
-            dragEl.nodeName !== 'LI')
-        {
-            return;
-        }
-        const target = event.target.nodeName === 'LI'
-            ? event.target
-            : event.target.closest('li');
-        target.classList.remove("myMPDdragover");
-        const newField = getData(target, 'field');
-        const oldField = getData(dragEl, 'field');
-        if (oldField === newField) {
-            return;
-        }
-        target.parentNode.insertBefore(dragEl, target);
-    }, false);
-
+        const rect = target.getBoundingClientRect();
+        list.insertBefore(source, event.clientY < rect.top + rect.height / 2 ? target : target.nextElementSibling);
+    });
     list.addEventListener('dragend', function() {
-        dragEl.classList.remove("myMPDopacity05");
+        dragEl?.classList.remove("myMPDopacity05");
         dragEl = undefined;
-    }, false);
+    });
 }
 
 /**
