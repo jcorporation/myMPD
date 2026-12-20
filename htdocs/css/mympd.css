@@ -60,7 +60,26 @@ footer nav {
   --bs-menu-divider-margin-y: 0.5rem;
   --bs-menu-divider-margin-x: 0;
   --bs-link-hover-color: var(--mympd-highlightcolor);
-  --bs-focus-ring: 1px solid var(--mympd-highlightcolor);
+
+  --bs-primary-base: var(--mympd-highlightcolor);
+  --bs-primary-fg: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
+  --bs-primary-fg-emphasis: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
+  --bs-primary-bg: var(--mympd-highlightcolor);
+  --bs-primary-bg-subtle: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
+  --bs-primary-bg-muted: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
+  --bs-primary-border: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
+  --bs-primary-focus-ring: 1px solid var(--mympd-highlightcolor);
+  --bs-primary-contrast: var(--bs-white);
+}
+
+.theme-success {
+  color: var(--bs-fg-body);
+  background-color: var(--bs-success-bg);
+}
+
+.theme-danger {
+  color: var(--bs-fg-body);
+  background-color: var(--bs-danger-bg);
 }
 
 .card {

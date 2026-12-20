@@ -7,11 +7,11 @@
 html[data-bs-theme="dark"] {
   color-scheme: dark;
 
-  --bs-bg-body: #343a40;
+  --bs-bg-body: #2d3136;
   --bs-fg-body: #f1f2f3;
   --bs-theme-fg: var(--bs-fg-body);
   --bs-theme-bg: var(--bs-bg-body);
-  --mympd-bg-hover: #080a0c;
+  --mympd-bg-hover: #1e1e1f;
 }
 
 .myMPDcardFooterGrid {
