@@ -513,6 +513,14 @@ div#homeActions {
   text-align: center;
 }
 
+.myMPDhomeIcons .card-body {
+  padding: 0;
+}
+
+.myMPDhomeIcons .card-footer {
+  background-color: transparent;
+}
+
 .myMPDcardGrid {
   width: var(--mympd-grid-thumbnail-size);
   min-height: 0 !important;

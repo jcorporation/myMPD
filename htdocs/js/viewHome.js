@@ -249,12 +249,12 @@ function createHomeIcon(data, pos) {
     }
     cardBody.appendChild(cardIcon);
     cardBody.appendChild(
-        elCreateText('div', {"class": ["badge", "bg-inverse", "myMPDmi", "myMPDmiSm", "myMPDclickable", "myMPDhomeIconBadge"],
+        elCreateText('div', {"class": ["badge", "myMPDmi", "myMPDmiSm", "myMPDclickable", "myMPDhomeIconBadge"],
             "data-title": "Edit", "title": tn('Edit')}, actionLigatures[data.cmd])
     );
     card.appendChild(cardBody);
     card.appendChild(
-        elCreateText('div', {"class": ["card-footer", "myMPDcardFooterGrid", "p-3", "myMPDclickable"]}, data.name)
+        elCreateText('div', {"class": ["card-footer", "p-3", "myMPDclickable"]}, data.name)
     );
     col.appendChild(card);
     return col;
