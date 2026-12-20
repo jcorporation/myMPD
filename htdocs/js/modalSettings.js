@@ -136,9 +136,6 @@ function populateSettingsFrm() {
     setData(bgImageInput, 'value', settings.webuiSettings.bgImage);
     bgImageInput.value = getBgImageText(settings.webuiSettings.bgImage);
 
-    // home
-    elGetById('modalSettingsStartupViewInput').options[0].classList.add("myMPDfeatHome");
-
     // theme
     toggleThemeInputs(settings.webuiSettings.theme);
 

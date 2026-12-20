@@ -13,6 +13,7 @@ This release introduces major breaking changes.
 - Feat: Reworked and simplified app routing.
 - Feat: Add the option to save profiles for views.
 - Feat: Rework home icon implementation.
+- Upd: Home screen is now always enabled.
 
 ***
 

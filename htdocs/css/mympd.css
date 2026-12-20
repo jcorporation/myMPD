@@ -199,6 +199,11 @@ main {
   padding: 1rem 2rem;
 }
 
+#header {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
 #headerLeft {
   margin-right: 1rem;
 }
@@ -1211,7 +1216,6 @@ h4.myMPDdrawerTitleStream::before {
   top: -1.4rem;
   font-size: 80%;
 }
-
 
 iframe.myMPDwidgetIframe {
   width: 100%;

@@ -640,11 +640,6 @@ function setNavbarIcons() {
         if (app.views[app.current.view].navIds.includes(id)) {
             btn.classList.add("active");
         }
-        if (features.featHome === false &&
-            icon.view === 'Home')
-        {
-            elHide(btn);
-        }
         const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
             elCreateText('span', {"class": ["myMPDmi"]}, icon.ligature)
         );

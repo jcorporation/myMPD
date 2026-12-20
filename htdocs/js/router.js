@@ -120,31 +120,16 @@ function appGoto(route) {
     appApplyRoute(target);
 }
 
-
-/**
- * Returns the default startup view
- * @returns {string} Default startup view
- */
-function defaultStartupView() {
-    return features.featHome === true
-        ? 'Home'
-        : 'Playback';
-}
-
 /**
  * Checks and sets the startup view of myMPD
  * @returns {object} Startup route
  */
 function startupView() {
-    let view = settings.webuiSettings.startupView ?? defaultStartupView();
-    if (view === 'Home' && features.featHome === false) {
-        view = 'Playback';
-    }
-    if (Object.prototype.hasOwnProperty.call(app.views, view) === false) {
-        view = defaultStartupView();
-    }
+    const view = Object.prototype.hasOwnProperty.call(app.views, settings.webuiSettings.startupView)
+        ? settings.webuiSettings.startupView
+        : app.defaultStartupView;
     settings.webuiSettings.startupView = view;
-    return {view: view};
+    return {view};
 }
 
 app.routeGeneration = 0;

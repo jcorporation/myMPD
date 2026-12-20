@@ -385,9 +385,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
             }
         }
     }
-    if (features.featHome === true &&
-        app.current.view !== 'Home')
-    {
+    if (app.current.view !== 'Home') {
         const name = dataNode !== null
             ? getData(dataNode, 'name')
             : '';
@@ -438,9 +436,7 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
             addMenuItem(contextMenuBody, {"cmd": "resetStickerPlayed", "options": [uri]}, 'Reset playback stickers');
         }
     }
-    if (features.featHome === true &&
-        app.current.view !== 'Home')
-    {
+    if (app.current.view !== 'Home') {
         addDivider(contextMenuBody);
         if (app.current.view === 'BrowseRadioWebradiodb') {
             const image = getData(dataNode, 'image');
@@ -526,9 +522,7 @@ function addMenuItemsDirectoryActions(contextMenuBody, baseuri) {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "gotoFilesystem", "options": [baseuri, "dir"]}, 'Open directory');
     }
-    if (features.featHome === true &&
-        app.current.view !== 'Home')
-    {
+    if (app.current.view !== 'Home') {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "addDirToHome", "options": [baseuri, baseuri]}, 'Add to homescreen');
     }
@@ -580,19 +574,17 @@ function addMenuItemsPlaylistActions(dataNode, contextMenuBody, type, uri, name)
     }
     addMenuItem(contextMenuBody, {"cmd": "replaceQueue", "options": [type, [uri]]}, 'Replace queue');
     addMenuItem(contextMenuBody, {"cmd": "replacePlayQueue", "options": [type, [uri]]}, 'Replace queue and play');
-    if (features.featHome === true) {
-        if (app.current.view !== 'Home') {
-            addDivider(contextMenuBody);
-            if (app.current.view === 'BrowseRadioFavorites') {
-                let image = getData(dataNode, 'image');
-                if (isHttpUri(image) === false) {
-                    image = basename(image, false);
-                }
-                addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
+    if (app.current.view !== 'Home') {
+        addDivider(contextMenuBody);
+        if (app.current.view === 'BrowseRadioFavorites') {
+            let image = getData(dataNode, 'image');
+            if (isHttpUri(image) === false) {
+                image = basename(image, false);
             }
-            else {
-                addMenuItem(contextMenuBody, {"cmd": "addPlistToHome", "options": [uri, type, name]}, 'Add to homescreen');
-            }
+            addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
+        }
+        else {
+            addMenuItem(contextMenuBody, {"cmd": "addPlistToHome", "options": [uri, type, name]}, 'Add to homescreen');
         }
     }
     if (app.current.view !== 'BrowsePlaylistList') {

@@ -13,7 +13,6 @@ function setFeatures() {
     //web ui features
     features.featAdvAlbum = settings.albumMode === 'adv';
     features.featCacert = settings.features.featCacert;
-    features.featHome = settings.webuiSettings.enableHome;
     features.featVolumeLevel = settings.webuiSettings.footerVolumeLevel;
     features.featScripting = settings.webuiSettings.enableScripting && settings.features.featScripting;
     features.featTimer = settings.webuiSettings.enableTimer;

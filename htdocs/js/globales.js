@@ -849,13 +849,6 @@ const settingsWebuiFields = {
         "form": "modalSettingsNavigationBarFrm",
         "help": "helpSettingsBackButton"
     },
-    "enableHome": {
-        "defaultValue": true,
-        "inputType": "checkbox",
-        "title": "Homescreen",
-        "form": "modalSettingsFurtherFeaturesFrm",
-        "help": "helpSettingsEnableHome"
-    },
     "enableScripting": {
         "defaultValue": true,
         "inputType": "checkbox",
@@ -1446,13 +1439,13 @@ app.current = {"view": "Home", "profile": "", ...createViewState("", "", "")};
 app.last = {"view": ""};
 app.lastBrowseDatabaseView = "BrowseDatabaseAlbumList";
 app.goto = false;
+app.defaultStartupView = 'Home';
 
 //features
 const features = {
     "featCacert": false,
     "featConsumeOneshot": false,
     "featFingerprint": false,
-    "featHome": true,
     "featLibrary": false,
     "featLocalPlayback": false,
     "featLyrics": false,
@@ -1501,7 +1494,7 @@ const keymap = {
         "?": {"order": 207, "cmd": "openModal", "options": ["modalAbout"], "desc": "Open about"},
 
     "navigation": {"order": 300, "desc": "Navigation"},
-        "0": {"order": 301, "cmd": "appGoto", "options": [{"view": "Home"}], "desc": "Show home", "feature": "featHome"},
+        "0": {"order": 301, "cmd": "appGoto", "options": [{"view": "Home"}], "desc": "Show home"},
         "1": {"order": 302, "cmd": "appGoto", "options": [{"view": "Playback"}], "desc": "Show playback"},
         "2": {"order": 303, "cmd": "appGoto", "options": [{"view": "QueueCurrent"}], "desc": "Show queue"},
         "3": {"order": 304, "cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}], "desc": "Show last played"},
