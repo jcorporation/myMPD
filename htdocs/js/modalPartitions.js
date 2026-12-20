@@ -191,7 +191,7 @@ function parsePartitionList(obj) {
             obj.result.data[i].name !== localSettings.partition)
         {
             partitionActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "myMPDcolorDarkgrey", "me-3"]}, 'delete')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "me-3"]}, 'delete')
             );
         }
         tr.appendChild(partitionActionTd);

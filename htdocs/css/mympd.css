@@ -62,6 +62,14 @@ footer nav {
   --bs-link-hover-color: var(--mympd-highlightcolor);
 }
 
+.card {
+  --bs-card-body-gap: calc(var(--bs-card-spacer-y) * 0.1);
+}
+.row {
+  --bs-gutter-x: 1.5rem;
+  --bs-gutter-y: 1.5rem;
+}
+
 tr.myMPDselected a:hover {
   color: var(--mympd-highlightcolor-contrast);
 }
@@ -85,14 +93,6 @@ tr.myMPDselected a:hover {
 .toast-header {
   border-block-end: none;
   color: var(--fg-body)
-}
-
-.myMPDcolorDarkgrey {
-  color: var(--gray-600);
-}
-
-.myMPDcolorDarkgrey:hover {
-  color: var(--gray-100);
 }
 
 .myMPDhighlight {
@@ -490,7 +490,6 @@ div#homeActions {
   width: 8rem;
   height: 8rem;
   min-height: 0 !important;
-  margin-bottom: 1.25rem !important;
   overflow: hidden;
   max-width: 100%;
   text-align: center;
@@ -524,7 +523,6 @@ div#homeActions {
 .myMPDcardGrid {
   width: var(--mympd-grid-thumbnail-size);
   min-height: 0 !important;
-  margin-bottom: 1.25rem;
   overflow: hidden;
   max-width: 100%;
 }

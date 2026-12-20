@@ -216,7 +216,7 @@ function createPresetsListRow(preset) {
     const row = elCreateNodes('tr', {"data-title-phrase": "Load preset", "title": tn("Load preset")}, [
         elCreateText('td', {}, preset),
         elCreateNode('td', {"data-col": "Action"},
-            elCreateText('a', {"class": ["myMPDmi", "myMPDcolorDarkgrey"], "href": "#", "data-title-phrase": "Delete", "phrase": tn('Delete')}, 'delete')
+            elCreateText('a', {"class": ["myMPDmi"], "href": "#", "data-title-phrase": "Delete", "phrase": tn('Delete')}, 'delete')
         )
     ]);
     setData(row, 'name', preset);

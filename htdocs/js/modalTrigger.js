@@ -182,7 +182,7 @@ function parseTriggerList(obj) {
             elCreateTextTn('td', {}, obj.result.data[i].eventName),
             elCreateText('td', {}, obj.result.data[i].script),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'delete')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi"]}, 'delete')
             )
         ]);
         setData(row, 'trigger-id', obj.result.data[i].id);

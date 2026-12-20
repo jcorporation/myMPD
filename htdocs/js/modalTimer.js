@@ -414,7 +414,7 @@ function parseListTimer(obj) {
             elCreateText('td', {}, interval),
             elCreateText('td', {}, prettyTimerAction(obj.result.data[i].action, obj.result.data[i].subaction)),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"class": ["myMPDmi", "myMPDcolorDarkgrey"], "href": "#"}, 'delete')
+                elCreateText('a', {"class": ["myMPDmi"], "href": "#"}, 'delete')
             )
         ]);
         setData(row, 'id', obj.result.data[i].timerid);

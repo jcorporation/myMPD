@@ -230,7 +230,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             //default footer content
             card.appendChild(footer.cloneNode(true));
         }
-        const col = elCreateNode('div', {"class": ["col", "px-0", "mb-3", "flex-grow-0"]}, card);
+        const col = elCreateNode('div', {"class": ["col", "px-0", "flex-grow-0"]}, card);
         if (features.featPagination === true ||
             obj.result.offset === 0)
         {

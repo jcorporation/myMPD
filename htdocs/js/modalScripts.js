@@ -676,9 +676,9 @@ function parseScriptList(obj) {
                 elCreateText('td', {}, obj.result.data[i].name),
                 elCreateText('td', {}, obj.result.data[i].metadata.order),
                 elCreateNodes('td', {"data-col": "Action"}, [
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'delete'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'play_arrow'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'add_to_home_screen')
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi"]}, 'delete'),
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDmi"]}, 'play_arrow'),
+                    elCreateText('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDmi"]}, 'add_to_home_screen')
                 ])
             ]);
             setData(tr, 'script', obj.result.data[i].name);

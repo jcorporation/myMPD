@@ -182,10 +182,10 @@ function parseListMounts(obj) {
         const mountActionTd = elCreateEmpty('td', {"data-col": "Action"});
         if (obj.result.data[i].mountPoint !== '') {
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'eject')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["myMPDmi"]}, 'eject')
             );
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["myMPDmi", "myMPDcolorDarkgrey"]}, 'refresh')
+                elCreateText('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["myMPDmi"]}, 'refresh')
             );
         }
         const row = elCreateNodes('tr', {"title": tn('Edit')}, [

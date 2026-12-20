@@ -276,7 +276,7 @@ function printStickerRow(name, value, valueEl) {
         elCreateTextTn('td', {}, name),
         elCreateNode('td', {}, valueEl),
         elCreateNodes('td', {"data-col": "Action"}, [
-            elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi", "myMPDcolorDarkgrey"]}, 'delete'),
+            elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi"]}, 'delete'),
         ])
     ]);
     setData(tr, 'name', name);
