@@ -60,6 +60,7 @@ footer nav {
   --bs-menu-divider-margin-y: 0.5rem;
   --bs-menu-divider-margin-x: 0;
   --bs-link-hover-color: var(--mympd-highlightcolor);
+  --bs-focus-ring: 1px solid var(--mympd-highlightcolor);
 }
 
 .card {
