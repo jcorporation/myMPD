@@ -842,6 +842,7 @@
 {"term":"Seek seconds"},
 {"term":"Seek step"},
 {"term":"Select"},
+{"term":"Select a field"},
 {"term":"Select a playlist"},
 {"term":"Select all"},
 {"term":"Select function"},
