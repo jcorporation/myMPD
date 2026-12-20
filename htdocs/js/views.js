@@ -473,6 +473,7 @@ function updateAvailableFieldOptions(tableName, form) {
     ));
     const select = /** @type {HTMLSelectElement} */ (form.querySelector('.myMPDfieldsAvailable'));
     elClear(select);
+    select.appendChild(elCreateText('option', {"value": ""}, tn('Select a field')));
     for (const field of setFields(tableName)) {
         if (selected.has(field) === false) {
             select.appendChild(elCreateText('option', {"value": field}, tn(field)));
