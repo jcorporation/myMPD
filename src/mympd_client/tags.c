@@ -112,6 +112,29 @@ enum mpd_tag_type get_sort_tag(enum mpd_tag_type tag, const struct t_mympd_mpd_t
 }
 
 /**
+ * Parses a sort string into a sort_by_type and sort_tag
+ * @param str sort string
+ * @param sort_tag pointer to store the sort tag
+ * @return sort_by_type, SORT_BY_UNKNOWN if tag is unknown
+ */
+enum sort_by_type parse_sort(const char *str, enum mpd_tag_type *sort_tag) {
+    enum sort_by_type sort_by = SORT_BY_TAG;
+    *sort_tag = mpd_tag_name_iparse(str);
+    if (*sort_tag == MPD_TAG_UNKNOWN) {
+        if (strcmp(str, "Last-Modified") == 0) {
+            sort_by = SORT_BY_LAST_MODIFIED;
+        }
+        else if (strcmp(str, "Added") == 0) {
+            sort_by = SORT_BY_ADDED;
+        }
+        else {
+            sort_by = SORT_BY_UNKNOWN;
+        }
+    }
+    return sort_by;
+}
+
+/**
  * Gets an alphanumeric string for sorting
  * @param key already allocated sds string to append
  * @param sort_by enum sort_by

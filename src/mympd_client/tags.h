@@ -37,6 +37,7 @@ sds mympd_client_get_tag_value_string(const struct mpd_song *song, enum mpd_tag_
 sds print_tags_array(sds buffer, const char *tagsname, const struct t_mympd_mpd_tags *tags);
 sds mympd_client_get_tag_value_padded(const struct mpd_song *song, enum mpd_tag_type tag, char pad, size_t len, sds tag_values);
 int mympd_client_get_tag_value_int(const struct mpd_song *song, enum mpd_tag_type tag);
+enum sort_by_type parse_sort(const char *str, enum mpd_tag_type *sort_tag);
 sds get_sort_key(sds key, enum sort_by_type sort_by, enum mpd_tag_type sort_tag, const struct mpd_song *song);
 
 #endif
