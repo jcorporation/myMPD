@@ -11,7 +11,9 @@
 #include "compile_time.h"
 #include "src/mympd_api/albums.h"
 
+#include "dist/sds/sds.h"
 #include "src/lib/album.h"
+#include "src/lib/api/api.h"
 #include "src/lib/array/array.h"
 #include "src/lib/array/array_sort.h"
 #include "src/lib/cache/cache_rax_album.h"
@@ -30,11 +32,15 @@
 #include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
+#include <mpd/song.h>
+#include <mpd/tag.h>
 #include <string.h>
 
 // private definitions
 static bool check_album_sort_tag(enum sort_by_type sort_by, enum mpd_tag_type sort_tag,
         struct t_albums_config *album_config);
+
+static void array_free_cb_mpd_song(struct t_array_node *node);
 
 // public functions
 
@@ -67,12 +73,18 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Album not found");
     }
 
+    enum mpd_tag_type sort_tag;
+    enum sort_by_type sort_by = parse_sort(sort, &sort_tag);
+    if (sort_by == SORT_BY_UNKNOWN) {
+        return jsonrpc_respond_message(buffer, cmd_id, request_id,
+            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Invalid sort tag");
+    }
+
     sds expression = get_search_expression_album(sdsempty(), partition_state->mpd_state->tag_albumartist, mpd_album,
         &partition_state->config->albums);
 
     if (mpd_search_db_songs(partition_state->conn, true) == false ||
         mpd_search_add_expression(partition_state->conn, expression) == false ||
-        mympd_client_add_search_sort_param(partition_state, sort, sortdesc) == false ||
         mympd_client_add_search_window(partition_state->conn, 0, MPD_RESULTS_MAX) == false)
     {
         mpd_search_cancel(partition_state->conn);
@@ -80,7 +92,27 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
         return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
             JSONRPC_SEVERITY_ERROR, "Error creating MPD search command");
     }
-    unsigned entities_returned = 0;
+
+    struct t_array *songs = array_new();
+    sds key = sdsempty();
+    if (mpd_search_commit(partition_state->conn)) {
+        struct mpd_song *song;
+        while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
+            // Sort always by disc number and then by the sort tag
+            key = mympd_client_get_tag_value_padded(song, MPD_TAG_DISC, '0', 2, key);
+            key = get_sort_key(key, sort_by, sort_tag, song);
+            array_push(songs, key, NULL, 0, song);
+            sdsclear(key);
+        }
+    }
+    FREE_SDS(key);
+    if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_search_commit") == false) {
+        array_free(songs, array_free_cb_mpd_song);
+        FREE_SDS(expression);
+        return buffer;
+    }
+    array_sort_by_key(songs, sortdesc);
+
     time_t last_played_max = 0;
     sds first_song_uri = sdsempty();
     sds last_played_song_uri = sdsempty();
@@ -96,60 +128,53 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
     if (print_stickers == true) {
         stickerdb_exit_idle(mympd_state->stickerdb);
     }
-    if (mpd_search_commit(partition_state->conn)) {
-        buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
-        buffer = sdscat(buffer, "\"data\":[");
 
-        struct mpd_song *song;
-        while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
-            if (entities_returned++) {
-                buffer = sdscatlen(buffer, ",", 1);
-            }
-            else {
-                first_song_uri = sdscat(first_song_uri, mpd_song_get_uri(song));
-            }
-            buffer = sdscat(buffer, "{\"Type\": \"song\",");
-            buffer = print_song_tags(buffer, partition_state->mpd_state, &tagcols->mpd_tags, song);
-            if (print_stickers == true) {
-                struct t_sticker sticker;
-                stickerdb_get_all_batch(mympd_state->stickerdb, STICKER_TYPE_SONG, mpd_song_get_uri(song), &sticker, false);
-                buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
-
-                if (sticker.mympd[STICKER_LAST_PLAYED] > last_played_max) {
-                    last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
-                    last_played_song_uri = sds_replace(last_played_song_uri, mpd_song_get_uri(song));
-                    sdsclear(last_played_song_title);
-                    last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, last_played_song_title);
-                    last_played_song_pos = entities_returned - 1;
-                }
-                sticker_struct_clear(&sticker);
-            }
-            buffer = sdscatlen(buffer, "}", 1);
-            if (partition_state->config->albums.mode == ALBUM_MODE_SIMPLE) {
-                // calculate some album values for simple album mode
-                album_inc_total_time(mpd_album, mpd_song_get_duration(song));
-                album_set_discs(mpd_album, mpd_song_get_tag(song, MPD_TAG_DISC, 0));
-                album_inc_song_count(mpd_album);
-            }
-            mpd_song_free(song);
+    buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
+    buffer = sdscat(buffer, "\"data\":[");
+    for (unsigned i = 0; i < songs->length; i++) {
+        struct mpd_song *song = (struct mpd_song *)songs->nodes[i].user_data;
+        const char *song_uri = mpd_song_get_uri(song);
+        if (i > 0) {
+            buffer = sdscatlen(buffer, ",", 1);
         }
+        else {
+            first_song_uri = sdscat(first_song_uri, song_uri);
+        }
+        buffer = sdscat(buffer, "{\"Type\": \"song\",");
+        buffer = print_song_tags(buffer, partition_state->mpd_state, &tagcols->mpd_tags, song);
+        if (print_stickers == true) {
+            struct t_sticker sticker;
+            stickerdb_get_all_batch(mympd_state->stickerdb, STICKER_TYPE_SONG, song_uri, &sticker, false);
+            buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
+
+            if (sticker.mympd[STICKER_LAST_PLAYED] > last_played_max) {
+                last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
+                last_played_song_uri = sds_replace(last_played_song_uri, song_uri);
+                sdsclear(last_played_song_title);
+                last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, last_played_song_title);
+                last_played_song_pos = i - 1;
+            }
+            sticker_struct_clear(&sticker);
+        }
+        buffer = sdscatlen(buffer, "}", 1);
+        if (partition_state->config->albums.mode == ALBUM_MODE_SIMPLE) {
+            // calculate some album values for simple album mode
+            album_inc_total_time(mpd_album, mpd_song_get_duration(song));
+            album_set_discs(mpd_album, mpd_song_get_tag(song, MPD_TAG_DISC, 0));
+            album_inc_song_count(mpd_album);
+        }
+        mpd_song_free(song);
+        songs->nodes[i].user_data = NULL;
     }
     if (print_stickers == true) {
         stickerdb_enter_idle(mympd_state->stickerdb);
-    }
-    if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_search_commit") == false) {
-        FREE_SDS(expression);
-        FREE_SDS(first_song_uri);
-        FREE_SDS(last_played_song_uri);
-        FREE_SDS(last_played_song_title);
-        return buffer;
     }
 
     buffer = sdscatlen(buffer, "],", 2);
     buffer = mympd_api_get_extra_media(buffer, partition_state->mpd_state, mympd_state->booklet_name, mympd_state->info_txt_name, first_song_uri, false);
     buffer = sdscatlen(buffer, ",", 1);
-    buffer = tojson_uint(buffer, "totalEntities", entities_returned, true);
-    buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
+    buffer = tojson_uint(buffer, "totalEntities", songs->length, true);
+    buffer = tojson_uint(buffer, "returnedEntities", songs->length, true);
     buffer = tojson_uint(buffer, "offset", 0, true);
     buffer = tojson_uint(buffer, "limit", MPD_RESULTS_MAX, true);
     buffer = tojson_sds(buffer, "AlbumId", albumid, true);
@@ -167,7 +192,7 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
         buffer = mympd_api_sticker_get_print(buffer, mympd_state->stickerdb, STICKER_TYPE_FILTER, expression, &sticker);
     }
     buffer = jsonrpc_end(buffer);
-
+    array_free(songs, NULL);
     FREE_SDS(expression);
     FREE_SDS(first_song_uri);
     FREE_SDS(last_played_song_uri);
@@ -349,6 +374,16 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
 }
 
 // private functions
+
+/**
+ * Frees a mpd_song node
+ * @param node pointer to the node
+ */
+static void array_free_cb_mpd_song(struct t_array_node *node) {
+    struct mpd_song *song = (struct mpd_song *)node->user_data;
+    mpd_song_free(song);
+    node->user_data = NULL;
+}
 
 /**
  * Validates the album sort tag
