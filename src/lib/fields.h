@@ -47,6 +47,7 @@ enum sort_by_type {
     SORT_BY_LAST_MODIFIED,
     SORT_BY_ADDED,
     SORT_BY_FILENAME,
+    SORT_BY_UNKNOWN,
 };
 
 void fields_clone(struct t_fields *src_fields, struct t_fields *dst_fields);
