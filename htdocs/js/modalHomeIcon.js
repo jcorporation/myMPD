@@ -192,17 +192,16 @@ function saveHomeIcon(target) {
     cleanupModalId('modalHomeIcon');
     btnWaiting(target, true);
     const options = [];
-    const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input, #modalHomeIconCmdOptions select, #modalHomeIconCmdOptions button');
+    const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input, #modalHomeIconCmdOptions select');
     for (const optionEl of optionEls) {
-        switch(optionEl.nodeName) {
-            case 'SELECT':
-                options.push(getSelectValue(optionEl));
-                break;
-            case 'BUTTON':
-                options.push(boolToStr(getBtnChkValue(optionEl)));
-                break;
-            default:
-                options.push(optionEl.value);
+        if (optionEl.nodeName === 'SELECT') {
+            options.push(getSelectValue(optionEl));
+        }
+        else if (optionEl.type === 'checkbox') {
+            options.push(boolToStr(getCheckboxValue(optionEl)));
+        }
+        else {
+            options.push(optionEl.value);
         }
     }
     const image = getDataId('modalHomeIconImageInput', 'value');
@@ -525,9 +524,9 @@ function createHomeIconCmdOptionEl(name, value) {
         }
         case 'newWindow': {
             if (value === 'false') {
-                return elCreateChkBtn(false);
+                return elCreateCheckbox(false);
             }
-            return elCreateChkBtn(true);
+            return elCreateCheckbox(true);
         }
         default:
             return elCreateEmpty('input', {"class": ["form-control", "border-secondary"], "name": name, "value": value});

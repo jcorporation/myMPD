@@ -360,12 +360,12 @@ function applyViewProfile(viewName, profileName) {
     const profile = settings.viewProfiles.find(item => item.view === viewKey && item.name === name);
     for (const target of getViewProfileTargets(viewName)) {
         const key = 'view' + target;
-        const defaults = settings.viewDefaults[key];
+        const defaultViewSettings = settings.viewDefaults[key];
         const saved = profile?.settings?.[key];
         settings[key] = {
-            ...cloneViewSettings(defaults),
+            ...cloneViewSettings(defaultViewSettings),
             ...(saved ?? {}),
-            fields: saved?.fields?.slice() ?? defaults.fields.slice()
+            fields: saved?.fields?.slice() ?? defaultViewSettings.fields.slice()
         };
         if (target !== 'Home') {
             filterFields(target);

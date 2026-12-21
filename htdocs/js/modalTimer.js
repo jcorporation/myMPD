@@ -10,20 +10,29 @@
  * @returns {void}
  */
 function initModalTimer() {
-    elGetById('modalTimerList').addEventListener('click', function(event) {
+    const timerList = elGetById('modalTimerList');
+    timerList.addEventListener('click', function(event) {
         event.stopPropagation();
-        event.preventDefault();
-        if (event.target.nodeName === 'A') {
-            deleteTimer(event.target, getData(event.target.parentNode.parentNode, 'id'));
+        if (!(event.target instanceof HTMLElement)) {
             return;
         }
-        if (event.target.nodeName === 'BUTTON') {
-            toggleTimer(event.target, getData(event.target.parentNode.parentNode, 'id'));
+        const link = event.target.closest('a');
+        if (link !== null) {
+            event.preventDefault();
+            deleteTimer(link, getData(link.closest('tr'), 'id'));
+            return;
+        }
+        if (event.target.nodeName === 'INPUT') {
             return;
         }
         const target = event.target.closest('TR');
         if (checkTargetClick(target) === true) {
             showEditTimer(getData(target, 'id'));
+        }
+    }, false);
+    timerList.addEventListener('change', function(event) {
+        if (event.target instanceof HTMLInputElement && event.target.type === 'checkbox') {
+            toggleTimer(event.target, getData(event.target.closest('tr'), 'id'));
         }
     }, false);
 
@@ -89,26 +98,16 @@ function deleteTimerCheckError(obj) {
 
 /**
  * Toggles the timer enabled state
- * @param {EventTarget} target triggering element
+ * @param {HTMLInputElement} checkbox triggering checkbox
  * @param {number} timerid the timer id
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function toggleTimer(target, timerid) {
-    if (target.classList.contains("active")) {
-        target.classList.remove("active");
-        sendAPI("MYMPD_API_TIMER_TOGGLE", {
-            "timerid": timerid,
-            "enabled": false
-        }, showListTimer, false);
-    }
-    else {
-        target.classList.add("active");
-        sendAPI("MYMPD_API_TIMER_TOGGLE", {
-            "timerid": timerid,
-            "enabled": true
-        }, showListTimer, false);
-    }
+function toggleTimer(checkbox, timerid) {
+    sendAPI("MYMPD_API_TIMER_TOGGLE", {
+        "timerid": timerid,
+        "enabled": checkbox.checked
+    }, showListTimer, false);
 }
 
 /**
@@ -122,10 +121,10 @@ function saveTimer(target) {
     btnWaiting(target, true);
 
     let minOneDay = false;
-    const weekdayBtns = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
+    const weekdayInputs = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
     const weekdays = [];
-    for (let i = 0, j = weekdayBtns.length; i < j; i++) {
-        const checked = elGetById(weekdayBtns[i]).classList.contains("active") ? true : false;
+    for (let i = 0, j = weekdayInputs.length; i < j; i++) {
+        const checked = getCheckboxValueId(weekdayInputs[i]);
         weekdays.push(checked);
         if (checked === true) {
             minOneDay = true;
@@ -160,7 +159,7 @@ function saveTimer(target) {
         "timerid": getDataId('modalTimerEditTab', 'id'),
         "name": elGetById('modalTimerNameInput').value,
         "interval": interval,
-        "enabled": (elGetById('modalTimerEnabledInput').classList.contains("active") ? true : false),
+        "enabled": getCheckboxValueId('modalTimerEnabledInput'),
         "startHour": Number(getSelectValueId('modalTimerstartHourInput')),
         "startMinute": Number(getSelectValueId('modalTimerstartMinuteInput')),
         "weekdays": weekdays,
@@ -205,7 +204,7 @@ function showEditTimer(timerid) {
         filterPlaylistsSelect(0, 'modalTimerPlaylistInput', '', '');
         setDataId('modalTimerEditTab', 'id', 0);
         elGetById('modalTimerNameInput').value = '';
-        toggleBtnChkId('modalTimerEnabledInput', true);
+        setCheckboxValueId('modalTimerEnabledInput', true);
         elGetById('modalTimerstartHourInput').value = '12';
         elGetById('modalTimerstartMinuteInput').value = '0';
         elGetById('modalTimerActionInput').value = 'startplay';
@@ -213,9 +212,9 @@ function showEditTimer(timerid) {
         elGetById('textTimerVolume').textContent = '50 %';
         selectTimerIntervalChange(86400);
         selectTimerActionChange();
-        const weekdayBtns = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
-        for (let i = 0, j = weekdayBtns.length; i < j; i++) {
-            toggleBtnId(weekdayBtns[i], false);
+        const weekdayInputs = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
+        for (let i = 0, j = weekdayInputs.length; i < j; i++) {
+            setCheckboxValueId(weekdayInputs[i], false);
         }
         elShowId('timerActionPlay');
     }
@@ -231,7 +230,7 @@ function parseEditTimer(obj) {
     filterPlaylistsSelect(0, 'modalTimerPlaylistInput', '', obj.result.playlist);
     setDataId('modalTimerEditTab', 'id', obj.result.timerid);
     elGetById('modalTimerNameInput').value = obj.result.name;
-    toggleBtnChkId('modalTimerEnabledInput', obj.result.enabled);
+    setCheckboxValueId('modalTimerEnabledInput', obj.result.enabled);
     elGetById('modalTimerstartHourInput').value = obj.result.startHour;
     elGetById('modalTimerstartMinuteInput').value = obj.result.startMinute;
     elGetById('modalTimerActionInput').value = obj.result.subaction;
@@ -241,9 +240,9 @@ function parseEditTimer(obj) {
     elGetById('textTimerVolume').textContent = obj.result.volume + ' %';
     elGetById('modalTimerPresetInput').value = obj.result.preset;
 
-    const weekdayBtns = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
-    for (let i = 0, j = weekdayBtns.length; i < j; i++) {
-        toggleBtnId(weekdayBtns[i], obj.result.weekdays[i]);
+    const weekdayInputs = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
+    for (let i = 0, j = weekdayInputs.length; i < j; i++) {
+        setCheckboxValueId(weekdayInputs[i], obj.result.weekdays[i]);
     }
 }
 
@@ -377,14 +376,10 @@ function parseListTimer(obj) {
     }
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const btn = elCreateEmpty('button', {"name": "enabled", "class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm"]});
-        if (obj.result.data[i].enabled === true) {
-            btn.classList.add("active");
-            setIconClass(btn, iconNames.checked);
-        }
-        else {
-            setIconClass(btn, iconNames.unchecked);
-        }
+        const checkbox = elCreateCheckbox(obj.result.data[i].enabled, {
+            "name": "enabled",
+            "aria-label": obj.result.data[i].name
+        });
 
         const days = [];
         for (let j = 0; j < 7; j++) {
@@ -408,7 +403,7 @@ function parseListTimer(obj) {
 
         const row = elCreateNodes('tr', {"title": tn('Edit')}, [
             elCreateText('td', {}, obj.result.data[i].name),
-            elCreateNode('td', {}, btn),
+            elCreateNode('td', {}, checkbox),
             elCreateText('td', {}, zeroPad(obj.result.data[i].startHour, 2) + ':' + zeroPad(obj.result.data[i].startMinute, 2) +
                 ' ' + tn('on') + ' ' + days.join(', ')),
             elCreateText('td', {}, interval),

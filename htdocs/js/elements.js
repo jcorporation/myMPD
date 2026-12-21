@@ -151,20 +151,20 @@ function elCreateEmpty(tagName, attributes) {
 }
 
 /**
- * Creates a Check Button
- * @param {boolean} value Checked?
- * @returns {HTMLElement} created dom node
+ * Creates a native Bootstrap checkbox.
+ * @param {boolean} checked whether the checkbox is checked
+ * @param {object} [attributes] additional element attributes
+ * @returns {HTMLInputElement} created checkbox
  */
-function elCreateChkBtn(value) {
-    const classes = ['btn-solid', 'btn-sm', 'theme-secondary', 'myMPDicon', 'myMPDchkBtn'];
-    if (value === true) {
-        classes.push('active');
-    }
-    const chkBtn = elCreateIcon('button', {'class': classes, 'type': 'button'}, (value === true ? iconNames.checked : iconNames.unchecked));
-    chkBtn.addEventListener('click', function(event) {
-        toggleBtnChk(event.target, undefined);
-    });
-    return chkBtn;
+function elCreateCheckbox(checked, attributes = {}) {
+    const classes = concatArrays(["check", "theme-secondary"], attributes.class);
+    const checkbox = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
+        ...attributes,
+        "type": "checkbox",
+        "class": classes
+    }));
+    checkbox.checked = checked;
+    return checkbox;
 }
 
 /**
@@ -753,78 +753,67 @@ function mirrorBtn(btn, mirror) {
 }
 
 /**
- * Gets the enabled state of a check button
- * @param {string} id check button id
- * @returns {boolean} enabled = true, disabled = false
+ * Gets a checkbox value by id.
+ * @param {string} id checkbox id
+ * @returns {boolean} checked state
  */
 //eslint-disable-next-line no-unused-vars
-function getBtnChkValueId(id) {
-    return getBtnChkValue(elGetById(id));
+function getCheckboxValueId(id) {
+    return getCheckboxValue(elGetById(id));
 }
 
 /**
- * Gets the enabled state of a check button
- * @param {HTMLElement | EventTarget} btn check button id
- * @returns {boolean} enabled = true, disabled = false
+ * Gets a checkbox value.
+ * @param {HTMLInputElement} checkbox checkbox element
+ * @returns {boolean} checked state
  */
-function getBtnChkValue(btn) {
-    return btn.classList.contains("active");
+function getCheckboxValue(checkbox) {
+    return checkbox.checked;
 }
 
 /**
- * Toggles a check button
- * @param {string} id id of the button to toggle
- * @param {boolean} state true, 1 = active; false, 0 = inactive
+ * Sets a checkbox value by id.
+ * @param {string} id checkbox id
+ * @param {boolean | number} state true, 1 = checked; false, 0 = unchecked
  * @returns {void}
  */
-function toggleBtnChkId(id, state) {
-    toggleBtnChk(elGetById(id), state);
+function setCheckboxValueId(id, state) {
+    setCheckboxValue(elGetById(id), state);
 }
 
 /**
- * Toggles a check button
- * @param {HTMLElement | EventTarget} btn the button to toggle
- * @param {boolean | number} state true, 1 = active; false, 0 = inactive
- * @returns {boolean} true if button is checked, else false
+ * Sets a checkbox value.
+ * @param {HTMLInputElement} checkbox checkbox element
+ * @param {boolean | number} [state] true, 1 = checked; false, 0 = unchecked
+ * @returns {boolean} checked state
  */
-function toggleBtnChk(btn, state) {
-    if (state === undefined) {
-        //toggle state
-        state = btn.classList.contains("active") ? false : true;
+function setCheckboxValue(checkbox, state) {
+    if (state !== undefined) {
+        checkbox.checked = state === true || state === 1;
     }
-
-    if (state === true) {
-        btn.classList.add("active");
-        setIconClass(/** @type {HTMLElement} */ (btn), iconNames.checked);
-        return true;
-    }
-    else {
-        btn.classList.remove("active");
-        setIconClass(/** @type {HTMLElement} */ (btn), iconNames.unchecked);
-        return false;
-    }
+    return checkbox.checked;
 }
 
 /**
- * Toggles a check button and an assigned collapse
- * @param {string} id the id of the triggering button
+ * Sets a checkbox value and its assigned collapse by id.
+ * @param {string} id checkbox id
  * @param {string} collapseId id of element to collapse
- * @param {boolean | number} state true = active, false = inactive
+ * @param {boolean | number} state true = checked, false = unchecked
  * @returns {void}
  */
-function toggleBtnChkCollapseId(id, collapseId, state) {
-    toggleBtnChkCollapse(elGetById(id), collapseId, state);
+function setCheckboxValueAndCollapseId(id, collapseId, state) {
+    setCheckboxValueAndCollapse(elGetById(id), collapseId, state);
 }
 
 /**
- * Toggles a check button and an assigned collapse
- * @param {HTMLElement} btn triggering button
+ * Sets a checkbox value and its assigned collapse.
+ * @param {HTMLInputElement} checkbox checkbox element
  * @param {string} collapseId id of element to collapse
- * @param {boolean | number} state true = active, false = inactive
+ * @param {boolean | number} state true = checked, false = unchecked
  * @returns {void}
  */
-function toggleBtnChkCollapse(btn, collapseId, state) {
-    const checked = toggleBtnChk(btn, state);
+function setCheckboxValueAndCollapse(checkbox, collapseId, state) {
+    const checked = setCheckboxValue(checkbox, state);
     if (checked === true) {
         elGetById(collapseId).classList.add("show");
     }

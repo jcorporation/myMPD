@@ -27,7 +27,7 @@ function handleBrowsePlaylistDetail() {
  */
 function handleBrowsePlaylistList() {
     handleSearchSimple('BrowsePlaylistList');
-    toggleBtnChkId('BrowsePlaylistListSortDesc', app.current.sort.desc);
+    setCheckboxValueId('BrowsePlaylistListSortDesc', app.current.sort.desc);
     selectTag('BrowsePlaylistListSortTagsList', undefined, app.current.sort.tag);
 
     sendAPIview("MYMPD_API_PLAYLIST_LIST", {
@@ -47,10 +47,13 @@ function handleBrowsePlaylistList() {
  * @returns {void}
  */
 function initViewPlaylist() {
+    elGetById('BrowsePlaylistDetailSortDesc').addEventListener('click', function(event) {
+        event.stopPropagation();
+    }, false);
     elGetById('BrowsePlaylistDetailSortTagsDropdown').addEventListener('click', function(event) {
-        if (event.target.nodeName === 'BUTTON') {
+        if (event.target instanceof HTMLButtonElement) {
             event.preventDefault();
-            currentPlaylistSort(getData(event.target, 'tag'), getBtnChkValueId('BrowsePlaylistDetailSortDesc'));
+            currentPlaylistSort(getData(event.target, 'tag'), getCheckboxValueId('BrowsePlaylistDetailSortDesc'));
         }
     }, false);
 
@@ -195,7 +198,9 @@ function parsePlaylistDetail(obj) {
         img.style.backgroundImage = getCssImageUri('/playlistart?type=' +
             (obj.result.smartpls === false ? 'plist' : 'smartpls') + '&playlist=' + myEncodeURIComponent(obj.result.plist));
         img.addEventListener('click', function(event) {
-            zoomPicture(event.target);
+            if (event.target instanceof HTMLElement) {
+                zoomPicture(event.target);
+            }
         }, false);
         imageEl.appendChild(img);
         elShow(imageEl);

@@ -54,7 +54,7 @@ function parseArgument(name, value, defaultValue) {
  * Creates the form to ask for script arguments
  * @param {Element} container Element to append the form elements
  * @param {Array} scriptArguments Array of script arguments
- * @param {object} values The default values for the form elements
+ * @param {object} [values] The default values for the form elements
  * @returns {void}
  */
 function scriptArgsToForm(container, scriptArguments, values) {
@@ -79,7 +79,9 @@ function scriptArgsToForm(container, scriptArguments, values) {
         else {
             container.appendChild(
                 elCreateNodes('div', {"class": ["row", "mb-5"]}, [
-                    elCreateText('label', {"class": ["sm:col-4", "col-form-label"]}, label),
+                    elCreateText('label', match[1] === 'checkbox'
+                        ? {"for": match[0], "class": ["sm:col-4", "col-form-label"]}
+                        : {"class": ["sm:col-4", "col-form-label"]}, label),
                     elCreateNode('div', {"class": ["sm:col-8"]}, input)
                 ])
             );
@@ -121,18 +123,8 @@ function createScriptDialogEl(data) {
         case 'password':
         case 'hidden':
             return elCreateEmpty('input', {"name": data.name, "value": data.value, "type": data.type, "class": ["form-control"]});
-        case 'checkbox': {
-            const btn = elCreateIcon('button', {"name": data.name, "type": "button", "data-value": "true",
-                "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDchkBtn"]}, 'circle');
-            if (data.value === 'true') {
-                btn.classList.add("active");
-                setIconClass(btn, iconNames.checked);
-            }
-            btn.addEventListener('click', function(event) {
-                    toggleBtnChk(event.target, undefined);
-                }, false);
-            return btn;
-        }
+        case 'checkbox':
+            return elCreateCheckbox(data.value === 'true', {"id": data.name, "name": data.name});
         case 'select': {
             const sel = elCreateEmpty('select', {"name": data.name, "class": ["form-control"]});
             for (let i = 0; i < data.value.length; i++) {
@@ -195,9 +187,15 @@ function createScriptDialogEl(data) {
             const lg = elCreateNodes('ul', {"data-name": data.name, "data-type": "list", "class": ["list-group"]}, rows);
             lg.addEventListener('click', function(event) {
                 event.preventDefault();
+                if (!(event.target instanceof Element)) {
+                    return;
+                }
                 const target = event.target.nodeName === 'LI'
                     ? event.target
                     : event.target.closest('li');
+                if (target === null) {
+                    return;
+                }
                 const active = target.classList.contains("active");
                 if (active === false) {
                     target.classList.add("active");
@@ -231,7 +229,9 @@ function scriptDialogToForm(container, data) {
         else {
             container.appendChild(
                 elCreateNodes('div', {"class": ["row", "mb-5"]}, [
-                    elCreateText('label', {"class": ["sm:col-4", "col-form-label"]}, data[i].name),
+                    elCreateText('label', data[i].type === 'checkbox'
+                        ? {"for": data[i].name, "class": ["sm:col-4", "col-form-label"]}
+                        : {"class": ["sm:col-4", "col-form-label"]}, data[i].name),
                     elCreateNode('div', {"class": ["sm:col-8"]}, input)
                 ])
             );
@@ -283,16 +283,15 @@ function formToScriptArgs(container) {
         if (inputs[i].type === 'radio') {
             continue;
         }
-        args[inputs[i].name] = inputs[i].value;
+        args[inputs[i].name] = inputs[i].type === 'checkbox'
+            ? (inputs[i].checked === true ? 'true' : 'false')
+            : inputs[i].value;
     }
     const selects = container.querySelectorAll('select');
     for (let i = 0, j = selects.length; i < j; i++) {
         args[selects[i].name] = getSelectValue(selects[i]);
     }
-    const btns = container.querySelectorAll('.myMPDchkBtn');
-    for (let i = 0, j = btns.length; i < j; i++) {
-        args[btns[i].name] = getBtnChkValue(btns[i]) === true ? 'true' : 'false';
-    }
+
     const radios = container.querySelectorAll('[data-type=radios]');
     for (let i = 0, j = radios.length; i < j; i++) {
         args[radios[i].getAttribute('data-name')] = getRadioBoxValue(radios[i]);

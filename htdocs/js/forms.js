@@ -25,7 +25,7 @@ function formToJson(prefix, settingsParams, defaultFields) {
                 : defaultFields[key].inputType === 'mympd-select-search'
                     ? getData(el, 'value')
                     : defaultFields[key].inputType === 'checkbox'
-                        ? getBtnChkValue(el)
+                        ? getCheckboxValue(el)
                         : el.value;
             if (defaultFields[key].validate !== undefined) {
                 const func = getFunctionByName(defaultFields[key].validate.cmd);
@@ -118,22 +118,18 @@ function createForm(defaultFields, prefix, forms) {
         }
         else if (defaultFields[key].inputType === 'checkbox') {
             // checkbox
-            const cssClass = concatArrays(["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDchkBtn"], defaultFields[key].class);
-            const btn = elCreateEmpty('button', {"type": "button", "id": id, "class": cssClass});
-            if (defaultFields[key].onClick !== undefined) {
-                // custom click handler
-                btn.addEventListener('click', function(event) {
+            const checkbox = elCreateCheckbox(defaultFields[key].defaultValue === true, {
+                "id": id,
+                "class": defaultFields[key].class
+            });
+            if (defaultFields[key].onChange !== undefined) {
+                // custom change handler
+                checkbox.addEventListener('change', function(event) {
                     // @ts-expect-error
-                    window[defaultFields[key].onClick](event);
+                    window[defaultFields[key].onChange](event);
                 }, false);
             }
-            else {
-                // default click handler
-                btn.addEventListener('click', function(event) {
-                    toggleBtnChk(event.target, undefined);
-                }, false);
-            }
-            col.firstChild.firstChild.appendChild(btn);
+            col.firstChild.firstChild.appendChild(checkbox);
         }
         else if (defaultFields[key].inputType === 'password') {
             // password field
@@ -243,7 +239,7 @@ function jsonToForm(settingsFields, defaultFields, prefix) {
         if (field) {
             switch(defaultFields[key].inputType) {
                 case 'checkbox':
-                    toggleBtnChk(field, settingsFields[key]);
+                    setCheckboxValue(field, settingsFields[key]);
                     break;
                 case 'color':
                 case 'password':

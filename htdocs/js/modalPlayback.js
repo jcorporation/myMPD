@@ -168,7 +168,7 @@ function toggleJukeboxSettings() {
     const songOnlyInputs = elGetById('modalPlaybackJukeboxCollapse').querySelectorAll('.myMPDjukeboxSongOnly');
     if (value === 'album') {
         elGetById('modalPlaybackJukeboxQueueLengthInput').value = '1';
-        toggleBtnChkId('modalPlaybackJukeboxIgnoreHatedInput', false);
+        setCheckboxValueId('modalPlaybackJukeboxIgnoreHatedInput', false);
         elGetById('modalPlaybackJukeboxPlaylistInput').value = tn('Database');
         setDataId('modalPlaybackJukeboxPlaylistInput', 'value', 'Database');
         const select = elGetById('modalPlaybackJukeboxUniqTagInput');
@@ -199,7 +199,7 @@ function toggleJukeboxSettings() {
         elShowId('modalPlaybackPlaybackStatisticsWarn');
         elHide(elGetById('modalPlaybackJukeboxLastPlayedInput').closest('.row'));
         elHide(elGetById('modalPlaybackJukeboxIgnoreHatedInput').closest('.row'));
-        toggleBtnChkId('modalPlaybackJukeboxIgnoreHatedInput', false);
+        setCheckboxValueId('modalPlaybackJukeboxIgnoreHatedInput', false);
     }
     else {
         elHideId('modalPlaybackPlaybackStatisticsWarn');

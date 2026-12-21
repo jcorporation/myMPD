@@ -60,7 +60,6 @@ footer nav {
   --bs-menu-divider-margin-y: 0.5rem;
   --bs-menu-divider-margin-x: 0;
   --bs-link-hover-color: var(--mympd-highlightcolor);
-
   --bs-primary-base: var(--mympd-highlightcolor);
   --bs-primary-fg: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
   --bs-primary-fg-emphasis: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
@@ -218,10 +217,7 @@ body {
 
 main {
   border-top: 3px solid transparent;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  padding-left: 1.5rem;
-  padding-right: 0;
+  padding: 1rem 0 1rem 1.5rem;
 }
 
 #header {
@@ -977,9 +973,6 @@ input.myMPDinnerButton {
   overflow-y: auto;
 }
 
-button.myMPDweekday {
-  min-width: 3rem;
-}
 
 @keyframes flash-border {
   0% {

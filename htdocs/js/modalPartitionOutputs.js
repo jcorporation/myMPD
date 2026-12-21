@@ -12,13 +12,15 @@
 function initModalPartitionOutputs() {
     elGetById('modalPartitionOutputsList').addEventListener('click', function(event) {
         event.stopPropagation();
-        event.preventDefault();
-        if (event.target.nodeName === 'BUTTON') {
-            toggleBtnChk(event.target, undefined);
+        if (!(event.target instanceof HTMLElement)) {
+            return;
         }
-        else if (event.target.nodeName === 'TD') {
-            const target = event.target.parentNode.firstChild.firstChild;
-            toggleBtnChk(target, undefined);
+        if (event.target.nodeName === 'TD') {
+            event.preventDefault();
+            const checkbox = event.target.querySelector('input[type="checkbox"]');
+            if (checkbox !== null) {
+                checkbox.checked = !checkbox.checked;
+            }
         }
     }, false);
 
@@ -51,12 +53,12 @@ function initModalPartitionOutputs() {
 //eslint-disable-next-line no-unused-vars
 function moveOutputs() {
     const outputs = [];
-    const selection = document.querySelectorAll('#modalPartitionOutputsList .active');
+    const selection = document.querySelectorAll('#modalPartitionOutputsList input[type="checkbox"]:checked');
     if (selection.length === 0) {
         return;
     }
     for (let i = 0, j = selection.length; i < j; i++) {
-        outputs.push(getData(selection[i].parentNode.parentNode, 'output'));
+        outputs.push(getData(selection[i].closest('tr'), 'output'));
     }
     sendAPI("MYMPD_API_PARTITION_OUTPUT_MOVE", {
         "outputs": outputs
@@ -101,13 +103,13 @@ function parsePartitionOutputsList(allOutputs, partitionOutputs) {
         }
     }
 
-    const selBtn = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm", "me-5"]}, 'circle');
+
     let count = 0;
     for (let i = 0; i < allOutputs.result.returnedEntities; i++) {
         if (curOutputs.includes(allOutputs.result.data[i].name) === false) {
             const tr = elCreateNode('tr', {},
                 elCreateNodes('td', {}, [
-                    selBtn.cloneNode(true),
+                    elCreateCheckbox(false, {"aria-label": allOutputs.result.data[i].name}),
                     document.createTextNode(allOutputs.result.data[i].name)
                 ])
             );

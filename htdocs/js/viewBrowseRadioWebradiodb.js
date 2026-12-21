@@ -11,7 +11,7 @@
  */
 function handleBrowseRadioWebradiodb() {
     handleSearchExpression('BrowseRadioWebradiodb');
-    toggleBtnChkId('BrowseRadioWebradiodbSortDesc', app.current.sort.desc);
+    setCheckboxValueId('BrowseRadioWebradiodbSortDesc', app.current.sort.desc);
     selectTag('BrowseRadioWebradiodbSortTagsList', undefined, app.current.sort.tag);
     const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 

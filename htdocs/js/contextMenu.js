@@ -265,7 +265,7 @@ function createViewSortControls(contextMenuBody, sort) {
     addTagListSelect('viewSettingsSort', 'tagList');
     select.value = sort.tag;
 
-    const desc = elCreateChkBtn(sort.desc);
+    const desc = elCreateCheckbox(sort.desc);
     desc.id = 'viewSettingsSortDesc';
     contextMenuBody.appendChild(
         elCreateNodes('div', { "class": ["row"] }, [
@@ -296,7 +296,7 @@ function updateViewSettingsControls(viewName) {
     if (sort !== null) {
         const config = app.viewProfileDraft['view' + viewName].sort;
         sort.value = config.tag;
-        toggleBtnChkId('viewSettingsSortDesc', config.desc);
+        setCheckboxValueId('viewSettingsSortDesc', config.desc);
     }
 }
 

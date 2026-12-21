@@ -11,16 +11,18 @@
  * @returns {void}
  */
 function initSortBtns(appid) {
-    elGetById(appid + 'SortDesc').addEventListener('click', function(event) {
+    const sortDesc = elGetById(appid + 'SortDesc');
+    sortDesc.addEventListener('click', function(event) {
         event.stopPropagation();
-        event.preventDefault();
-        toggleBtnChk(this, undefined);
-        app.current.sort.desc = app.current.sort.desc === true ? false : true;
+    }, false);
+    sortDesc.addEventListener('change', function(event) {
+        event.stopPropagation();
+        app.current.sort.desc = this.checked;
         appGoto({...app.current, offset: 0});
     }, false);
 
     elGetById(appid + 'SortTags').addEventListener('click', function(event) {
-        if (event.target.nodeName === 'BUTTON') {
+        if (event.target instanceof HTMLButtonElement) {
             event.preventDefault();
             event.stopPropagation();
             app.current.sort.tag = getData(event.target, 'tag');

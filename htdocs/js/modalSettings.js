@@ -165,12 +165,12 @@ function populateSettingsFrm() {
         if (Notification.permission === 'denied') {
             elShowId('modalSettingsNotifyWebWarn');
         }
-        toggleBtnChk(btnNotifyWeb, settings.webuiSettings.notifyWeb);
+        setCheckboxValue(btnNotifyWeb, settings.webuiSettings.notifyWeb);
         elEnable(btnNotifyWeb);
     }
     else {
         elDisable(btnNotifyWeb);
-        toggleBtnChk(btnNotifyWeb, false);
+        setCheckboxValue(btnNotifyWeb, false);
     }
 
     // media session support
@@ -178,7 +178,7 @@ function populateSettingsFrm() {
     if (features.featMediaSession === false) {
         elShowId('modalSettingsMediaSessionInputWarn');
         elDisable(btnMediaSession);
-        toggleBtnChk(btnMediaSession, false);
+        setCheckboxValue(btnMediaSession, false);
     }
     else {
         elHideId('modalSettingsMediaSessionInputWarn');
@@ -188,12 +188,12 @@ function populateSettingsFrm() {
     // smart playlists
     if (settings.features.featPlaylists === true) {
         elEnableId('modalSettingsSmartplsInput');
-        toggleBtnChkCollapseId('modalSettingsSmartplsInput', 'modalSettingsSmartplsCollapse', settings.smartpls);
+        setCheckboxValueAndCollapseId('modalSettingsSmartplsInput', 'modalSettingsSmartplsCollapse', settings.smartpls);
         elHideId('modalSettingsSmartplsWarn');
     }
     else {
         elDisableId('modalSettingsSmartplsInput');
-        toggleBtnChkCollapseId('modalSettingsSmartplsInput', 'modalSettingsSmartplsCollapse', false);
+        setCheckboxValueAndCollapseId('modalSettingsSmartplsInput', 'modalSettingsSmartplsCollapse', false);
         elShowId('modalSettingsSmartplsWarn');
     }
     addTagListSelect('modalSettingsSmartplsSortInput', 'tagList');
@@ -206,10 +206,10 @@ function populateSettingsFrm() {
         //lyrics need access to library
         settings.webuiSettings.enableLyrics = false;
     }
-    toggleBtnChkCollapseId('modalSettingsEnableLyricsInput', 'modalSettingsLyricsCollapse', settings.webuiSettings.enableLyrics);
+    setCheckboxValueAndCollapseId('modalSettingsEnableLyricsInput', 'modalSettingsLyricsCollapse', settings.webuiSettings.enableLyrics);
 
     // local playback
-    toggleBtnChkCollapseId('modalSettingsEnableLocalPlaybackInput', 'modalSettingsLocalPlaybackCollapse', settings.webuiSettings.enableLocalPlayback);
+    setCheckboxValueAndCollapseId('modalSettingsEnableLocalPlaybackInput', 'modalSettingsLocalPlaybackCollapse', settings.webuiSettings.enableLocalPlayback);
 
     // tag multiselects
     initTagMultiSelect('modalSettingsEnabledTagsInput', 'modalSettingsEnabledTagsList', settings.tagListMpd, settings.tagList);
@@ -237,7 +237,7 @@ function setFeatureBtnId(id, value) {
     }
     else {
         elDisableId(id);
-        toggleBtnChkId(id, false);
+        setCheckboxValueId(id, false);
         elShowId(id + 'Warn');
     }
 }
@@ -379,15 +379,13 @@ function savePartitionSettingsClose(obj) {
  */
 function getTagMultiSelectValues(taglist, translate) {
     const values = [];
-    const chkBoxes = taglist.querySelectorAll('button');
-    for (let i = 0, j = chkBoxes.length; i < j; i++) {
-        if (chkBoxes[i].classList.contains("active")) {
-            if (translate === true) {
-                values.push(tn(chkBoxes[i].name));
-            }
-            else {
-                values.push(chkBoxes[i].name);
-            }
+    const checkboxes = taglist.querySelectorAll('input[type="checkbox"]:checked');
+    for (let i = 0, j = checkboxes.length; i < j; i++) {
+        if (translate === true) {
+            values.push(tn(checkboxes[i].name));
+        }
+        else {
+            values.push(checkboxes[i].name);
         }
     }
     if (translate === true) {
@@ -412,18 +410,15 @@ function initTagMultiSelect(inputId, listId, allTags, enabledTags) {
         if (enabledTags.includes(allTags[i])) {
             values.push(tn(allTags[i]));
         }
-        const btn = elCreateEmpty('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm", "me-3"], "name": allTags[i]});
-        if (enabledTags.includes(allTags[i])) {
-            btn.classList.add("active");
-            setIconClass(btn, iconNames.checked);
-        }
-        else {
-            setIconClass(btn, iconNames.unchecked);
-        }
+        const checkbox = elCreateCheckbox(enabledTags.includes(allTags[i]), {
+            "id": listId + '-' + i,
+            "name": allTags[i],
+            "class": ["me-3"]
+        });
         list.appendChild(
-            elCreateNodes('div', {"class": ["form-field"]}, [
-                btn,
-                elCreateTextTn('label', {"class": [], "for": allTags[i]}, allTags[i])
+            elCreateNodes('div', {"class": ["form-field", "d-flex", "align-items-center"]}, [
+                checkbox,
+                elCreateTextTn('label', {"for": checkbox.id}, allTags[i])
             ])
         );
     }
@@ -434,13 +429,12 @@ function initTagMultiSelect(inputId, listId, allTags, enabledTags) {
         return;
     }
     setData(inputEl, 'init', true);
-    elGetById(listId).addEventListener('click', function(event) {
+    list.addEventListener('click', function(event) {
         event.stopPropagation();
-        event.preventDefault();
-        if (event.target.nodeName === 'BUTTON') {
-            toggleBtnChk(event.target, undefined);
-            event.target.parentNode.parentNode.parentNode.previousElementSibling.value =
-                getTagMultiSelectValues(event.target.parentNode.parentNode, true);
+    });
+    list.addEventListener('change', function(event) {
+        if (event.target.nodeName === 'INPUT') {
+            inputEl.value = getTagMultiSelectValues(list, true);
         }
     });
 }
@@ -451,28 +445,26 @@ function initTagMultiSelect(inputId, listId, allTags, enabledTags) {
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function toggleBtnNotifyWeb(event) {
-    const btnNotifyWeb = event.target;
-    const notifyWebState = getBtnChkValue(btnNotifyWeb);
+function handleNotifyWebChange(event) {
+    const checkbox = event.target;
     if (notificationsSupported() === false) {
-        toggleBtnChk(btnNotifyWeb, false);
+        setCheckboxValue(checkbox, false);
         settings.webuiSettings.notifyWeb = false;
         return;
     }
-    if (notifyWebState === true) {
-        toggleBtnChk(btnNotifyWeb, false);
+    if (getCheckboxValue(checkbox) === false) {
         settings.webuiSettings.notifyWeb = false;
         elHideId('modalSettingsNotifyWebWarn');
         return;
     }
     Notification.requestPermission(function (permission) {
         if (permission === 'granted') {
-            toggleBtnChk(btnNotifyWeb, true);
+            setCheckboxValue(checkbox, true);
             settings.webuiSettings.notifyWeb = true;
             elHideId('modalSettingsNotifyWebWarn');
         }
         else {
-            toggleBtnChk(btnNotifyWeb, false);
+            setCheckboxValue(checkbox, false);
             settings.webuiSettings.notifyWeb = false;
             elShowId('modalSettingsNotifyWebWarn');
         }

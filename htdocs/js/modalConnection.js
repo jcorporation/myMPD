@@ -58,10 +58,10 @@ function initModalSettingsConnection() {
                 if (settings.mpdHost !== settings.stickerdbMpdHost ||
                     settings.mpdPort !== settings.stickerdbMpdPort)
                 {
-                    toggleBtnChkCollapseId('modalConnectionStickerdbToggleBtn', 'modalConnectionStickerdbCollapse', true);
+                    setCheckboxValueAndCollapseId('modalConnectionStickerdbToggleBtn', 'modalConnectionStickerdbCollapse', true);
                 }
                 else {
-                    toggleBtnChkCollapseId('modalConnectionStickerdbToggleBtn', 'modalConnectionStickerdbCollapse', false);
+                    setCheckboxValueAndCollapseId('modalConnectionStickerdbToggleBtn', 'modalConnectionStickerdbCollapse', false);
                 }
                 uiElements.modalConnection.show();
             }
@@ -101,7 +101,7 @@ function saveConnection(target) {
         return;
     }
 
-    const useStickerdbMPDhost = getBtnChkValueId('modalConnectionStickerdbToggleBtn');
+    const useStickerdbMPDhost = getCheckboxValueId('modalConnectionStickerdbToggleBtn');
     if (useStickerdbMPDhost === false) {
         elGetById('modalConnectionStickerdbMpdHostInput').value = elGetById('modalConnectionMpdHostInput').value;
         elGetById('modalConnectionStickerdbMpdPortInput').value = elGetById('modalConnectionMpdPortInput').value;

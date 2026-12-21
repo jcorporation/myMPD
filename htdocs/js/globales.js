@@ -697,7 +697,7 @@ const settingsWebuiFields = {
         "inputType": "checkbox",
         "title": "Web notifications",
         "form": "modalSettingsNotificationsFrm",
-        "onClick": "toggleBtnNotifyWeb",
+        "onChange": "handleNotifyWebChange",
         "help": "helpSettingsNotifyWeb"
     },
     "mediaSession": {

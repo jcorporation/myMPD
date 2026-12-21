@@ -11,7 +11,7 @@
  */
 function handleSearch() {
     handleSearchExpression('Search');
-    toggleBtnChkId('SearchSortDesc', app.current.sort.desc);
+    setCheckboxValueId('SearchSortDesc', app.current.sort.desc);
     selectTag('SearchSortTagsList', undefined, app.current.sort.tag);
     const searchStrEl = elGetById(app.current.view + 'SearchStr');
     const searchCrumbEl = elGetById(app.current.view + 'SearchCrumb');

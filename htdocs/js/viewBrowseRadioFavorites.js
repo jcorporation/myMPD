@@ -11,7 +11,7 @@
  */
 function handleBrowseRadioFavorites() {
     handleSearchExpression('BrowseRadioFavorites');
-    toggleBtnChkId('BrowseRadioFavoritesSortDesc', app.current.sort.desc);
+    setCheckboxValueId('BrowseRadioFavoritesSortDesc', app.current.sort.desc);
     selectTag('BrowseRadioFavoritesSortTagsList', undefined, app.current.sort.tag);
     const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 

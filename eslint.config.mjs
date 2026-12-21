@@ -170,6 +170,16 @@ export default [
     },
     {
         files: [
+            "release/htdocs/js/mympd.js",
+            "release/htdocs/js/mympd.min.js"
+        ],
+        rules: {
+            // The combined bundle contains vendored Bootstrap code ignored by source linting.
+            "no-eq-null": "off"
+        }
+    },
+    {
+        files: [
             "htdocs/test/**/*.js"
         ],
         languageOptions: {

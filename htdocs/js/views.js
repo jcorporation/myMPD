@@ -353,12 +353,12 @@ function createViewProfileDraft(viewName, profileName) {
     const draft = {};
     for (const target of getViewProfileTargets(viewName)) {
         const key = 'view' + target;
-        const defaults = settings.viewDefaults[key];
+        const defaultViewSettings = settings.viewDefaults[key];
         const stored = profile?.settings?.[key];
         draft[key] = {
-            ...cloneViewSettings(defaults),
+            ...cloneViewSettings(defaultViewSettings),
             ...(stored ?? {}),
-            fields: stored?.fields?.slice() ?? defaults.fields.slice()
+            fields: stored?.fields?.slice() ?? defaultViewSettings.fields.slice()
         };
         if (target === viewName) {
             draft[key].sort = stored?.sort?.tag
@@ -390,7 +390,7 @@ function collectViewProfileSettings(viewName) {
             if (viewName === 'BrowseDatabaseAlbumDetail') {
                 config.sort = {
                     tag: elGetById('viewSettingsSort').value,
-                    desc: getBtnChkValueId('viewSettingsSortDesc')
+                    desc: getCheckboxValueId('viewSettingsSortDesc')
                 };
             }
         }

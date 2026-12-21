@@ -61,7 +61,7 @@ function parseSmartPlaylist(obj) {
     elGetById('modalSmartPlaylistEditSortInput').value = obj.result.sort;
     elGetById('modalSmartPlaylistEditMaxentriesInput').value = obj.result.maxentries;
     setDataId('modalSmartPlaylistEditTypeInput', 'value', obj.result.type);
-    toggleBtnChkId('modalSmartPlaylistEditSortdescInput', obj.result.sortdesc);
+    setCheckboxValueId('modalSmartPlaylistEditSortdescInput', obj.result.sortdesc);
 
     elHideId('modalSmartPlaylistEditTypeSearch');
     elHideId('modalSmartPlaylistEditTypeSticker');
@@ -105,7 +105,7 @@ function saveSmartPlaylist(target) {
     const name = elGetById('modalSmartPlaylistEditPlistInput').value;
     const type = getDataId('modalSmartPlaylistEditTypeInput', 'value');
     const sort = getSelectValueId('modalSmartPlaylistEditSortInput');
-    const sortdesc = getBtnChkValueId('modalSmartPlaylistEditSortdescInput');
+    const sortdesc = getCheckboxValueId('modalSmartPlaylistEditSortdescInput');
     const maxentries = Number(elGetById('modalSmartPlaylistEditMaxentriesInput').value);
 
     switch(type) {

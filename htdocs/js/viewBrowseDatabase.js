@@ -13,7 +13,7 @@ function handleBrowseDatabaseAlbumList() {
     handleSearchExpression('BrowseDatabaseAlbumList');
 
     selectTag('BrowseDatabaseAlbumListTagDropdown', 'btnBrowseDatabaseAlbumListTagDesc', app.current.tag);
-    toggleBtnChkId('BrowseDatabaseAlbumListSortDesc', app.current.sort.desc);
+    setCheckboxValueId('BrowseDatabaseAlbumListSortDesc', app.current.sort.desc);
     selectTag('BrowseDatabaseAlbumListSortTags', undefined, app.current.sort.tag);
 
     sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {

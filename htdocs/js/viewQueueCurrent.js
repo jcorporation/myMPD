@@ -11,7 +11,7 @@
  */
 function handleQueueCurrent() {
     handleSearchExpression('QueueCurrent');
-    toggleBtnChkId('QueueCurrentSortDesc', app.current.sort.desc);
+    setCheckboxValueId('QueueCurrentSortDesc', app.current.sort.desc);
     selectTag('QueueCurrentSortTagsList', undefined, app.current.sort.tag);
     const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 

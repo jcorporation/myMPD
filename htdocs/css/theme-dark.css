@@ -15,11 +15,11 @@ html[data-bs-theme="dark"] {
 }
 
 .myMPDcardFooterGrid {
-  background-color: rgba(248,249,250,0.2);
+  background-color: rgba(248, 249, 250, 20%);
 }
 
 .myMPDcardGrid {
-  background-color: rgba(248,249,250,0.1);
+  background-color: rgba(248, 249, 250, 10%);
 }
 
 .myMPDcardGrid:hover {
@@ -35,7 +35,7 @@ tbody > tr:hover {
 }
 
 .list-group {
-  --bs-list-group-bg: rgba(248,249,250,0.1);
+  --bs-list-group-bg: rgba(248, 249, 250, 10%);
   --bs-list-group-hover-bg: var(--mympd-bg-hover);
 }
 
