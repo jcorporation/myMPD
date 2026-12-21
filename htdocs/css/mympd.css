@@ -216,7 +216,10 @@ body {
 
 main {
   border-top: 3px solid transparent;
-  padding: 1rem 2rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  padding-left: 1.5rem;
+  padding-right: 0;
 }
 
 #header {
@@ -614,7 +617,7 @@ div#homeActions {
 
 div.myMPDcardToolbar {
   margin-bottom: 0.8rem;
-  margin-right: -0.5rem;
+  margin-right: 1.5rem;
 }
 
 div.myMPDcardToolbar > div {
