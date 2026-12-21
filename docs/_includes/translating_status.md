@@ -6,7 +6,7 @@
 - fr-FR: 25 missing phrases
 - it-IT: 39 missing phrases
 - ja-JP: 113 missing phrases
-- ko-KR: 2 missing phrases
+- ko-KR: fully translated
 - nl-NL: 25 missing phrases
 - pl-PL: 51 missing phrases
 - ru-RU: 57 missing phrases
