@@ -63,13 +63,13 @@ function showContextMenu(event) {
  * @param {EventTarget} target event target
  * @param {HTMLElement} contextMenuTitle title element
  * @param {HTMLElement} contextMenuBody element to append the menu item
- * @param {HTMLElement} contextMenuFooter drawer footer for the apply action
+ * @param {HTMLElement} contextMenuFooter drawer footer for profile actions
  * @returns {void}
  */
 function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, contextMenuFooter) {
     const viewName = app.current.view;
     app.viewProfileDraft = createViewProfileDraft(viewName, app.current.profile);
-    const getApplyProfile = createViewProfileControls(contextMenuBody, viewName);
+    createViewProfileControls(contextMenuBody, contextMenuFooter, viewName);
     if (viewName !== 'Playback' && viewName !== 'BrowseDatabaseAlbumDetail') {
         contextMenuBody.appendChild(
             elCreateNodes('div', {'class': ["row"]}, [
@@ -102,21 +102,17 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
     }
     createMenuColumnsAppid(viewName, contextMenuBody);
 
-    const apply = elCreateTextTn('button', {"class": ["btn-solid", "theme-success", "w-100", "mt-5"]}, 'Apply');
-    apply.addEventListener('click', function(event) {
-        event.preventDefault();
-        saveView(viewName, getApplyProfile());
-    }, false);
-    contextMenuFooter.appendChild(apply);
+
 }
 
 /**
  * Creates controls for selecting, saving and deleting view profiles.
  * @param {HTMLElement} contextMenuBody element to append the controls to
+ * @param {HTMLElement} contextMenuFooter drawer footer for profile actions
  * @param {string} viewName route view ID
- * @returns {Function} function that returns the currently loaded profile name
+ * @returns {void}
  */
-function createViewProfileControls(contextMenuBody, viewName) {
+function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName) {
     const view = 'view' + viewName;
     let activeProfile = app.current.profile || 'Default';
     const profiles = settings.viewProfiles.filter(profile =>
@@ -153,32 +149,47 @@ function createViewProfileControls(contextMenuBody, viewName) {
     const profileControl = elCreateNodes('div', {"data-bs-toggle": "combobox"}, [
         elCreateNode('div', {"class": ["input-group"]}, name)
     ]);
-    const nameField = elCreateNodes('div', {"class": ["form-field", "flex-grow-1"]}, [
+    const nameField = elCreateNodes('div', {"class": ["form-field", "mb-3"]}, [
         profileControl,
         profileMenu,
         elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name')
     ]);
-    const toolbar = elCreateEmpty('div', {"class": ["btn-toolbar", "flex-nowrap", "gap-2", "mb-3"], "role": "toolbar"});
-    toolbar.appendChild(nameField);
+    contextMenuBody.appendChild(nameField);
+    const toolbar = elCreateEmpty('div', {"class": ["btn-toolbar", "flex-nowrap", "gap-2", "w-100", "mt-4", "justify-content-between"], "role": "toolbar"});
+
+    const toolbarLeft = elCreateEmpty('div', {"class": ["gap-2"]});
 
     const save = elCreateTextTn('button', {
         "type": "button",
-        "class": ["btn-solid", "theme-secondary", "myMPDmi"],
-        "data-title-phrase": "Save as profile",
-        "aria-label": tn('Save as profile')
-    }, 'save');
+        "class": ["btn-solid", "theme-success", "me-3"],
+        "data-phrase": "Save and apply",
+        "aria-label": tn('Save and apply')
+    }, "Save and apply");
     save.addEventListener('click', function(event) {
         event.preventDefault();
         name.value = name.value.trim();
-        if (name.checkValidity() === false) {
+        if (name.value !== '' && name.checkValidity() === false) {
             name.classList.add('is-invalid');
             name.focus();
             return;
         }
         name.classList.remove('is-invalid');
-        saveView(viewName, name.value);
+        saveView(viewName, name.value || activeProfile);
     });
-    toolbar.appendChild(save);
+    toolbarLeft.appendChild(save);
+
+    const addHome = elCreateText('button', {
+        "type": "button",
+        "class": ["btn-solid", "theme-secondary", "myMPDmi"],
+        "data-title-phrase": "Add view to homescreen",
+        "aria-label": tn('Add view to homescreen')
+    }, 'add_to_home_screen');
+    addHome.addEventListener('click', function(event) {
+        event.preventDefault();
+        addViewToHome();
+    });
+    toolbarLeft.appendChild(addHome);
+    toolbar.append(toolbarLeft);
 
     const remove = /** @type {HTMLButtonElement} */ (elCreateTextTn('button', {
         "id": "viewProfileDelete",
@@ -211,19 +222,7 @@ function createViewProfileControls(contextMenuBody, viewName) {
         }, true);
     });
     toolbar.appendChild(remove);
-
-    const addHome = elCreateText('button', {
-        "type": "button",
-        "class": ["btn-solid", "theme-secondary", "myMPDmi"],
-        "data-title-phrase": "Add view to homescreen",
-        "aria-label": tn('Add view to homescreen')
-    }, 'add_to_home_screen');
-    addHome.addEventListener('click', function(event) {
-        event.preventDefault();
-        addViewToHome();
-    });
-    toolbar.appendChild(addHome);
-    contextMenuBody.appendChild(toolbar);
+    contextMenuFooter.appendChild(toolbar);
 
     // @ts-expect-error Combobox is exported by the Bootstrap bundle.
     const profileCombobox = MympdBootstrap.Combobox.getOrCreateInstance(profileControl);
@@ -247,9 +246,7 @@ function createViewProfileControls(contextMenuBody, viewName) {
     if (initialProfile === 'Default') {
         name.value = '';
     }
-    return function() {
-        return activeProfile;
-    };
+
 }
 
 /**
