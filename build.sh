@@ -225,7 +225,7 @@ createassets() {
 
   echo "Minifying javascript"
   #shellcheck disable=SC2013
-  for F in $(grep -E '<!--debug-->\s+<script' htdocs/index.html | cut -d\" -f2)
+  for F in $(perl -0777 -ne 'while (/<!--debug-->\s*<script[^>]*\bsrc=\"([^\"]+)\"/g) { print "$1\n"; }' htdocs/index.html)
   do
     [ "$F" = "js/bootstrap.js" ] && continue
     [ "$F" = "js/i18n.js" ] && continue
@@ -275,13 +275,14 @@ createassets() {
   for F in htdocs/css/*.css
   do
     [ "$F" = "htdocs/css/bootstrap.css" ] && continue
+    [ "$F" = "htdocs/css/bootstrap-icons.min.css" ] && continue
     DST=$(basename "$F" .css)
     minify css "$F" "$MYMPD_BUILDDIR/htdocs/css/${DST}.min.css"
   done
 
   echo "Combining and compressing stylesheets"
   echo "/* ${COPYRIGHT} */" > "$MYMPD_BUILDDIR/htdocs/css/copyright.min.css"
-  CSSFILES="dist/bootstrap/css/bootstrap.min.css $MYMPD_BUILDDIR/htdocs/css/*.min.css"
+  CSSFILES="dist/bootstrap/css/bootstrap.min.css dist/bootstrap-icons/bootstrap-icons.min.css $MYMPD_BUILDDIR/htdocs/css/*.min.css"
   #shellcheck disable=SC2086
   cat $CSSFILES > "$MYMPD_BUILDDIR/htdocs/css/combined.css"
   $ZIP "$MYMPD_BUILDDIR/htdocs/css/combined.css"
@@ -305,12 +306,11 @@ createassets() {
     $ZIPCAT "$ASSET" > "$MYMPD_BUILDDIR/${ASSET}.gz"
   done
 
-  echo "Copy images"
+  echo "Copy images and licenses"
   cp -v htdocs/assets/*.png "$MYMPD_BUILDDIR/htdocs/assets/"
 
-  echo "Copy webfont"
-  cp -v dist/material-icons/MaterialIcons-Regular.woff2 "$MYMPD_BUILDDIR/htdocs/assets/"
-  $ZIPCAT dist/material-icons/ligatures.json > "$MYMPD_BUILDDIR/htdocs/assets/ligatures.json.gz"
+  echo "Copy Bootstrap Icons webfont"
+  cp -v dist/bootstrap-icons/bootstrap-icons.woff2 "$MYMPD_BUILDDIR/htdocs/assets/"
 
   echo "Copy schema"
   minify json "$STARTPATH/contrib/openrpc/openrpc.json" "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json"
@@ -422,9 +422,9 @@ copyassets() {
   [ -z "${MYMPD_BUILDDIR+x}" ] && MYMPD_BUILDDIR="debug"
 
   cp -v "$STARTPATH/dist/bootstrap/css/bootstrap.css" "$STARTPATH/htdocs/css/bootstrap.css"
+  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" "$STARTPATH/htdocs/css/bootstrap-icons.min.css"
+  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.woff2" "$STARTPATH/htdocs/assets/bootstrap-icons.woff2"
   adaptbootstrap "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$STARTPATH/htdocs/js/bootstrap.js" || exit 1
-  cp -v "$STARTPATH/dist/material-icons/MaterialIcons-Regular.woff2" "$STARTPATH/htdocs/assets/MaterialIcons-Regular.woff2"
-  cp -v "$STARTPATH/dist/material-icons/ligatures.json" "$STARTPATH/htdocs/assets/ligatures.json"
 
   lualibs
 
@@ -503,9 +503,8 @@ cleanup() {
   rm -f htdocs/sw.js
   rm -f htdocs/js/bootstrap.js
   rm -f htdocs/js/i18n.js
-  rm -f htdocs/css/bootstrap.css
-  rm -f htdocs/assets/MaterialIcons-Regular.woff2
-  rm -f htdocs/assets/ligatures.json
+  rm -f htdocs/css/bootstrap.css htdocs/css/bootstrap-icons.min.css htdocs/assets/bootstrap-icons.woff2
+  rm -f htdocs/assets/bootstrap-icons.LICENSE.txt
   rm -rf htdocs/assets/i18n
 
   #generated documentation
@@ -1050,6 +1049,14 @@ create_js_defines() {
       printf "}"
   } | jq -r "." >> "$STARTPATH/htdocs/js/defines.js"
   echo ";" >> "$STARTPATH/htdocs/js/defines.js"
+
+  # Keep the home-screen icon picker in sync with the Bootstrap Icons stylesheet.
+  printf "const bootstrapIconNames = " >> "$STARTPATH/htdocs/js/defines.js"
+  perl -0777 -ne 'while (/\.bi-([a-z0-9-]+)::before/g) { print "$1\n"; }' \
+    "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" \
+    | sort -u \
+    | jq -Rsc 'split("\n") | map(select(length > 0))' >> "$STARTPATH/htdocs/js/defines.js"
+  echo ";" >> "$STARTPATH/htdocs/js/defines.js"
 }
 
 createi18n() {
@@ -1076,52 +1083,6 @@ createi18n() {
   sed -e "s|__VERSION__|${VERSION}|g" -e "s|__I18NASSETS__|${TO_CACHE}|g" htdocs/sw.js.in > htdocs/sw.js
 }
 
-materialicons() {
-  check_cmd jq wget woff2_compress
-
-  TMPDIR=$(mktemp -d)
-  cd "$TMPDIR" || exit 1
-  FONT_URI=$(wget -q "https://fonts.googleapis.com/css2?family=Material+Icons" -O - | \
-    grep url | cut -d\( -f2 | cut -d\) -f1)
-  if ! wget -q "$FONT_URI" -O MaterialIcons-Regular.woff2
-  then
-    echo_error "Error downloading font file"
-    exit 1
-  fi
-  if ! woff2_compress MaterialIcons-Regular.woff2
-  then
-    echo_error "Compression failed"
-    exit 1
-  fi
-  METADATA_URI="https://fonts.google.com/metadata/icons"
-  if ! wget -q "$METADATA_URI" -O metadata.json
-  then
-    echo_error "Error downloading metadata"
-    exit 1
-  fi
-  sed -i '1d' metadata.json
-  printf "{" > "ligatures.json"
-  I=0
-  for CAT in $(jq -r ".icons[].categories | .[]" < metadata.json | sort -u)
-  do
-    [ "$I" -gt 0 ] && printf "," >> "ligatures.json"
-    printf "\"%s\":[" "$CAT" >> "ligatures.json"
-    J=0
-    for ICON in $(jq -r ".icons[] | select(.categories[]==\"$CAT\") | .name" < metadata.json)
-    do
-      [ "$J" -gt 0 ] && printf "," >> "ligatures.json"
-      printf "\"%s\"" "$ICON" >> "ligatures.json"
-      J=$((J+1))
-    done
-    printf "]" >> "ligatures.json"
-    I=$((I+1))
-  done
-  echo "}"  >> "ligatures.json"
-  cp ligatures.json "$STARTPATH/dist/material-icons/"
-  cp MaterialIcons-Regular.woff2 "$STARTPATH/dist/material-icons/"
-  cd "$STARTPATH"
-  rm -fr "$TMPDIR"
-}
 
 sbuild_chroots() {
   if [ "$(id -u)" != "0" ]
@@ -1607,9 +1568,6 @@ case "$ACTION" in
   transstatus)
     i18n/translate.pl
   ;;
-  materialicons)
-    materialicons
-  ;;
   createassets)
     createassets
   ;;
@@ -1813,7 +1771,6 @@ case "$ACTION" in
     echo ""
     echo "Source update options:"
     echo "  libmpdclient:     updates libmpdclient"
-    echo "  materialicons:    updates the materialicons json"
     echo "  setversion:       sets version and date in packaging files from CMakeLists.txt"
     echo ""
     exit 1

@@ -313,7 +313,7 @@ function parseAlbumDetails(obj) {
     if (obj.result.bookletPath !== '') {
         infoEl.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
-                elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'description'),
+                elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'file-text'),
                 elCreateTextTn('a', {"target": "_blank", "href": subdir + myEncodeURI(obj.result.bookletPath)}, 'Download booklet')
             ])
         );
@@ -321,7 +321,7 @@ function parseAlbumDetails(obj) {
 
     if (obj.result.infoTxtPath !== '') {
         const infoTxtEl = elCreateNodes('div', {"class": ["xl:col-6"]}, [
-            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'article'),
+            elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'file-text'),
             elCreateTextTn('span', {"class": ["myMPDclickable"]}, 'Album info')
         ]);
         setData(infoTxtEl, 'uri', obj.result.infoTxtPath);

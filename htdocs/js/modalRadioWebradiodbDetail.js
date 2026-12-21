@@ -65,8 +65,8 @@ function parseWebradiodbDetail(obj) {
         for (const name of alternateStreams) {
             const p = elCreateTextTn('p', {"class": ["pb-0"]}, 'Webradioformat',
                 {"codec": obj.result.alternativeStreams[name].Codec, "bitrate": obj.result.alternativeStreams[name].Bitrate});
-            const btn = elCreateText('button', {"class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDmiSm", "ms-3", "float-end"],
-                "title":tn('Add to favorites'),"data-title-phrase": "Add to favorites"}, 'favorite');
+            const btn = elCreateIcon('button', {"class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDiconSm", "ms-3", "float-end"],
+                "title":tn('Add to favorites'),"data-title-phrase": "Add to favorites"}, 'heart-fill');
             p.appendChild(btn);
             td.appendChild(p);
             btn.addEventListener('click', function(event) {

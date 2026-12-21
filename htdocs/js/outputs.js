@@ -49,13 +49,13 @@ function parseOutputs(obj) {
     elClear(outputList);
     if (obj.error) {
         outputList.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
         );
         return;
     }
     if (obj.result.returnedEntities === 0) {
         outputList.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary"]}, 'No outputs found')
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'No outputs found')
         );
         return;
     }
@@ -70,9 +70,9 @@ function parseOutputs(obj) {
             : settings.webuiSettings.outputLigatures.default;
         const buttonTitle = tn('Plugin') + ': ' + tn(obj.result.data[i].plugin);
         const btn = elCreateNodes('button', {"class": ["btn-solid", "theme-secondary", "d-flex", "justify-content-between"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
-            elCreateText('span', {"class": ["myMPDmi", "align-self-center"]}, icon),
+            elCreateIcon('span', {"class": ["myMPDicon", "align-self-center"]}, icon),
             elCreateText('span', {"class": ["mx-3", "align-self-center"]}, obj.result.data[i].name),
-            elCreateText('a', {"class": ["myMPDmi", "align-self-center"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'settings')
+            elCreateIcon('a', {"class": ["myMPDicon", "align-self-center"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'gear')
         ]);
         setData(btn, 'output-name', obj.result.data[i].name);
         setData(btn, 'output-id', obj.result.data[i].id);
@@ -106,11 +106,16 @@ function parseVolume(obj) {
         elShowId('volumeControl');
         elGetById('volumePrct').textContent = obj.result.volume + ' %';
         const volumeMenu = elGetById('volumeMenu');
-        volumeMenu.firstElementChild.textContent = obj.result.volume === 0
-            ? 'volume_off'
-            : obj.result.volume < 50
-                ? 'volume_down'
-                : 'volume_up';
+        const volumeIcon = /** @type {HTMLElement} */ (volumeMenu.firstElementChild);
+        if (obj.result.volume === 0) {
+            setIconClass(volumeIcon, 'volume-off');
+        }
+        else if (obj.result.volume < 50) {
+            setIconClass(volumeIcon, 'volume-down');
+        }
+        else {
+            setIconClass(volumeIcon, 'volume-up');
+        }
         volumeMenu.lastElementChild.textContent = obj.result.volume + smallSpace + '%';
     }
     domCache.volumeBar.value = obj.result.volume;

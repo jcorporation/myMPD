@@ -138,8 +138,8 @@ function replaceListItem(inSelectMode, item, el) {
  * @returns {void}
  */
 function copyListSelection(item, el) {
-    if (item.firstElementChild.lastElementChild.lastElementChild.textContent === ligatures.checked) {
-        el.firstElementChild.lastElementChild.lastElementChild.textContent = ligatures.checked;
+    if (item.firstElementChild.lastElementChild.lastElementChild.classList.contains('bi-' + iconNames.checked)) {
+        setIconClass(el.firstElementChild.lastElementChild.lastElementChild, iconNames.checked);
         el.classList.add("selected");
     }
 }

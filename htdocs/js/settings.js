@@ -636,7 +636,7 @@ function setNavbarIcons() {
         container.appendChild(
             elCreateNode('div', {"class": ["nav-item", "flex-fill", "text-center"]},
                 elCreateNode('a', {"data-title-phrase": "History back", "title": tn("History back"), "href": "#", "class": ["nav-link"]},
-                    elCreateText('span', {"class": ["myMPDmi"]}, "arrow_back_ios")
+                    elCreateIcon('span', {"class": ["myMPDicon"]}, 'chevron-left')
                 )
             )
         );
@@ -650,7 +650,7 @@ function setNavbarIcons() {
             btn.classList.add("active");
         }
         const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
-            elCreateText('span', {"class": ["myMPDmi"]}, icon.ligature)
+            elCreateIcon('span', {"class": ["myMPDicon"]}, icon.ligature)
         );
         if (icon.contextMenu !== undefined) {
             a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);

@@ -176,7 +176,7 @@ function parseCurrentSong(obj) {
     elClear(bookletEl);
     if (isEmptyTag(obj.result.bookletPath) === false) {
         bookletEl.appendChild(
-            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'description')
+            elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'file-text')
         );
         bookletEl.appendChild(
             elCreateTextTn('a', {"target": "_blank", "href": myEncodeURI(subdir + obj.result.bookletPath)}, 'Booklet')
@@ -187,7 +187,7 @@ function parseCurrentSong(obj) {
     elClear(infoTxtEl);
     if (isEmptyTag(obj.result.infoTxtPath) === false) {
         infoTxtEl.appendChild(
-            elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'article')
+            elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'file-text')
         );
         infoTxtEl.appendChild(
             elCreateTextTn('span', {"href": myEncodeURI(subdir + obj.result.infoTxtPath)}, 'Album info')

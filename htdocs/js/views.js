@@ -454,9 +454,9 @@ function createFieldItem(field) {
     return elCreateNodes('li', {"class": ["list-group-item", "myMPDclickable"], "draggable": "true", "data-field": field}, [
         document.createTextNode(tn(field)),
         elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsEnabledBtns"]}, [
-            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'close'),
-            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow_upward'),
-            elCreateText('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDmi", "myMPDmiSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow_downward')
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'x-lg'),
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow-up'),
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow-down')
         ])
     ]);
 }
@@ -856,7 +856,7 @@ function updateScriptWidget(card, data) {
             if (refreshLink !== null) {
                 setTimeout(function () {
                     if (scriptWidgetRequestIds.get(card) === requestId) {
-                        refreshLink.textContent = 'refresh';
+                        setIconClass(refreshLink, 'arrow-clockwise');
                     }
                 }, 200);
             }
@@ -875,7 +875,7 @@ function updateScriptWidget(card, data) {
                 const href = el.getAttribute('href');
                 if (href !== null && href.indexOf('http') === 0) {
                     el.setAttribute('target', '_blank');
-                    el.classList.add("myMPDexternal", "fg-success");
+                    el.classList.add("myMPDexternal", "fg-success", "bi", "bi-box-arrow-up-right");
                 }
             });
             body.appendChild(... html.body.childNodes);

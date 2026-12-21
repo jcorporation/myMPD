@@ -122,11 +122,11 @@ function createScriptDialogEl(data) {
         case 'hidden':
             return elCreateEmpty('input', {"name": data.name, "value": data.value, "type": data.type, "class": ["form-control"]});
         case 'checkbox': {
-            const btn = elCreateText('button', {"name": data.name, "type": "button", "data-value": "true",
-                "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDchkBtn"]}, "radio_button_unchecked");
+            const btn = elCreateIcon('button', {"name": data.name, "type": "button", "data-value": "true",
+                "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDchkBtn"]}, 'circle');
             if (data.value === 'true') {
                 btn.classList.add("active");
-                btn.textContent = 'check';
+                setIconClass(btn, iconNames.checked);
             }
             btn.addEventListener('click', function(event) {
                     toggleBtnChk(event.target, undefined);
@@ -201,11 +201,11 @@ function createScriptDialogEl(data) {
                 const active = target.classList.contains("active");
                 if (active === false) {
                     target.classList.add("active");
-                    target.querySelector('button').textContent = ligatures.checked;
+                    setIconClass(target.querySelector('button'), iconNames.checked);
                 }
                 else {
                     target.classList.remove("active");
-                    target.querySelector('button').textContent = ligatures.unchecked;
+                    setIconClass(target.querySelector('button'), iconNames.unchecked);
                 }
             }, false);
             return lg;

@@ -101,7 +101,7 @@ function parsePartitionOutputsList(allOutputs, partitionOutputs) {
         }
     }
 
-    const selBtn = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm", "me-5"]}, 'radio_button_unchecked');
+    const selBtn = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm", "me-5"]}, 'circle');
     let count = 0;
     for (let i = 0; i < allOutputs.result.returnedEntities; i++) {
         if (curOutputs.includes(allOutputs.result.data[i].name) === false) {

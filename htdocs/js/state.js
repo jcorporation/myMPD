@@ -261,24 +261,24 @@ function updatePlaybackControls() {
     }
     for (const prefix of prefixes) {
         if (currentState.state === 'stop') {
-            elGetById(prefix + 'PlayBtn').textContent = 'play_arrow';
+            setIconClass(elGetById(prefix + 'PlayBtn'), 'play-fill');
             domCache.progressBar.style.width = '0';
             elDisableId(prefix + 'StopBtn');
             elDisableId(prefix + 'NextBtn');
             elDisableId(prefix + 'PrevBtn');
         }
         else if (currentState.state === 'play') {
-            elGetById(prefix + 'PlayBtn').textContent =
+            setIconClass(elGetById(prefix + 'PlayBtn'),
                 settings.webuiSettings.footerPlaybackControls === 'stop'
-                    ? 'stop'
-                    : 'pause';
+                    ? 'stop-fill'
+                    : 'pause-fill');
             elEnableId(prefix + 'StopBtn');
             elEnableId(prefix + 'NextBtn');
             elEnableId(prefix + 'PrevBtn');
         }
         else {
             // pause
-            elGetById(prefix + 'PlayBtn').textContent = 'play_arrow';
+            setIconClass(elGetById(prefix + 'PlayBtn'), 'play-fill');
             elEnableId(prefix + 'StopBtn');
             elEnableId(prefix + 'NextBtn');
             elEnableId(prefix + 'PrevBtn');

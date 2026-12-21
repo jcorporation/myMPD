@@ -26,8 +26,9 @@
 #debug build files
 /htdocs/assets/ligatures.json
 /htdocs/assets/openrpc.json
-/htdocs/assets/MaterialIcons-Regular.woff2
+/htdocs/assets/bootstrap-icons.woff2
 /htdocs/assets/i18n/
+/htdocs/css/bootstrap-icons.min.css
 /htdocs/css/bootstrap.css
 /htdocs/js/defines.js
 /htdocs/js/mympd-bootstrap.js

@@ -21,7 +21,7 @@ function addViewToHome() {
         tag: app.current.tag,
         search: app.current.search
     };
-    _addHomeIcon('appGoto', '', 'preview', '', [JSON.stringify(route)]);
+    _addHomeIcon('appGoto', '', 'eye', '', [JSON.stringify(route)]);
 }
 
 /**
@@ -30,7 +30,7 @@ function addViewToHome() {
  */
 //eslint-disable-next-line no-unused-vars
 function addOpenModalToHome() {
-    _addHomeIcon('openModal', '', 'web_asset', '', []);
+    _addHomeIcon('openModal', '', 'window', '', []);
 }
 
 /**
@@ -39,7 +39,7 @@ function addOpenModalToHome() {
  */
 //eslint-disable-next-line no-unused-vars
 function addExternalLinkToHome() {
-    _addHomeIcon('openExternalLink', '', 'link', '', ['', 'true']);
+    _addHomeIcon('openExternalLink', '', 'link-45deg', '', ['', 'true']);
 }
 
 /**
@@ -51,7 +51,7 @@ function addExternalLinkToHome() {
 //eslint-disable-next-line no-unused-vars
 function addScriptToHome(name, script) {
     const options = [script.script, script.arguments.join(',')];
-    _addHomeIcon('execScriptFromOptions', name, 'code', '', options);
+    _addHomeIcon('execScriptFromOptions', name, 'code-slash', '', options);
 }
 
 /**
@@ -104,7 +104,7 @@ function addDirToHome(uri, name) {
         uri = app.current.filter;
         name = basename(app.current.filter, false);
     }
-    _addHomeIcon('replaceQueue', name, 'folder_open', '', ['dir', uri]);
+    _addHomeIcon('replaceQueue', name, 'folder2-open', '', ['dir', uri]);
 }
 
 /**
@@ -120,7 +120,7 @@ function addSearchDirToHome() {
     // Add a saved search to home screen
     const expression = createBaseSearchExpression(app.current.filter, app.current.search);
     const name = basename(app.current.filter, false) + ' (' + app.current.search + ')';
-    _addHomeIcon('replaceQueue', name, 'saved_search', '', ['search', expression]);
+    _addHomeIcon('replaceQueue', name, 'search', '', ['search', expression]);
 }
 
 /**
@@ -133,8 +133,8 @@ function addSearchDirToHome() {
 //eslint-disable-next-line no-unused-vars
 function addSongToHome(uri, type, name) {
     const ligature = type === 'song'
-        ? 'music_note'
-        : 'stream';
+        ? 'music-note'
+        : 'broadcast';
     _addHomeIcon('replaceQueue', name, ligature, '', [type, uri]);
 }
 
@@ -144,7 +144,7 @@ function addSongToHome(uri, type, name) {
  */
 //eslint-disable-next-line no-unused-vars
 function addSearchToHome() {
-    _addHomeIcon('replaceQueue', tn('Current search'), 'saved_search', '', ['search', app.current.search, app.current.sort.tag, app.current.sort.desc]);
+    _addHomeIcon('replaceQueue', tn('Current search'), 'search', '', ['search', app.current.search, app.current.sort.tag, app.current.sort.desc]);
 }
 
 /**
@@ -157,7 +157,7 @@ function addSearchToHome() {
 //eslint-disable-next-line no-unused-vars
 function addAlbumToHome(albumId, name, image) {
     if (image === '') {
-        _addHomeIcon('replaceQueue', name, 'album', '', ['album', albumId]);
+        _addHomeIcon('replaceQueue', name, 'disc', '', ['album', albumId]);
     }
     else {
         _addHomeIcon('replaceQueue', name, '', image, ['album', albumId]);
@@ -172,7 +172,7 @@ function addAlbumToHome(albumId, name, image) {
 function addStreamToHome() {
     const action = getRadioBoxValueId('modalPlaylistAddToPos') + 'Queue';
     const uri = elGetById('modalPlaylistAddToUrisInput').value;
-    _addHomeIcon(action, '', 'stream', '', ['stream', uri]);
+    _addHomeIcon(action, '', 'broadcast', '', ['stream', uri]);
 }
 
 /**

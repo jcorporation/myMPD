@@ -128,8 +128,8 @@ function setPagination(total, returned) {
         elHide(bottomBar);
         return;
     }
-    const toTop = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi"],
-        "data-title-phrase": "To top"}, 'keyboard_arrow_up');
+    const toTop = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon"],
+        "data-title-phrase": "To top"}, 'chevron-up');
     toTop.addEventListener('click', function(event) {
         event.preventDefault();
         scrollToPosY(null, 0);
@@ -148,8 +148,8 @@ function setPagination(total, returned) {
  * @returns {HTMLElement} button group with pagination
  */
 function createPaginationEls(totalPages, curPage, placement = 'bottom-start') {
-    const prev = elCreateText('button', {"data-title-phrase": "Previous page",
-        "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'navigate_before');
+    const prev = elCreateIcon('button', {"data-title-phrase": "Previous page",
+        "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDicon"]}, 'chevron-left');
     if (curPage === 1) {
         elDisable(prev);
     }
@@ -209,8 +209,7 @@ function createPaginationEls(totalPages, curPage, placement = 'bottom-start') {
         first.textContent = '1';
     }
     else {
-        first.textContent = 'first_page';
-        first.classList.add("myMPDmi");
+        setIconClass(first, 'chevron-bar-left');
     }
     if (curPage === 1) {
         elDisable(first);
@@ -248,8 +247,7 @@ function createPaginationEls(totalPages, curPage, placement = 'bottom-start') {
             last.textContent = (end + 1).toString();
         }
         else {
-            last.textContent = 'last_page';
-            last.classList.add("myMPDmi");
+            setIconClass(last, 'chevron-bar-right');
         }
         if (totalPages === -1) {
             elDisable(last);
@@ -274,7 +272,7 @@ function createPaginationEls(totalPages, curPage, placement = 'bottom-start') {
     );
     pageDropdownMenu.appendChild(row);
 
-    const next = elCreateText('button', {"data-title-phrase": "Next page", "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'navigate_next');
+    const next = elCreateIcon('button', {"data-title-phrase": "Next page", "type": "button", "class": ["btn-solid", "theme-secondary", "myMPDicon"]}, 'chevron-right');
     if (totalPages !== -1 && totalPages === curPage) {
         elDisable(next);
     }

@@ -121,11 +121,11 @@ function voteLike(el) {
  * @returns {HTMLElement} div element
  */
 function createLike(like, stickerType) {
-    const thDown = elCreateText('button', {"data-vote": "0", "data-title-phrase": "Hate", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'thumb_down');
+    const thDown = elCreateIcon('button', {"data-vote": "0", "data-title-phrase": "Hate", "class": ["btn-solid", "theme-secondary", "myMPDicon"]}, 'hand-thumbs-down');
     if (like === 0) {
         thDown.classList.add("active");
     }
-    const thUp = elCreateText('button', {"data-vote": "2", "data-title-phrase": "Love", "class": ["btn-solid", "theme-secondary", "myMPDmi"]}, 'thumb_up');
+    const thUp = elCreateIcon('button', {"data-vote": "2", "data-title-phrase": "Love", "class": ["btn-solid", "theme-secondary", "myMPDicon"]}, 'hand-thumbs-up');
     if (like === 2) {
         thUp.classList.add("active");
     }
@@ -188,9 +188,9 @@ function voteRating(el) {
 function setRating(el, rating) {
     const starEls = el.querySelectorAll('button');
     for (let i = 1; i < 6; i++) {
-        starEls[i].textContent = rating >= i * 2
-            ? ligatures.stared
-            : ligatures.star;
+        setIconClass(starEls[i], rating >= i * 2
+            ? iconNames.stared
+            : iconNames.star);
     }
     if (rating === 0) {
         elDisable(starEls[0]);
@@ -208,21 +208,21 @@ function setRating(el, rating) {
  */
 function createStarRating(rating, stickerType) {
     const div = elCreateEmpty('div', {"class": ["btn-group"], "data-feedback": "rating", "data-type": stickerType});
-    const clearEl = elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'clear');
+    const clearEl = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'x-lg');
     if (rating === 0) {
         clearEl.setAttribute('disabled', 'disabled');
     }
     div.appendChild(clearEl);
     for (let i = 1; i < 6; i++) {
         const vote = i * 2;
-        const lig = rating >= vote
-            ? ligatures.stared
-            : ligatures.star;
+        const icon = rating >= vote
+            ? iconNames.stared
+            : iconNames.star;
         const padding = i === 5
                 ? ['ps-0', 'pe-1']
                 : ['px-0'];
         div.appendChild(
-            elCreateText('button', {"class": ["btn-solid", "theme-secondary", "myMPDmi", ...padding], "title": vote.toString(), "data-vote": vote.toString() }, lig)
+            elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", ...padding], "title": vote.toString(), "data-vote": vote.toString() }, icon)
         );
     }
     return div;
@@ -237,11 +237,11 @@ function showStarRating(rating) {
     const div = elCreateEmpty('div', {});
     for (let i = 1; i < 6; i++) {
         const vote = i * 2;
-        const lig = rating >= vote
-            ? ligatures.stared
-            : ligatures.star;
+        const icon = rating >= vote
+            ? iconNames.stared
+            : iconNames.star;
         div.appendChild(
-            elCreateText('span', {"class": ["myMPDmi"], "title": vote.toString()}, lig)
+            elCreateIcon('span', {"class": ["myMPDicon"], "title": vote.toString()}, icon)
         );
     }
     return div;

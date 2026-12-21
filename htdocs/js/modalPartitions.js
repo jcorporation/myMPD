@@ -174,7 +174,7 @@ function parsePartitionList(obj) {
             tr.classList.add("myMPDnotClickable");
             tr.setAttribute('title', tn('Active partition'));
         }
-        const tdColor = elCreateText('span', {"class": ["myMPDmi", "me-3"]}, 'dashboard');
+        const tdColor = elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'speedometer2');
         tdColor.style.color = obj.result.data[i].highlightColor;
         const td = elCreateEmpty('td', {});
         td.appendChild(tdColor);
@@ -191,7 +191,7 @@ function parsePartitionList(obj) {
             obj.result.data[i].name !== localSettings.partition)
         {
             partitionActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDmi", "me-3"]}, 'delete')
+                elCreateIcon('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["myMPDicon", "me-3"]}, 'trash3')
             );
         }
         tr.appendChild(partitionActionTd);

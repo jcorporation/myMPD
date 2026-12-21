@@ -9,6 +9,10 @@ body.myMPDnotMobile {
   overflow: hidden;
 }
 
+.myMPDscrollContainer {
+  padding-right: 1.5rem;
+}
+
 body.myMPDnotMobile .myMPDscrollContainer {
   overflow-y: auto;
 }
@@ -33,7 +37,7 @@ body.myMPDmobile > footer > nav {
   padding-bottom: 1.5rem !important;
 }
 
-footer button {
+footer > button {
   background-color: transparent !important;
 }
 
@@ -106,7 +110,8 @@ tr.myMPDselected a:hover {
   margin-bottom: 1rem;
 }
 
-.myMPDmainMenuBody {
+.myMPDmainMenuBody,
+.myMPDcontextMenuBody {
   gap: 0;
 }
 
@@ -313,6 +318,9 @@ div > .myMPDalbumArtBg {
   #navbar-main > div {
     margin-bottom: 0;
   }
+  #navbar-main .bi-soundwave {
+    margin-left: -5px;
+  }
 }
 
 div.myMPDfooterCounter {
@@ -413,15 +421,15 @@ div.myMPDfooterCounter {
 }
 
 [data-col="Action"] {
-  width: 2rem;
+  width: 3.3rem;
   text-align: right;
   word-break: keep-all;
   padding: 0.25rem !important;
 }
 
-[data-col="Action"] a.myMPDmi,
-.card-footer a.myMPDmi,
-.myMPDlistActions a.myMPDmi {
+[data-col="Action"] a.myMPDicon,
+.card-footer a.myMPDicon,
+.myMPDlistActions a.myMPDicon {
   font-size: var(--mympd-quickaction-size);
 }
 
@@ -624,59 +632,33 @@ div.myMPDcardToolbar > div {
   margin-bottom: 0.6rem;
 }
 
-@font-face {
-  font-family: "Material Icons";
-  font-style: normal;
-  font-weight: 400;
-  src: url("../assets/MaterialIcons-Regular.woff2") format("woff2");
-}
-
-.myMPDmi,
-.myMPDsortDir::before,
-a.myMPDexternal::before,
-a.myMPDdownload::before,
-body.myMPDlocked button.myMPDprotected::before,
-div.alert.theme-warning::before,
-div.alert.theme-danger::before,
-div.alert.theme-secondary::before,
-div.alert.theme-success::before,
-h4.drawer-title::before {
-  font-family: "Material Icons";
-  font-weight: normal;
-  font-style: normal;
-  text-transform: none;
-  letter-spacing: normal;
-  overflow-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-  text-rendering: optimizelegibility;
-  font-feature-settings: "liga";
-}
-
-.myMPDmi {
+.myMPDicon {
   font-size: 1.4rem;
   line-height: 1;
   vertical-align: top;
   text-decoration: none;
 }
 
-.myMPDmiSm {
+#navbar-main .bi-soundwave {
+  font-size: 1.8rem;
+  margin-top: -3px;
+}
+
+.myMPDiconSm {
   font-size: 1rem;
 }
 
-.myMPDmiLg {
+.myMPDiconLg {
   font-size: 3rem;
 }
 
-button.myMPDmi {
+button.myMPDicon {
   line-height: 1.5rem;
 }
 
-button.myMPDmi::after {
+button.myMPDicon::after {
   font-size: 1rem;
 }
-
-
 
 .myMPDbtnCleanup {
   min-width: 8rem;
@@ -941,30 +923,24 @@ div.myMPDhomeIconPreview {
   padding: 0.375rem 0.75rem;
 }
 
-body.myMPDlocked button.myMPDprotected::before {
-  content: "lock";
+button.myMPDprotected.bi::before {
+  display: none;
+}
+
+body.myMPDlocked button.myMPDprotected.bi::before {
+  display: inline-block;
   float: left;
   font-size: 1.4rem;
   line-height: 1;
   margin-right: 0.5rem;
 }
 
-a.myMPDexternal::before,
-a.myMPDdownload::before {
+a.myMPDexternal.bi::before,
+a.myMPDdownload.bi::before {
   font-size: 1.4rem;
-  line-height: 1;
   margin-right: 0.5rem;
   vertical-align: top;
 }
-
-a.myMPDexternal::before {
-  content: "open_in_browser";
-}
-
-a.myMPDdownload::before {
-  content: "download";
-}
-
 
 /* inner button for inputs */
 button.myMPDinputInnerButton,
@@ -996,36 +972,11 @@ button.myMPDselectInnerButton {
   flex: unset !important;
 }
 
-div.alert.theme-warning::before,
-div.alert.theme-danger::before,
-div.alert.theme-secondary::before,
-div.alert.theme-success::before {
+div.alert.bi::before {
   float: left;
   font-size: 1.4rem;
   line-height: 1;
   margin-right: 0.5rem;
-}
-
-div.alert.theme-warning::before {
-  content: "warning";
-}
-
-div.alert.theme-danger::before {
-  content: "error_outline";
-}
-
-div.alert.theme-secondary::before {
-  content: "info";
-}
-
-div.alert.theme-success::before {
-  content: "info";
-}
-
-
-div#alertUpdateDBState::before,
-div#alertUpdateCacheState::before {
-  content: "autorenew";
 }
 
 input.myMPDinnerButton {
@@ -1134,62 +1085,10 @@ body[data-uiState="disabled"] th,
   opacity: 0.4 !important;
 }
 
-h4.drawer-title::before {
+h3.drawer-title.bi::before {
   font-size: 1.4rem;
   line-height: 1;
-  margin-right: 0.5rem;
-}
-
-h4.myMPDdrawerTitleWebradio::before {
-  content: "radio";
-}
-
-h4.myMPDdrawerTitleHomeicon::before {
-  content: "home";
-}
-
-h4.myMPDdrawerTitleHomewidget::before {
-  content: "widgets";
-}
-
-h4.myMPDdrawerTitleSearch::before {
-  content: "saved_search";
-}
-
-h4.myMPDdrawerTitleAlbum::before {
-  content: "album";
-}
-
-h4.myMPDdrawerTitleDir::before {
-  content: "folder_open";
-}
-
-h4.myMPDdrawerTitleSong::before {
-  content: "music_note";
-}
-
-h4.myMPDdrawerTitlePlist::before {
-  content: "list";
-}
-
-h4.myMPDdrawerTitleSmartpls::before {
-  content: "queue_music";
-}
-
-h4.myMPDdrawerTitleScript::before {
-  content: "code";
-}
-
-h4.myMPDdrawerTitleModal::before {
-  content: "web_asset";
-}
-
-h4.myMPDdrawerTitleExternalLink::before {
-  content: "link";
-}
-
-h4.myMPDdrawerTitleStream::before {
-  content: "stream";
+  margin-inline-end: 0.75rem;
 }
 
 .myMPDhelp {

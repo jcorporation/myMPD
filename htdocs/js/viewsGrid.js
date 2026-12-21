@@ -166,8 +166,8 @@ function replaceGridCol(inSelectMode, col, el) {
  * @returns {void}
  */
 function copyGridSelection(colCard, elCard) {
-    if (colCard.lastElementChild.lastElementChild.textContent === ligatures.checked) {
-        elCard.lastElementChild.lastElementChild.textContent = ligatures.checked;
+    if (colCard.lastElementChild.lastElementChild.classList.contains('bi-' + iconNames.checked)) {
+        setIconClass(elCard.lastElementChild.lastElementChild, iconNames.checked);
         elCard.classList.add("selected");
     }
 }

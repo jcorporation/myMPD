@@ -101,10 +101,10 @@ function createLyricsTabs(el, obj) {
     if (currentLyrics === true) {
         //buttons for lyris in playback view
         lyricsHeader.appendChild(
-            elCreateText('button', {"data-title-phrase": "Toggle autoscrolling", "class": ["btn-solid", "btn-sm", "me-3", "active", "d-none", "myMPDmi"], "id": "lyricsScroll"}, 'autorenew')
+            elCreateIcon('button', {"data-title-phrase": "Toggle autoscrolling", "class": ["btn-solid", "btn-sm", "me-3", "active", "d-none", "myMPDicon"], "id": "lyricsScroll"}, 'arrow-repeat')
         );
         lyricsHeader.appendChild(
-            elCreateText('button', {"data-title-phrase": "Resize", "class": ["btn-solid", "btn-sm", "me-3", "active", "myMPDmi"], "id": "lyricsResize"}, 'aspect_ratio')
+            elCreateIcon('button', {"data-title-phrase": "Resize", "class": ["btn-solid", "btn-sm", "me-3", "active", "myMPDicon"], "id": "lyricsResize"}, 'aspect-ratio')
         );
     }
     elClear(el);

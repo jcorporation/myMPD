@@ -377,13 +377,13 @@ function parseListTimer(obj) {
     }
     const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const btn = elCreateEmpty('button', {"name": "enabled", "class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm"]});
+        const btn = elCreateEmpty('button', {"name": "enabled", "class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm"]});
         if (obj.result.data[i].enabled === true) {
             btn.classList.add("active");
-            btn.textContent = 'check';
+            setIconClass(btn, iconNames.checked);
         }
         else {
-            btn.textContent = 'radio_button_unchecked';
+            setIconClass(btn, iconNames.unchecked);
         }
 
         const days = [];
@@ -414,7 +414,7 @@ function parseListTimer(obj) {
             elCreateText('td', {}, interval),
             elCreateText('td', {}, prettyTimerAction(obj.result.data[i].action, obj.result.data[i].subaction)),
             elCreateNode('td', {"data-col": "Action"},
-                elCreateText('a', {"class": ["myMPDmi"], "href": "#"}, 'delete')
+                elCreateIcon('a', {"class": ["myMPDicon"], "href": "#"}, 'trash3')
             )
         ]);
         setData(row, 'id', obj.result.data[i].timerid);

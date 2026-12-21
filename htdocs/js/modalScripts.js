@@ -665,7 +665,7 @@ function parseScriptList(obj) {
             //script list in main menu
             if (obj.result.data[i].metadata.order > 0) {
                 const a = elCreateNodes('a', {"class": ["menu-item", "myMPDalwaysEnabled"], "href": "#"}, [
-                    elCreateText('span', {"class": ["myMPDmi", "me-3"]}, "code"),
+                    elCreateIcon('span', {"class": ["myMPDicon", "me-4"]}, 'code'),
                     elCreateText('span', {}, obj.result.data[i].name)
                 ]);
                 setData(a, 'href', {"script": obj.result.data[i].name, "arguments": obj.result.data[i].metadata.arguments});
@@ -676,9 +676,9 @@ function parseScriptList(obj) {
                 elCreateText('td', {}, obj.result.data[i].name),
                 elCreateText('td', {}, obj.result.data[i].metadata.order),
                 elCreateNodes('td', {"data-col": "Action"}, [
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi"]}, 'delete'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDmi"]}, 'play_arrow'),
-                    elCreateText('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDmi"]}, 'add_to_home_screen')
+                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDicon"]}, 'trash3'),
+                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDicon"]}, 'play-fill'),
+                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDicon"]}, 'house-add')
                 ])
             ]);
             setData(tr, 'script', obj.result.data[i].name);
@@ -748,7 +748,7 @@ function showImportScript() {
         if (text === '') {
             list.appendChild(
                 elCreateNode('li', {"class": ["list-group-item", "myMPDnotClickable"]},
-                    elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, 'Failure loading script list.')
+                    elCreateTextTn('div', {"class": ["alert", "theme-danger", "bi", "bi-exclamation-circle"]}, 'Failure loading script list.')
                 )
             );
             return;
@@ -794,7 +794,7 @@ function populateScriptImportList(text) {
     catch(e) {
         list.appendChild(
             elCreateNode('li', {"class": ["list-group-item", "myMPDnotClickable"]},
-                elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, 'Failure loading script list.')
+                elCreateTextTn('div', {"class": ["alert", "theme-danger", "bi", "bi-exclamation-circle"]}, 'Failure loading script list.')
             )
         );
         logError(e);
@@ -810,8 +810,8 @@ function populateScriptImportList(text) {
                 "title": tn("Import"), "data-title-phrase": "Import"}, [
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [
                     elCreateText('h5', {}, script.name),
-                    elCreateText('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["myMPDmi", "fg-success"],
-                        "data-title": tn("Open"), "data-title-phrase": "Open"}, 'open_in_browser')
+                    elCreateIcon('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["myMPDicon", "fg-success"],
+                        "data-title": tn("Open"), "data-title-phrase": "Open"}, 'box-arrow-up-right')
                 ]),
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [
                     elCreateText('p', {"class": ["mb-1"]}, script.desc),

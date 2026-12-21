@@ -7,13 +7,13 @@ Frontend
 --------
 
 - `Bootstrap 6 <https://getbootstrap.com>`__ (CSS and JavaScript components)
-- `Material Design Icons <https://fonts.google.com/icons?selected=Material+Icons>`__ (Icons)
+- `Bootstrap Icons <https://icons.getbootstrap.com/`__
 
 Backend
 -------
 
 - `incbin <https://github.com/graphitemaster/incbin>`__ (embedding assets)
-- `libmympdclient <https://github.com/jcorporation/libmympdclient>`__ (mpd communication)
+- `libmpdclient <https://github.com/MusicPlayerDaemon/libmpdclient>`__ (mpd communication)
 - `Mongoose <https://github.com/cesanta/mongoose>`__ (web server)
 - `mpack <https://github.com/ludocode/mpack>`__ (MessagePack serialization)
 - `rax <https://github.com/jcorporation/rax>`__ (radix tree implementation)

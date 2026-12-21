@@ -257,7 +257,7 @@ function parseStickerList(obj) {
         tbodySticker.appendChild(
             elCreateNode('tr', {"class": ["myMPDnotClickable"]},
                 elCreateNode('td', {"colspan": '2'},
-                    elCreateTextTn('div', {"class": ["alert", "theme-secondary"]}, 'No user defined stickers.')
+                    elCreateTextTn('div', {"class": ["alert", "theme-secondary", "bi", "bi-info-circle"]}, 'No user defined stickers.')
                 )
             )
         );
@@ -276,7 +276,7 @@ function printStickerRow(name, value, valueEl) {
         elCreateTextTn('td', {}, name),
         elCreateNode('td', {}, valueEl),
         elCreateNodes('td', {"data-col": "Action"}, [
-            elCreateText('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDmi"]}, 'delete'),
+            elCreateIcon('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDicon"]}, 'trash3'),
         ])
     ]);
     setData(tr, 'name', name);

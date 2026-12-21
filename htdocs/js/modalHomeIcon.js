@@ -33,8 +33,8 @@ function initModalHomeIcon() {
         else {
             elGetById('modalHomeIconPreview').style.backgroundImage = '';
             elShowId('divHomeIconLigature');
-            elGetById('modalHomeIconPreview').textContent =
-                elGetById('modalHomeIconLigatureInput').value;
+            setIconClass(elGetById('modalHomeIconPreview'),
+                elGetById('modalHomeIconLigatureInput').value);
         }
     }, false);
 
@@ -121,7 +121,7 @@ function _addHomeIcon(cmd, name, ligature, image, options) {
         homeIconImageInput.value = tn('Use ligature');
         setData(homeIconImageInput, 'value', '');
         elGetById('modalHomeIconLigatureInput').value = ligature;
-        modalHomeIconPreviewEl.textContent = ligature;
+        setIconClass(modalHomeIconPreviewEl, ligature);
         modalHomeIconPreviewEl.style.backgroundImage = '';
         elShowId('divHomeIconLigature');
     }
@@ -160,7 +160,7 @@ function _editHomeIcon(pos, replace, title) {
             : obj.result.data.image;
         setData(elGetById('modalHomeIconImageInput'),'value', obj.result.data.image);
 
-        elGetById('modalHomeIconPreview').textContent = obj.result.data.ligature;
+        setIconClass(elGetById('modalHomeIconPreview'), obj.result.data.ligature);
         elGetById('modalHomeIconPreview').style.backgroundColor = obj.result.data.bgcolor;
         elGetById('modalHomeIconPreview').style.color = obj.result.data.color;
 
@@ -244,7 +244,7 @@ function saveHomeIcon(target) {
 }
 
 /**
- * Populates the ligatures dropdown
+ * Populates the icon picker
  * @returns {void}
  */
 function populateHomeIconLigatures() {
@@ -258,15 +258,10 @@ function populateHomeIconLigatures() {
     modalHomeIconSearchCat.appendChild(
         elCreateTextTn('option', {"value": "all"}, 'icon-all')
     );
-    for (const cat in materialIcons) {
-        modalHomeIconSearchCat.appendChild(
-            elCreateTextTn('option', {"value": cat}, 'icon-' + cat)
+    for (const icon of bootstrapIconNames) {
+        modalHomeIconLigatureList.appendChild(
+            elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "btn-sm", "myMPDicon", "m-1"], "title": icon, "data-cat": "all"}, icon)
         );
-        for (const icon of materialIcons[cat]) {
-            modalHomeIconLigatureList.appendChild(
-                elCreateText('button', {"class": ["btn-solid", "theme-secondary", "btn-sm", "myMPDmi", "m-1"], "title": icon, "data-cat": cat}, icon)
-            );
-        }
     }
 }
 
@@ -277,7 +272,7 @@ function populateHomeIconLigatures() {
  */
 function selectHomeIconLigature(el) {
     elGetById('modalHomeIconLigatureInput').value = el.getAttribute('title');
-    elGetById('modalHomeIconPreview').textContent = el.getAttribute('title');
+    setIconClass(elGetById('modalHomeIconPreview'), el.getAttribute('title'));
     elGetById('modalHomeIconPreview').style.backgroundImage = '';
     elGetById('modalHomeIconImageInput').value = tn('Use ligature');
     setData(elGetById('modalHomeIconImageInput'), 'value', '');

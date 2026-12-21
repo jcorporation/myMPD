@@ -249,7 +249,7 @@ function resetSongPos(playingRow) {
     }
     const posTd = playingRow.querySelector('[data-col=Pos]');
     if (posTd) {
-        posTd.classList.remove("myMPDmi");
+        posTd.classList.remove("myMPDicon", "bi", "bi-play-fill", "bi-pause-fill", "bi-stop-fill");
         posTd.textContent = getData(playingRow, 'pos') + 1;
     }
 }
@@ -300,12 +300,12 @@ function setPlayingRow(playingRow) {
     if (playingRow !== null) {
         const posTd = playingRow.querySelector('[data-col=Pos]');
         if (posTd !== null) {
-            posTd.classList.add("myMPDmi");
-            posTd.textContent = currentState.state === 'play'
-                ? 'play_arrow'
+            posTd.classList.add("myMPDicon");
+            setIconClass(posTd, currentState.state === 'play'
+                ? 'play-fill'
                 : currentState.state === 'pause'
-                    ? 'pause'
-                    : 'stop';
+                    ? 'pause-fill'
+                    : 'stop-fill');
         }
         playingRow.classList.add("myMPDqueuePlaying");
     }

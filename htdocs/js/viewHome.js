@@ -104,9 +104,9 @@ function parseHomeIcons(obj) {
             elCreateTextTn('h3', {}, 'Homescreen'),
             elCreateNodes('p', {}, [
                 document.createTextNode(tn('Homescreen welcome')),
-                elCreateText('span', {"class": ["myMPDmi"]}, 'add_to_home_screen'),
+                elCreateIcon('span', {"class": ["myMPDicon"]}, 'house-add'),
                 document.createTextNode(' '),
-                elCreateText('span', {"class": ["myMPDmi"]}, 'library_add')
+                elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note-list')
             ])
         ]);
         cardContainer.appendChild(div);
@@ -146,7 +146,7 @@ function parseHomeIcons(obj) {
  * @returns {void}
  */
 function updateHomeWidget(card) {
-    card.querySelector('.card-title a').textContent = 'autorenew';
+    setIconClass(card.querySelector('.card-title a'), 'arrow-repeat');
     const data = getData(card, 'data');
     switch(data.type) {
         case 'widget':
@@ -169,7 +169,7 @@ function updateHomeWidgetIframe(card, data) {
     const iframe = body.firstElementChild;
     setData(card, 'lastUpdate', getTimestamp());
     setTimeout(function() {
-        card.querySelector('.card-title a').textContent = 'refresh';
+        setIconClass(card.querySelector('.card-title a'), 'arrow-clockwise');
     }, 200);
     if (iframe) {
         iframe.src = data.uri;
@@ -191,7 +191,7 @@ function createHomeWidget(data, pos) {
         [
             elCreateNodes('div', {'class': ["card-title", "py-3", "px-5", "mb-0"]}, [
                 document.createTextNode(data.name),
-                elCreateText('a', {'href':'#', 'data-title-phrase': 'Reload', 'title': tn('Reload'), 'data-action': 'refreshWidget', 'class': ["myMPDmi", "float-end"]}, 'refresh')
+                elCreateIcon('a', {'href':'#', 'data-title-phrase': 'Reload', 'title': tn('Reload'), 'data-action': 'refreshWidget', 'class': ["myMPDicon", "float-end"]}, 'arrow-clockwise')
             ]),
             elCreateEmpty('div', {'class': ["card-body", "overflow-auto", "myMPDwidgetIframeContent", "p-3", "p-0", "bg-inverse", "rounded-bottom"]})
         ]
@@ -235,7 +235,7 @@ function createHomeIcon(data, pos) {
     setData(card, 'href', {"cmd": data.cmd, "options": data.cmd === 'appGoto' ? [data.route] : data.options});
     setData(card, 'pos', pos);
     const cardBody = elCreateEmpty('div', {"class": ["card-body", "myMPDclickable"]});
-    const cardIcon = elCreateText('div', {"class": ["myMPDmi", "rounded", "myMPDclickable", "myMPDcardIcon"]}, data.ligature);
+    const cardIcon = elCreateIcon('div', {"class": ["myMPDicon", "rounded", "myMPDclickable", "myMPDcardIcon"]}, data.ligature);
     if (data.image !== '') {
         cardIcon.style.backgroundImage = getCssImageUri(data.image);
     }
@@ -249,8 +249,8 @@ function createHomeIcon(data, pos) {
     }
     cardBody.appendChild(cardIcon);
     cardBody.appendChild(
-        elCreateText('div', {"class": ["badge", "myMPDmi", "myMPDmiSm", "myMPDclickable", "myMPDhomeIconBadge"],
-            "data-title": "Edit", "title": tn('Edit')}, actionLigatures[data.cmd])
+        elCreateIcon('div', {"class": ["badge", "myMPDicon", "myMPDiconSm", "myMPDclickable", "myMPDhomeIconBadge"],
+            "data-title": "Edit", "title": tn('Edit')}, actionIcons[data.cmd] ?? 'music-note-beamed')
     );
     card.appendChild(cardBody);
     card.appendChild(

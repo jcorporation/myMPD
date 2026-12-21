@@ -326,7 +326,7 @@ function parsePlaylistDetailUpdate(card, data) {
 function setPlaylistDetailListInfo(entities, playtime) {
     const playlistLengthEl = entities === -1
         ? elCreateNode('small', {},
-              elCreateText('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "BrowsePlaylistDetailEnumerateBtn", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi"]}, 'insights')
+              elCreateIcon('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "BrowsePlaylistDetailEnumerateBtn", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon"]}, 'graph-up')
           )
         : elCreateNodes('small', {}, [
               elCreateTextTnNr('span', {}, 'Num songs', entities),

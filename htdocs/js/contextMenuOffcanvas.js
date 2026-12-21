@@ -77,9 +77,10 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
     elClear(contextMenuFooter);
     //title
     if (type !== '') {
-        contextMenuHeader.appendChild(
-            elCreateTextTn('h3', {"class": ["drawer-title", "ms-5", 'myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1)]}, typeFriendly[type])
-        );
+        const title = elCreateTextTn('h3', {"class": ["drawer-title", "ms-5"]}, typeFriendly[type]);
+        setIconClass(title, contextMenuIconNames[type] ?? 'question-circle');
+        title.textContent = tn(typeFriendly[type]);
+        contextMenuHeader.appendChild(title);
     }
     else {
         contextMenuHeader.appendChild(
@@ -123,5 +124,11 @@ function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback
             lastChild.remove();
             lastChild = contextMenuBody.lastElementChild;
         }
+    }
+    if (contextMenuFooter.children.length === 0) {
+        contextMenuFooter.classList.add('d-none');
+    }
+    else {
+        contextMenuFooter.classList.remove('d-none');
     }
 }

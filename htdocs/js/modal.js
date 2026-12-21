@@ -186,7 +186,7 @@ function cleanupModal(el) {
  * @returns {void}
  */
 function showConfirmInline(el, text, btnText, callback) {
-    const confirm = elCreateNode('div', {"class": ["alert", "theme-danger", "mt-3", "myMPDnotClickable"]},
+    const confirm = elCreateNode('div', {"class": ["alert", "theme-danger", "mt-3", "myMPDnotClickable", "bi", "bi-exclamation-circle"]},
         elCreateText('p', {}, text)
     );
 

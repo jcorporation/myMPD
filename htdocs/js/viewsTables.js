@@ -167,8 +167,8 @@ function replaceTblRow(inSelectMode, row, el) {
  * @returns {void}
  */
 function copyRowSelection(row, el) {
-    if (row.lastElementChild.lastElementChild.textContent === ligatures.checked) {
-        el.lastElementChild.lastElementChild.textContent = ligatures.checked;
+    if (row.lastElementChild.lastElementChild.classList.contains('bi-' + iconNames.checked)) {
+        setIconClass(el.lastElementChild.lastElementChild, iconNames.checked);
         el.classList.add("selected");
     }
 }
@@ -186,7 +186,7 @@ function addDiscRow(disc, albumId, albumName, colspan) {
     addActionLinks(actionTd, 'disc');
     const row = elCreateNodes('tr', {"class": ["myMPDnotClickable"]}, [
         elCreateNode('td', {},
-            elCreateText('span', {"class": ["myMPDmi"]}, 'album')
+            elCreateIcon('span', {"class": ["myMPDicon"]}, 'disc')
         ),
         elCreateTextTnNr('td', {"colspan": (colspan - 1)}, 'Discnum', disc),
         actionTd
@@ -212,7 +212,7 @@ function addWorkRow(work, albumId, albumName, colspan) {
     addActionLinks(actionTd, 'work');
     const row = elCreateNodes('tr', {"class": ["myMPDnotClickable"]}, [
         elCreateNode('td', {},
-            elCreateText('span', {"class": ["myMPDmi"]}, 'music_note')
+            elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note')
         ),
         elCreateText('td', {"colspan": (colspan - 1)}, work),
         actionTd

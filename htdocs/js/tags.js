@@ -349,13 +349,13 @@ function printValue(key, value, userData) {
     switch(key) {
         case 'Type':
             switch(value) {
-                case 'song':     return elCreateText('span', {"class": ["myMPDmi"]}, 'music_note');
-                case 'smartpls': return elCreateText('span', {"class": ["myMPDmi"]}, 'queue_music');
-                case 'plist':    return elCreateText('span', {"class": ["myMPDmi"]}, 'list');
-                case 'dir':      return elCreateText('span', {"class": ["myMPDmi"]}, 'folder_open');
-                case 'stream':   return elCreateText('span', {"class": ["myMPDmi"]}, 'stream');
-                case 'webradio': return elCreateText('span', {"class": ["myMPDmi"]}, 'radio');
-                default:         return elCreateText('span', {"class": ["myMPDmi"]}, 'radio_button_unchecked');
+                case 'song':     return elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note');
+                case 'smartpls': return elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note-list');
+                case 'plist':    return elCreateIcon('span', {"class": ["myMPDicon"]}, 'list');
+                case 'dir':      return elCreateIcon('span', {"class": ["myMPDicon"]}, 'folder2-open');
+                case 'stream':   return elCreateIcon('span', {"class": ["myMPDicon"]}, 'broadcast');
+                case 'webradio': return elCreateIcon('span', {"class": ["myMPDicon"]}, 'broadcast');
+                default:         return elCreateIcon('span', {"class": ["myMPDicon"]}, 'circle');
             }
         case 'Duration':
             return document.createTextNode(fmtSongDuration(value));
@@ -379,13 +379,11 @@ function printValue(key, value, userData) {
         case 'lastSkipped':
             return document.createTextNode(value === 0 ? tn('never') : fmtDate(value));
         case 'like':
-            return elCreateText('span', {"class": ["myMPDmi"]},
-                value === 0
+            return elCreateIcon('span', {"class": ["myMPDicon"]}, value === 0
                     ? 'thumb_down'
                     : value === 1
                         ? 'horizontal_rule'
-                        : 'thumb_up'
-            );
+                        : 'thumb_up');
         case 'rating': {
             return showStarRating(value);
         }
@@ -473,7 +471,7 @@ function printValue(key, value, userData) {
             if (value === '') {
                 return document.createTextNode(value);
             }
-            return elCreateText('a', {"class": ["fg-success", "myMPDexternal"],
+            return elCreateText('a', {"class": ["fg-success", "myMPDexternal", "bi", "bi-box-arrow-up-right"],
                 "href": value, "rel": "noreferrer", "target": "_blank"}, value);
         case 'Languages':
             return document.createTextNode(
@@ -550,7 +548,7 @@ function getMBtagLink(tag, value) {
     }
     else {
         return elCreateText('a', {"data-title-phrase": "Lookup at musicbrainz",
-            "class": ["fg-success", "myMPDexternal"], "target": "_musicbrainz",
+            "class": ["fg-success", "myMPDexternal", "bi", "bi-box-arrow-up-right"], "target": "_musicbrainz",
             "href": "https://musicbrainz.org/" + MBentity + "/" + myEncodeURI(value)}, value);
     }
 }

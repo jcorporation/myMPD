@@ -92,7 +92,7 @@ function createEnterPinFooter(footers, method, params, callback, onerror, isCurr
             input.value = '';
             if (obj.error) {
                 newFooter.appendChild(
-                    elCreateTextTn('div', {"class": ["alert", "theme-danger", "p-3", "w-100"]}, obj.error.message, obj.error.data)
+                    elCreateTextTn('div', {"class": ["alert", "theme-danger", "p-3", "w-100", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
                 );
             }
             else if (obj.result.session !== '') {

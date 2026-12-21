@@ -362,9 +362,9 @@ function initNavs() {
         event.preventDefault();
         const target = event.target.nodeName === 'SPAN' ? event.target.parentNode : event.target;
         if (target.nodeName === 'A') {
-            target.firstElementChild.textContent = 'start';
+            setIconClass(target.firstElementChild, 'play-fill');
             setTimeout(function() {
-                target.firstElementChild.textContent = 'code';
+                setIconClass(target.firstElementChild, 'code-slash');
             }, 400);
             execScript(getData(target, 'href'));
         }
@@ -385,10 +385,7 @@ async function getAssets() {
         phrasesDefault = obj;
         assetState= assetState && obj !== null;
     }, true);
-    await httpGet(subdir + '/assets/ligatures.json', function(obj) {
-        materialIcons = obj;
-        assetState = assetState && obj !== null;
-    }, true);
+
     await httpGet(subdir + '/assets/openrpc.json', function(obj) {
         openRPCschema = obj;
         assetState = assetState && obj !== null && Array.isArray(obj.methods);

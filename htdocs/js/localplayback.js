@@ -163,7 +163,7 @@ function createLocalPlaybackEl(createEvent) {
         createEvent.target;
     const curState = getData(el, 'state');
     elReplaceChild(el,
-        elCreateText('span', {"class": ["myMPDmi"]}, 'play_arrow')
+        elCreateIcon('span', {"class": ["myMPDicon"]}, 'play-fill')
     );
 
     //stop playback off old audio element
@@ -201,7 +201,7 @@ function createLocalPlaybackEl(createEvent) {
         setData(el, 'state', 'play');
         btnWaiting(el, false);
         elReplaceChild(el,
-            elCreateText('span', {"class": ["myMPDmi"]}, 'stop')
+            elCreateIcon('span', {"class": ["myMPDicon"]}, 'stop')
         );
         localPlaybackRetryDelay = localPlaybackRetryDelayMin;
     });
@@ -239,7 +239,7 @@ function createLocalPlaybackEl(createEvent) {
                 setData(el, 'state', 'play');
                 btnWaiting(el, false);
                 elReplaceChild(el,
-                    elCreateText('span', {"class": ["myMPDmi"]}, 'stop')
+                    elCreateIcon('span', {"class": ["myMPDicon"]}, 'stop')
                 );
                 localPlaybackRetryTimer = setTimeout(() => {
                     logWarn('attempting localPlayer retry');
@@ -285,7 +285,7 @@ function createLocalPlaybackEl(createEvent) {
                 showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
                 btnWaiting(el, false);
                 elReplaceChild(el,
-                    elCreateText('span', {"class": ["myMPDmi"]}, 'play_arrow')
+                    elCreateIcon('span', {"class": ["myMPDicon"]}, 'play-fill')
                 );
             }
         };

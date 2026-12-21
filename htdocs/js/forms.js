@@ -118,7 +118,7 @@ function createForm(defaultFields, prefix, forms) {
         }
         else if (defaultFields[key].inputType === 'checkbox') {
             // checkbox
-            const cssClass = concatArrays(["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDchkBtn"], defaultFields[key].class);
+            const cssClass = concatArrays(["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDchkBtn"], defaultFields[key].class);
             const btn = elCreateEmpty('button', {"type": "button", "id": id, "class": cssClass});
             if (defaultFields[key].onClick !== undefined) {
                 // custom click handler
@@ -177,7 +177,7 @@ function createForm(defaultFields, prefix, forms) {
         // warning element
         if (defaultFields[key].warn !== undefined) {
             col.appendChild(
-                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-3", "mb-1", "alert", "theme-warning", "d-none"]}, defaultFields[key].warn)
+                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-3", "mb-1", "alert", "theme-warning", "d-none", "bi", "bi-exclamation-triangle"]}, defaultFields[key].warn)
             );
         }
         // help text
@@ -191,7 +191,7 @@ function createForm(defaultFields, prefix, forms) {
             ? elCreateTextTn('label', {"class": ["sm:col-4", "col-form-label"], "for": id}, defaultFields[key].title)
             : elCreateNodes('label', {"class": ["sm:col-4", "col-form-label"], "for": id}, [
                     elCreateTextTn('span', {}, defaultFields[key].title),
-                    elCreateText('small', {"class": ["myMPDmi", "myMPDmiSm", "ms-1"], "title": tn(defaultFields[key].hintText),
+                    elCreateIcon('small', {"class": ["myMPDicon", "myMPDiconSm", "ms-1"], "title": tn(defaultFields[key].hintText),
                         "data-title-phrase": defaultFields[key].hintText}, defaultFields[key].hintIcon)
               ]);
         // create the row and append it to the form field container

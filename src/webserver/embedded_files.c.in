@@ -26,8 +26,7 @@ INCBIN(mympd_background_dark_svg, "${CMAKE_BINARY_DIR}/htdocs/assets/mympd-backg
 INCBIN(mympd_background_light_svg, "${CMAKE_BINARY_DIR}/htdocs/assets/mympd-background-light.svg.gz");
 INCBIN(combined_css, "${CMAKE_BINARY_DIR}/htdocs/css/combined.css.gz");
 INCBIN(combined_js, "${CMAKE_BINARY_DIR}/htdocs/js/combined.js.gz");
-INCBIN(MaterialIcons_Regular_woff2, "${CMAKE_BINARY_DIR}/htdocs/assets/MaterialIcons-Regular.woff2");
-INCBIN(ligatures_json, "${CMAKE_BINARY_DIR}/htdocs/assets/ligatures.json.gz");
+INCBIN(bootstrap_icons_woff2, "${CMAKE_BINARY_DIR}/htdocs/assets/bootstrap-icons.woff2");
 INCBIN(openrpc_json, "${CMAKE_BINARY_DIR}/htdocs/assets/openrpc.json.gz");
 //translation files
 #ifdef I18N_bg_BG

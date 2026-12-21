@@ -29,7 +29,7 @@ valid JSON array.
 +=================+==========================================================+
 | id              | Stable navbar ID used for active-view highlighting.      |
 +-----------------+----------------------------------------------------------+
-| ligature        | The same as for home icons from `Material Icons`_.       |
+| ligature        | A `Bootstrap Icons`_ name, for example ``house``.        |
 +-----------------+----------------------------------------------------------+
 | title           | Title of the icon (will be translated).                  |
 +-----------------+----------------------------------------------------------+
@@ -42,7 +42,7 @@ valid JSON array.
 | badgeQueueItems | Set to true to show the current queue item count.        |
 +-----------------+----------------------------------------------------------+
 
-.. _Material Icons: https://fonts.google.com/icons?selected=Material+Icons&icon.style=Filled
+.. _Bootstrap Icons: https://icons.getbootstrap.com/
 
 Default navbar definition:
 
@@ -51,20 +51,20 @@ Default navbar definition:
    [
      {
        "id": "Home",
-       "ligature": "home",
+       "ligature": "house",
        "title": "Home",
        "view": "Home"
      },
      {
        "id": "Playback",
-       "ligature": "equalizer",
+       "ligature": "sliders",
        "title": "Playback",
        "contextMenu": "Playback",
        "view": "Playback"
      },
      {
        "id": "Queue",
-       "ligature": "queue_music",
+       "ligature": "music-note-list",
        "title":"Queue",
        "contextMenu": "Queue",
        "badgeQueueItems": true,
@@ -72,7 +72,7 @@ Default navbar definition:
      },
      {
        "id": "Browse",
-       "ligature": "library_music",
+       "ligature": "music-note-list",
        "title":"Browse",
        "contextMenu": "Browse",
        "view": "BrowseDatabaseAlbumList"
@@ -112,7 +112,7 @@ Some examples
    [
      {
        "id": "BrowseFilesystem",
-       "ligature": "library_music",
+       "ligature": "music-note-list",
        "title": "Browse",
        "contextMenu": "Browse",
        "view": "BrowseFilesystem",
@@ -120,7 +120,7 @@ Some examples
      },
      {
        "id": "BrowseRadio",
-       "ligature": "radio",
+       "ligature": "broadcast",
        "title": "Radio Favorites",
        "contextMenu": "Browse",
        "view": "BrowseRadioFavorites"

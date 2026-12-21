@@ -101,8 +101,6 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
         createViewSortControls(contextMenuBody, app.viewProfileDraft['view' + viewName].sort);
     }
     createMenuColumnsAppid(viewName, contextMenuBody);
-
-
 }
 
 /**
@@ -178,12 +176,12 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     });
     toolbarLeft.appendChild(save);
 
-    const addHome = elCreateText('button', {
+    const addHome = elCreateIcon('button', {
         "type": "button",
-        "class": ["btn-solid", "theme-secondary", "myMPDmi"],
+        "class": ["btn-solid", "theme-secondary", "myMPDicon"],
         "data-title-phrase": "Add view to homescreen",
         "aria-label": tn('Add view to homescreen')
-    }, 'add_to_home_screen');
+    }, 'house-add');
     addHome.addEventListener('click', function(event) {
         event.preventDefault();
         addViewToHome();
@@ -191,13 +189,13 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     toolbarLeft.appendChild(addHome);
     toolbar.append(toolbarLeft);
 
-    const remove = /** @type {HTMLButtonElement} */ (elCreateTextTn('button', {
+    const remove = /** @type {HTMLButtonElement} */ (elCreateIcon('button', {
         "id": "viewProfileDelete",
         "type": "button",
-        "class": ["btn-solid", "theme-secondary", "myMPDmi"],
+        "class": ["btn-solid", "theme-secondary", "myMPDicon"],
         "data-title-phrase": "Delete profile",
         "aria-label": tn('Delete profile')
-    }, 'delete'));
+    }, 'trash'));
     remove.disabled = true;
     remove.addEventListener('click', function(event) {
         event.preventDefault();
@@ -749,8 +747,8 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
     const uri = getData(dataNode, 'uri');
     const name = getData(dataNode, 'name');
 
+    setIconClass(contextMenuTitle, contextMenuIconNames[type] ?? 'question-circle');
     contextMenuTitle.textContent = tn(typeFriendly[type]);
-    contextMenuTitle.classList.add('myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1));
 
     switch(app.current.view) {
         case 'BrowseDatabaseAlbumList':
@@ -920,13 +918,13 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
             if (albumid !== undefined &&
                 features.featTags === true)
             {
+                setIconClass(contextMenuTitle, 'disc');
                 contextMenuTitle.textContent = tn('Album');
-                contextMenuTitle.classList.add("myMPDdrawerTitleAlbum");
                 addMenuItemsAlbumActions(dataNode, null, contextMenuBody);
             }
             else {
+                setIconClass(contextMenuTitle, 'folder2-open');
                 contextMenuTitle.textContent = tn('Directory');
-                contextMenuTitle.classList.add("myMPDdrawerTitleDir");
                 const baseuri = dirname(uri);
                 addMenuItemsDirectoryActions(contextMenuBody, baseuri);
             }
@@ -973,8 +971,8 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
             type = href.options[0];
             actionDesc = friendlyActions[href.cmd];
     }
+    setIconClass(contextMenuTitle, contextMenuIconNames[type] ?? 'question-circle');
     contextMenuTitle.textContent = tn(typeFriendly[type]);
-    contextMenuTitle.classList.add('myMPDdrawerTitle' + type.charAt(0).toUpperCase() + type.slice(1));
     switch(type) {
         case 'plist':
         case 'smartpls':
@@ -1021,8 +1019,8 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
  */
 function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
+    setIconClass(contextMenuTitle, 'house');
     contextMenuTitle.textContent = tn('Home icon');
-    contextMenuTitle.classList.add("myMPDdrawerTitleHomeicon");
     addMenuItem(contextMenuBody, {"cmd": "editHomeIcon", "options": [pos]}, 'Edit home icon');
     addMenuItem(contextMenuBody, {"cmd": "duplicateHomeIcon", "options": [pos]}, 'Duplicate home icon');
     addMenuItem(contextMenuBody, {"cmd": "deleteHomeIcon", "options": [pos]}, 'Delete home icon');
@@ -1038,8 +1036,8 @@ function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) 
  */
 function createMenuHomeWidget(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
+    setIconClass(contextMenuTitle, 'grid-3x3-gap');
     contextMenuTitle.textContent = tn('Widget');
-    contextMenuTitle.classList.add("myMPDdrawerTitleHomewidget");
     addMenuItem(contextMenuBody, {"cmd": "refreshHomeWidget", "options": [pos]}, 'Refresh widget');
     addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, true]}, 'Edit widget');
     addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, false]}, 'Duplicate widget');

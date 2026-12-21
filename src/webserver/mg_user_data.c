@@ -33,7 +33,7 @@ static const struct t_embedded_file embedded_files[] = {
     EMBEDDED_FILE("/sw.js", "application/javascript; charset=utf-8", true, false, sw_js),
     EMBEDDED_FILE("/mympd.webmanifest", "application/manifest+json", true, false, mympd_webmanifest),
     EMBEDDED_FILE("/assets/coverimage-notavailable.svg", "image/svg+xml", true, true, coverimage_notavailable_svg),
-    EMBEDDED_FILE("/assets/MaterialIcons-Regular.woff2", "font/woff2", false, true, MaterialIcons_Regular_woff2),
+    EMBEDDED_FILE("/assets/bootstrap-icons.woff2", "font/woff2", false, true, bootstrap_icons_woff2),
     EMBEDDED_FILE("/assets/coverimage-stream.svg", "image/svg+xml", true, true, coverimage_stream_svg),
     EMBEDDED_FILE("/assets/coverimage-booklet.svg", "image/svg+xml", true, true, coverimage_booklet_svg),
     EMBEDDED_FILE("/assets/coverimage-mympd.svg", "image/svg+xml", true, true, coverimage_mympd_svg),
@@ -45,7 +45,6 @@ static const struct t_embedded_file embedded_files[] = {
     EMBEDDED_FILE("/assets/mympd-background-light.svg", "image/svg+xml", true, true, mympd_background_light_svg),
     EMBEDDED_FILE("/assets/appicon-192.png", "image/png", false, true, appicon_192_png),
     EMBEDDED_FILE("/assets/appicon-512.png", "image/png", false, true, appicon_512_png),
-    EMBEDDED_FILE("/assets/ligatures.json", "application/json", true, true, ligatures_json),
     EMBEDDED_FILE("/assets/openrpc.json", "application/json", true, true, openrpc_json),
 #ifdef I18N_bg_BG
     EMBEDDED_FILE("/assets/i18n/bg-BG.json", "application/json", true, true, i18n_bg_BG_json),

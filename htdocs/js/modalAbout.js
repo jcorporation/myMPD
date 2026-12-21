@@ -35,7 +35,7 @@ function initModalAbout() {
         }
         const k = elCreateText('div', {"class": ["myMPDkey", "float-start", "rounded-4"]}, (keymap[key].key !== undefined ? keymap[key].key : key));
         if (keymap[key].key && keymap[key].key.length > 1) {
-            k.classList.add("myMPDmi", "myMPDmiSm");
+            k.classList.add("myMPDicon", "myMPDiconSm");
         }
         col.appendChild(k);
         col.appendChild(
@@ -80,7 +80,7 @@ function parseStats(obj) {
        )
     {
         mpdInfoVersionEl.appendChild(
-            elCreateTextTn('div', {"class": ["alert", "theme-warning", "mt-3", "mb-1"]}, 'MPD version is outdated')
+            elCreateTextTn('div', {"class": ["alert", "theme-warning", "mt-3", "mb-1", "bi", "bi-exclamation-triangle"]}, 'MPD version is outdated')
         );
     }
 }

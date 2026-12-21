@@ -10,16 +10,16 @@
  * @returns {void}
  */
 function createPreGeneratedElements() {
-    pEl.selectBtn = elCreateText('a', {"href": "#", "class": ["myMPDmi", "myMPDselect"], "data-title-phrase": "Select"}, 'radio_button_unchecked');
-    pEl.selectAllBtn = elCreateText('a', {"href": "#", "class": ["myMPDmi", "myMPDselect"], "data-title-phrase": "Select all"}, 'radio_button_unchecked');
-    pEl.actionsBtn = elCreateText('a', {"data-action": "popover", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.actionsDiscBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "disc", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.actionsWorkBtn = elCreateText('a', {"data-action": "popover", "data-contextmenu": "work", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Actions"}, ligatures['more']);
-    pEl.removeBtn = elCreateText('a', {"data-action": "quickRemove", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Remove"}, 'clear');
-    pEl.playBtn = elCreateText('a', {"data-action": "quickPlay", "href": "#", "class": ["myMPDmi", "myMPDaction"], "data-title-phrase": "Quick play"}, 'play_arrow');
-    pEl.showSongsBtn = elCreateText('a', {"data-action": "showSongsByTag", "class": ["myMPDmi", "myMPDaction"], "href": "#", "data-title-phrase": "Show songs"}, 'music_note');
-    pEl.showAlbumsBtn = elCreateText('a', {"data-action": "showAlbumsByTag", "class": ["myMPDmi", "myMPDaction"], "href": "#", "data-title-phrase": "Show albums"}, 'album');
-    pEl.showStickersBtn = elCreateText('a', {"data-action": "showStickersByTag", "class": ["myMPDmi", "myMPDfeatStickerAdv", "myMPDaction"], "href": "#", "data-title-phrase": "Sticker"}, 'discount');
+    pEl.selectBtn = elCreateIcon('a', {"href": "#", "class": ["myMPDicon", "myMPDselect"], "data-title-phrase": "Select"}, 'circle');
+    pEl.selectAllBtn = elCreateIcon('a', {"href": "#", "class": ["myMPDicon", "myMPDselect"], "data-title-phrase": "Select all"}, 'circle');
+    pEl.actionsBtn = elCreateIcon('a', {"data-action": "popover", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
+    pEl.actionsDiscBtn = elCreateIcon('a', {"data-action": "popover", "data-contextmenu": "disc", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
+    pEl.actionsWorkBtn = elCreateIcon('a', {"data-action": "popover", "data-contextmenu": "work", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
+    pEl.removeBtn = elCreateIcon('a', {"data-action": "quickRemove", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Remove"}, 'x-lg');
+    pEl.playBtn = elCreateIcon('a', {"data-action": "quickPlay", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Quick play"}, 'play-fill');
+    pEl.showSongsBtn = elCreateIcon('a', {"data-action": "showSongsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show songs"}, 'music-note');
+    pEl.showAlbumsBtn = elCreateIcon('a', {"data-action": "showAlbumsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show albums"}, 'disc');
+    pEl.showStickersBtn = elCreateIcon('a', {"data-action": "showStickersByTag", "class": ["myMPDicon", "myMPDfeatStickerAdv", "myMPDaction"], "href": "#", "data-title-phrase": "Sticker"}, 'tag');
 
     pEl.actionMenu = [
         pEl.actionsBtn,
@@ -96,7 +96,7 @@ function createPreGeneratedElements() {
         elCreateEmpty('div', {'class': ["list-group"]})
     );
     pEl.resumeBtn = elCreateNodes('div', {'class': ["btn-group"]}, [
-        elCreateText('button', {'type': 'button', 'data-title-phrase': 'Resume', 'data-bs-toggle': 'menu', 'class': ["btn-solid", "btn-sm", "theme-secondary", "myMPDmi", "myMPDmiSm"]}, 'replay'),
+        elCreateIcon('button', {'type': 'button', 'data-title-phrase': 'Resume', 'data-bs-toggle': 'menu', 'class': ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDiconSm"]}, 'arrow-counterclockwise'),
         elCreateNode('div', {'class': ["menu", "px-3"]},
             elCreateNodes('div', {'class': ["d-grid", "gap-3"]}, [
                 elCreateTextTn('button', {'class': ["btn-solid", "btn-sm", "theme-secondary"], 'data-action': 'append'}, 'Append to queue'),
@@ -154,7 +154,7 @@ function initElement(el, elType) {
  * @returns {void}
  */
 function setInputClear(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Clear", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'clear');
+    const button = elCreateIcon('button', {"data-title-phrase": "Clear", "class": ["myMPDicon", "myMPDiconSm", "myMPDinputInnerButton"]}, 'x-lg');
     el.button = button;
     el.classList.add("myMPDinnerButton");
     if (el.classList.contains("myMPDalwaysEnabled")) {
@@ -199,7 +199,7 @@ function setInputClear(el) {
  * @returns {void}
  */
 function setInputReset(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Reset to default", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'settings_backup_restore');
+    const button = elCreateIcon('button', {"data-title-phrase": "Reset to default", "class": ["myMPDicon", "myMPDiconSm", "myMPDinputInnerButton"]}, 'arrow-counterclockwise');
     el.button = button;
     el.classList.add("myMPDinnerButton");
     if (el.classList.contains("myMPDalwaysEnabled")) {
@@ -226,7 +226,7 @@ function setInputReset(el) {
  * @returns {void}
  */
 function setInputPassword(el) {
-    const button = elCreateText('button', {"data-title-phrase": "Show or hide", "class": ["myMPDmi", "myMPDmiSm", "myMPDinputInnerButton"]}, 'visibility');
+    const button = elCreateIcon('button', {"data-title-phrase": "Show or hide", "class": ["myMPDicon", "myMPDiconSm", "myMPDinputInnerButton"]}, 'eye');
     el.button = button;
     el.classList.add("myMPDinnerButton");
     if (el.classList.contains("myMPDalwaysEnabled")) {
@@ -247,11 +247,11 @@ function setInputPassword(el) {
         const input = event.target.previousElementSibling;
         if (input.type === 'password') {
             input.type = 'text';
-            event.target.textContent = 'visibility_off';
+            setIconClass(/** @type {HTMLElement} */ (event.target), 'eye-slash');
         }
         else {
             input.type = 'password';
-            event.target.textContent = 'visibility';
+            setIconClass(/** @type {HTMLElement} */ (event.target), 'eye');
         }
     }, false);
 }

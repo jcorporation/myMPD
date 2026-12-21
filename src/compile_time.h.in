@@ -179,10 +179,10 @@
 #define MYMPD_LYRICS_SYLT_EXT "lrc"
 #define MYMPD_LYRICS_VORBIS_USLT "LYRICS"
 #define MYMPD_LYRICS_VORBIS_SYLT "SYNCEDLYRICS"
-#define MYMPD_NAVBAR_ICONS "[{\"id\":\"Home\",\"ligature\":\"home\",\"title\":\"Home\",\"view\":\"Home\"},"\
-    "{\"id\":\"Playback\",\"ligature\":\"equalizer\",\"title\":\"Playback\",\"contextMenu\":\"Playback\",\"view\":\"Playback\"},"\
-    "{\"id\":\"Queue\",\"ligature\":\"queue_music\",\"title\":\"Queue\",\"contextMenu\":\"Queue\",\"badgeQueueItems\":true,\"view\":\"QueueCurrent\"},"\
-    "{\"id\":\"Browse\",\"ligature\":\"library_music\",\"title\":\"Browse\",\"contextMenu\":\"Browse\",\"view\":\"BrowseDatabaseAlbumList\"},"\
+#define MYMPD_NAVBAR_ICONS "[{\"id\":\"Home\",\"ligature\":\"house\",\"title\":\"Home\",\"view\":\"Home\"},"\
+    "{\"id\":\"Playback\",\"ligature\":\"soundwave\",\"title\":\"Playback\",\"contextMenu\":\"Playback\",\"view\":\"Playback\"},"\
+    "{\"id\":\"Queue\",\"ligature\":\"music-note-list\",\"title\":\"Queue\",\"contextMenu\":\"Queue\",\"badgeQueueItems\":true,\"view\":\"QueueCurrent\"},"\
+    "{\"id\":\"Browse\",\"ligature\":\"collection\",\"title\":\"Browse\",\"contextMenu\":\"Browse\",\"view\":\"BrowseDatabaseAlbumList\"},"\
     "{\"id\":\"Search\",\"ligature\":\"search\",\"title\":\"Search\",\"view\":\"Search\"}]"
 #define MYMPD_TAG_DISC_EMPTY_IS_FIRST true
 

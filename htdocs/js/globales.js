@@ -74,56 +74,56 @@ let settings = {
  */
 const severities = {
     "emerg": {
-        "icon": "bolt",
+        "icon": "lightning-charge",
         "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 0,
         "delay": 5000
     },
     "alert": {
-        "icon": "bolt",
+        "icon": "lightning-charge",
         "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 1,
         "delay": 5000
     },
     "crit": {
-        "icon": "dangerous",
+        "icon": "exclamation-triangle-fill",
         "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 2,
         "delay": 5000
     },
     "error": {
-        "icon": "dangerous",
+        "icon": "exclamation-triangle-fill",
         "class": "fg-danger",
         "bgclass": "bg-danger",
         "severity": 3,
         "delay": 5000
     },
     "warn": {
-        "icon": "warning",
+        "icon": "exclamation-triangle",
         "class": "fg-warning",
         "bgclass": "bg-warning",
         "severity": 4,
         "delay": 5000
     },
     "notice": {
-        "icon": "info",
+        "icon": "info-circle",
         "class": "fg-success",
         "bgclass": "bg-success",
         "severity": 5,
         "delay": 2500
     },
     "info": {
-        "icon": "info",
+        "icon": "info-circle",
         "class": "fg-success",
         "bgclass": "bg-success",
         "severity": 6,
         "delay": 2500
     },
     "debug": {
-        "icon": "bug_report",
+        "icon": "bug",
         "class": "fg-info",
         "bgclass": "bg-secondary",
         "severity": 7,
@@ -163,14 +163,14 @@ let scrollSyncedLyrics = true;
 const subdir = window.location.pathname.replace('/index.html', '').replace(/\/$/, '');
 
 /** @type {object} */
-const ligatures = {
-    'checked': 'task_alt',
-    'more': 'menu',
-    'unchecked': 'radio_button_unchecked',
-    'partitionSpecific': 'dashboard',
-    'browserSpecific': 'web_asset',
-    'stared': 'star',
-    'star': 'star_border'
+const iconNames = {
+    'checked': 'check-circle',
+    'more': 'list',
+    'unchecked': 'circle',
+    'partitionSpecific': 'speedometer2',
+    'browserSpecific': 'window',
+    'stared': 'star-fill',
+    'star': 'star'
 };
 
 /** @type {Array} */
@@ -280,8 +280,6 @@ const localeMap = {
 };
 
 /** @type {object} */
-let materialIcons = {};
-/** @type {object} */
 let phrasesDefault = null;
 /** @type {object} */
 let phrases = null;
@@ -305,7 +303,7 @@ const settingsLocalFields = {
         "title": "Autoplay",
         "form": "modalSettingsLocalPlaybackCollapse",
         "help": "helpSettingsLocalPlaybackAutoplay",
-        "hintIcon": ligatures['browserSpecific'],
+        "hintIcon": iconNames['browserSpecific'],
         "hintText": "Browser specific setting"
     },
     "partition": {
@@ -317,7 +315,7 @@ const settingsLocalFields = {
         "inputType": "text",
         "title": "Scale ratio",
         "form": "modalSettingsThemeFrm2",
-        "hintIcon": ligatures['browserSpecific'],
+        "hintIcon": iconNames['browserSpecific'],
         "hintText": "Browser specific setting",
         "cssClass": ["myMPDfeatMobile"],
         "validate": {
@@ -337,7 +335,7 @@ const settingsLocalFields = {
         "title": "View mode",
         "form": "modalSettingsThemeFrm2",
         "help": "helpSettingsViewMode",
-        "hintIcon": ligatures['browserSpecific'],
+        "hintIcon": iconNames['browserSpecific'],
         "hintText": "Browser specific setting",
         "sort": 1
     }
@@ -363,7 +361,7 @@ const settingsPartitionFields = {
         "title": "Stream port",
         "form": "modalSettingsLocalPlaybackCollapse",
         "help": "helpSettingsStreamPort",
-        "hintIcon": ligatures['partitionSpecific'],
+        "hintIcon": iconNames['partitionSpecific'],
         "hintText": "Partition specific setting"
     },
     "streamUri": {
@@ -373,7 +371,7 @@ const settingsPartitionFields = {
         "title": "Stream URI",
         "form": "modalSettingsLocalPlaybackCollapse",
         "help": "helpSettingsStreamUri",
-        "hintIcon": ligatures['partitionSpecific'],
+        "hintIcon": iconNames['partitionSpecific'],
         "hintText": "Partition specific setting"
     },
     "highlightColor": {
@@ -381,7 +379,7 @@ const settingsPartitionFields = {
         "inputType": "color",
         "title": "Highlight color",
         "form": "modalSettingsThemeFrm1",
-        "hintIcon": ligatures['partitionSpecific'],
+        "hintIcon": iconNames['partitionSpecific'],
         "hintText": "Partition specific setting",
         "sort": 3
     },
@@ -390,7 +388,7 @@ const settingsPartitionFields = {
         "inputType": "color",
         "title": "Highlight contrast color",
         "form": "modalSettingsThemeFrm1",
-        "hintIcon": ligatures['partitionSpecific'],
+        "hintIcon": iconNames['partitionSpecific'],
         "hintText": "Partition specific setting",
         "sort":4
     }
@@ -997,14 +995,14 @@ const settingsWebuiFields = {
     },
     "outputLigatures": {
         "defaultValue": {
-            "default": "speaker",
-            "fifo": "read_more",
-            "httpd": "stream",
-            "null": "check_box_outline_blank",
+            "default": "speaker-fill",
+            "fifo": "book",
+            "httpd": "broadcast",
+            "null": "square",
             "pipe": "terminal",
             "recorder": "voicemail",
             "shout": "cast",
-            "snapcast": "hub"
+            "snapcast": "diagram-3"
         },
         "inputType": "none"
     },
@@ -1807,6 +1805,28 @@ const typeFriendly = {
     'work': 'Work'
 };
 
+const contextMenuIconNames = {
+    'album': 'disc',
+    'dir': 'folder2-open',
+    'externalLink': 'box-arrow-up-right',
+    'openExternalLink': 'box-arrow-up-right',
+    'modal': 'window',
+    'openModal': 'window',
+    'plist': 'list',
+    'script': 'code-slash',
+    'execScriptFromOptions': 'code-slash',
+    'search': 'search',
+    'smartpls': 'music-note-list',
+    'song': 'music-note',
+    'stream': 'broadcast',
+    'view': 'eye',
+    'appGoto': 'eye',
+    'webradio': 'broadcast',
+    'viewSettings': 'display',
+    'disc': 'disc',
+    'work': 'briefcase'
+};
+
 const friendlyActions = {
     'appendPlayQueueAlbum': 'Append to queue and play',
     'appendPlayQueue': 'Append to queue and play',
@@ -1825,22 +1845,22 @@ const friendlyActions = {
     'replaceQueue': 'Replace queue'
 };
 
-const actionLigatures = {
-    'appendPlayQueueAlbum': 'playlist_add',
-    'appendPlayQueue': 'playlist_add',
-    'appendQueueAlbum': 'playlist_add',
-    'appendQueue': 'playlist_add',
-    'appGoto': 'remove_red_eye',
-    'execScriptFromOptions': 'play_for_work',
-    'homeIconGoto': 'remove_red_eye',
-    'insertAfterCurrentQueueAlbum': 'playlist_add_check',
-    'insertAfterCurrentQueue': 'playlist_add_check',
-    'openExternalLink': 'open_in_new',
-    'openModal': 'open_in_new',
-    'replacePlayQueueAlbum': 'playlist_remove',
-    'replacePlayQueue': 'playlist_remove',
-    'replaceQueueAlbum': 'playlist_remove',
-    'replaceQueue': 'playlist_remove'
+const actionIcons = {
+    'appendPlayQueueAlbum': 'music-note-list',
+    'appendPlayQueue': 'music-note-list',
+    'appendQueueAlbum': 'music-note-list',
+    'appendQueue': 'music-note-list',
+    'appGoto': 'eye',
+    'execScriptFromOptions': 'file-play',
+    'homeIconGoto': 'eye',
+    'insertAfterCurrentQueueAlbum': 'list-check',
+    'insertAfterCurrentQueue': 'list-check',
+    'openExternalLink': 'box-arrow-up-right',
+    'openModal': 'box-arrow-up-right',
+    'replacePlayQueueAlbum': 'music-note-list',
+    'replacePlayQueue': 'music-note-list',
+    'replaceQueueAlbum': 'music-note-list',
+    'replaceQueue': 'music-note-list'
 };
 
 const bgImageValues = [

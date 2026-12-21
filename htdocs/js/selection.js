@@ -74,7 +74,7 @@ function selectAllEntries(list, select) {
             else {
                 entry.firstElementChild.classList.add("myMPDselected");
             }
-            check.textContent = ligatures['checked'];
+            setIconClass(check, iconNames.checked);
         }
         else {
             if (viewMode === 'table' ||
@@ -85,7 +85,7 @@ function selectAllEntries(list, select) {
             else {
                 entry.firstElementChild.classList.remove("myMPDselected");
             }
-            check.textContent = ligatures['unchecked'];
+            setIconClass(check, iconNames.unchecked);
         }
     }
     showSelectionCount();
@@ -126,12 +126,10 @@ function selectEntry(event) {
         return true;
     }
     if (event.target.parentNode.nodeName === 'TH') {
-        const select = event.target.textContent === ligatures['unchecked']
-            ? true
-            : false;
-        event.target.textContent = select === true
-            ? ligatures['checked']
-            : ligatures['unchecked'];
+        const select = event.target.classList.contains('bi-' + iconNames.unchecked);
+        setIconClass(/** @type {HTMLElement} */ (event.target), select === true
+            ? iconNames.checked
+            : iconNames.unchecked);
         selectAllEntries(list, select);
     }
     else if (event.shiftKey) {
@@ -205,11 +203,11 @@ function selectSingleEntry(entry, select) {
     if ((select === null && entry.classList.contains("myMPDselected")) ||
         select === false)
     {
-        check.textContent = ligatures['unchecked'];
+        setIconClass(check, iconNames.unchecked);
         entry.classList.remove("myMPDselected");
     }
     else {
-        check.textContent = ligatures['checked'];
+        setIconClass(check, iconNames.checked);
         entry.classList.add("myMPDselected");
     }
 }

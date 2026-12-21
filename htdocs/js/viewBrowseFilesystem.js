@@ -27,7 +27,7 @@ function handleBrowseFilesystem() {
     //Create breadcrumb
     const crumbEl = elGetById('BrowseFilesystemBreadcrumb');
     elClear(crumbEl);
-    const home = elCreateText('a', {"class": ["myMPDmi"], "href": "#"}, 'home');
+    const home = elCreateIcon('a', {"class": ["myMPDicon"], "href": "#"}, 'house');
     setData(home, 'uri', '/');
     crumbEl.appendChild(
         elCreateNode('li', {"class": ["breadcrumb-item"]}, home)

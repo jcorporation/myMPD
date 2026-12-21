@@ -173,7 +173,7 @@ function parseListMounts(obj) {
         const td1 = elCreateEmpty('td', {});
         if (obj.result.data[i].mountPoint === '') {
             td1.appendChild(
-                elCreateText('span', {"class": ["myMPDmi"]}, 'home')
+                elCreateIcon('span', {"class": ["myMPDicon"]}, 'house')
             );
         }
         else {
@@ -182,10 +182,10 @@ function parseListMounts(obj) {
         const mountActionTd = elCreateEmpty('td', {"data-col": "Action"});
         if (obj.result.data[i].mountPoint !== '') {
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["myMPDmi"]}, 'eject')
+                elCreateIcon('a', {"href": "#", "data-title-phrase": "Unmount", "data-action": "unmount", "class": ["myMPDicon"]}, 'eject')
             );
             mountActionTd.appendChild(
-                elCreateText('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["myMPDmi"]}, 'refresh')
+                elCreateIcon('a', {"href": "#", "data-title-phrase": "Update", "data-action": "update", "class": ["myMPDicon"]}, 'arrow-clockwise')
             );
         }
         const row = elCreateNodes('tr', {"title": tn('Edit')}, [
@@ -214,13 +214,13 @@ function parseNeighbors(obj) {
 
     if (obj.error) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
         );
         return;
     }
     if (obj.result.returnedEntities === 0) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary"]}, 'Empty list')
+            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Empty list')
         );
         return;
     }

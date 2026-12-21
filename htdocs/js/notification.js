@@ -87,7 +87,7 @@ function toggleAlert(alertBoxId, state, msg) {
             }
             case 'alertMympdState': {
                 alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
-                const clBtn = elCreateText('button', {"class": ["myMPDalwaysEnabled", "myMPDbtnRetry", "myMPDmi"], "title": tn('Reconnect'), "data-title-phrase": "Reconnect"}, "refresh");
+                const clBtn = elCreateIcon('button', {"class": ["myMPDalwaysEnabled", "myMPDbtnRetry", "myMPDicon"], "title": tn('Reconnect'), "data-title-phrase": "Reconnect"}, 'arrow-clockwise');
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
                     event.preventDefault();
@@ -98,6 +98,10 @@ function toggleAlert(alertBoxId, state, msg) {
             default:
                 alertBoxEl.classList.add("alert", "theme-danger");
         }
+        const alertIcon = alertBoxId === 'alertUpdateDBState' || alertBoxId === 'alertUpdateCacheState'
+            ? 'arrow-repeat'
+            : 'exclamation-circle';
+        alertBoxEl.classList.add('bi', 'bi-' + alertIcon);
         topAlert.appendChild(alertBoxEl);
     }
     else {
@@ -144,8 +148,8 @@ const facilities = {
  */
 function createSeverityIcon(severity) {
     const severityName = severityNames[severity];
-    return elCreateText('span', {"data-title-phrase": severityName,
-        "class": ["myMPDmi", "fg-white", "px-5"]}, severities[severityName].icon);
+    return elCreateIcon('span', {"data-title-phrase": severityName,
+        "class": ["myMPDicon", "fg-white", "px-5"]}, severities[severityName].icon);
 }
 
 /**
@@ -155,8 +159,8 @@ function createSeverityIcon(severity) {
  */
 function createSeverityIconList(severity) {
     const severityName = severityNames[severity];
-    return elCreateText('span', {"data-title-phrase": severityName,
-        "class": ["myMPDmi", severities[severityName].class, "me-2"]}, severities[severityName].icon);
+    return elCreateIcon('span', {"data-title-phrase": severityName,
+        "class": ["myMPDicon", severities[severityName].class, "me-2"]}, severities[severityName].icon);
 }
 
 /**
@@ -329,7 +333,7 @@ function toggleUI() {
 function showModalAlert(obj) {
     const aModal = getOpenModal();
     const activeAlert = aModal.querySelector('.myMPDmodalAlert');
-    const div = elCreateTextTn('div', {"class": ["alert", "theme-danger", "myMPDmodalAlert"]}, obj.error.message, obj.error.data);
+    const div = elCreateTextTn('div', {"class": ["alert", "theme-danger", "myMPDmodalAlert", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data);
     if (activeAlert === null) {
         aModal.querySelector('.dialog-body').appendChild(div);
     }
@@ -346,7 +350,7 @@ function showModalAlert(obj) {
 function showModalInfo(message) {
     const aModal = getOpenModal();
     const activeAlert = aModal.querySelector('.myMPDmodalAlert');
-    const div = elCreateTextTn('div', {"class": ["alert", "theme-success", "myMPDmodalAlert"]}, message);
+    const div = elCreateTextTn('div', {"class": ["alert", "theme-success", "myMPDmodalAlert", "bi", "bi-check-circle"]}, message);
     if (activeAlert === null) {
         aModal.querySelector('.dialog-body').appendChild(div);
     }

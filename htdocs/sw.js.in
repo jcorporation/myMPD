@@ -21,8 +21,7 @@ const urlsToCache = [
     subdir + '/assets/coverimage-playlist',
     subdir + '/assets/coverimage-smartpls',
     __I18NASSETS__
-    subdir + '/assets/ligatures.json',
-    subdir + '/assets/MaterialIcons-Regular.woff2',
+    subdir + '/assets/bootstrap-icons.woff2',
     subdir + '/assets/mympd-background-dark.svg',
     subdir + '/assets/mympd-background-light.svg'
 ];

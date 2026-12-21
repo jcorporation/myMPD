@@ -94,7 +94,7 @@ function songDetails(uri) {
 function parseFingerprint(obj) {
     if (obj.error) {
         elReplaceChildId('fingerprint',
-            elCreateTextTn('div', {"class": ["alert", "theme-danger"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
         );
         return;
     }
@@ -194,8 +194,8 @@ function parseSongDetails(obj) {
     }
 
     const shortName = basename(rUri, false) + (isCuesheet === true ? ' (' + cuesheetTrack(obj.result.uri) + ')' : '');
-    const openFolderBtn = elCreateText('button', {"id": "gotoContainingFolder", "class": ["btn-solid", "theme-secondary", "myMPDmi"],
-        "data-title-phrase": "Open folder"}, 'folder_open');
+    const openFolderBtn = elCreateIcon('button', {"id": "gotoContainingFolder", "class": ["btn-solid", "theme-secondary", "myMPDicon"],
+        "data-title-phrase": "Open folder"}, 'folder2-open');
     setData(openFolderBtn, 'folder', dirname(obj.result.uri));
     tbody.appendChild(
         songDetailsRow('Filename',

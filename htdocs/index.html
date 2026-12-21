@@ -12,7 +12,9 @@
         <meta name="theme-color" content="#343a40" />
         <!--debug-->
         <link href="css/bootstrap.css" rel="stylesheet" />
-        <link href="assets/MaterialIcons-Regular.woff2" rel="preload" as="font" type="font/woff2" crossorigin="anonymous" />
+        <!--debug-->
+        <link href="css/bootstrap-icons.min.css" rel="stylesheet" />
+        <link href="assets/bootstrap-icons.woff2" rel="preload" as="font" type="font/woff2" crossorigin="anonymous" />
         <!--debug-->
         <link href="css/mympd.css" rel="stylesheet" />
         <!--debug-->
@@ -26,15 +28,6 @@
         <link href="assets/appicon-192.png" rel="icon" />
     </head>
     <body class="overflow-hidden myMPDmobile">
-        <svg class="d-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-            <symbol id="chevron-expand" viewBox="0 0 16 16">
-                <path
-                    fill="currentColor"
-                    fill-rule="evenodd"
-                    d="M3.646 9.146a.5.5 0 0 1 .708 0L8 12.793l3.646-3.647a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 0-.708m0-2.292a.5.5 0 0 0 .708 0L8 3.207l3.646 3.647a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 0 0 0 .708"
-                />
-            </symbol>
-        </svg>
         <!-- Splash screen start -->
         <div id="splashScreen" class="myMPDsplashScreen">
             <div id="splashScreenLogo" class="myMPDsplashScreenLogo">
@@ -81,24 +74,24 @@
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
             </div>
             <div class="drawer-body px-0 myMPDmainMenuBody">
-                <a class="menu-item" data-title-phrase="Shortcut: A" href="#" data-href='{"cmd": "showAddToPlaylist", "options": ["stream", []]}'><span class="myMPDmi me-3">playlist_add</span><span data-phrase="Add stream"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: A" href="#" data-href='{"cmd": "showAddToPlaylist", "options": ["stream", []]}'><span class="myMPDicon me-4 bi bi-music-note-list"></span><span data-phrase="Add stream"></span></a>
                 <hr class="menu-divider"/>
-                <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDmi me-3">settings_ethernet</span><span data-phrase="MPD connection"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: T" data-bs-toggle="dialog" href="#modalSettings"><span class="myMPDmi me-3">settings</span><span data-phrase="Settings"></span></a>
-                <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDmi me-3">dns</span><span data-phrase="Mounts"></span></a>
-                <a class="menu-item myMPDfeatPartitions" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDmi me-3">dashboard</span><span data-phrase="Partitions"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: M" data-bs-toggle="dialog" href="#modalMaintenance"><span class="myMPDmi me-3">build</span><span data-phrase="Maintenance"></span></a>
+                <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDicon me-4 bi bi-music-player"></span><span data-phrase="MPD connection"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: T" data-bs-toggle="dialog" href="#modalSettings"><span class="myMPDicon me-4 bi bi-gear"></span><span data-phrase="Settings"></span></a>
+                <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDicon me-4 bi bi-hdd-network"></span><span data-phrase="Mounts"></span></a>
+                <a class="menu-item myMPDfeatPartitions" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDicon me-4 bi bi-speedometer2"></span><span data-phrase="Partitions"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: M" data-bs-toggle="dialog" href="#modalMaintenance"><span class="myMPDicon me-3 bi bi-tools"></span><span data-phrase="Maintenance"></span></a>
                 <hr class="menu-divider"/>
-                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: S" href="#" data-href='{"cmd": "showListScriptModal", "options": []}'><span class="myMPDmi me-3">code</span><span data-phrase="Scripts"></span></a>
-                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: V" href="#" data-href='{"cmd": "showListVariablesModal", "options": []}'><span class="myMPDmi me-3">data_object</span><span data-phrase="Variables"></span></a>
-                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: G" data-bs-toggle="dialog" href="#modalTrigger"><span class="myMPDmi me-3">bolt</span><span data-phrase="Trigger"></span></a>
-                <a class="menu-item myMPDfeatTimer" data-title-phrase="Shortcut: I" data-bs-toggle="dialog" href="#modalTimer"><span class="myMPDmi me-3">timer</span><span data-phrase="Timer"></span></a>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: S" href="#" data-href='{"cmd": "showListScriptModal", "options": []}'><span class="myMPDicon me-4 bi bi-code-slash"></span><span data-phrase="Scripts"></span></a>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: V" href="#" data-href='{"cmd": "showListVariablesModal", "options": []}'><span class="myMPDicon me-4 bi bi-braces"></span><span data-phrase="Variables"></span></a>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: G" data-bs-toggle="dialog" href="#modalTrigger"><span class="myMPDicon me-4 bi bi-lightning-charge"></span><span data-phrase="Trigger"></span></a>
+                <a class="menu-item myMPDfeatTimer" data-title-phrase="Shortcut: I" data-bs-toggle="dialog" href="#modalTimer"><span class="myMPDicon me-4 bi bi-stopwatch"></span><span data-phrase="Timer"></span></a>
                 <div class="menu-divider" id="mainMenuDividerFeatures"></div>
-                <a class="menu-item" data-title-phrase="Shortcut: N" data-bs-toggle="dialog" href="#modalNotifications"><span class="myMPDmi me-3">chat_bubble_outline</span><span data-phrase="Notifications"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: ?" data-bs-toggle="dialog" href="#modalAbout"><span class="myMPDmi me-3">help_outline</span><span data-phrase="About"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: N" data-bs-toggle="dialog" href="#modalNotifications"><span class="myMPDicon me-4 bi bi-chat"></span><span data-phrase="Notifications"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: ?" data-bs-toggle="dialog" href="#modalAbout"><span class="myMPDicon me-4 bi bi-question-circle"></span><span data-phrase="About"></span></a>
                 <div class="menu-divider" id="mmLoginLogoutDivider"></div>
-                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogin" href="#" data-href='{"cmd": "enterPin", "options": []}'><span class="myMPDmi me-3">login</span><span data-phrase="Login"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogout" href="#" data-href='{"cmd": "removeSession", "options": []}'><span class="myMPDmi me-3">logout</span><span data-phrase="Logout"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogin" href="#" data-href='{"cmd": "enterPin", "options": []}'><span class="myMPDicon me-4 bi bi-box-arrow-in-right"></span><span data-phrase="Login"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogout" href="#" data-href='{"cmd": "removeSession", "options": []}'><span class="myMPDicon me-4 bi bi-box-arrow-right"></span><span data-phrase="Logout"></span></a>
                 <div class="menu-divider myMPDfeatScripting"></div>
                 <div id="scripts" class="myMPDfeatScripting myMPDnoInitChilds"></div>
             </div>
@@ -107,8 +100,8 @@
         <!-- Context menu start -->
         <dialog class="drawer drawer-end" tabindex="-1" id="offcanvasContext">
             <div class="drawer-header px-0 pb-0"></div>
-            <div class="drawer-body px-0"></div>
-            <div class="drawer-footer pt-0 pb-3"></div>
+            <div class="drawer-body px-0 myMPDcontextMenuBody"></div>
+            <div class="drawer-footer pt-0 pb-3 d-none"></div>
         </dialog>
         <!-- Context menu end -->
         <!-- Alerts start -->
@@ -119,7 +112,7 @@
             <!-- Flat application view roots -->
             <div class="container-fluid myMPDappView" id="Home">
                 <div id="homeActions" class="btn-group">
-                    <button data-title-phrase="Homescreen" class="btn-solid btn-xs myMPDbtnTransparent myMPDmi myMPDmiSm" type="button" data-bs-toggle="menu">add_to_home_screen</button>
+                    <button data-title-phrase="Homescreen" class="btn-solid btn-xs myMPDbtnTransparent myMPDicon myMPDiconSm bi bi-house-add" type="button" data-bs-toggle="menu"></button>
                     <div class="menu px-3">
                         <h2 class="menu-header" data-phrase="Add to homescreen"></h2>
                         <button data-phrase="External link" data-href='{"cmd": "addExternalLinkToHome", "options": []}' class="btn-solid theme-secondary w-100 btn-sm mb-3"></button>
@@ -136,20 +129,18 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div id="PlaybackSongFeedback" class="btn-group myMPDnotClickable myMPDfeatStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div id="PlaybackSongSticker" class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'>discount</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'></button>
                     </div>
                     <div class="btn-group myMPDfeatPlaylists">
                         <button
                             id="PlaybackAddToPlaylist"
                             data-title-phrase="Add to playlist"
                             data-href='{"cmd": "showAddToPlaylistCurrentSong", "options": []}'
-                            class="btn-solid theme-secondary myMPDmi"
-                        >
-                            playlist_add
-                        </button>
+                            class="btn-solid theme-secondary myMPDicon bi bi-music-note-list"
+                        ></button>
                     </div>
                     <div id="PlaybackSettingsPlayback" class="btn-group">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDmi" data-bs-toggle="dialog" href="#modalPlayback">tune</button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
                         <button type="button" class="btn-solid theme-secondary" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown2">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
@@ -161,11 +152,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                 </div>
                 <div id="PlaybackContainer" class="myMPDscrollContainer">
@@ -188,7 +177,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="SearchSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -205,10 +194,8 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="SearchSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'>
-                            library_add
-                        </button>
-                        <button id="SearchAddAllSongsDropdownBtn" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
+                        <button id="SearchAddAllSongsDropdownBtn" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide">
                             <div class="d-grid gap-3">
                                 <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
@@ -253,12 +240,12 @@
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button id="SearchSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="SearchSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="SearchSortTags">
                             <div id="SearchSortTagsList"></div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="SearchSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="SearchSortDesc"></button>&nbsp;
                                 <label class="" for="SearchSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
@@ -269,11 +256,9 @@
                             id="SearchSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="SearchSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -286,11 +271,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="SearchPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -303,7 +286,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
@@ -313,7 +296,7 @@
                             </div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueCurrentSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -337,7 +320,7 @@
                         />
                     </div>
                     <div id="QueueCurrentSettingsPlayback" class="btn-group">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDmi" data-bs-toggle="dialog" href="#modalPlayback">tune</button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
                         <button type="button" class="btn-solid theme-secondary" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown1">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
@@ -345,8 +328,8 @@
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "clearQueue", "options": []}'>clear_all</button>
-                        <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-href='{"cmd": "clearQueue", "options": []}'></button>
+                        <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3">
                             <div class="d-grid gap-3">
                                 <button
@@ -369,19 +352,17 @@
                             id="QueueCurrentGotoPlayingSongBtn"
                             data-title-phrase="Goto playing song"
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-indent"
                             data-href='{"cmd": "gotoPlayingSong", "options": []}'
-                        >
-                            playlist_play
-                        </button>
+                        ></button>
                     </div>
                     <div class="btn-group myMPDfeatAdvqueue">
-                        <button id="QueueCurrentSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="QueueCurrentSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="QueueCurrentSortTags">
                             <div id="QueueCurrentSortTagsList"></div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="QueueCurrentSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="QueueCurrentSortDesc"></button>&nbsp;
                                 <label class="" for="QueueCurrentSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
@@ -392,11 +373,9 @@
                             id="QueueCurrentSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="QueueCurrentSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -405,25 +384,21 @@
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button class="btn-solid theme-secondary myMPDmi" data-bs-toggle="menu" data-title-phrase="More actions">more_horiz</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-three-dots" data-bs-toggle="menu" data-title-phrase="More actions"></button>
                         <div class="menu px-3 pe-0">
                             <div class="btn-group myMPDfeatPlaylists">
-                                <button data-title-phrase="Save queue" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "showQueueSave", "options": []}'>save_as</button>
+                                <button data-title-phrase="Save queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-floppy" data-href='{"cmd": "showQueueSave", "options": []}'></button>
                             </div>
                             <div class="btn-group">
                                 <button
                                     data-title-phrase="Shuffle queue"
                                     type="button"
-                                    class="btn-solid theme-secondary myMPDmi"
+                                    class="btn-solid theme-secondary myMPDicon bi bi-shuffle"
                                     data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}'
-                                >
-                                    shuffle
-                                </button>
+                                ></button>
                             </div>
                             <div class="btn-group">
-                                <button data-title-phrase="Add to queue" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "showAddRandomToQueue", "options": []}'>
-                                    add_to_queue
-                                </button>
+                                <button data-title-phrase="Add to queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-music-note-list" data-href='{"cmd": "showAddRandomToQueue", "options": []}'></button>
                             </div>
                         </div>
                     </div>
@@ -432,11 +407,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="QueueCurrentPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -449,7 +422,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
@@ -459,7 +432,7 @@
                             </div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueLastPlayedSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -482,11 +455,9 @@
                             id="QueueLastPlayedSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="QueueLastPlayedSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -499,11 +470,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="QueueLastPlayedPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -516,7 +485,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
@@ -526,7 +495,7 @@
                             </div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueJukeboxSongSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -544,20 +513,16 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="QueueJukeboxSongSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Clear jukebox queue" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "clearJukeboxQueue", "options": []}'>
-                            clear_all
-                        </button>
+                        <button data-title-phrase="Clear jukebox queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "clearJukeboxQueue", "options": []}'></button>
                     </div>
                     <div class="btn-group myMPDfeatTags">
                         <button
                             id="QueueJukeboxSongRefillBtn"
                             data-title-phrase="Refill jukebox queue"
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-list-ul"
                             data-href='{"cmd": "refillJukeboxQueue", "options": []}'
-                        >
-                            format_list_bulleted_add
-                        </button>
+                        ></button>
                     </div>
                     <div class="btn-group">
                         <button
@@ -565,11 +530,9 @@
                             id="QueueJukeboxSongSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="QueueJukeboxSongSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -582,11 +545,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="QueueJukeboxSongPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -600,7 +561,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
@@ -610,7 +571,7 @@
                             </div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueJukeboxAlbumSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -628,20 +589,16 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="QueueJukeboxAlbumSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Clear jukebox queue" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "clearJukeboxQueue", "options": []}'>
-                            clear_all
-                        </button>
+                        <button data-title-phrase="Clear jukebox queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "clearJukeboxQueue", "options": []}'></button>
                     </div>
                     <div class="btn-group myMPDfeatTags">
                         <button
                             id="QueueJukeboxAlbumRefillBtn"
                             data-title-phrase="Refill jukebox queue"
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-list-ul"
                             data-href='{"cmd": "refillJukeboxQueue", "options": []}'
-                        >
-                            format_list_bulleted_add
-                        </button>
+                        ></button>
                     </div>
                     <div class="btn-group">
                         <button
@@ -649,11 +606,9 @@
                             id="QueueJukeboxAlbumSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="QueueJukeboxAlbumSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -666,11 +621,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="QueueJukeboxAlbumPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -684,10 +637,10 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowseFilesystemNavDropdown"></div>
                         </div>
-                        <span class="input-group-text bg-secondary myMPDmi">search</span>
+                        <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseFilesystemSearchStr" />
                     </div>
                     <div class="btn-group" id="BrowseFilesystemAddAllSongsGrp">
@@ -695,11 +648,9 @@
                             data-title-phrase="Append to queue"
                             data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
                             id="BrowseFilesystemAddAllSongs"
-                            class="btn-solid theme-secondary myMPDmi"
-                        >
-                            library_add
-                        </button>
-                        <button id="BrowseFilesystemAddAllSongsBtn" class="btn-solid theme-secondary rounded-end" type="button" data-bs-toggle="menu"></button>
+                            class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
+                        ></button>
+                        <button id="BrowseFilesystemAddAllSongsBtn" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseFilesystemAddAllSongsDropdown">
                             <div class="d-grid gap-3">
                                 <button
@@ -748,11 +699,9 @@
                             id="BrowseFilesystemSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseFilesystemSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -765,11 +714,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseFilesystemPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -783,14 +730,14 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi me-3" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowsePlaylistListNavDropdown"></div>
                         </div>
-                        <span class="input-group-text bg-secondary myMPDmi">search</span>
+                        <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowsePlaylistListSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button id="btnBrowsePlaylistListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="btnBrowsePlaylistListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="BrowsePlaylistListSortTags">
                             <div id="BrowsePlaylistListSortTagsList" class="d-grid gap-3">
                                 <button class="btn-solid theme-secondary btn-sm" data-tag="Name" data-phrase="Name"></button>
@@ -798,13 +745,13 @@
                             </div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="BrowsePlaylistListSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="BrowsePlaylistListSortDesc"></button>&nbsp;
                                 <label class="" for="BrowsePlaylistListSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatSmartpls">
-                        <button data-title-phrase="Add smart playlist" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">playlist_add</button>
+                        <button data-title-phrase="Add smart playlist" class="btn-solid theme-secondary myMPDicon bi bi-music-note-list" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3">
                             <h2 class="menu-header" data-phrase="Add smart playlist"></h2>
                             <div class="d-grid gap-3">
@@ -827,11 +774,9 @@
                             id="BrowsePlaylistListSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowsePlaylistListSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -844,11 +789,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowsePlaylistListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -865,13 +808,11 @@
                                 data-href='{"cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}]}'
                                 id="btnBrowsePlaylistAll"
                                 type="button"
-                                class="btn-solid theme-secondary myMPDmi"
-                            >
-                                apps
-                            </button>
+                                class="btn-solid theme-secondary myMPDicon bi bi-view-list"
+                            ></button>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="BrowsePlaylistDetailSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -891,11 +832,9 @@
                         <div class="btn-group">
                             <button
                                 data-title-phrase="Validate and deduplicate playlist"
-                                class="btn-solid theme-secondary myMPDmi"
+                                class="btn-solid theme-secondary myMPDicon bi bi-clipboard-check"
                                 data-href='{"cmd": "currentPlaylistValidateDedup", "options": [true]}'
-                            >
-                                fact_check
-                            </button>
+                            ></button>
                             <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <div class="d-grid gap-3">
@@ -905,26 +844,20 @@
                             </div>
                         </div>
                         <div class="btn-group">
-                            <button data-title-phrase="Clear playlist" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "showClearPlaylist", "options": []}'>
-                                clear_all
-                            </button>
+                            <button data-title-phrase="Clear playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "showClearPlaylist", "options": []}'></button>
                         </div>
                         <div class="btn-group">
-                            <button data-href='{"cmd": "currentPlaylistShuffle", "options": []}' class="btn-solid theme-secondary myMPDmi" type="button" data-title-phrase="Shuffle playlist">
-                                shuffle
-                            </button>
+                            <button data-href='{"cmd": "currentPlaylistShuffle", "options": []}' class="btn-solid theme-secondary myMPDicon bi bi-shuffle" type="button" data-title-phrase="Shuffle playlist"></button>
                         </div>
                         <div class="btn-group">
-                            <button data-title-phrase="Sort playlist" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                            <button data-title-phrase="Sort playlist" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3">
                                 <h2 class="menu-header" data-phrase="Sort playlist"></h2>
                                 <div id="BrowsePlaylistDetailSortTagsDropdown"></div>
                                 <hr class="menu-divider"/>
                                 <form>
                                     <div class="form-field">
-                                        <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="BrowsePlaylistDetailSortDesc" data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'>
-                                            radio_button_unchecked</button
-                                        >&nbsp; <label class="" for="BrowsePlaylistDetailSortDesc" data-phrase="Descending"></label>
+                                        <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="BrowsePlaylistDetailSortDesc" data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'></button>&nbsp; <label class="" for="BrowsePlaylistDetailSortDesc" data-phrase="Descending"></label>
                                     </div>
                                 </form>
                             </div>
@@ -932,21 +865,15 @@
                     </div>
                     <div class="d-none" id="BrowsePlaylistDetailSmartPlaylistContentBtns">
                         <div class="btn-group">
-                            <button data-title-phrase="Edit smart playlist" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "editSmartPlaylistClick", "options": []}'>
-                                edit
-                            </button>
+                            <button data-title-phrase="Edit smart playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-pencil" data-href='{"cmd": "editSmartPlaylistClick", "options": []}'></button>
                         </div>
                         <div class="btn-group">
-                            <button data-title-phrase="Update smart playlist" type="button" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "updateSmartPlaylistClick", "options": []}'>
-                                refresh
-                            </button>
+                            <button data-title-phrase="Update smart playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-arrow-clockwise" data-href='{"cmd": "updateSmartPlaylistClick", "options": []}'></button>
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'>
-                            library_add
-                        </button>
-                        <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'></button>
+                        <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide">
                             <div class="d-grid gap-3">
                                 <button
@@ -994,11 +921,9 @@
                             id="BrowsePlaylistDetailSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowsePlaylistDetailSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1011,20 +936,18 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowsePlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'>discount</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
                     </div>
                     <div id="BrowsePlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
                 <div class="breadcrumb p-3 rounded-4 d-none" id="BrowsePlaylistDetailSearchCrumb"></div>
-                <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none">
+                <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none bi bi-exclamation-triangle">
                     <span></span>
                     <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
                 </div>
@@ -1044,25 +967,23 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowseDatabaseTagListTagDropdown"></div>
                         </div>
-                        <span class="input-group-text bg-secondary myMPDmi">search</span>
+                        <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseTagSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button class="btn-solid theme-secondary myMPDmi" id="BrowseDatabaseTagListSortDesc" data-title-phrase="Sort">sort</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" id="BrowseDatabaseTagListSortDesc" data-title-phrase="Sort"></button>
                     </div>
                     <div class="btn-group myMPDfeatTags">
                         <button
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseDatabaseTagListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -1074,11 +995,11 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" id="btnBrowseDatabaseAlbumListTag" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" id="btnBrowseDatabaseAlbumListTag" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowseDatabaseAlbumListTagDropdown"></div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="AlbumArtist" id="BrowseDatabaseAlbumListSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -1096,12 +1017,12 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseAlbumListSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button id="btnDatabaseAlbumListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="btnDatabaseAlbumListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="BrowseDatabaseAlbumListSortTags">
                             <div id="BrowseDatabaseAlbumListSortTagsList"></div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="BrowseDatabaseAlbumListSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="BrowseDatabaseAlbumListSortDesc"></button>&nbsp;
                                 <label class="" for="BrowseDatabaseAlbumListSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
@@ -1112,11 +1033,9 @@
                             id="BrowseDatabaseAlbumListSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseDatabaseAlbumListSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1129,11 +1048,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseDatabaseAlbumListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -1145,13 +1062,11 @@
             <div class="myMPDappView d-none" id="BrowseDatabaseAlbumDetail">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group">
-                        <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'>apps</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-view-list" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'></button>
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'>library_add</button>
-                        <button class="btn-solid theme-secondary rounded-end" type="button" data-bs-toggle="menu">
-                            <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#chevron-expand" /></svg>
-                        </button>
+                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'></button>
+                        <button class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide">
                             <div class="d-grid gap-3">
                                 <button
@@ -1200,11 +1115,9 @@
                             id="BrowseDatabaseAlbumDetailSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseDatabaseAlbumDetailSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1217,15 +1130,13 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseDatabaseAlbumDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'>discount</button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
                     </div>
                 </div>
                 <div class="myMPDscrollContainer table-responsive">
@@ -1257,11 +1168,11 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowseRadioFavoritesNavDropdown"></div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Name" id="BrowseRadioFavoritesSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -1280,17 +1191,15 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseRadioFavoritesSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Manually add webradio favorite" data-href='{"cmd": "manualAddRadioFavorite", "options": []}' type="button" class="btn-solid theme-secondary myMPDmi">
-                            add
-                        </button>
+                        <button data-title-phrase="Manually add webradio favorite" data-href='{"cmd": "manualAddRadioFavorite", "options": []}' type="button" class="btn-solid theme-secondary myMPDicon bi bi-plus-lg"></button>
                     </div>
                     <div class="btn-group">
-                        <button id="BrowseRadioFavoritesSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="BrowseRadioFavoritesSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="BrowseRadioFavoritesSortTags">
                             <div id="BrowseRadioFavoritesSortTagsList"></div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="BrowseRadioFavoritesSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="BrowseRadioFavoritesSortDesc"></button>&nbsp;
                                 <label class="" for="BrowseRadioFavoritesSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
@@ -1301,11 +1210,9 @@
                             id="BrowseRadioFavoritesListSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseRadioFavoritesSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1318,11 +1225,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseRadioFavoritesPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -1335,11 +1240,11 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">layers</button>
+                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
                             <div class="menu px-3" id="BrowseRadioWebradiodbNavDropdown"></div>
                         </div>
                         <div class="btn-group">
-                            <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'>search</button>
+                            <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Name" id="BrowseRadioWebradiodbSearchTagsDesc" class="me-3"></span>
                             </button>
@@ -1358,12 +1263,12 @@
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseRadioWebradiodbSearchStr" />
                     </div>
                     <div class="btn-group">
-                        <button id="BrowseRadioWebradiodbSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDmi" type="button" data-bs-toggle="menu">sort</button>
+                        <button id="BrowseRadioWebradiodbSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3" id="BrowseRadioWebradiodbSortTags">
                             <div id="BrowseRadioWebradiodbSortTagsList"></div>
                             <hr class="menu-divider"/>
                             <div class="form-field">
-                                <button class="btn-solid theme-secondary btn-xs myMPDmi myMPDmiSm" id="BrowseRadioWebradiodbSortDesc">radio_button_unchecked</button>&nbsp;
+                                <button class="btn-solid theme-secondary btn-xs myMPDicon myMPDiconSm bi bi-circle" id="BrowseRadioWebradiodbSortDesc"></button>&nbsp;
                                 <label class="" for="BrowseRadioWebradiodbSortDesc" data-phrase="Descending"></label>
                             </div>
                         </div>
@@ -1374,11 +1279,9 @@
                             id="BrowseRadioWebradiodbSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
                             type="button"
-                            class="btn-solid theme-secondary myMPDmi rounded-end"
-                        >
-                            checklist_rtl
-                        </button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDmi d-none" type="button" data-bs-toggle="menu">add_task</button>
+                            class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
+                        ></button>
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
                         <div class="menu px-3 myMPDdropdownWide" id="BrowseRadioWebradiodbSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1391,11 +1294,9 @@
                             data-title-phrase="View settings"
                             data-contextmenu="viewSettings"
                             data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                            class="btn-solid theme-secondary myMPDmi"
+                            class="btn-solid theme-secondary myMPDicon bi bi-gear"
                             type="button"
-                        >
-                            settings
-                        </button>
+                        ></button>
                     </div>
                     <div id="BrowseRadioWebradiodbPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -1416,47 +1317,37 @@
             <nav class="navbar navbar-expand justify-content-between">
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group">
-                        <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-solid px-3 myMPDmi rounded-4">
-                            skip_previous
-                        </button>
+                        <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-start"></button>
                         <button
                             data-title-phrase="Fast rewind"
                             data-href='{"cmd": "clickFastRewind", "options": []}'
                             id="footerFastRewindBtn"
                             type="button"
-                            class="btn-solid px-3 myMPDmi rounded-4 d-none"
-                        >
-                            fast_rewind
-                        </button>
-                        <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn-solid px-3 myMPDmi rounded-4 d-none">stop</button>
+                            class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-rewind"
+                        ></button>
+                        <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-stop"></button>
                         <button
                             data-title-phrase="Toggle play"
                             data-href='{"cmd": "togglePlay", "options": []}'
                             id="footerPlayBtn"
                             type="button"
-                            class="myMPDfooterPlayBtn btn-solid btn-lg px-1 myMPDmi myMPDmiLg rounded-4"
-                        >
-                            pause
-                        </button>
+                            class="myMPDfooterPlayBtn btn-solid btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
+                        ></button>
                         <button
                             data-title-phrase="Fast forward"
                             data-href='{"cmd": "clickFastForward", "options": []}'
                             id="footerFastForwardBtn"
                             type="button"
-                            class="btn-solid px-3 myMPDmi rounded-4 d-none"
-                        >
-                            fast_forward
-                        </button>
-                        <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn-solid px-3 myMPDmi rounded-4">skip_next</button>
+                            class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-fast-forward"
+                        ></button>
+                        <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-end"></button>
                         <button
                             data-title-phrase="Advanced playback controls"
                             data-href='{"cmd": "toggleAdvPlaycontrolsPopover", "options": ["event"]}'
                             id="advPlaybackControlsBtn"
                             type="button"
-                            class="btn-solid px-3 myMPDmi rounded-4"
-                        >
-                            drag_indicator
-                        </button>
+                            class="btn-solid px-3 myMPDicon rounded-4 bi bi-grip-vertical"
+                        ></button>
                     </div>
                     <div class="myMPDfooterCounter text-center">
                         <div id="counter" class="fs-lg"></div>
@@ -1473,10 +1364,8 @@
                 </div>
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group d-none" id="footerSettingsPlayback">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDmi pe-0 rounded-end" data-bs-toggle="dialog" href="#modalPlayback">tune</button>
-                        <button type="button" class="btn-solid rounded-start menu-toggle-split" data-bs-toggle="menu" data-title-phrase="Select preset">
-                            <svg class="bi" width="16" height="16" aria-hidden="true"><use href="#chevron-expand" /></svg>
-                        </button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
+                        <button type="button" class="btn-solid menu-toggle-split myMPDicon bi bi-chevron-expand" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown3">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
                             <div class="d-grid gap-3"></div>
@@ -1484,7 +1373,7 @@
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Outputs" id="volumeMenu" class="btn-solid" type="button" data-bs-toggle="menu">
-                            <span class="myMPDmi">volume_up</span><span class="myMPDfeatVolumeLevel ms-1"></span>
+                            <span class="myMPDicon bi bi-volume-up"></span><span class="myMPDfeatVolumeLevel ms-1"></span>
                         </button>
                         <div id="outputsDropdown" class="menu">
                             <form id="outputs" class="px-5 py-3 d-grid gap-3 overflow-auto"></form>
@@ -1498,8 +1387,8 @@
                             <div id="volumeControl" class="px-5 pt-0 pb-5">
                                 <form class="btn-group w-100">
                                     <button id="btnChVolumeDown" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
-                                    <div class="bg-secondary w-100 myMPDvolumeRangeDiv">
-                                        <input type="range" min="0" max="100" step="1" class="form-range w-100" id="volumeBar" />
+                                    <div class="bg-secondary form-range theme-primary pt-3">
+                                        <input type="range" min="0" max="100" step="1" class="form-range-input" id="volumeBar" />
                                     </div>
                                     <button id="btnChVolumeUp" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </form>
@@ -1507,15 +1396,15 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatLocalPlayback">
-                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDmi" data-bs-toggle="menu">airplay</button>
+                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
                         <div class="menu myMPDdropdownWide">
-                            <h5 class="menu-header"><span class="myMPDmi myMPDmiSm me-3">airplay</span><span data-phrase="Local playback"></span></h5>
+                            <h5 class="menu-header"><span class="myMPDicon myMPDiconSm me-3 bi bi-cast"></span><span data-phrase="Local playback"></span></h5>
                             <hr class="mt-0" />
-                            <div id="errorLocalPlayback" class="alert theme-danger mx-5 p-3 d-none" data-phrase="Error loading stream"></div>
+                            <div id="errorLocalPlayback" class="alert theme-danger mx-5 p-3 d-none bi bi-exclamation-circle" data-phrase="Error loading stream"></div>
                             <audio id="localPlayer" preload="none"></audio>
                             <form class="d-grid mx-5 mb-5">
                                 <div class="mb-5"><span data-phrase="Duration"></span>: <span id="localPlayerProgress"></span></div>
-                                <button id="localPlaybackBtn" class="btn-solid theme-success myMPDmi mb-5" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'>play_arrow</button>
+                                <button id="localPlaybackBtn" class="btn-solid theme-success myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
                                 <select id="localPlayerDeviceSelect" class="form-control mb-5 myMPDfeatLocalPlaybackOutput">
                                     <option value="" data-phrase="Default output device"></option>
                                 </select>
@@ -1531,7 +1420,7 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatFooterNotifications" id="footerNotifications">
-                        <button data-title-phrase="Notifications" class="btn-solid myMPDmi" data-bs-toggle="dialog" href="#modalNotifications">chat_bubble_outline</button>
+                        <button data-title-phrase="Notifications" class="btn-solid myMPDicon bi bi-chat-left" data-bs-toggle="dialog" href="#modalNotifications"></button>
                     </div>
                 </div>
             </nav>
@@ -1541,7 +1430,7 @@
         <!-- Modal add to playlist start -->
         <dialog class="dialog dialog-lg" id="modalPlaylistAddTo" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">playlist_add</span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -1625,14 +1514,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "addToPlaylist", "options": ["target"]}' data-phrase="Add"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "addToPlaylist", "options": ["target"]}' data-phrase="Add"></button>
             </div>
         </dialog>
         <!-- Modal add to playlist end -->
         <!-- Modal copy playlist start -->
         <dialog class="dialog dialog-lg" id="modalPlaylistCopy" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">playlist_add</span> <span data-phrase="Copy playlist"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Copy playlist"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -1673,14 +1562,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "copyPlaylist", "options": ["target"]}' data-phrase="Copy"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "copyPlaylist", "options": ["target"]}' data-phrase="Copy"></button>
             </div>
         </dialog>
         <!-- Modal copy playlist end -->
         <!-- Modal move to playlist start -->
         <dialog class="dialog dialog-lg" id="modalPlaylistMoveTo" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">playlist_add</span> <span data-phrase="Move to playlist"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Move to playlist"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -1717,14 +1606,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "moveToPlaylist", "options": ["target"]}' data-phrase="Move"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "moveToPlaylist", "options": ["target"]}' data-phrase="Move"></button>
             </div>
         </dialog>
         <!-- Modal move to playlist end -->
         <!-- Modal rename playlist start -->
         <dialog class="dialog dialog-lg" id="modalPlaylistRename" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">playlist_add</span> <span data-phrase="Rename playlist"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Rename playlist"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -1743,14 +1632,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "renamePlaylist", "options": ["target"]}' data-phrase="Rename"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "renamePlaylist", "options": ["target"]}' data-phrase="Rename"></button>
             </div>
         </dialog>
         <!-- Modal rename playlist end -->
         <!-- Modal save smart playlist start -->
         <dialog class="dialog dialog-lg" id="modalSmartPlaylistEdit" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">queue_music</span> <span data-phrase="Save smart playlist"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Save smart playlist"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -1777,9 +1666,7 @@
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalSmartPlaylistEditSortdescInput" data-phrase="Descending"></label>
                     <div class="sm:col-8">
-                        <button class="btn-solid theme-secondary myMPDmi" id="modalSmartPlaylistEditSortdescInput" data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'>
-                            radio_button_unchecked
-                        </button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-circle" id="modalSmartPlaylistEditSortdescInput" data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'></button>
                     </div>
                 </div>
                 <div class="mb-5 row">
@@ -1840,7 +1727,7 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "saveSmartPlaylist", "options": ["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "saveSmartPlaylist", "options": ["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal save smart playlist end -->
@@ -1917,7 +1804,7 @@
                         </div>
                         <hr />
                         <h4 data-phrase="Albumart"></h4>
-                        <div class="alert theme-warning myMPDnotFeatLibrary" data-phrase="Music directory not available"></div>
+                        <div class="alert theme-warning myMPDnotFeatLibrary bi bi-exclamation-triangle" data-phrase="Music directory not available"></div>
                         <div id="modalSettingsAlbumartFrm"></div>
                         <hr />
                         <h4 data-phrase="Statistics"></h4>
@@ -1947,7 +1834,7 @@
                         <div class="myMPDfeatSmartplsAvailable">
                             <hr />
                             <h4 data-phrase="Smart playlists"></h4>
-                            <div id="modalSettingsSmartplsWarn" class="alert theme-warning d-none" data-phrase="MPD does not support playlists"></div>
+                            <div id="modalSettingsSmartplsWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="MPD does not support playlists"></div>
                             <div class="mb-5 row">
                                 <label class="sm:col-4 col-form-label" for="modalSettingsSmartplsInput" data-phrase="Smart playlists"></label>
                                 <div class="sm:col-8">
@@ -1957,7 +1844,7 @@
                                         data-bs-target="#modalSettingsSmartplsCollapse"
                                         data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'
                                         type="button"
-                                        class="btn-solid btn-sm theme-secondary myMPDmi"
+                                        class="btn-solid btn-sm theme-secondary myMPDicon bi bi-circle"
                                     ></button>
                                 </div>
                             </div>
@@ -1987,7 +1874,7 @@
                     <div class="tab-pane" id="modalSettingsAppearanceTab">
                         <h4 data-phrase="Locale"></h4>
                         <div id="modalSettingsLocaleFrm"></div>
-                        <div id="modalSettingsMissingPhrasesWarn" class="alert theme-warning d-none mt-3"></div>
+                        <div id="modalSettingsMissingPhrasesWarn" class="alert theme-warning d-none mt-3 bi bi-exclamation-triangle"></div>
                         <hr />
                         <h4 data-phrase="Theme"></h4>
                         <div id="modalSettingsThemeFrm1"></div>
@@ -2032,7 +1919,7 @@
                     <div class="tab-pane" id="modalSettingsNotificationTab">
                         <h4 data-phrase="Notifications"></h4>
                         <div id="modalSettingsNotificationsFrm"></div>
-                        <div id="modalSettingsNotifyWebWarn" class="alert theme-warning d-none" data-phrase="Web notifications are blocked by the browser"></div>
+                        <div id="modalSettingsNotifyWebWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="Web notifications are blocked by the browser"></div>
                         <hr />
                         <h4 data-phrase="Facilities"></h4>
                         <div id="modalSettingsFacilitiesFrm"></div>
@@ -2048,13 +1935,13 @@
                                     data-bs-target="#modalSettingsLyricsCollapse"
                                     data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'
                                     type="button"
-                                    class="btn-solid btn-sm theme-secondary myMPDmi"
+                                    class="btn-solid btn-sm theme-secondary myMPDicon bi bi-circle"
                                 ></button>
                                 <small class="myMPDhelp" data-phrase="helpSettingsEnableLyrics"></small>
                             </div>
                         </div>
                         <div class="collapse" id="modalSettingsLyricsCollapse"></div>
-                        <div id="modalSettingsEnableLyricsInputWarn" class="alert theme-warning" data-phrase="Music directory not available"></div>
+                        <div id="modalSettingsEnableLyricsInputWarn" class="alert theme-warning bi bi-exclamation-triangle" data-phrase="Music directory not available"></div>
                         <hr />
                         <h4 data-phrase="Local playback"></h4>
                         <div class="mb-5 row">
@@ -2066,7 +1953,7 @@
                                     data-bs-target="#modalSettingsLocalPlaybackCollapse"
                                     data-href='{"cmd": "toggleBtnChk", "options": ["target"]}'
                                     type="button"
-                                    class="btn-solid btn-sm theme-secondary myMPDmi"
+                                    class="btn-solid btn-sm theme-secondary myMPDicon bi bi-circle"
                                 ></button>
                                 <small class="myMPDhelp" data-phrase="helpSettingsEnableLocalPlayback"></small>
                             </div>
@@ -2102,11 +1989,11 @@
             <div class="dialog-footer justify-content-between">
                 <div>
                     <button type="button" class="btn-solid theme-secondary me-3" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">question_mark</button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
                 <div>
-                    <button type="button" class="btn-solid theme-success me-3 myMPDprotected" data-href='{"cmd": "saveSettings", "options": ["target", false]}' data-phrase="Apply"></button>
-                    <button type="button" class="btn-solid theme-success myMPDprotected" data-href='{"cmd": "saveSettings", "options": ["target", true]}' data-phrase="Save"></button>
+                    <button type="button" class="btn-solid theme-success me-3 myMPDprotected bi bi-lock" data-href='{"cmd": "saveSettings", "options": ["target", false]}' data-phrase="Apply"></button>
+                    <button type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-href='{"cmd": "saveSettings", "options": ["target", true]}' data-phrase="Save"></button>
                 </div>
             </div>
         </dialog>
@@ -2187,12 +2074,12 @@
                         <div class="mb-5 row">
                             <div class="sm:col-4"></div>
                             <div class="sm:col-8">
-                                <a class="myMPDexternal" target="_blank" href="https://mpd.readthedocs.io/en/latest/user.html#mixramp" data-phrase="Mixramp documentation"></a>
+                                <a class="myMPDexternal bi bi-box-arrow-up-right" target="_blank" href="https://mpd.readthedocs.io/en/latest/user.html#mixramp" data-phrase="Mixramp documentation"></a>
                             </div>
                         </div>
                     </div>
                     <div class="tab-pane" id="modalPlaybackJukeboxTab">
-                        <div id="warnConsume" class="alert theme-warning d-none" data-phrase="Consume must be enabled"></div>
+                        <div id="warnConsume" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="Consume must be enabled"></div>
                         <div class="mb-5 row">
                             <label id="labelJukeboxMode" class="sm:col-4 col-form-label" data-phrase="Jukebox mode" data-bs-toggle="collapse" data-bs-target="#modalPlaybackJukeboxCollapse"></label>
                             <div class="sm:col-8">
@@ -2231,11 +2118,11 @@
                                     ></button>
                                 </div>
                                 <small class="myMPDhelp" data-phrase="helpJukeboxMode"></small>
-                                <div id="modalPlaybackConsumeWarn" class="alert theme-warning mt-3" data-phrase="Consume must be enabled"></div>
+                                <div id="modalPlaybackConsumeWarn" class="alert theme-warning mt-3 bi bi-exclamation-triangle" data-phrase="Consume must be enabled"></div>
                             </div>
                         </div>
                         <div class="collapse" id="modalPlaybackJukeboxCollapse"></div>
-                        <div id="modalPlaybackPlaybackStatisticsWarn" class="alert theme-warning d-none" data-phrase="Playback statistics are disabled"></div>
+                        <div id="modalPlaybackPlaybackStatisticsWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="Playback statistics are disabled"></div>
                     </div>
                     <div class="tab-pane" id="modalPlaybackPresetsTab">
                         <div class="table-responsive overflow-auto">
@@ -2255,13 +2142,13 @@
             <div class="dialog-footer justify-content-between">
                 <div>
                     <button type="button" class="btn-solid theme-secondary me-3" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">question_mark</button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
                 <div class="d-flex">
                     <div class="position-relative me-3">
                         <input data-is="mympd-select-new" id="modalPlaybackNameInput" data-placeholder-phrase="Optional preset name" class="form-control me-3" />
                     </div>
-                    <button type="button" class="btn-solid theme-success" data-href='{"cmd": "saveSettingsPlayback", "options": ["target"]}' data-phrase="Save"></button>
+                    <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "saveSettingsPlayback", "options": ["target"]}' data-phrase="Save"></button>
                 </div>
             </div>
         </dialog>
@@ -2269,7 +2156,7 @@
         <!-- Modal connection settings start -->
         <dialog class="dialog dialog-lg" id="modalConnection" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">settings_ethernet</span> <span data-phrase="MPD connection"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-player"></span> <span data-phrase="MPD connection"></span></h5>
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2287,7 +2174,7 @@
                         <small class="myMPDhelp" data-phrase="helpConnectionMusicDirectory"></small>
                     </div>
                 </div>
-                <div id="modalConnectionMusicDirectoryWarn" class="alert theme-warning d-none mb-3" data-phrase="Music directory not found"></div>
+                <div id="modalConnectionMusicDirectoryWarn" class="alert theme-warning d-none mb-3 bi bi-exclamation-triangle" data-phrase="Music directory not found"></div>
                 <div class="mb-5 row">
                     <div class="sm:col-4"></div>
                     <div class="sm:col-8">
@@ -2315,7 +2202,7 @@
                             <small class="myMPDhelp" data-phrase="helpConnectionPlaylistDirectory"></small>
                         </div>
                     </div>
-                    <div id="modalConnectionPlaylistDirectoryWarn" class="alert theme-warning d-none" data-phrase="Playlist directory not found"></div>
+                    <div id="modalConnectionPlaylistDirectoryWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="Playlist directory not found"></div>
                     <div id="modalConnectionAdvFrm2"></div>
                 </div>
                 <hr class="myMPDfeatStickersEnabled" />
@@ -2328,10 +2215,8 @@
                             data-bs-toggle="collapse"
                             data-bs-target="#modalConnectionStickerdbCollapse"
                             type="button"
-                            class="btn-solid theme-secondary btn-sm myMPDmi myMPDalwaysEnabled"
-                        >
-                            radio_button_unchecked
-                        </button>
+                            class="btn-solid theme-secondary btn-sm myMPDicon myMPDalwaysEnabled bi bi-circle"
+                        ></button>
                     </div>
                 </div>
                 <div id="modalConnectionStickerdbCollapse" class="collapse myMPDfeatStickersEnabled">
@@ -2341,11 +2226,9 @@
             <div class="dialog-footer justify-content-between">
                 <div>
                     <button type="button" class="btn-solid theme-secondary me-3 myMPDalwaysEnabled" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi myMPDalwaysEnabled" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">
-                        question_mark
-                    </button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon myMPDalwaysEnabled bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
-                <button type="button" class="btn-solid theme-success myMPDalwaysEnabled myMPDprotected" data-href='{"cmd": "saveConnection", "options": ["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-success myMPDalwaysEnabled myMPDprotected bi bi-lock" data-href='{"cmd": "saveConnection", "options": ["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal connection settings end -->
@@ -2378,18 +2261,18 @@
                             <li><span data-phrase="Version"></span>: <span id="modalAboutMympdVersion"></span></li>
                             <li>
                                 <span data-phrase="License"></span>:
-                                <a class="fg-success myMPDexternal" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/myMPD/blob/master/LICENSE.md">GPLv3</a>
+                                <a class="fg-success myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/myMPD/blob/master/LICENSE.md">GPLv3</a>
                             </li>
                             <li>
                                 <span data-phrase="Homepage"></span>:
-                                <a class="fg-success myMPDexternal" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/mympd">https://github.com/jcorporation/mympd</a>
+                                <a class="fg-success myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/mympd">https://github.com/jcorporation/mympd</a>
                             </li>
                             <li>
                                 <a
                                     target="_blank"
                                     rel="noreferrer"
                                     href="https://github.com/jcorporation/myMPD/discussions/167"
-                                    class="fg-success myMPDexternal"
+                                    class="fg-success myMPDexternal bi bi-box-arrow-up-right"
                                     data-phrase="Help to improve myMPD"
                                 ></a>
                             </li>
@@ -2398,14 +2281,14 @@
                                     target="_blank"
                                     rel="noreferrer"
                                     href="https://github.com/jcorporation/myMPD/issues/new?template=bug_report.md"
-                                    class="fg-success myMPDexternal"
+                                    class="fg-success myMPDexternal bi bi-box-arrow-up-right"
                                     data-phrase="Report a bug"
                                 ></a>
                             </li>
-                            <li><a target="_blank" rel="noreferrer" href="doc/" class="fg-success myMPDexternal" data-phrase="Documentation"></a></li>
+                            <li><a target="_blank" rel="noreferrer" href="doc/" class="fg-success myMPDexternal bi bi-box-arrow-up-right" data-phrase="Documentation"></a></li>
                         </ul>
                         <!--debug-->
-                        <div class="alert theme-secondary">Running in debug mode</div>
+                        <div class="alert theme-secondary bi bi-info-circle">Running in debug mode</div>
                         <div class="table-responsive">
                             <table class="table">
                                 <tbody>
@@ -2475,7 +2358,7 @@
                                     </tr>
                                     <tr class="myMPDfeatCacert">
                                         <th data-phrase="myMPD CA"></th>
-                                        <td><a class="fg-success myMPDdownload myMPDalwaysEnabled" href="ca.crt" target="_blank" data-phrase="Download"></a></td>
+                                        <td><a class="fg-success myMPDdownload myMPDalwaysEnabled bi bi-download" href="ca.crt" target="_blank" data-phrase="Download"></a></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -2514,10 +2397,8 @@
                                 <div class="myMPDalbumCover myMPDcoverLoading"></div>
                                 <div class="myMPDtoolbar mt-3">
                                     <div class="btn-group">
-                                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDmi" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'>
-                                            library_add
-                                        </button>
-                                        <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
+                                        <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'></button>
+                                        <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                                         <div class="menu px-3 myMPDdropdownWide">
                                             <div class="d-grid gap-3">
                                                 <button
@@ -2560,7 +2441,7 @@
                                         </div>
                                     </div>
                                     <div class="btn-group myMPDfeatStickers">
-                                        <button class="btn-solid theme-secondary myMPDmi" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'>discount</button>
+                                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'></button>
                                     </div>
                                 </div>
                             </div>
@@ -2595,7 +2476,7 @@
         <!-- Modal timer start -->
         <dialog class="dialog dialog-lg" id="modalTimer" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">timer</span> <span data-phrase="Timer"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-stopwatch"></span> <span data-phrase="Timer"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2611,9 +2492,7 @@
                         <div class="mb-5 row">
                             <label class="sm:col-4 col-form-label" for="modalTimerEnabledInput" data-phrase="Enabled"></label>
                             <div class="sm:col-8">
-                                <button data-href='{"cmd":"toggleBtnChk", "options": ["target"]}' id="modalTimerEnabledInput" type="button" class="btn-solid theme-secondary btn-sm myMPDmi active">
-                                    check
-                                </button>
+                                <button data-href='{"cmd":"toggleBtnChk", "options": ["target"]}' id="modalTimerEnabledInput" type="button" class="btn-solid theme-secondary btn-sm myMPDicon active bi bi-check"></button>
                             </div>
                         </div>
                         <div class="mb-5 row">
@@ -2719,21 +2598,21 @@
             </div>
             <div class="dialog-footer justify-content-between" id="modalTimerListFooter">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showEditTimer","options":[0]}' class="btn-solid theme-success myMPDprotected" data-phrase="New timer"></button>
+                <button data-href='{"cmd":"showEditTimer","options":[0]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New timer"></button>
             </div>
             <div class="dialog-footer justify-content-between d-none" id="modalTimerEditFooter">
                 <div>
                     <button data-href='{"cmd":"showListTimer","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">question_mark</button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
-                <button data-href='{"cmd":"saveTimer","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"saveTimer","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal timer end -->
         <!-- Modal mounts start -->
         <dialog class="dialog dialog-lg" id="modalMounts" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">dns</span><span data-phrase="Mounts"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-hdd-network"></span><span data-phrase="Mounts"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2789,21 +2668,21 @@
             </div>
             <div class="dialog-footer justify-content-between" id="modalMountsListFooter">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showEditMount","options":["",""]}' class="btn-solid theme-success myMPDprotected" data-phrase="New mount"></button>
+                <button data-href='{"cmd":"showEditMount","options":["",""]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New mount"></button>
             </div>
             <div class="dialog-footer justify-content-between d-none" id="modalMountsEditFooter">
                 <div>
                     <button data-href='{"cmd":"showListMounts","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">question_mark</button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
-                <button data-href='{"cmd":"mountMount","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"mountMount","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal mounts end -->
         <!-- Modal execute script start -->
         <dialog class="dialog dialog-lg dialog-scrollable" id="modalScriptExec" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">code</span><span data-phrase="Execute script" id="modalScriptExecTitle"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-code-slash"></span><span data-phrase="Execute script" id="modalScriptExecTitle"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2818,14 +2697,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "execScriptArgs", "options": ["target"]}' data-phrase="Execute"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "execScriptArgs", "options": ["target"]}' data-phrase="Execute"></button>
             </div>
         </dialog>
         <!-- Modal execute script end -->
         <!-- Modal variables start -->
         <dialog class="dialog dialog-lg" id="modalVariables" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">data_object</span> <span data-phrase="Variables"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-braces"></span> <span data-phrase="Variables"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2864,18 +2743,18 @@
             </div>
             <div id="modalVariablesListFooter" class="dialog-footer justify-content-between d-none">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showVariablesEdit","options":["",""]}' class="btn-solid theme-success myMPDprotected" data-phrase="New variable"></button>
+                <button data-href='{"cmd":"showVariablesEdit","options":["",""]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New variable"></button>
             </div>
             <div id="modalVariablesEditFooter" class="dialog-footer justify-content-between d-none">
                 <button data-href='{"cmd":"showVariablesList","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"setVariables","options":["",""]}' class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"setVariables","options":["",""]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal variables end -->
         <!-- Modal scripts start -->
         <dialog class="dialog dialog-lg dialog-xl" id="modalScripts" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">code</span> <span data-phrase="Scripts"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-code-slash"></span> <span data-phrase="Scripts"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -2888,7 +2767,7 @@
                                     <select id="modalScriptAPIcmdsInput" class="form-control"></select>
                                 </div>
                                 <div class="sm:col-2">
-                                    <button class="btn-solid theme-success w-100" id="modalScriptAPISubmitBtn" data-phrase="Send"></button>
+                                    <button class="btn-solid theme-success w-100 bi bi-check-circle" id="modalScriptAPISubmitBtn" data-phrase="Send"></button>
                                 </div>
                             </div>
                             <small id="modalScriptAPIdesc"></small>
@@ -2932,7 +2811,7 @@
                                 <div id="modalScriptsEditDescRow" class="mb-5 row">
                                     <label class="sm:col-4 col-form-label"></label>
                                     <div class="sm:col-8">
-                                        <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal fg-success" data-phrase="Documentation"></a>
+                                        <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal fg-success bi bi-box-arrow-up-right" data-phrase="Documentation"></a>
                                     </div>
                                 </div>
                                 <div class="mb-5 row">
@@ -2963,14 +2842,12 @@
                         <div>
                             <div class="myMPDtoolbar mb-1 border-top pt-3">
                                 <div class="btn-group">
-                                    <button id="modalScriptsAddAPIcallBtn" data-title-phrase="Insert API call" class="btn-solid btn-sm theme-secondary myMPDmi" type="button" data-bs-toggle="menu">
-                                        api
-                                    </button>
+                                    <button id="modalScriptsAddAPIcallBtn" data-title-phrase="Insert API call" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-braces" type="button" data-bs-toggle="menu"></button>
                                     <div class="menu px-3" id="modalScriptsAddAPIcallDropdown">
                                         <form>
                                             <div class="input-group">
                                                 <select class="form-control" id="modalScriptsAPIcallSelect"></select>
-                                                <button class="btn-solid theme-success myMPDmi" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add">add</button>
+                                                <button class="btn-solid theme-success myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add"></button>
                                             </div>
                                             <div id="modalScriptsAPIdesc" class="mt-3 ps-1"></div>
                                         </form>
@@ -2979,30 +2856,26 @@
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 href="https://jcorporation.github.io/myMPD/060-references/api/methods.html"
-                                                class="fg-success myMPDexternal"
+                                                class="fg-success myMPDexternal bi bi-box-arrow-up-right"
                                                 data-phrase="Open documentation"
                                             ></a>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="btn-group">
-                                    <button id="modalScriptsAddFunctionBtn" data-title-phrase="Insert function" class="btn-solid btn-sm theme-secondary myMPDmi" type="button" data-bs-toggle="menu">
-                                        functions
-                                    </button>
+                                    <button id="modalScriptsAddFunctionBtn" data-title-phrase="Insert function" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-calculator" type="button" data-bs-toggle="menu"></button>
                                     <div class="menu px-3" id="modalScriptsAddFunctionDropdown">
                                         <form>
                                             <div class="input-group">
                                                 <select class="form-control" id="modalScriptsFunctionSelect"></select>
-                                                <button class="btn-solid theme-success myMPDmi" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add">add</button>
+                                                <button class="btn-solid theme-success myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add"></button>
                                             </div>
                                             <div id="modalScriptsFunctionDesc" class="mt-3 ps-1"></div>
                                         </form>
                                     </div>
                                 </div>
                                 <div class="btn-group">
-                                    <button data-title-phrase="Validate" data-href='{"cmd":"validateScript","options":["target"]}' type="button" class="btn-solid btn-sm theme-secondary myMPDmi">
-                                        check
-                                    </button>
+                                    <button data-title-phrase="Validate" data-href='{"cmd":"validateScript","options":["target"]}' type="button" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-check"></button>
                                 </div>
                                 <div class="btn-group">
                                     <button
@@ -3010,10 +2883,8 @@
                                         data-title-phrase="Update"
                                         data-href='{"cmd":"updateScript","options":["target"]}'
                                         type="button"
-                                        class="btn-solid btn-sm theme-secondary myMPDmi"
-                                    >
-                                        refresh
-                                    </button>
+                                        class="btn-solid btn-sm theme-secondary myMPDicon bi bi-arrow-clockwise"
+                                    ></button>
                                 </div>
                             </div>
                             <textarea
@@ -3055,19 +2926,19 @@
             <div id="modalScriptsListFooter" class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
                 <div>
-                    <button data-href='{"cmd":"showImportScript","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3" data-phrase="Import"></button>
-                    <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3" data-phrase="API"></button>
-                    <button data-href='{"cmd":"showEditScript","options":["","undefined"]}' class="btn-solid theme-success myMPDprotected" data-phrase="New"></button>
+                    <button data-href='{"cmd":"showImportScript","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3 bi bi-lock" data-phrase="Import"></button>
+                    <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
+                    <button data-href='{"cmd":"showEditScript","options":["","undefined"]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New"></button>
                 </div>
             </div>
             <div id="modalScriptsEditFooter" class="dialog-footer justify-content-between d-none">
                 <div>
                     <button data-href='{"cmd":"showListScripts","options":[]}' type="button" class="btn-solid theme-secondary me-3" data-phrase="Cancel"></button>
-                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDmi" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help">question_mark</button>
+                    <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
                 </div>
                 <div>
-                    <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3" data-phrase="API"></button>
-                    <button data-href='{"cmd":"saveScript","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                    <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-success myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
+                    <button data-href='{"cmd":"saveScript","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
                 </div>
             </div>
             <div id="modalScriptsImportFooter" class="dialog-footer justify-content-between d-none">
@@ -3078,7 +2949,7 @@
         <!-- Modal partitions start -->
         <dialog class="dialog dialog-lg" id="modalPartitions" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">dashboard</span> <span data-phrase="Partitions"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-speedometer2"></span> <span data-phrase="Partitions"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3109,18 +2980,18 @@
             </div>
             <div class="dialog-footer justify-content-between" id="modalPartitionsListFooter">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showNewPartition","options":["",""]}' class="btn-solid theme-success myMPDprotected" data-phrase="New partition"></button>
+                <button data-href='{"cmd":"showNewPartition","options":["",""]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New partition"></button>
             </div>
             <div class="dialog-footer justify-content-between d-none" id="modalPartitionsNewFooter">
                 <button data-href='{"cmd":"showListPartitions","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"savePartition","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"savePartition","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal partitions end -->
         <!-- Modal partition outputs start -->
         <dialog class="dialog dialog-lg" id="modalPartitionOutputs" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">volume_up</span> <span data-phrase="Move an output to this partition"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-volume-up"></span> <span data-phrase="Move an output to this partition"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3137,14 +3008,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"moveOutputs","options":[]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Move"></button>
+                <button data-href='{"cmd":"moveOutputs","options":[]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Move"></button>
             </div>
         </dialog>
         <!-- Modal partition outputs end -->
         <!-- Modal output attributes start -->
         <dialog class="dialog dialog-lg" id="modalOutputAttributes" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">volume_up</span> <span data-phrase="Output attributes"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-volume-up"></span> <span data-phrase="Output attributes"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3166,7 +3037,7 @@
                     id="modalOutputAttributesSaveBtn"
                     data-href='{"cmd":"saveOutputAttributes","options":["target"]}'
                     type="button"
-                    class="btn-solid theme-success myMPDprotected"
+                    class="btn-solid theme-success myMPDprotected bi bi-lock"
                     data-phrase="Set"
                 ></button>
             </div>
@@ -3183,7 +3054,7 @@
                     id="modalPictureOpenInNewWindowBtn"
                     data-href='{"cmd":"openPictureWindow","options":[]}'
                     type="button"
-                    class="btn-solid theme-success"
+                    class="btn-solid theme-success bi bi-check-circle"
                     data-phrase="Open in new window"
                 ></button>
             </div>
@@ -3192,7 +3063,7 @@
         <!-- Modal picture start -->
         <dialog class="dialog dialog-lg" id="modalInfoTxt" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">article</span> <span data-phrase="Album info"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-file-text"></span> <span data-phrase="Album info"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3206,7 +3077,7 @@
         <!-- Modal trigger start -->
         <dialog class="dialog dialog-lg" id="modalTrigger" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">bolt</span> <span data-phrase="Trigger"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-lightning-charge"></span> <span data-phrase="Trigger"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3275,18 +3146,18 @@
             </div>
             <div class="dialog-footer justify-content-between" id="modalTriggerListFooter">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showEditTrigger","options":[-1]}' class="btn-solid theme-success myMPDprotected" data-phrase="New trigger"></button>
+                <button data-href='{"cmd":"showEditTrigger","options":[-1]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New trigger"></button>
             </div>
             <div class="dialog-footer justify-content-between d-none" id="modalTriggerEditFooter">
                 <button data-href='{"cmd":"showListTrigger","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"saveTrigger","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"saveTrigger","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal trigger end -->
         <!-- Modal home icon start -->
         <dialog class="dialog dialog-lg" id="modalHomeIcon" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">home</span> <span id="modalHomeIconTitle" data-phrase="Edit home icon"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeIconTitle" data-phrase="Edit home icon"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3344,7 +3215,7 @@
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" data-phrase="Preview"></label>
                     <div class="sm:col-8">
-                        <div id="modalHomeIconPreview" class="myMPDmi myMPDhomeIconPreview"></div>
+                        <div id="modalHomeIconPreview" class="myMPDicon myMPDhomeIconPreview"></div>
                     </div>
                 </div>
                 <hr />
@@ -3361,14 +3232,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd":"saveHomeIcon","options":["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd":"saveHomeIcon","options":["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal home icon end -->
         <!-- Modal home widget start -->
         <dialog class="dialog dialog-lg" id="modalHomeWidget" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">home</span> <span id="modalHomeWidgetTitle" data-phrase="Edit widget"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeWidgetTitle" data-phrase="Edit widget"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3429,14 +3300,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd":"saveHomeWidget","options":["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd":"saveHomeWidget","options":["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal home widget end -->
         <!-- Modal confirm start -->
         <dialog class="dialog dialog-lg" id="modalConfirm" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">contact_support</span> <span data-phrase="Are you sure?"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-question-circle"></span> <span data-phrase="Are you sure?"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3444,14 +3315,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button id="modalConfirmYesBtn" type="button" class="btn-solid theme-danger" data-phrase="Yes, do it"></button>
+                <button id="modalConfirmYesBtn" type="button" class="btn-solid theme-danger bi bi-exclamation-circle" data-phrase="Yes, do it"></button>
             </div>
         </dialog>
         <!-- Modal confirm end -->
         <!-- Modal enter pin start -->
         <dialog class="dialog dialog-lg" id="modalEnterPin" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">password</span> <span data-phrase="Enter pin"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-key"></span> <span data-phrase="Enter pin"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3461,18 +3332,18 @@
                         <input id="modalEnterPinPinInput" class="form-control" type="password" autocomplete="off" />
                     </div>
                 </div>
-                <div id="modalEnterPinMessage" class="alert theme-danger p-3 d-none"></div>
+                <div id="modalEnterPinMessage" class="alert theme-danger p-3 d-none bi bi-exclamation-circle"></div>
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button id="modalEnterPinEnterBtn" type="button" class="btn-solid theme-success" data-phrase="Enter"></button>
+                <button id="modalEnterPinEnterBtn" type="button" class="btn-solid theme-success bi bi-check-circle" data-phrase="Enter"></button>
             </div>
         </dialog>
         <!-- Modal enter pin end -->
         <!-- Modal save queue start -->
         <dialog class="dialog dialog-lg" id="modalQueueSave" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">save_as</span> <span data-phrase="Save queue"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-floppy"></span> <span data-phrase="Save queue"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3507,14 +3378,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "saveQueue", "options": ["target"]}' data-phrase="Save queue"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "saveQueue", "options": ["target"]}' data-phrase="Save queue"></button>
             </div>
         </dialog>
         <!-- Modal save queue end -->
         <!-- Modal add to queue start -->
         <dialog class="dialog dialog-lg" id="modalQueueAddTo" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">add_to_queue</span> <span data-phrase="Add to queue"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Add to queue"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3545,14 +3416,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "addRandomToQueue", "options": ["target"]}' data-phrase="Add"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "addRandomToQueue", "options": ["target"]}' data-phrase="Add"></button>
             </div>
         </dialog>
         <!-- Modal add to queue end -->
         <!-- Modal queue set song position start -->
         <dialog class="dialog dialog-lg" id="modalSetSongPos" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">trending_flat</span> <span data-phrase="Move song"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-arrow-right"></span> <span data-phrase="Move song"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3565,14 +3436,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"setSongPos","options":["target"]}' type="button" class="btn-solid theme-success" data-phrase="Move"></button>
+                <button data-href='{"cmd":"setSongPos","options":["target"]}' type="button" class="btn-solid theme-success bi bi-check-circle" data-phrase="Move"></button>
             </div>
         </dialog>
         <!-- Modal queue set song position end -->
         <!-- Modal queue set song priority start -->
         <dialog class="dialog dialog-lg" id="modalQueueSetSongPriority" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">priority_high</span> <span data-phrase="Set priority"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-exclamation-lg"></span> <span data-phrase="Set priority"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3587,14 +3458,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"setSongPriority","options":["target"]}' type="button" class="btn-solid theme-success" data-phrase="Set"></button>
+                <button data-href='{"cmd":"setSongPriority","options":["target"]}' type="button" class="btn-solid theme-success bi bi-check-circle" data-phrase="Set"></button>
             </div>
         </dialog>
         <!-- Modal queue set song priority end -->
         <!-- Modal maintenance start -->
         <dialog class="dialog dialog-lg" id="modalMaintenance" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">build</span> <span data-phrase="Maintenance"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-tools"></span> <span data-phrase="Maintenance"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3618,13 +3489,13 @@
                     <div class="sm:col-8">
                         <button
                             type="button"
-                            class="btn-solid theme-secondary myMPDbtnCleanup me-3 myMPDprotected"
+                            class="btn-solid theme-secondary myMPDbtnCleanup me-3 myMPDprotected bi bi-lock"
                             data-href='{"cmd": "cropDiskcache", "options": ["target"]}'
                             data-phrase="Crop"
                         ></button>
                         <button
                             type="button"
-                            class="btn-solid theme-secondary myMPDbtnCleanup myMPDprotected"
+                            class="btn-solid theme-secondary myMPDbtnCleanup myMPDprotected bi bi-lock"
                             data-href='{"cmd": "clearDiskcache", "options": ["target"]}'
                             data-phrase="Clear"
                         ></button>
@@ -3693,7 +3564,7 @@
                                     <option value="deleteSmartPlaylists" data-phrase="Delete all smart playlists"></option>
                                     <option value="deleteAllPlaylists" data-phrase="Delete all playlists"></option>
                                 </select>
-                                <button data-href='{"cmd": "deletePlaylists", "options": ["target"]}' type="button" class="btn-solid theme-secondary myMPDprotected" data-phrase="Delete"></button>
+                                <button data-href='{"cmd": "deletePlaylists", "options": ["target"]}' type="button" class="btn-solid theme-secondary myMPDprotected bi bi-lock" data-phrase="Delete"></button>
                             </div>
                         </div>
                     </div>
@@ -3701,12 +3572,12 @@
                 <hr />
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label"
-                        ><span data-phrase="Loglevel"></span><small class="myMPDmi myMPDmiSm ms-1" data-title-phrase="Temporary setting">hourglass_bottom</small></label
+                        ><span data-phrase="Loglevel"></span><small class="myMPDicon myMPDiconSm ms-1 bi bi-hourglass-bottom" data-title-phrase="Temporary setting"></small></label
                     >
                     <div class="sm:col-8">
                         <div class="input-group">
                             <select id="modalMaintenanceLoglevelInput" class="form-control"></select>
-                            <button type="button" class="btn-solid theme-secondary myMPDprotected" data-href='{"cmd": "setLoglevel", "options": ["target"]}' data-phrase="Set"></button>
+                            <button type="button" class="btn-solid theme-secondary myMPDprotected bi bi-lock" data-href='{"cmd": "setLoglevel", "options": ["target"]}' data-phrase="Set"></button>
                         </div>
                     </div>
                 </div>
@@ -3726,7 +3597,7 @@
         <!-- Modal save radio favorite start -->
         <dialog class="dialog dialog-lg" id="modalRadioFavoriteEdit" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">favorite</span> <span data-phrase="Edit webradio favorite"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-heart-fill"></span> <span data-phrase="Edit webradio favorite"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3805,28 +3676,28 @@
                         <button
                             id="modalRadioFavoriteEditAddToWebradiodbBtn"
                             type="button"
-                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB"
+                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB bi bi-check-circle"
                             data-href='{"cmd": "addToWebradioDb", "options": []}'
                             data-phrase="Add to WebradioDB"
                         ></button>
                         <button
                             id="modalRadioFavoriteEditCheckWebradiodbBtn"
                             type="button"
-                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB"
+                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB bi bi-check-circle"
                             data-href='{"cmd": "checkWebradioDb", "options": []}'
                             data-phrase="Check WebradioDB"
                         ></button>
                         <button
                             id="modalRadioFavoriteEditUpdateFromWebradiodbBtn"
                             type="button"
-                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB"
+                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB bi bi-check-circle"
                             data-href='{"cmd": "updateFromWebradioDb", "options": []}'
                             data-phrase="Update from WebradioDB"
                         ></button>
                         <button
                             id="modalRadioFavoriteEditUpdateWebradiodbBtn"
                             type="button"
-                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB"
+                            class="btn-solid theme-success me-3 d-none myMPDfeatWebradioDB bi bi-check-circle"
                             data-href='{"cmd": "updateWebradioDb", "options": []}'
                             data-phrase="Update WebradioDB"
                         ></button>
@@ -3835,14 +3706,14 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-success" data-href='{"cmd": "saveRadioFavorite", "options": ["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-success bi bi-check-circle" data-href='{"cmd": "saveRadioFavorite", "options": ["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal save radio favorite end -->
         <!-- Modal webradio db details start -->
         <dialog class="dialog dialog-lg" id="modalWebradiodbDetail" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">radio</span> <span data-phrase="Webradio details"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-broadcast"></span> <span data-phrase="Webradio details"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3862,7 +3733,7 @@
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
                 <button
                     type="button"
-                    class="btn-solid theme-success"
+                    class="btn-solid theme-success bi bi-check-circle"
                     id="modalWebradiodbDetailAddToFavoriteBtn"
                     data-href='{"cmd": "showAddToWebradioFavorites", "options": ["event"]}'
                     data-phrase="Add to favorites"
@@ -3931,7 +3802,7 @@
         <!-- Modal sticker start -->
         <dialog class="dialog dialog-lg" id="modalSticker" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDmi myMPDtitleIcon">discount</span> <span data-phrase="Sticker"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-tag"></span> <span data-phrase="Sticker"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">
@@ -3972,11 +3843,11 @@
             </div>
             <div class="dialog-footer justify-content-between" id="modalStickerListFooter">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-                <button data-href='{"cmd":"showEditSticker","options":["", ""]}' class="btn-solid theme-success myMPDprotected" data-phrase="New sticker"></button>
+                <button data-href='{"cmd":"showEditSticker","options":["", ""]}' class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="New sticker"></button>
             </div>
             <div class="dialog-footer justify-content-between d-none" id="modalStickerEditFooter">
                 <button data-href='{"cmd":"showListSticker","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-                <button data-href='{"cmd":"saveSticker","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected" data-phrase="Save"></button>
+                <button data-href='{"cmd":"saveSticker","options":["target"]}' type="button" class="btn-solid theme-success myMPDprotected bi bi-lock" data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal sticker end -->

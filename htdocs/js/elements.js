@@ -42,6 +42,35 @@ function elCreateTextTn(tagName, attributes, text, data) {
 }
 
 /**
+ * Changes the Bootstrap Icon class on an existing element.
+ * @param {HTMLElement} el element to update
+ * @param {string} iconName Bootstrap Icon name
+ * @returns {void}
+ */
+function setIconClass(el, iconName) {
+    for (const className of Array.from(el.classList)) {
+        if (className.startsWith("bi-") && className !== "bi-" + iconName) {
+            el.classList.remove(className);
+        }
+    }
+    el.classList.add("bi", "bi-" + iconName);
+    el.textContent = '';
+}
+
+/**
+ * Creates an element displaying a Bootstrap Icon.
+ * @param {string} tagName element tag name
+ * @param {object} attributes element attributes
+ * @param {string} iconName Bootstrap Icon name
+ * @returns {HTMLElement} created icon element
+ */
+function elCreateIcon(tagName, attributes, iconName) {
+    const tag = elCreateEmpty(tagName, attributes);
+    setIconClass(tag, iconName);
+    return tag;
+}
+
+/**
  * Creates a html element with text content
  * @param {string} tagName name of the tag
  * @param {object} attributes tag attributes
@@ -127,11 +156,11 @@ function elCreateEmpty(tagName, attributes) {
  * @returns {HTMLElement} created dom node
  */
 function elCreateChkBtn(value) {
-    const classes = ['btn-solid', 'btn-sm', 'theme-secondary', 'myMPDmi', 'myMPDchkBtn'];
+    const classes = ['btn-solid', 'btn-sm', 'theme-secondary', 'myMPDicon', 'myMPDchkBtn'];
     if (value === true) {
         classes.push('active');
     }
-    const chkBtn = elCreateText('button', {'class': classes, 'type': 'button'}, (value === true ? 'check' : 'radio_button_unchecked'));
+    const chkBtn = elCreateIcon('button', {'class': classes, 'type': 'button'}, (value === true ? iconNames.checked : iconNames.unchecked));
     chkBtn.addEventListener('click', function(event) {
         toggleBtnChk(event.target, undefined);
     });
@@ -766,12 +795,12 @@ function toggleBtnChk(btn, state) {
 
     if (state === true) {
         btn.classList.add("active");
-        btn.textContent = 'check';
+        setIconClass(/** @type {HTMLElement} */ (btn), iconNames.checked);
         return true;
     }
     else {
         btn.classList.remove("active");
-        btn.textContent = 'radio_button_unchecked';
+        setIconClass(/** @type {HTMLElement} */ (btn), iconNames.unchecked);
         return false;
     }
 }

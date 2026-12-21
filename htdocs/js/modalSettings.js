@@ -412,13 +412,13 @@ function initTagMultiSelect(inputId, listId, allTags, enabledTags) {
         if (enabledTags.includes(allTags[i])) {
             values.push(tn(allTags[i]));
         }
-        const btn = elCreateEmpty('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDmi", "myMPDmiSm", "me-3"], "name": allTags[i]});
+        const btn = elCreateEmpty('button', {"class": ["btn-solid", "theme-secondary", "btn-xs", "myMPDicon", "myMPDiconSm", "me-3"], "name": allTags[i]});
         if (enabledTags.includes(allTags[i])) {
             btn.classList.add("active");
-            btn.textContent = 'check';
+            setIconClass(btn, iconNames.checked);
         }
         else {
-            btn.textContent = 'radio_button_unchecked';
+            setIconClass(btn, iconNames.unchecked);
         }
         list.appendChild(
             elCreateNodes('div', {"class": ["form-field"]}, [
