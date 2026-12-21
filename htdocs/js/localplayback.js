@@ -81,6 +81,7 @@ function localPlaybackVolumeStep(dir) {
     }
     volumeBar.value = newValue;
     setLocalPlaybackVolume(newValue);
+    domCache.localPlaybackVolumeBarInstance.update();
 }
 
 /**

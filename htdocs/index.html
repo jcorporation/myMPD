@@ -136,7 +136,7 @@
                             id="PlaybackAddToPlaylist"
                             data-title-phrase="Add to playlist"
                             data-href='{"cmd": "showAddToPlaylistCurrentSong", "options": []}'
-                            class="btn-solid theme-secondary myMPDicon bi bi-music-note-list"
+                            class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
                         ></button>
                     </div>
                     <div id="PlaybackSettingsPlayback" class="btn-group">
@@ -196,7 +196,7 @@
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
                         <button id="SearchAddAllSongsDropdownBtn" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide">
+                        <div class="menu px-3">
                             <div class="d-grid gap-3">
                                 <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
                                 <button
@@ -258,8 +258,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="SearchSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="SearchSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -375,8 +375,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="QueueCurrentSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="QueueCurrentSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -457,8 +457,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="QueueLastPlayedSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="QueueLastPlayedSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -532,8 +532,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="QueueJukeboxSongSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="QueueJukeboxSongSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -608,8 +608,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="QueueJukeboxAlbumSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="QueueJukeboxAlbumSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -651,7 +651,7 @@
                             class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
                         ></button>
                         <button id="BrowseFilesystemAddAllSongsBtn" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseFilesystemAddAllSongsDropdown">
+                        <div class="menu px-3" id="BrowseFilesystemAddAllSongsDropdown">
                             <div class="d-grid gap-3">
                                 <button
                                     data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
@@ -701,8 +701,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseFilesystemSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowseFilesystemSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -776,8 +776,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowsePlaylistListSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowsePlaylistListSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -874,7 +874,7 @@
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'></button>
                         <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide">
+                        <div class="menu px-3">
                             <div class="d-grid gap-3">
                                 <button
                                     data-phrase="Append to queue"
@@ -923,8 +923,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowsePlaylistDetailSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowsePlaylistDetailSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -1035,8 +1035,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseDatabaseAlbumListSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowseDatabaseAlbumListSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -1067,7 +1067,7 @@
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'></button>
                         <button class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide">
+                        <div class="menu px-3">
                             <div class="d-grid gap-3">
                                 <button
                                     data-phrase="Append to queue"
@@ -1117,8 +1117,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseDatabaseAlbumDetailSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowseDatabaseAlbumDetailSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -1212,8 +1212,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseRadioFavoritesSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowseRadioFavoritesSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -1281,8 +1281,8 @@
                             type="button"
                             class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
                         ></button>
-                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary myMPDicon d-none bi bi-list-task" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3 myMPDdropdownWide" id="BrowseRadioWebradiodbSelectionDropdown">
+                        <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <div class="menu px-3" id="BrowseRadioWebradiodbSelectionDropdown">
                             <h2 data-phrase="Action for selection" class="menu-header"></h2>
                             <div class="d-grid gap-3"></div>
                             <hr class="menu-divider"/>
@@ -1317,7 +1317,7 @@
             <nav class="navbar navbar-expand justify-content-between">
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group">
-                        <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-start"></button>
+                        <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-text px-3 myMPDicon rounded-4 bi bi-skip-start"></button>
                         <button
                             data-title-phrase="Fast rewind"
                             data-href='{"cmd": "clickFastRewind", "options": []}'
@@ -1325,20 +1325,20 @@
                             type="button"
                             class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-rewind"
                         ></button>
-                        <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-stop"></button>
+                        <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn-text px-3 myMPDicon rounded-4 d-none bi bi-stop"></button>
                         <button
                             data-title-phrase="Toggle play"
                             data-href='{"cmd": "togglePlay", "options": []}'
                             id="footerPlayBtn"
                             type="button"
-                            class="myMPDfooterPlayBtn btn-solid btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
+                            class="myMPDfooterPlayBtn btn-text btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
                         ></button>
                         <button
                             data-title-phrase="Fast forward"
                             data-href='{"cmd": "clickFastForward", "options": []}'
                             id="footerFastForwardBtn"
                             type="button"
-                            class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-fast-forward"
+                            class="btn-text px-3 myMPDicon rounded-4 d-none bi bi-fast-forward"
                         ></button>
                         <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-end"></button>
                         <button
@@ -1346,7 +1346,7 @@
                             data-href='{"cmd": "toggleAdvPlaycontrolsPopover", "options": ["event"]}'
                             id="advPlaybackControlsBtn"
                             type="button"
-                            class="btn-solid px-3 myMPDicon rounded-4 bi bi-grip-vertical"
+                            class="btn-text px-3 myMPDicon rounded-4 bi bi-grip-vertical"
                         ></button>
                     </div>
                     <div class="myMPDfooterCounter text-center">
@@ -1364,15 +1364,15 @@
                 </div>
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group d-none" id="footerSettingsPlayback">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
-                        <button type="button" class="btn-solid menu-toggle-split myMPDicon bi bi-chevron-expand" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-text myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
+                        <button type="button" class="btn-text menu-toggle-split myMPDicon bi bi-chevron-expand" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown3">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
                             <div class="d-grid gap-3"></div>
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Outputs" id="volumeMenu" class="btn-solid" type="button" data-bs-toggle="menu">
+                        <button data-title-phrase="Outputs" id="volumeMenu" class="btn-text" type="button" data-bs-toggle="menu">
                             <span class="myMPDicon bi bi-volume-up"></span><span class="myMPDfeatVolumeLevel ms-1"></span>
                         </button>
                         <div id="outputsDropdown" class="menu">
@@ -1396,8 +1396,8 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatLocalPlayback">
-                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
-                        <div class="menu myMPDdropdownWide">
+                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-text px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
+                        <div class="menu">
                             <h5 class="menu-header"><span class="myMPDicon myMPDiconSm me-3 bi bi-cast"></span><span data-phrase="Local playback"></span></h5>
                             <hr class="mt-0" />
                             <div id="errorLocalPlayback" class="alert theme-danger mx-5 p-3 d-none bi bi-exclamation-circle" data-phrase="Error loading stream"></div>
@@ -1411,8 +1411,8 @@
                                 <div class="mb-5 myMPDfeatLocalPlaybackVolume"><span data-phrase="Volume"></span>: <span id="localPlaybackVolume"></span></div>
                                 <div class="btn-group myMPDfeatLocalPlaybackVolume">
                                     <button data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
-                                    <div class="bg-secondary myMPDvolumeRangeDiv">
-                                        <input type="range" min="0" max="1" step="0.01" class="form-range" id="localPlaybackVolumeBar" />
+                                    <div class="bg-secondary form-range theme-primary pt-3">
+                                        <input type="range" min="0" max="1" step="0.01" class="form-range-input" id="localPlaybackVolumeBar" />
                                     </div>
                                     <button data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </div>
@@ -1420,7 +1420,7 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatFooterNotifications" id="footerNotifications">
-                        <button data-title-phrase="Notifications" class="btn-solid myMPDicon bi bi-chat-left" data-bs-toggle="dialog" href="#modalNotifications"></button>
+                        <button data-title-phrase="Notifications" class="btn-text myMPDicon bi bi-chat-left" data-bs-toggle="dialog" href="#modalNotifications"></button>
                     </div>
                 </div>
             </nav>
@@ -2399,7 +2399,7 @@
                                     <div class="btn-group">
                                         <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'></button>
                                         <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                                        <div class="menu px-3 myMPDdropdownWide">
+                                        <div class="menu px-3">
                                             <div class="d-grid gap-3">
                                                 <button
                                                     data-phrase="Append to queue"
@@ -2639,7 +2639,7 @@
                                             type="button"
                                             data-bs-toggle="menu"
                                         ></button>
-                                        <div class="menu myMPDmenuRight myMPDdropdownWide border-0 p-0">
+                                        <div class="menu myMPDmenuRight border-0 p-0">
                                             <h2 class="menu-header" data-phrase="Neighbors"></h2>
                                             <div id="modalMountsNeighborsList" class="list-group myMPDlistGroupScroll"></div>
                                         </div>

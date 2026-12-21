@@ -119,6 +119,7 @@ function parseVolume(obj) {
         volumeMenu.lastElementChild.textContent = obj.result.volume + smallSpace + '%';
     }
     domCache.volumeBar.value = obj.result.volume;
+    domCache.volumeBarInstance.update();
 }
 
 /**

@@ -1522,6 +1522,12 @@ domCache.volumeBar = elGetById('volumeBar');
 domCache.localPlayerProgress = elGetById('localPlayerProgress');
 
 //Get Bootstrap object references for fast access
+
+// @ts-expect-error Range is exported by the Bootstrap bundle.
+domCache.volumeBarInstance = MympdBootstrap.Range.getOrCreateInstance(domCache.volumeBar.parentElement);
+// @ts-expect-error Range is exported by the Bootstrap bundle.
+domCache.localPlaybackVolumeBarInstance = MympdBootstrap.Range.getOrCreateInstance(elGetById('localPlaybackVolumeBar').parentElement);
+
 const uiElements = {};
 //all dialogs
 for (const dialog of document.querySelectorAll('dialog.dialog')) {

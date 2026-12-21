@@ -208,7 +208,7 @@ function setRating(el, rating) {
  */
 function createStarRating(rating, stickerType) {
     const div = elCreateEmpty('div', {"class": ["btn-group"], "data-feedback": "rating", "data-type": stickerType});
-    const clearEl = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'x-lg');
+    const clearEl = elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDiconSm", "px-1"], "data-title-phrase": "Clear", "title": "Clear", "data-vote": "0" }, 'x-lg');
     if (rating === 0) {
         clearEl.setAttribute('disabled', 'disabled');
     }
@@ -220,9 +220,9 @@ function createStarRating(rating, stickerType) {
             : iconNames.star;
         const padding = i === 5
                 ? ['ps-0', 'pe-1']
-                : ['px-0'];
+                : ['px-1'];
         div.appendChild(
-            elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", ...padding], "title": vote.toString(), "data-vote": vote.toString() }, icon)
+            elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDiconSm", ...padding], "title": vote.toString(), "data-vote": vote.toString() }, icon)
         );
     }
     return div;

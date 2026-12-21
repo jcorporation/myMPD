@@ -37,10 +37,6 @@ body.myMPDmobile > footer > nav {
   padding-bottom: 1.5rem !important;
 }
 
-footer > button {
-  background-color: transparent !important;
-}
-
 footer nav {
   padding-left: 1rem;
   padding-right: 1rem;
@@ -89,7 +85,8 @@ footer nav {
 .card {
   --bs-card-body-gap: calc(var(--bs-card-spacer-y) * 0.1);
 }
-.row {
+
+.myMPDgrid {
   --bs-gutter-x: 1.5rem;
   --bs-gutter-y: 1.5rem;
 }
@@ -291,6 +288,11 @@ div > .myMPDalbumArtBg {
     margin-bottom: 0.6rem;
   }
 
+  #navbar-main .bi-soundwave {
+    margin-left: -5px;
+    margin-top: 0;
+  }
+
   #navbar-main {
     flex-direction: column !important;
   }
@@ -317,9 +319,6 @@ div > .myMPDalbumArtBg {
 @media only screen and (height <= 380px) and (orientation: landscape) {
   #navbar-main > div {
     margin-bottom: 0;
-  }
-  #navbar-main .bi-soundwave {
-    margin-left: -5px;
   }
 }
 
@@ -633,15 +632,21 @@ div.myMPDcardToolbar > div {
 }
 
 .myMPDicon {
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   line-height: 1;
-  vertical-align: top;
+  vertical-align: middle;
   text-decoration: none;
 }
 
 #navbar-main .bi-soundwave {
   font-size: 1.8rem;
   margin-top: -3px;
+}
+
+.bi-volume-up,
+.bi-volume-down,
+.bi-volume-mute {
+  font-size: 1.8rem;
 }
 
 .myMPDiconSm {
@@ -662,11 +667,6 @@ button.myMPDicon::after {
 
 .myMPDbtnCleanup {
   min-width: 8rem;
-}
-
-.myMPDvolumeRangeDiv {
-  padding-bottom: 0;
-  padding-top: 0.5rem;
 }
 
 #volumeBar,
@@ -904,10 +904,6 @@ div.myMPDhomeIconPreview {
   padding-bottom: 0;
   text-align: center;
   padding-top: 1rem;
-}
-
-.myMPDdropdownWide {
-  width: 20rem;
 }
 
 .myMPDfullHeight {
