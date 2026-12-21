@@ -15,7 +15,7 @@ function createPreGeneratedElements() {
     pEl.actionsBtn = elCreateIcon('a', {"data-action": "popover", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
     pEl.actionsDiscBtn = elCreateIcon('a', {"data-action": "popover", "data-contextmenu": "disc", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
     pEl.actionsWorkBtn = elCreateIcon('a', {"data-action": "popover", "data-contextmenu": "work", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Actions"}, iconNames['more']);
-    pEl.removeBtn = elCreateIcon('a', {"data-action": "quickRemove", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Remove"}, 'x-lg');
+    pEl.removeBtn = elCreateIcon('a', {"data-action": "quickRemove", "href": "#", "class": ["myMPDicon", "myMPDaction", "me-1"], "data-title-phrase": "Remove"}, 'x');
     pEl.playBtn = elCreateIcon('a', {"data-action": "quickPlay", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Quick play"}, 'play-fill');
     pEl.showSongsBtn = elCreateIcon('a', {"data-action": "showSongsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show songs"}, 'music-note');
     pEl.showAlbumsBtn = elCreateIcon('a', {"data-action": "showAlbumsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show albums"}, 'disc');

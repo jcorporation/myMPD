@@ -104,9 +104,9 @@ function parseHomeIcons(obj) {
             elCreateTextTn('h3', {}, 'Homescreen'),
             elCreateNodes('p', {}, [
                 document.createTextNode(tn('Homescreen welcome')),
-                elCreateIcon('span', {"class": ["myMPDicon"]}, 'house-add'),
+                elCreateIcon('span', {"class": ["myMPDicon", "mx-1"]}, 'house-add'),
                 document.createTextNode(' '),
-                elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note-list')
+                elCreateIcon('span', {"class": ["myMPDicon"]}, 'plus-circle')
             ])
         ]);
         cardContainer.appendChild(div);

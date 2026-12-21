@@ -271,7 +271,7 @@ function createSearchCrumb(filter, op, value) {
     if (op === undefined) {
         op = '';
     }
-    const btn = elCreateNodes('div', {"class": ["btn-solid", "theme-inverse", "me-3"]}, [
+    const btn = elCreateNodes('div', {"class": ["btn-solid", "me-3"]}, [
         document.createTextNode(tn(filter) + ' ' + tn(op) + ' \'' + value + '\''),
         elCreateText('div', {"class": ["ms-2", "badge", "bg-secondary", "myMPDclickable"]}, '×')
     ]);

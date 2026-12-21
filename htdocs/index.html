@@ -196,47 +196,45 @@
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
                         <button id="SearchAddAllSongsDropdownBtn" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3">
-                            <div class="d-grid gap-3">
-                                <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
-                                <button
-                                    data-href='{"cmd": "addAllFromSearch", "options": ["appendPlay"]}'
-                                    data-phrase="Append to queue and play"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                ></button>
-                                <button
-                                    data-href='{"cmd": "addAllFromSearch", "options": ["insertAfterCurrent"]}'
-                                    data-phrase="Insert after current playing song"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                ></button>
-                                <button data-href='{"cmd": "addAllFromSearch", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
-                                <button
-                                    data-href='{"cmd": "addAllFromSearch", "options": ["replacePlay"]}'
-                                    data-phrase="Replace queue and play"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                ></button>
-                                <button
-                                    data-href='{"cmd": "showAddToPlaylistCurrentSearch", "options": []}'
-                                    data-phrase="Add to playlist"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm myMPDfeatPlaylists"
-                                ></button>
-                                <button
-                                    data-href='{"cmd": "saveSearchAsSmartPlaylist", "options": []}'
-                                    data-phrase="Save as smart playlist"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm myMPDfeatSmartpls"
-                                ></button>
-                                <button
-                                    data-href='{"cmd": "addSearchToHome", "options": []}'
-                                    data-phrase="Add to homescreen"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                ></button>
-                            </div>
+                        <div class="menu gap-3">
+                            <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
+                            <button
+                                data-href='{"cmd": "addAllFromSearch", "options": ["appendPlay"]}'
+                                data-phrase="Append to queue and play"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                            ></button>
+                            <button
+                                data-href='{"cmd": "addAllFromSearch", "options": ["insertAfterCurrent"]}'
+                                data-phrase="Insert after current playing song"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                            ></button>
+                            <button data-href='{"cmd": "addAllFromSearch", "options": ["replace"]}' data-phrase="Replace queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
+                            <button
+                                data-href='{"cmd": "addAllFromSearch", "options": ["replacePlay"]}'
+                                data-phrase="Replace queue and play"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                            ></button>
+                            <button
+                                data-href='{"cmd": "showAddToPlaylistCurrentSearch", "options": []}'
+                                data-phrase="Add to playlist"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm myMPDfeatPlaylists"
+                            ></button>
+                            <button
+                                data-href='{"cmd": "saveSearchAsSmartPlaylist", "options": []}'
+                                data-phrase="Save as smart playlist"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm myMPDfeatSmartpls"
+                            ></button>
+                            <button
+                                data-href='{"cmd": "addSearchToHome", "options": []}'
+                                data-phrase="Add to homescreen"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                            ></button>
                         </div>
                     </div>
                     <div class="btn-group">
@@ -277,7 +275,7 @@
                     </div>
                     <div id="SearchPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="SearchSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="SearchSearchCrumb"></div>
                 <h1 data-phrase="Search songs" class="myMPDviewTitle"></h1>
                 <div id="SearchContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="SearchButtonsBottom"></div>
@@ -287,7 +285,7 @@
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
                             <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu px-3">
+                            <div class="menu">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
                                     <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
@@ -330,21 +328,19 @@
                     <div class="btn-group">
                         <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-href='{"cmd": "clearQueue", "options": []}'></button>
                         <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3">
-                            <div class="d-grid gap-3">
-                                <button
-                                    data-phrase="Clear queue"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                    data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}'
-                                ></button>
-                                <button
-                                    data-phrase="Crop queue"
-                                    type="button"
-                                    class="btn-solid theme-secondary btn-sm"
-                                    data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}'
-                                ></button>
-                            </div>
+                        <div class="menu gap-3">
+                            <button
+                                data-phrase="Clear queue"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                                data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}'
+                            ></button>
+                            <button
+                                data-phrase="Crop queue"
+                                type="button"
+                                class="btn-solid theme-secondary btn-sm"
+                                data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}'
+                            ></button>
                         </div>
                     </div>
                     <div class="btn-group">
@@ -385,7 +381,7 @@
                     </div>
                     <div class="btn-group">
                         <button class="btn-solid theme-secondary myMPDicon bi bi-three-dots" data-bs-toggle="menu" data-title-phrase="More actions"></button>
-                        <div class="menu px-3 pe-0">
+                        <div class="menu gap-3">
                             <div class="btn-group myMPDfeatPlaylists">
                                 <button data-title-phrase="Save queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-floppy" data-href='{"cmd": "showQueueSave", "options": []}'></button>
                             </div>
@@ -413,7 +409,7 @@
                     </div>
                     <div id="QueueCurrentPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="QueueCurrentSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueCurrentSearchCrumb"></div>
                 <h1 data-phrase="Queue" class="myMPDviewTitle"></h1>
                 <div id="QueueCurrentContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="QueueCurrentButtonsBottom"></div>
@@ -423,7 +419,7 @@
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
                             <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu px-3">
+                            <div class="menu">
                                 <div class="d-grid gap-3">
                                     <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
                                     <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
@@ -476,7 +472,7 @@
                     </div>
                     <div id="QueueLastPlayedPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="QueueLastPlayedSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueLastPlayedSearchCrumb"></div>
                 <h1 data-phrase="Last played" class="myMPDviewTitle"></h1>
                 <div id="QueueLastPlayedContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="QueueLastPlayedButtonsBottom"></div>
@@ -486,12 +482,10 @@
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
                             <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu px-3">
-                                <div class="d-grid gap-3">
-                                    <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                    <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                    <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                                </div>
+                            <div class="menu gap-3">
+                                <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                                <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
+                                <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                             </div>
                         </div>
                         <div class="btn-group">
@@ -551,7 +545,7 @@
                     </div>
                     <div id="QueueJukeboxSongPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="QueueJukeboxSongSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueJukeboxSongSearchCrumb"></div>
                 <h1 data-phrase="Jukebox" class="myMPDviewTitle"></h1>
                 <div id="QueueJukeboxSongStatus"></div>
                 <div id="QueueJukeboxSongContainer"></div>
@@ -562,12 +556,10 @@
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
                             <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu px-3">
-                                <div class="d-grid gap-3">
-                                    <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                    <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                    <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                                </div>
+                            <div class="menu gap-3">
+                                <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
+                                <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
+                                <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
                             </div>
                         </div>
                         <div class="btn-group">
@@ -627,7 +619,7 @@
                     </div>
                     <div id="QueueJukeboxAlbumPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="QueueJukeboxAlbumSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueJukeboxAlbumSearchCrumb"></div>
                 <h1 data-phrase="Jukebox" class="myMPDviewTitle"></h1>
                 <div id="QueueJukeboxAlbumStatus"></div>
                 <div id="QueueJukeboxAlbumContainer"></div>
@@ -651,7 +643,7 @@
                             class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
                         ></button>
                         <button id="BrowseFilesystemAddAllSongsBtn" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu px-3" id="BrowseFilesystemAddAllSongsDropdown">
+                        <div class="menu" id="BrowseFilesystemAddAllSongsDropdown">
                             <div class="d-grid gap-3">
                                 <button
                                     data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
@@ -720,7 +712,7 @@
                     </div>
                     <div id="BrowseFilesystemPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto myMPDnowrap"></ol>
+                <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto bg-secondary myMPDnowrap"></ol>
                 <div id="BrowseFilesystemImages" class="myMPDfeatLibrary myMPDnotClickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
                 <h1 data-phrase="Filesystem" class="myMPDviewTitle"></h1>
                 <div id="BrowseFilesystemContainer"></div>
@@ -946,7 +938,7 @@
                     </div>
                     <div id="BrowsePlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="BrowsePlaylistDetailSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowsePlaylistDetailSearchCrumb"></div>
                 <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none bi bi-exclamation-triangle">
                     <span></span>
                     <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
@@ -1054,7 +1046,7 @@
                     </div>
                     <div id="BrowseDatabaseAlbumListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="BrowseDatabaseAlbumListSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseDatabaseAlbumListSearchCrumb"></div>
                 <h1 data-phrase="Albums" class="myMPDviewTitle"></h1>
                 <div id="BrowseDatabaseAlbumListContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseAlbumListButtonsBottom"></div>
@@ -1231,7 +1223,7 @@
                     </div>
                     <div id="BrowseRadioFavoritesPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="BrowseRadioFavoritesSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseRadioFavoritesSearchCrumb"></div>
                 <h1 data-phrase="Webradio favorites" class="myMPDviewTitle"></h1>
                 <div id="BrowseRadioFavoritesContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioFavoritesButtonsBottom"></div>
@@ -1300,7 +1292,7 @@
                     </div>
                     <div id="BrowseRadioWebradiodbPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
-                <div class="breadcrumb p-3 rounded-4 d-none" id="BrowseRadioWebradiodbSearchCrumb"></div>
+                <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseRadioWebradiodbSearchCrumb"></div>
                 <h1 data-phrase="WebradioDB" class="myMPDviewTitle"></h1>
                 <div id="BrowseRadioWebradiodbContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioWebradiodbButtonsBottom"></div>
@@ -1767,7 +1759,7 @@
                                     <div class="input-group">
                                         <input class="form-control" id="modalSettingsEnabledTagsInput" readonly="readonly" />
                                         <div class="btn-group">
-                                            <button id="modalSettingsEnabledTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary"></button>
+                                            <button id="modalSettingsEnabledTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
                                             <div id="modalSettingsEnabledTagsList" class="menu px-3"></div>
                                         </div>
                                     </div>
@@ -1780,7 +1772,7 @@
                                     <div class="input-group">
                                         <input class="form-control" id="modalSettingsSearchTagsInput" readonly="readonly" />
                                         <div class="btn-group">
-                                            <button id="modalSettingsSearchTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary"></button>
+                                            <button id="modalSettingsSearchTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
                                             <div id="modalSettingsSearchTagsList" class="menu px-3"></div>
                                         </div>
                                     </div>
@@ -1793,7 +1785,7 @@
                                     <div class="input-group">
                                         <input class="form-control" id="modalSettingsBrowseTagsInput" readonly="readonly" />
                                         <div class="btn-group">
-                                            <button id="modalSettingsBrowseTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary"></button>
+                                            <button id="modalSettingsBrowseTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
                                             <div id="modalSettingsBrowseTagsList" class="menu px-3"></div>
                                         </div>
                                     </div>
@@ -1859,7 +1851,7 @@
                                                     id="modalSettingsGeneratePlsTagsBtn"
                                                     type="button"
                                                     data-bs-toggle="menu"
-                                                    class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary"
+                                                    class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"
                                                 ></button>
                                                 <div id="modalSettingsGeneratePlsTagsList" class="menu px-3"></div>
                                             </div>

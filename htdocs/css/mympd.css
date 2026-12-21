@@ -420,7 +420,7 @@ div.myMPDfooterCounter {
 }
 
 [data-col="Action"] {
-  width: 3.3rem;
+  width: 3.7rem;
   text-align: right;
   word-break: keep-all;
   padding: 0.25rem !important;
@@ -674,16 +674,6 @@ button.myMPDicon::after {
   min-width: 10rem;
 }
 
-.form-range::-webkit-slider-thumb,
-.form-range::-webkit-slider-thumb:active {
-  background-color: var(--mympd-highlightcolor);
-}
-
-.form-range::-moz-range-thumb,
-.form-range::-moz-range-thumb:active {
-  background-color: var(--mympd-highlightcolor);
-}
-
 .myMPDtitleIcon {
   margin-right: 0.5rem;
   font-size: 1.8rem;
@@ -739,6 +729,11 @@ div.myMPDkey {
   }
 }
 
+.breadcrumb {
+  margin-right: 1.5rem;
+  margin-bottom: 1rem;
+}
+
 .myMPDcolCover {
     max-width: 27rem;
 }
@@ -753,11 +748,9 @@ div.myMPDkey {
   border-color: var(--mympd-highlightcolor);
 }
 
-.btn-solid:not(:disabled).active,
-.show > .btn-solid {
-  color: var(--mympd-highlightcolor-contrast) !important;
-  background-color: var(--mympd-highlightcolor) !important;
-  border-color: var(--mympd-highlightcolor) !important;
+input.check[type="checkbox"] {
+  width: 2rem;
+  height: 2rem;
 }
 
 button.active > a {
@@ -1008,11 +1001,6 @@ button.myMPDweekday {
   animation-duration: 2s;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
-}
-
-.menu {
-  --menu-item-active-bg: var(--mympd-highlightcolor);
-  --menu-item-active-color: var(--mympd-highlightcolor-contrast);
 }
 
 .myMPDmirror {
