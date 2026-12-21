@@ -6,11 +6,11 @@ You can configure myMPD in different ways:
 1. With environment variables
 
    1. Set environment variables as described below
-   2. Start myMPD. myMPD grabs the environment variables and writes it's configuration files accordingly.
+   2. Start myMPD. myMPD grabs the environment variables and writes its configuration files accordingly.
 
 2. Use ``mympd-config``
 
-   1. Type ``mympd-config`` to configure myMPD with a ncurses based interface.
+   1. Type ``mympd-config`` to configure myMPD with an ncurses-based interface.
    2. Start myMPD.
 
    .. hint::
@@ -36,9 +36,6 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 | FILE / ENVIRONMENT                    | TYPE     | DEFAULT         | DESCRIPTION                                           |
 +=======================================+==========+=================+=======================================================+
-|| acl                                  || string  ||                || ACL to access the myMPD webserver: :doc:`ACL <acl>`, |
-|| MYMPD_ACL                            ||         ||                || allows all hosts in the default configuration.       |
-+---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || album_group_tag                      || string  || ``Date``       || Additional tag to group albums                       |
 || MYMPD_ALBUM_GROUP_TAG                ||         ||                ||                                                      |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
@@ -50,7 +47,7 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_cover_keep_days                || number  || ``31``         || How long to keep images in the cover cache:          |
 || MYMPD_CACHE_COVER_KEEP_DAYS          ||         ||                || 0 = disable the cache                                |
-||                                      ||         ||                || -1 =o disable pruning of the cache                   |
+||                                      ||         ||                || -1 = disable pruning of the cache                    |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_http_keep_days                 || number  || ``31``         || How long to keep successful responses in the http    |
 || MYMPD_CACHE_HTTP_KEEP_DAYS           ||         ||                || client cache:                                        |
@@ -59,7 +56,7 @@ General options
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_lyrics_keep_days               || number  || ``31``         || How long to keep lyrics in the lyrics cache:         |
 || MYMPD_CACHE_LYRICS_KEEP_DAYS         ||         ||                || 0 = disable the cache                                |
-||                                      ||         ||                || -1 = disable pruning of thecache                     |
+||                                      ||         ||                || -1 = disable pruning of the cache                    |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || cache_misc_keep_days                 || number  || ``1``          || How long to keep files in the misc cache.            |
 || MYMPD_CACHE_MISC_KEEP_DAYS           ||         ||                ||                                                      |
@@ -107,11 +104,8 @@ General options
 || plist_len_max                        || number  || ``16384``      || Maximum playlist length.                             |
 || MYMPD_PLIST_LEN_MAX                  ||         ||                ||                                                      |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
-|| scriptacl                            || string  || ``+127.0.0.1`` || ACL for the myMPD script backend: :doc:`ACL <acl>`,  |
-|| MYMPD_SCRIPTACL                      ||         ||                || The acl above must also grant access.                |
-+---------------------------------------+----------+-----------------+-------------------------------------------------------+
-|| scripts_external                     || boolean || ``false``      || Allow myMPD to execute external scripts vie the      |
-|| MYMPD_SCRIPTS_EXTERNAL               ||         ||                || `/script-api`-Endpoint.                              |
+|| proxy_acl                            || string  || [3]_           || URI ACL for the proxy endpoints.                     |
+|| MYMPD_PROXY_ACL                      ||         ||                ||                                                      |
 +---------------------------------------+----------+-----------------+-------------------------------------------------------+
 || smartpls_per_tag_value_max           || number  || ``1000``       || Maximum number of tag values for automatic           |
 || MYMPD_SMARTPLS_PER_TAG_VALUE_MAX     ||         ||                || smartpls creation.                                   |
@@ -132,12 +126,24 @@ General options
 .. [1] If http_port is disabled: The MPD curl plugin must trust the myMPD CA or certificate checking must be disabled.
        MPD fetches webradio playlists with http(s) from myMPD webserver.
 
-.. [2] myMPD checks following locations for the ca cert store file:
+.. [2] myMPD checks the following locations for the ca cert store file:
 
    - ``/etc/ssl/certs/ca-certificates.crt``
    - ``/etc/ssl/certs/ca-bundle.crt``
    - ``/etc/pki/tls/certs/ca-bundle.crt``
    - ``/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem``
+
+.. [3] Comma separated list of URLs. The Default allow list uses the syntax of ``mg_match``. The glob pattern matching rules are as follows:
+
+   -  ``?`` matches any single character
+   -  ``*`` matches zero or more characters except ``/``
+   -  ``#`` matches zero or more characters
+   -  any other character matches itself
+
+   Following entries are the default:
+
+   -  ``https://jcorporation.github.io/webradiodb/#``
+   -  ``https://raw.githubusercontent.com/jcorporation/mympd-scripts/#``
 
 SSL options
 -----------
@@ -145,7 +151,7 @@ SSL options
 +--------------------------------------+---------+-----------+--------------------------------------------------------+
 | FILE / ENVIRONMENT                   | TYPE    | DEFAULT   | DESCRIPTION                                            |
 +======================================+=========+===========+========================================================+
-|| ssl                                 | boolean | ``true``  | ``true``` = enable listening on ssl_port, enables also |
+|| ssl                                 | boolean | ``true``  | ``true`` = enable listening on ssl_port, enables also  |
 || MYMPD_SSL                           |         |           | the redirection from http_port to ssl_port.            |
 +--------------------------------------+---------+-----------+--------------------------------------------------------+
 || ssl_port                            | number  | ``8443``  | Port to listen for https requests.                     |

@@ -4,7 +4,7 @@
 # (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 
 Name:           mympd
-Version:        26.1.3
+Version:        27.0.0
 Release:        0
 License:        GPL-3.0-or-later
 Group:          Productivity/Multimedia/Sound/Players
@@ -53,12 +53,10 @@ fi
 %doc README.md
 /usr/bin/mympd
 /usr/bin/mympd-config
-/usr/bin/mympd-script
 /usr/lib/systemd/system/mympd.service
 /usr/lib/systemd/user/mympd.service
 %{_mandir}/man1/mympd.1.gz
 %{_mandir}/man1/mympd-config.1.gz
-%{_mandir}/man1/mympd-script.1.gz
 %{_defaultdocdir}/mympd/CHANGELOG.md
 %{_defaultdocdir}/mympd/LICENSE.md
 %{_defaultdocdir}/mympd/README.md
@@ -66,5 +64,5 @@ fi
 %license LICENSE.md
 
 %changelog
-* Fri Nov 06 2026 Juergen Mang <mail@juergenmang.de> 26.1.3-0
+* Mon Dec 21 2026 Juergen Mang <mail@juergenmang.de> 27.0.0-0
 - Version from master

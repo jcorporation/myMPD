@@ -9,6 +9,22 @@ myMPD is a standalone and mobile friendly web-based MPD client with a tiny footp
 
 To use all myMPD functions you should use the latest stable MPD version.
 
+Start here
+----------
+
+- :doc:`Quick start <000-quick-start>`
+- :doc:`Installation options <010-installation/index>`
+- :doc:`Troubleshooting <080-known-issues>`
+
+Common tasks
+------------
+
+- :doc:`MPD connection <020-configuration/mpd-connection>`
+- :doc:`Album art and pictures <060-references/pictures>`
+- :doc:`Lyrics <060-references/lyrics>`
+- :doc:`Web radios <060-references/webradios>`
+- :doc:`Partitions <060-references/partitions>`
+
 .. include:: _includes/version
 
 .. include:: _includes/mpd-compat.rst
@@ -17,6 +33,7 @@ To use all myMPD functions you should use the latest stable MPD version.
    :glob:
    :hidden:
 
+   000-quick-start.rst
    010-installation/index.rst
    020-configuration/index.rst
    030-running.rst

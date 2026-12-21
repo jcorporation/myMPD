@@ -8,9 +8,16 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/event.h"
 #include "src/lib/msg_queue.h"
+
+#include <pthread.h>
+
+static void *queue_wait_for_entry(void *data) {
+    return mympd_queue_shift(data, 0, 0);
+}
 
 UTEST(mympd_queue, push_shift) {
     struct t_mympd_queue *test_queue = mympd_queue_create("test", QUEUE_TYPE_REQUEST, false);
@@ -127,5 +134,19 @@ UTEST(mympd_queue, event) {
     ASSERT_TRUE(rc);
     rc = event_eventfd_read(test_queue->event_fd);
     ASSERT_TRUE(rc);
+    mympd_queue_free(test_queue);
+}
+
+UTEST(mympd_queue, stop_wakes_waiter) {
+    struct t_mympd_queue *test_queue = mympd_queue_create("test", QUEUE_TYPE_REQUEST, false);
+    pthread_t waiter;
+    ASSERT_EQ(0, pthread_create(&waiter, NULL, queue_wait_for_entry, test_queue));
+
+    mympd_queue_stop(test_queue);
+
+    void *result = (void *)1;
+    ASSERT_EQ(0, pthread_join(waiter, &result));
+    ASSERT_TRUE(result == NULL);
+    ASSERT_TRUE(mympd_queue_shift(test_queue, 0, 0) == NULL);
     mympd_queue_free(test_queue);
 }

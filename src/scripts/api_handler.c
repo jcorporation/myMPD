@@ -11,7 +11,9 @@
 #include "compile_time.h"
 #include "src/scripts/api_handler.h"
 
-#include "src/lib/config/config_def.h"
+#include "src/config/config_def.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
@@ -47,6 +49,8 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
     sds sds_buf4 = NULL;
     int int_buf1;
     int int_buf2;
+    unsigned uint_buf1;
+    unsigned uint_buf2;
     bool bool_buf1;
     bool respond = true;
 
@@ -68,22 +72,21 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
         break;
         case MYMPD_API_SCRIPT_SAVE: {
-            struct t_list arguments;
-            list_init(&arguments);
+            struct t_sds_array *arguments = sds_array_new(0);
             if (json_get_string(request->data, "$.params.script", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
                 json_get_string(request->data, "$.params.oldscript", 0, FILENAME_LEN_MAX, &sds_buf2, vcb_isfilename, &parse_error) == true &&
                 json_get_string(request->data, "$.params.file", 0, FILENAME_LEN_MAX, &sds_buf3, vcb_isfilepath, &parse_error) == true &&
                 json_get_int(request->data, "$.params.order", 0, LIST_TIMER_MAX, &int_buf1, &parse_error) == true &&
                 json_get_int(request->data, "$.params.version", 0, LIST_TIMER_MAX, &int_buf2, &parse_error) == true &&
                 json_get_string(request->data, "$.params.content", 0, CONTENT_LEN_MAX, &sds_buf4, vcb_istext, &parse_error) == true &&
-                json_get_array_string(request->data, "$.params.arguments", &arguments, vcb_isname, SCRIPT_ARGUMENTS_MAX, &parse_error) == true)
+                json_get_array_string(request->data, "$.params.arguments", arguments, vcb_isname, SCRIPT_ARGUMENTS_MAX, &parse_error) == true)
             {
                 rc = script_validate(config, sds_buf1, sds_buf4, &error) &&
-                    script_save(scripts_state, sds_buf1, sds_buf2, sds_buf3, int_buf1, int_buf2, sds_buf4, &arguments, &error);
+                    script_save(scripts_state, sds_buf1, sds_buf2, sds_buf3, int_buf1, int_buf2, sds_buf4, arguments, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_SCRIPT, error);
             }
-            list_clear(&arguments);
+            sds_array_free(arguments);
             break;
         }
         case MYMPD_API_SCRIPT_RELOAD:
@@ -104,15 +107,17 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
             break;
         case MYMPD_API_SCRIPT_LIST: {
-            if (json_get_bool(request->data, "$.params.all", &bool_buf1, &parse_error) == true) {
-                response->data = script_list(&scripts_state->script_list, response->data, request->id, bool_buf1);
+            if (json_get_bool(request->data, "$.params.all", &bool_buf1, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
+            {
+                response->data = script_list(&scripts_state->script_list, response->data, request->id, bool_buf1, uint_buf1, uint_buf2);
             }
             break;
         }
         case INTERNAL_API_SCRIPT_EXECUTE: {
             struct t_script_execute_data *extra = (struct t_script_execute_data *)request->extra;
             script_start(scripts_state, extra->scriptname, extra->arguments, request->partition,
-                    true, extra->script_event, response->id, request->conn_id, &error);
+                    extra->script_event, response->id, request->conn_id, &error);
             respond = false;
             script_execute_data_free(extra);
             request->extra = NULL;
@@ -122,39 +127,16 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             struct t_list arguments;
             list_init(&arguments);
             if (json_get_string(request->data, "$.params.script", 1, FILENAME_LEN_MAX, &sds_buf1, vcb_isfilename, &parse_error) == true &&
-                json_get_string(request->data, "$.params.event", 0, FILENAME_LEN_MAX, &sds_buf2, vcb_isfilename, &parse_error) == true &&
                 json_get_object_string(request->data, "$.params.arguments", &arguments, vcb_isname, vcb_isname, 10, &parse_error) == true)
             {
-                enum script_start_events script_event = script_start_event_parse(sds_buf2);
-                if (script_event == SCRIPT_START_HTTP) {
-                    respond = false;
-                }
                 rc = script_start(scripts_state, sds_buf1, &arguments, request->partition,
-                    true, script_event, response->id, request->conn_id, &error);
+                    SCRIPT_START_USER, response->id, request->conn_id, &error);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_SCRIPT, error);
             }
             else {
                 response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "Invalid script name");
-            }
-            list_clear(&arguments);
-            break;
-        }
-        case INTERNAL_API_SCRIPT_POST_EXECUTE: {
-            struct t_list arguments;
-            list_init(&arguments);
-            if (json_get_string(request->data, "$.params.script", 1, CONTENT_LEN_MAX, &sds_buf1, vcb_istext, &parse_error) == true &&
-                json_get_object_string(request->data, "$.params.arguments", &arguments, vcb_isname, vcb_isname, 10, &parse_error) == true)
-            {
-                rc = script_start(scripts_state, sds_buf1, &arguments, request->partition,
-                    false, SCRIPT_START_EXTERN, 0, 0, &error);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_SCRIPT, error);
-            }
-            else {
-                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                        JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "Invalid script content");
             }
             list_clear(&arguments);
             break;
@@ -167,7 +149,9 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             }
             break;
         case MYMPD_API_SCRIPT_VAR_LIST:
-            response->data = scripts_vars_list(&scripts_state->var_list, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = scripts_vars_list(&scripts_state->var_list, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_SCRIPT_VAR_SET:
             if (json_get_string(request->data, "$.params.key", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
@@ -180,7 +164,7 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_VERIFY_SIG:
             if (json_get_string(request->data, "$.params.script", 1, CONTENT_LEN_MAX, &sds_buf1, vcb_istext, &parse_error) == true &&
-                json_get_string(request->data, "$.params.signature", 1, CONTENT_LEN_MAX, &sds_buf2, vcb_istext, &parse_error) == true)
+                json_get_string(request->data, "$.params.signature", 1, CONTENT_LEN_MAX, &sds_buf2, vcb_isbase64, &parse_error) == true)
             {
                 rc = script_sig_verify(sds_buf1, sds_buf2);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
@@ -201,7 +185,9 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             break;
         case MYMPD_API_SCRIPT_TMP_LIST:
             script_tmp_list_should_expire(scripts_state);
-            response->data = scripts_tmp_list(scripts_state->tmp_list, response->data, request->id);
+            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
+                response->data = scripts_tmp_list(scripts_state->tmp_list, response->data, request->id, uint_buf1, uint_buf2);
+            }
             break;
         case MYMPD_API_SCRIPT_TMP_SET:
             if (json_get_string(request->data, "$.params.key", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&

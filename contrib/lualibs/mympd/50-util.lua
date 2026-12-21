@@ -1,6 +1,6 @@
----
---- myMPD utility functions
----
+--
+-- myMPD utility functions
+--
 
 -- Jsonrpc severities
 local jsonrpc_severities = {

@@ -19,7 +19,7 @@
  */
 struct t_mympd_mpd_tags {
     size_t len;                  //!< number of tags in the array
-    enum mpd_tag_type tags[64];  //!< tags array
+    enum mpd_tag_type tags[MPD_TAG_COUNT];  //!< tags array
 };
 
 /**
@@ -46,7 +46,7 @@ enum sort_by_type {
     SORT_BY_TAG,
     SORT_BY_LAST_MODIFIED,
     SORT_BY_ADDED,
-    SORT_BY_FILENAME
+    SORT_BY_FILENAME,
 };
 
 void fields_clone(struct t_fields *src_fields, struct t_fields *dst_fields);

@@ -11,10 +11,11 @@
 #include "compile_time.h"
 #include "src/mympd_api/webradio.h"
 
+#include "src/lib/array/array.h"
+#include "src/lib/array/array_sort.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
-#include "src/lib/rax_extras.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"
@@ -69,12 +70,13 @@ sds mympd_api_webradio_search(struct t_webradios *webradios, sds buffer, unsigne
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer,"\"data\":[");
 
-    sds key = sdsempty();
     raxIterator iter;
-    rax *sorted = raxNew();
+    struct t_array *sorted = array_new();
+    bool array_error = false;
     raxStart(&iter, webradios->db);
     raxSeek(&iter, "^", NULL, 0);
     // Search and sort
+    sds key = sdsempty();
     while (raxNext(&iter)) {
         struct t_webradio_data *webradio_data = (struct t_webradio_data *)iter.data;
         if (search_expression_webradio(webradio_data, expr_list, &webradio_tags) == true) {
@@ -90,31 +92,36 @@ sds mympd_api_webradio_search(struct t_webradios *webradios, sds buffer, unsigne
                     break;
                 default: {
                     const char *sort_value = webradio_get_tag(webradio_data, sort_tag, 0);
-                    key = sdscat(key, sort_value);
+                    if (sort_value != NULL) {
+                        key = sdscat(key, sort_value);
+                    }
                 }
             }
             if (sort_tag != WEBRADIO_TAG_NAME) {
+                // Add the name to the key as implicit secondary sort key
                 key = sdscat(key, webradio_data->name);
             }
-            key = rax_insert_no_dup(sorted, key, iter.data);
+            if (array_push(sorted, key, NULL, 0, webradio_data) == false) {
+                array_error = true;
+                break;
+            }
             sdsclear(key);
         }
     }
-    FREE_SDS(key);
     raxStop(&iter);
+    FREE_SDS(key);
+    if (array_error == true ||
+        array_sort_by_key(sorted, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC) == false)
+    {
+        array_free(sorted, NULL);
+        search_expression_free(expr_list);
+        sdsclear(buffer);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
+            JSONRPC_SEVERITY_ERROR, "Could not sort webradio results");
+    }
     // Print the result
-    raxStart(&iter, sorted);
-    int (*iterator)(struct raxIterator *iter);
-    if (sortdesc == false) {
-        raxSeek(&iter, "^", NULL, 0);
-        iterator = &raxNext;
-    }
-    else {
-        raxSeek(&iter, "$", NULL, 0);
-        iterator = &raxPrev;
-    }
-    while (iterator(&iter)) {
-        struct t_webradio_data *webradio_data = (struct t_webradio_data *)iter.data;
+    while (entities_found < sorted->length) {
+        struct t_webradio_data *webradio_data = (struct t_webradio_data *)sorted->nodes[entities_found].user_data;
         if (entities_found >= offset) {
             if (entities_returned++) {
                 buffer= sdscatlen(buffer, ",", 1);
@@ -128,8 +135,7 @@ sds mympd_api_webradio_search(struct t_webradios *webradios, sds buffer, unsigne
             break;
         }
     }
-    raxStop(&iter);
-    raxFree(sorted);
+    array_free(sorted, NULL);
     search_expression_free(expr_list);
 
     buffer = sdscatlen(buffer, "],", 2);
@@ -223,9 +229,9 @@ sds mympd_api_webradio_print(struct t_webradio_data *webradio, sds buffer, const
     }
     FREE_SDS(key);
     buffer = sdscat(buffer, "},\"Genres\":");
-    buffer = list_to_json_array(buffer, &webradio->genres);
+    buffer = sds_array_to_json_array(buffer, &webradio->genres);
     buffer = sdscat(buffer, ",\"Languages\":");
-    buffer = list_to_json_array(buffer, &webradio->languages);
+    buffer = sds_array_to_json_array(buffer, &webradio->languages);
     buffer = sdscatlen(buffer, ",", 1);
     buffer = tojson_char(buffer, "Type", webradio_type_name(webradio->type), false);
     return buffer;
@@ -244,7 +250,7 @@ sds mympd_api_webradio_radio_get_by_name(struct t_webradios *webradios, sds buff
         enum mympd_cmd_ids cmd_id, sds name)
 {
     void *data;
-    if (raxFind(webradios->db, (unsigned char *)name, strlen(name), &data) == 0) {
+    if (raxFind(webradios->db, (unsigned char *)name, sdslen(name), &data) == 0) {
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Webradio entry not found");
     }
@@ -268,7 +274,7 @@ sds mympd_api_webradio_radio_get_by_uri(struct t_webradios *webradios, sds buffe
         enum mympd_cmd_ids cmd_id, sds uri)
 {
     void *data;
-    if (raxFind(webradios->idx_uris, (unsigned char *)uri, strlen(uri), &data) == 0) {
+    if (raxFind(webradios->idx_uris, (unsigned char *)uri, sdslen(uri), &data) == 0) {
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Webradio entry not found");
     }

@@ -21,7 +21,6 @@
  */
 const char *script_start_event_name(enum script_start_events start_event) {
     switch (start_event) {
-        case SCRIPT_START_EXTERN:  return "extern";
         case SCRIPT_START_HTTP:    return "http";
         case SCRIPT_START_TIMER:   return "timer";
         case SCRIPT_START_TRIGGER: return "trigger";
@@ -41,7 +40,6 @@ enum script_start_events script_start_event_parse(const char *str) {
     if (strcmp(str, "timer") == 0) { return SCRIPT_START_TIMER; }
     if (strcmp(str, "trigger") == 0) { return SCRIPT_START_TRIGGER; }
     if (strcmp(str, "user") == 0) { return SCRIPT_START_USER; }
-    if (strcmp(str, "extern") == 0) { return SCRIPT_START_EXTERN; }
     return SCRIPT_START_UNKNOWN;
 }
 

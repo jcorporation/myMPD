@@ -11,8 +11,8 @@
 #include "compile_time.h"
 #include "src/mympd_api/timer_handlers.h"
 
-#include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
+#include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -116,20 +116,11 @@ void timer_handler_select(unsigned timer_id, struct t_timer_definition *definiti
     }
 #ifdef MYMPD_ENABLE_LUA
     else if (strcmp(definition->action, "script") == 0) {
-        struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, MYMPD_API_SCRIPT_EXECUTE, NULL, definition->partition);
-        request->data = tojson_sds(request->data, "script", definition->subaction, true);
-        request->data = tojson_char(request->data, "event", script_start_event_name(SCRIPT_START_TIMER), true);
-        request->data = sdscat(request->data, "\"arguments\":{");
-        struct t_list_node *argument = definition->arguments.head;
-        int i = 0;
-        while (argument != NULL) {
-            if (i++) {
-                request->data = sdscatlen(request->data, ",", 1);
-            }
-            request->data = tojson_sds(request->data, argument->key, argument->value_p, false);
-            argument = argument->next;
-        }
-        request->data = sdscatlen(request->data, "}}}", 3);
+        struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_SCRIPT_EXECUTE, "", definition->partition);
+        struct t_script_execute_data *extra = script_execute_data_new(definition->subaction, SCRIPT_START_TIMER);
+        extra->arguments = list_dup(&definition->arguments);
+        request->extra = extra;
+        request->extra_free = script_execute_data_free_void;
         push_request(request, 0);
     }
 #endif
@@ -149,11 +140,14 @@ void timer_handler_select(unsigned timer_id, struct t_timer_definition *definiti
 bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
         unsigned volume, sds playlist, sds preset)
 {
+    int old_volume = mympd_client_get_volume(partition_state);
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        return false;
+    }
+
     // Temporary disable jukebox to prevent adding songs to queue from old jukebox queue list
     enum jukebox_modes old_jukebox_mode = partition_state->jukebox.mode;
     partition_state->jukebox.mode = JUKEBOX_OFF;
-
-    int old_volume = mympd_client_get_volume(partition_state);
 
     enum jukebox_modes jukebox_mode = JUKEBOX_OFF;
     if (sdslen(preset) > 0) {
@@ -176,13 +170,13 @@ bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
             // Stop playing if we should change the play queue
             if (mpd_send_stop(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_stop");
-                return false;
+                goto fail;
             }
         }
         if (old_volume != -1) {
             if (mpd_send_set_volume(partition_state->conn, volume) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_set_volume");
-                return false;
+                goto fail;
             }
         }
 
@@ -195,7 +189,7 @@ bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
                 mpd_send_play(partition_state->conn) == false)
             {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list");
-                return false;
+                goto fail;
             }
         }
 
@@ -203,7 +197,7 @@ bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
             // Clear the queue if jukebox is enabled through preset
             if (mpd_send_clear(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_clear");
-                return false;
+                goto fail;
             }
         }
 
@@ -214,7 +208,7 @@ bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
             // Simply start playing if no playlist and no preset is selected
             if (mpd_send_play(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_play");
-                return false;
+                goto fail;
             }
         }
         mympd_client_command_list_end_check(partition_state);
@@ -234,6 +228,10 @@ bool mympd_api_timer_startplay(struct t_partition_state *partition_state,
     }
 
     return mympd_check_error_and_recover(partition_state, NULL, "command_list");
+
+fail:
+    partition_state->jukebox.mode = old_jukebox_mode;
+    return false;
 }
 
 /**

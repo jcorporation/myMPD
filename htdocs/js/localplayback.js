@@ -19,29 +19,44 @@ function initLocalPlayback() {
     if (features.featLocalPlaybackOutput === true) {
         const localPlayerDeviceSelectEl = elGetById('localPlayerDeviceSelect');
         localPlayerDeviceSelectEl.addEventListener('focus', async () => {
-            await navigator.mediaDevices.getUserMedia({
-                audio: true,
-            });
-            const devices = await navigator.mediaDevices.enumerateDevices();
-            const audioOutputs = devices.filter(
-                (device) =>
-                    device.kind === 'audiooutput' && device.deviceId !== 'default',
-            );
-
-            elClear(localPlayerDeviceSelectEl);
-            localPlayerDeviceSelectEl.appendChild(
-                elCreateTextTn('option', {'value': ''}, 'Default output device')
-            );
-            audioOutputs.forEach((device) => {
-                localPlayerDeviceSelectEl.appendChild(
-                    elCreateText('option', {'value': device.deviceId}, device.label)
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({audio: true});
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const audioOutputs = devices.filter(
+                    (device) => device.kind === 'audiooutput' && device.deviceId !== 'default'
                 );
-            });
+
+                elClear(localPlayerDeviceSelectEl);
+                localPlayerDeviceSelectEl.appendChild(
+                    elCreateTextTn('option', {'value': ''}, 'Default output device')
+                );
+                audioOutputs.forEach((device) => {
+                    localPlayerDeviceSelectEl.appendChild(
+                        elCreateText('option', {'value': device.deviceId}, device.label)
+                    );
+                });
+                localPlayerDeviceSelectEl.value = elGetById('localPlayer').sinkId;
+            }
+            catch(err) {
+                logError('Could not enumerate local playback output devices', err);
+            }
+            finally {
+                if (stream !== undefined) {
+                    stream.getTracks().forEach((track) => track.stop());
+                }
+            }
         }, false);
 
         localPlayerDeviceSelectEl.addEventListener('change', async () => {
-            const value = getSelectValue(localPlayerDeviceSelectEl);
-            await elGetById('localPlayer').setSinkId(value);
+            const localPlayer = elGetById('localPlayer');
+            try {
+                await localPlayer.setSinkId(getSelectValue(localPlayerDeviceSelectEl));
+            }
+            catch(err) {
+                logError('Could not set local playback output device', err);
+                localPlayerDeviceSelectEl.value = localPlayer.sinkId;
+            }
         });
     }
 }
@@ -112,6 +127,30 @@ function controlLocalPlayback(newState) {
 }
 
 /**
+ * Logs the media events of the local playback element.
+ * @param {HTMLAudioElement} localPlayer the local playback element
+ * @returns {void}
+ */
+function attachMediaEventDebugLogger(localPlayer) {
+    const mediaEvents = [
+        'abort', 'canplay', 'canplaythrough', 'emptied',
+        'ended', 'error',
+        'pause', 'play', 'playing',
+        'stalled', 'volumechange', 'waiting'
+    ];
+    for (const ev of mediaEvents) {
+        localPlayer.addEventListener(ev, function(event) {
+            // @ts-expect-error
+            const err = event.target.error;
+            const errText = err
+                ? ' (code: ' + err.code + ')'
+                : '';
+            logDebug('localPlayer: ' + ev + errText);
+        });
+    }
+}
+
+/**
  * Creates the local playback element
  * @param {Event} createEvent triggering event
  * @returns {void}
@@ -129,15 +168,21 @@ function createLocalPlaybackEl(createEvent) {
 
     //stop playback off old audio element
     const curAudioEl = elGetById('localPlayer');
-    curAudioEl.setAttribute('disabled', 'disabled');
     // @ts-expect-error
     curAudioEl.pause();
+    curAudioEl.removeAttribute('src');
     // @ts-expect-error
-    curAudioEl.src = '';
+    curAudioEl.load();
+
+    elHideId('errorLocalPlayback');
+    localPlaybackRetryDelay = localPlaybackRetryDelayMin;
+    clearTimeout(localPlaybackRetryTimer);
+    localPlaybackRetryTimer = null;
+
     // remember current settings
     const oldSinkId = features.featLocalPlaybackOutput === true
         ? curAudioEl.sinkId
-        : 0;
+        : '';
     // @ts-expect-error
     const oldVolume = curAudioEl.volume;
 
@@ -148,19 +193,17 @@ function createLocalPlaybackEl(createEvent) {
     // @ts-expect-error
     const localPlayer = elCreateEmpty('audio', {"class": ["mx-4"], "preload": "none", "id": "localPlayer"});
     localPlayer.volume = oldVolume;
-    if (features.featLocalPlaybackOutput === true) {
-        localPlayer.setSinkId(oldSinkId);
-    }
     parent.appendChild(localPlayer);
+    attachMediaEventDebugLogger(localPlayer);
     //add event handlers
     localPlayer.addEventListener('canplay', function() {
-        logDebug('localPlayer event: canplay');
         elHideId('errorLocalPlayback');
         setData(el, 'state', 'play');
         btnWaiting(el, false);
         elReplaceChild(el,
             elCreateText('span', {"class": ["mi"]}, 'stop')
         );
+        localPlaybackRetryDelay = localPlaybackRetryDelayMin;
     });
     localPlayer.addEventListener('timeupdate', function(event) {
         // @ts-expect-error
@@ -179,12 +222,8 @@ function createLocalPlaybackEl(createEvent) {
                 event.target.volume * 100) + ' %';
         });
     }
-    for (const ev of ['error', 'abort', 'stalled']) {
+    for (const ev of ['error', 'ended']) {
         localPlayer.addEventListener(ev, function(event) {
-            if (event.target.getAttribute('disabled') === 'disabled') {
-                //ignore error while removing audio element
-                return;
-            }
             // @ts-expect-error
             if (event.target.error &&
                 // @ts-expect-error
@@ -195,27 +234,62 @@ function createLocalPlaybackEl(createEvent) {
             }
             logError('localPlayer event: ' + ev);
             elShowId('errorLocalPlayback');
-            setData(el, 'state', 'stop');
-            btnWaiting(el, false);
-            elReplaceChild(el,
-                elCreateText('span', {"class": ["mi"]}, 'play_arrow')
-            );
-            elClear(domCache.localPlayerProgress);
+
+            if (localPlaybackRetryTimer === null) {
+                setData(el, 'state', 'play');
+                btnWaiting(el, false);
+                elReplaceChild(el,
+                    elCreateText('span', {"class": ["mi"]}, 'stop')
+                );
+                localPlaybackRetryTimer = setTimeout(() => {
+                    logWarn('attempting localPlayer retry');
+                    elClear(el);
+                    btnWaiting(el, true);
+                    localPlayer.load();
+                    localPlayer.play().catch(err => logError('localPlayer retry failed', err));
+                    localPlaybackRetryTimer = null;
+                }, localPlaybackRetryDelay);
+                localPlaybackRetryDelay = Math.min(localPlaybackRetryDelay * 2, localPlaybackRetryDelayMax);
+            }
         });
     }
     if (curState === undefined ||
         curState === 'stop')
     {
-        //load and play
-        localPlayer.src = settings.partition.streamUri === ''
-            ? getMyMPDuri() + '/stream/' + localSettings.partition
-            : localPlayer.src = settings.partition.streamUri;
-        localPlayer.load();
-        localPlayer.play();
+        // load and play
         elClear(el);
         btnWaiting(el, true);
         elGetById('localPlaybackVolumeBar').value = localPlayer.volume;
         elGetById('localPlaybackVolume').textContent = Math.round(localPlayer.volume * 100).toString() + ' %';
+        const startLocalPlayback = async () => {
+            if (features.featLocalPlaybackOutput === true && oldSinkId !== '') {
+                try {
+                    await localPlayer.setSinkId(oldSinkId);
+                }
+                catch(err) {
+                    logWarn('Could not restore local playback output device', err);
+                }
+            }
+            localPlayer.src = settings.partition.streamUri || (getMyMPDuri() + '/stream/' + localSettings.partition);
+            try {
+                await localPlayer.play();
+            }
+            catch(err) {
+                const errorName = typeof err === 'object' && err !== null && 'name' in err
+                    ? String(err.name)
+                    : '';
+                if (errorName !== 'NotAllowedError') {
+                    logError('localPlayer play failed', err);
+                    return;
+                }
+                showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
+                btnWaiting(el, false);
+                elReplaceChild(el,
+                    elCreateText('span', {"class": ["mi"]}, 'play_arrow')
+                );
+            }
+        };
+        startLocalPlayback();
     }
     else {
         setData(el, 'state', 'stop');

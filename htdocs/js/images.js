@@ -15,7 +15,7 @@ function getImageUri(uri) {
         ? subdir + '/proxy-covercache?uri=' + myEncodeURIComponent(uri)
         : uri.charAt(0) === '/'
             ? subdir + uri
-            : subdir + '/browse/pics/thumbs/' + myEncodeURI(uri);
+            : subdir + '/pics/thumbs/' + myEncodeURI(uri);
 }
 
 /**
@@ -48,7 +48,9 @@ function getImageListId(selectId, addOptions, type) {
  */
 function getImageList(sel, addOptions, type) {
     sendAPI("MYMPD_API_PICTURE_LIST", {
-        "type": type
+        "type": type,
+        "offset": 0,
+        "limit": 50
     }, function(obj) {
         elClear(sel.filterResult);
         for (const option of addOptions) {

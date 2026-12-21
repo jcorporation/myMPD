@@ -31,9 +31,9 @@ struct mpd_connection;
 struct mpd_playlist;
 
 /**
- * MPDs queue save modes.
+ * MPD's queue save modes.
  *
- * @since libmpdclient 2.21, MPD 0.24.
+ * @since libmpdclient 2.22, MPD 0.24.
  */
 enum mpd_queue_save_mode {
 	/** Create new playlist */
@@ -90,7 +90,7 @@ mpd_playlist_get_last_modified(const struct mpd_playlist *playlist);
  * @param pair the first pair in this playlist (name must be
  * "playlist")
  * @return the new #mpd_playlist object, or NULL on error (out of
- * memory, or pair name is not "playlist")
+ * memory, pair name is not "playlist", or invalid path)
  */
 mpd_malloc
 struct mpd_playlist *
@@ -148,6 +148,7 @@ mpd_send_list_playlist(struct mpd_connection *connection, const char *name);
  * @param name the name of the playlist
  * @param start the start position of the range (including)
  * @param end the end position of the range (excluding); the special
+ * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *
  * @since libmpdclient 2.23, MPD 0.24
@@ -175,6 +176,7 @@ mpd_send_list_playlist_meta(struct mpd_connection *connection, const char *name)
  * @param name the name of the playlist
  * @param start the start position of the range (including)
  * @param end the end position of the range (excluding); the special
+ * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *
  * @since libmpdclient 2.23, MPD 0.24
@@ -238,7 +240,7 @@ mpd_run_playlist_add(struct mpd_connection *connection,
  * @param to the desired position
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_send_playlist_add_to(struct mpd_connection *connection, const char *name,
@@ -253,7 +255,7 @@ mpd_send_playlist_add_to(struct mpd_connection *connection, const char *name,
  * @param to the desired position
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_run_playlist_add_to(struct mpd_connection *connection,
@@ -354,7 +356,7 @@ mpd_run_playlist_delete(struct mpd_connection *connection,
  * @param end the end position of the range (excluding)
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_send_playlist_delete_range(struct mpd_connection *connection, const char *name,
@@ -369,7 +371,7 @@ mpd_send_playlist_delete_range(struct mpd_connection *connection, const char *na
  * @param end the end position of the range (excluding)
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.3
  */
 bool
 mpd_run_playlist_delete_range(struct mpd_connection *connection,
@@ -404,7 +406,7 @@ mpd_run_save(struct mpd_connection *connection, const char *name);
  * MPD_QUEUE_SAVE_MODE_REPLACE: replaces an existing playlist
  * MPD_QUEUE_SAVE_MODE_APPEND: appends to an existing playlist
  *
- * @since libmpdclient 2.21, MPD 0.24.
+ * @since libmpdclient 2.22, MPD 0.24.
  *
  * @param connection the connection to MPD
  * @param name the name of the playlist file
@@ -418,7 +420,7 @@ mpd_send_save_queue(struct mpd_connection *connection, const char *name,
 /**
  * Shortcut for mpd_send_save_queue() and mpd_response_finish().
  *
- * @since libmpdclient 2.21, MPD 0.24.
+ * @since libmpdclient 2.22, MPD 0.24.
  *
  * @param connection the connection to MPD
  * @param name the name of the playlist file
@@ -434,7 +436,7 @@ mpd_run_save_queue(struct mpd_connection *connection, const char *name,
  *
  * @return the name, or NULL if the queue save mode is not valid
  *
- * @since libmpdclient 2.21.
+ * @since libmpdclient 2.22.
  */
 const char *
 mpd_lookup_queue_save_mode(enum mpd_queue_save_mode mode);
@@ -442,9 +444,10 @@ mpd_lookup_queue_save_mode(enum mpd_queue_save_mode mode);
 /**
  * Parse the string to check which queue save mode it contains.
  *
- * @return the queue save mode enum
+ * @return the queue save mode enum, or #MPD_QUEUE_SAVE_MODE_UNKNOWN if
+ * the string was not recognized
  *
- * @since libmpdclient 2.21.
+ * @since libmpdclient 2.22.
  */
 enum mpd_queue_save_mode
 mpd_parse_queue_save_mode(const char *mode);
@@ -514,11 +517,11 @@ mpd_run_load_range(struct mpd_connection *connection, const char *name,
  * @param start the start position of the range (including)
  * @param end the end position of the range (excluding); the special
  * value "UINT_MAX" makes the end of the range open
- * @param to the desired position of the song
+ * @param to the desired position of the songs in the queue
  * @param whence how to interpret the position parameter
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.1
  */
 bool
 mpd_send_load_range_to(struct mpd_connection *connection, const char *name,
@@ -532,11 +535,11 @@ mpd_send_load_range_to(struct mpd_connection *connection, const char *name,
  * @param start the start position of the range (including)
  * @param end the end position of the range (excluding); the special
  * value "UINT_MAX" makes the end of the range open
- * @param to the desired position of the song
+ * @param to the desired position of the songs in the queue
  * @param whence how to interpret the position parameter
  * @return true on success, false on error
  *
- * @since libmpdclient 2.20
+ * @since libmpdclient 2.20, MPD 0.23.1
  */
 bool
 mpd_run_load_range_to(struct mpd_connection *connection, const char *name,
@@ -588,7 +591,8 @@ mpd_run_rm(struct mpd_connection *connection, const char *name);
 
 /**
  * Count the number of songs and their total playtime (seconds) in the
- * playlist.
+ * playlist.  Use mpd_recv_pair_named() to read the "songs" and
+ * "playtime" pairs.
  *
  * @param connection the connection to MPD
  * @param name the name of the playlist file
@@ -623,7 +627,7 @@ mpd_playlist_search_begin(struct mpd_connection *connection, const char *name,
  *
  * @param connection a #mpd_connection
  * @param start the start offset (including)
- * @param end the end offset (not including)
+ * @param end the end offset (not including); the special
  * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *

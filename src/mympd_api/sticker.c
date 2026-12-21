@@ -14,12 +14,14 @@
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/mem.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/utf8_wrapper.h"
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
 #include <string.h>
 
@@ -93,9 +95,9 @@ sds mympd_api_sticker_find(struct t_stickerdb_state *stickerdb, sds buffer, unsi
             buffer= sdscatlen(buffer, ",", 1);
         }
         buffer = sdscatlen(buffer, "{", 1);
-        buffer = tojson_char(buffer, "uri", current->key, true);
+        buffer = tojson_sds(buffer, "uri", current->key, true);
         buffer = tojson_char(buffer, "name", name, true);
-        buffer = tojson_char(buffer, "value", current->value_p, false);
+        buffer = tojson_sds(buffer, "value", current->value_p, false);
         buffer = sdscatlen(buffer, "}", 1);
         list_node_free(current);
     }
@@ -118,23 +120,24 @@ sds mympd_api_sticker_find(struct t_stickerdb_state *stickerdb, sds buffer, unsi
  * @param type MPD sticker type
  * @return Pointer to buffer
  */
-sds mympd_api_sticker_list(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
+sds mympd_api_sticker_get_all(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
     sds uri, enum mympd_sticker_type type)
 {
     if (stickerdb->mpd_state->feat.stickers == false) {
-        buffer = jsonrpc_respond_message(buffer, MYMPD_API_STICKER_LIST, request_id,
+        buffer = jsonrpc_respond_message(buffer, MYMPD_API_STICKER_GET_ALL, request_id,
             JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "MPD stickers are disabled");
         return buffer;
     }
     struct t_stickers stickers;
     stickers_enable_all(&stickers, type);
-    buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_LIST, request_id);
+    buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_GET_ALL, request_id);
     buffer = tojson_char(buffer, "type", mympd_sticker_type_name_lookup(type), true);
     buffer = tojson_sds(buffer, "uri", uri, false);
     buffer = mympd_api_sticker_get_print(buffer, stickerdb, type, uri, &stickers);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Sets the like sticker and triggers the feedback event
@@ -160,10 +163,10 @@ bool mympd_api_sticker_set_feedback(struct t_stickerdb_state *stickerdb, struct 
     }
     bool rc = feedback_type == FEEDBACK_LIKE
         ? value == 1
-            ? stickerdb_remove(stickerdb, sticker_type, uri, "like")
+            ? stickerdb_remove(stickerdb, sticker_type, uri, "like") || true
             : stickerdb_set_like(stickerdb, sticker_type, uri, (enum sticker_like)value)
         : value == 0
-            ? stickerdb_remove(stickerdb, sticker_type, uri, "rating")
+            ? stickerdb_remove(stickerdb, sticker_type, uri, "rating") || true
             : stickerdb_set_rating(stickerdb, sticker_type, uri, value);
     if (rc == false) {
         *error = sdscat(*error, "Failed to set feedback");
@@ -218,7 +221,7 @@ sds mympd_api_sticker_get_print_batch(sds buffer, struct t_stickerdb_state *stic
         return buffer;
     }
     struct t_sticker sticker;
-    if ((stickerdb_get_all_batch(stickerdb, type, uri, &sticker, stickers->user_defined)) != NULL) {
+    if (stickerdb_get_all_batch(stickerdb, type, uri, &sticker, stickers->user_defined) != NULL) {
         buffer = mympd_api_sticker_print(buffer, &sticker, stickers);
         sticker_struct_clear(&sticker);
     }
@@ -248,7 +251,7 @@ sds mympd_api_sticker_print(sds buffer, struct t_sticker *sticker, const struct 
         buffer = sdscat(buffer, "\"sticker\":{");
         struct t_list_node *current = sticker->user.head;
         while (current != NULL) {
-            buffer = tojson_char(buffer, current->key, current->value_p, false);
+            buffer = tojson_sds(buffer, current->key, current->value_p, false);
             current = current->next;
             if (current != NULL) {
                 buffer = sdscatlen(buffer, ",", 1);
@@ -289,39 +292,38 @@ sds mympd_api_sticker_print_types(struct t_stickerdb_state *stickerdb, sds buffe
 sds mympd_api_sticker_names(struct t_stickerdb_state *stickerdb, sds buffer, unsigned request_id,
         sds searchstr, enum mympd_sticker_type type)
 {
-    struct t_list sticker_names;
-    list_init(&sticker_names);
-    if (stickerdb_get_names(stickerdb, type, &sticker_names) == false) {
+    struct t_sds_array *sticker_names = sds_array_new(0);
+    if (stickerdb_get_names(stickerdb, type, sticker_names) == false) {
+        sds_array_free(sticker_names);
         return jsonrpc_respond_message(buffer, MYMPD_API_STICKER_NAMES, request_id,
                 JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "Failure listing stickernames");
     }
     buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_NAMES, request_id);
     buffer = sdscat(buffer,"\"data\":[");
-    struct t_list_node *current = sticker_names.head;
     unsigned entities_returned = 0;
     size_t searchstr_len;
     char *searchstr_utf8 = utf8_wrap_normalize(searchstr, sdslen(searchstr), &searchstr_len);
-    while (current != NULL) {
+    for (unsigned i = 0; i < sticker_names->length; i++) {
+        sds name = sticker_names->items[i];
         size_t value_len;
-        char *value_utf8 = utf8_wrap_normalize(current->key, sdslen(current->key), &value_len);
-        if (sticker_name_parse(current->key) == STICKER_UNKNOWN &&
+        char *value_utf8 = utf8_wrap_normalize(name, sdslen(name), &value_len);
+        if (sticker_name_parse(name) == STICKER_UNKNOWN &&
             (searchstr_len == 0 ||
              strstr(value_utf8, searchstr_utf8) != NULL))
         {
             if (entities_returned++) {
                 buffer= sdscatlen(buffer, ",", 1);
             }
-            buffer = sds_catjson(buffer, current->key, sdslen(current->key));
+            buffer = sds_catjson(buffer, name, sdslen(name));
         }
         FREE_PTR(value_utf8);
-        current = current->next;
     }
     FREE_PTR(searchstr_utf8);
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
     buffer = tojson_uint(buffer, "totalEntities", entities_returned, false);
     buffer = jsonrpc_end(buffer);
-    list_clear(&sticker_names);
+    sds_array_free(sticker_names);
     return buffer;
 }
 

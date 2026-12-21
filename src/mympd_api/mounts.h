@@ -11,9 +11,12 @@
 #ifndef MYMPD_API_MOUNTS_H
 #define MYMPD_API_MOUNTS_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
 
-sds mympd_api_mounts_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
-sds mympd_api_mounts_neighbor_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
-sds mympd_api_mounts_urlhandler_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id);
+struct t_partition_state;
+
+sds mympd_api_mounts_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
+sds mympd_api_mounts_neighbor_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
+sds mympd_api_mounts_urlhandler_list(struct t_partition_state *partition_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
+
 #endif

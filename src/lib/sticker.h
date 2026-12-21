@@ -11,8 +11,8 @@
 #ifndef MYMPD_STICKER_H
 #define MYMPD_STICKER_H
 
-#include "src/lib/mpdclient.h"
 #include "src/lib/list/list.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 
 /**
  * MPD sticker types
@@ -35,7 +35,7 @@ enum mympd_sticker_type {
     STICKER_TYPE_TAG_ENSEMBLE,
     STICKER_TYPE_TAG_LOCATION,
     STICKER_TYPE_TAG_LABEL,
-    STICKER_TYPE_COUNT
+    STICKER_TYPE_COUNT,
 };
 
 /**
@@ -44,7 +44,7 @@ enum mympd_sticker_type {
 enum sticker_like {
     STICKER_LIKE_HATE = 0,
     STICKER_LIKE_NEUTRAL = 1,
-    STICKER_LIKE_LOVE = 2
+    STICKER_LIKE_LOVE = 2,
 };
 
 /**
@@ -59,7 +59,7 @@ enum mympd_sticker_names {
     STICKER_LAST_SKIPPED,
     STICKER_ELAPSED,
     STICKER_RATING,
-    STICKER_COUNT
+    STICKER_COUNT,
 };
 
 /**
@@ -67,7 +67,7 @@ enum mympd_sticker_names {
  */
 enum mympd_feedback_type {
     FEEDBACK_LIKE,
-    FEEDBACK_STAR
+    FEEDBACK_STAR,
 };
 
 /**

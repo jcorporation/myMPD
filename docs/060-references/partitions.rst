@@ -14,7 +14,7 @@ Following items are partition specific:
 - Triggers
 - Timers
 
-You can select and manage partitions in the web interface. The selected partition for the web interface is saved in the browsers localStorage.
+You can select and manage partitions in the web interface. The selected partition for the web interface is saved in the browser's localStorage.
 
 .. hint::
-    The ``default`` partition can not be deleted. - Do not use a partition with the name ``!all!``. It is used internally by myMPD.
+    The ``default`` partition cannot be deleted. - Do not use a partition with the name ``!all!``. It is used internally by myMPD.

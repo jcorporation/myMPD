@@ -18,6 +18,8 @@
 #include <limits.h>
 #include <string.h>
 
+static const unsigned list_max_size = UINT_MAX;  //!< Maximum size of the list
+
 /**
  * Mallocs a new list and inits it.
  * @return allocated empty list
@@ -48,9 +50,15 @@ struct t_list *list_dup(struct t_list *l) {
  * Leaves user_data pointer in place.
  * @param dst list to that was append
  * @param src list that was append
- * @return duplicated list or NULL on error
+ * @return true on success, false if the resulting list would exceed the maximum size
  */
 bool list_append(struct t_list *dst, struct t_list *src) {
+    if (dst == src ||
+        dst->length > list_max_size ||
+        src->length > list_max_size - dst->length)
+    {
+        return false;
+    }
     struct t_list_node *current = src->head;
     while (current != NULL) {
         struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
@@ -121,7 +129,7 @@ void list_free_void(void *l) {
  * @param l pointer to list
  * @param free_cb
  */
-void list_clear_user_data(struct t_list *l, user_data_callback free_cb) {
+void list_clear_user_data(struct t_list *l, list_free_user_data_callback free_cb) {
     struct t_list_node *current = l->head;
     struct t_list_node *tmp = NULL;
     while (current != NULL) {
@@ -138,7 +146,7 @@ void list_clear_user_data(struct t_list *l, user_data_callback free_cb) {
  * @param l pointer to list
  * @param free_cb Callback to free the user data
  */
-void list_free_user_data(struct t_list *l, user_data_callback free_cb) {
+void list_free_user_data(struct t_list *l, list_free_user_data_callback free_cb) {
     list_clear_user_data(l, free_cb);
     FREE_PTR(l);
 }
@@ -300,7 +308,7 @@ bool list_move_node(struct t_list *l, unsigned from, unsigned to) {
 
     struct t_list_node *old = list_node_at(l, from);
     struct t_list_node *new = list_node_at(l, to);
-    
+
     if (!old || !new) {
         return false;
     }
@@ -312,7 +320,7 @@ bool list_move_node(struct t_list *l, unsigned from, unsigned to) {
     struct t_list_node *insert_after = from < to
         ? new
         : new->prev;
-    
+
     if (insert_after != NULL) {
         extracted->prev = insert_after;
         extracted->next = insert_after->next;
@@ -368,6 +376,9 @@ bool list_push(struct t_list *l, const char *key, int64_t value_i,
 bool list_push_len(struct t_list *l, const char *key, size_t key_len, int64_t value_i,
         const char *value_p, size_t value_len, void *user_data)
 {
+    if (l->length >= list_max_size) {
+        return false;
+    }
     //create new node
     struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
     n->key = sdsnewlen(key, key_len);
@@ -404,6 +415,9 @@ bool list_push_len(struct t_list *l, const char *key, size_t key_len, int64_t va
 bool list_insert(struct t_list *l, const char *key, int64_t value_i,
         const char *value_p, void *user_data)
 {
+    if (l->length >= list_max_size) {
+        return false;
+    }
     //create new node
     struct t_list_node *n = malloc_assert(sizeof(struct t_list_node));
     n->key = sdsnew(key);
@@ -480,7 +494,7 @@ bool list_replace_len(struct t_list *l, unsigned idx, const char *key, size_t ke
  * @return true on success, else false
  */
 bool list_replace_user_data(struct t_list *l, unsigned idx, const char *key, int64_t value_i,
-        const char *value_p, void *user_data, user_data_callback free_cb)
+        const char *value_p, void *user_data, list_free_user_data_callback free_cb)
 {
     return list_replace_len_user_data(l, idx, key, strlen(key), value_i,
         value_p, strlen(value_p), user_data, free_cb);
@@ -501,7 +515,7 @@ bool list_replace_user_data(struct t_list *l, unsigned idx, const char *key, int
  * @return true on success, else false
  */
 bool list_replace_len_user_data(struct t_list *l, unsigned idx, const char *key, size_t key_len, int64_t value_i,
-        const char *value_p, size_t value_len, void *user_data, user_data_callback free_cb)
+        const char *value_p, size_t value_len, void *user_data, list_free_user_data_callback free_cb)
 {
     if (idx >= l->length) {
         return false;
@@ -547,7 +561,7 @@ void *list_node_free(struct t_list_node *n) {
  * @param free_cb callback function to free user_data pointer
  * @return NULL
  */
-void *list_node_free_user_data(struct t_list_node *n, user_data_callback free_cb) {
+void *list_node_free_user_data(struct t_list_node *n, list_free_user_data_callback free_cb) {
     FREE_SDS(n->key);
     FREE_SDS(n->value_p);
     if (n->user_data != NULL &&
@@ -581,7 +595,7 @@ bool list_remove_node(struct t_list *l, unsigned idx) {
  * @param free_cb callback function to free user_data pointer
  * @return true on success, else false
  */
-bool list_remove_node_user_data(struct t_list *l, unsigned idx, user_data_callback free_cb) {
+bool list_remove_node_user_data(struct t_list *l, unsigned idx, list_free_user_data_callback free_cb) {
     struct t_list_node *extracted = list_node_extract_at(l, idx);
     if (extracted == NULL) {
         return false;
@@ -598,7 +612,7 @@ bool list_remove_node_user_data(struct t_list *l, unsigned idx, user_data_callba
  * @return bool true on success, else false
  */
 bool list_remove_node_by_key(struct t_list *l, const char *key) {
-    return list_remove_node_by_key_user_data(l, key, NULL);
+    return list_remove_node_by_key_user_data(l, key, list_free_cb_ignore_user_data);
 }
 
 /**
@@ -608,7 +622,7 @@ bool list_remove_node_by_key(struct t_list *l, const char *key) {
  * @param free_cb Callback to free the user data
  * @return bool true on success, else false
  */
-bool list_remove_node_by_key_user_data(struct t_list *l, const char *key, user_data_callback free_cb) {
+bool list_remove_node_by_key_user_data(struct t_list *l, const char *key, list_free_user_data_callback free_cb) {
     struct t_list_node *current = l->head;
     size_t key_len = strlen(key);
 
@@ -736,12 +750,12 @@ bool list_write_to_disk(sds filepath, struct t_list *l, list_node_to_line_callba
  * @param length max length
  * @param free_cb callback function to free user_data pointer
  */
-void list_crop(struct t_list *l, unsigned length, user_data_callback free_cb) {
+void list_crop(struct t_list *l, unsigned length, list_free_user_data_callback free_cb) {
     if (l->length <= length) {
         return;
     }
     if (length == 0) {
-        list_clear(l);
+        list_clear_user_data(l, free_cb);
         return;
     }
     // Find the new last node

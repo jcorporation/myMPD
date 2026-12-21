@@ -21,13 +21,27 @@
  * @return time_t unix timestamp
  */
 time_t parse_date(const char *str) {
-    struct tm tm;
-    memset(&tm, '\0', sizeof (tm));
-    if (strptime(str, "%Y-%m-%d", &tm) == NULL) {
+    if (str == NULL || strlen(str) != 10) {
+        MYMPD_LOG_ERROR(NULL, "Can not parse date string: \"%s\"", str != NULL ? str : "(null)");
+        return 0;
+    }
+
+    struct tm tm = {0};
+    char *end = strptime(str, "%Y-%m-%d", &tm);
+    if (end == NULL || *end != '\0') {
         MYMPD_LOG_ERROR(NULL, "Can not parse date string: \"%s\"", str);
         return 0;
     }
-    return mktime(&tm);
+
+    int year = tm.tm_year;
+    int month = tm.tm_mon;
+    int day = tm.tm_mday;
+    time_t timestamp = mktime(&tm);
+    if (tm.tm_year != year || tm.tm_mon != month || tm.tm_mday != day) {
+        MYMPD_LOG_ERROR(NULL, "Invalid date string: \"%s\"", str);
+        return 0;
+    }
+    return timestamp;
 }
 
 /**

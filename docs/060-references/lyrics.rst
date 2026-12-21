@@ -18,7 +18,7 @@ myMPD can parse the binary SYLT id3v2 tags and converts it to the lrc format. In
 Lyrics in extra files
 ---------------------
 
-As alternative myMPD tries to get the lyrics from a file in the same directory as the song with the same basename and a configurable extension (default: ``lrc`` for synced lyrics and ``.txt`` for unsynced lyrics).
+As an alternative, myMPD tries to get the lyrics from a file in the same directory as the song with the same basename and a configurable extension (default: ``lrc`` for synced lyrics and ``.txt`` for unsynced lyrics).
 
 You can download lyrics with the lyrics download script from https://github.com/jcorporation/musicdb-scripts
 
@@ -29,7 +29,7 @@ If no local lyrics are found, myMPD emits the ``mympd_lyrics`` trigger. Attach a
 
 A fully working example implementation can be found in the `mympd-scripts repository <https://github.com/jcorporation/mympd-scripts/tree/main/Lyrics>`__.
 
-This downloaded lyrics are saved in the lyrics cache ``/var/cache/mympd/lyrics``.
+These downloaded lyrics are saved in the lyrics cache ``/var/cache/mympd/lyrics``.
 
 You can use the following script to regularly move the downloaded lyrics to your music directory.
 

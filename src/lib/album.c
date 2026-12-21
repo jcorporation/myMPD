@@ -11,9 +11,9 @@
 #include "src/lib/album.h"
 
 #include "src/lib/cache/cache_rax_album.h"
-#include "src/lib/convert.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/mem.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"
@@ -36,7 +36,7 @@ static sds get_tag_values(const struct t_album *album, enum mpd_tag_type tag,
  */
 struct t_album_tag_value {
     struct t_album_tag_value *next;  //!< Next value
-    char *value;                     //!< The value
+    sds value;                       //!< The value
 };
 
 /**
@@ -44,7 +44,7 @@ struct t_album_tag_value {
  * The values are inherited / copied from mpd songs.
  */
 struct t_album {
-    char *uri;                                      //!< First song uri, used to fetch AlbumArt
+    sds uri;                                        //!< First song uri, used to fetch AlbumArt
     struct t_album_tag_value tags[MPD_TAG_COUNT];   //!< Tag values (same struct as it is for mpd_song)
     unsigned total_time;                            //!< Total disc playtime
     unsigned disc_count;                            //!< Number of discs
@@ -72,7 +72,7 @@ struct t_album *album_new(void) {
 struct t_album *album_new_uri(const char *uri) {
     assert(uri);
     struct t_album *album = malloc_assert(sizeof(struct t_album));
-    album->uri = my_strdup(uri, strlen(uri));
+    album->uri = sdsnew(uri);
 
     for (unsigned i = 0; i < MPD_TAG_COUNT; ++i) {
         album->tags[i].value = NULL;
@@ -96,7 +96,7 @@ struct t_album *album_new_uri(const char *uri) {
 struct t_album *album_new_from_song(const struct mpd_song *song, const struct t_mympd_mpd_tags *album_tags) {
     struct t_album *album = malloc_assert(sizeof(struct t_album));
     const char *song_uri = mpd_song_get_uri(song);
-    album->uri = my_strdup(song_uri, strlen(song_uri));
+    album->uri = sdsnew(song_uri);
 
     for (unsigned i = 0; i < MPD_TAG_COUNT; ++i) {
         album->tags[i].value = NULL;
@@ -123,7 +123,7 @@ struct t_album *album_new_from_song(const struct mpd_song *song, const struct t_
     album->song_count = 1;
     album->last_modified = mpd_song_get_last_modified(song);
     album->added = mpd_song_get_added(song);
-    
+
     return album;
 }
 
@@ -133,18 +133,18 @@ struct t_album *album_new_from_song(const struct mpd_song *song, const struct t_
  */
 void album_free(struct t_album *album) {
     assert(album != NULL);
-    free(album->uri);
+    sdsfree(album->uri);
     for (unsigned i = 0; i < MPD_TAG_COUNT; ++i) {
         struct t_album_tag_value *tag = &album->tags[i];
         struct t_album_tag_value *next;
         if (tag->value == NULL) {
             continue;
         }
-        free(tag->value);
+        sdsfree(tag->value);
         tag = tag->next;
         while (tag != NULL) {
             assert(tag->value != NULL);
-            free(tag->value);
+            sdsfree(tag->value);
 
             next = tag->next;
             free(tag);
@@ -216,11 +216,14 @@ unsigned album_get_disc_count(const struct t_album *album) {
  * @return const char* tag value or NULL
  */
 const char *album_get_tag(const struct t_album *album, enum mpd_tag_type type, unsigned idx) {
-    const struct t_album_tag_value *tag = &album->tags[type];
-
     if ((int)type < 0 ||
-        tag->value == NULL)
+        type >= MPD_TAG_COUNT)
     {
+        return NULL;
+    }
+
+    const struct t_album_tag_value *tag = &album->tags[type];
+    if (tag->value == NULL) {
         return NULL;
     }
 
@@ -230,6 +233,39 @@ const char *album_get_tag(const struct t_album *album, enum mpd_tag_type type, u
             return NULL;
         }
     }
+    return tag->value;
+}
+
+/**
+ * Initializes an iterator for sequential album tag access
+ * @param iterator iterator to initialize
+ * @param album album to read
+ * @param type MPD tag type
+ */
+void album_tag_iterator_init(struct t_album_tag_iterator *iterator, const struct t_album *album, enum mpd_tag_type type) {
+    iterator->current = NULL;
+    if ((int)type < 0 ||
+        type >= MPD_TAG_COUNT)
+    {
+        return;
+    }
+    const struct t_album_tag_value *tag = &album->tags[type];
+    if (tag->value != NULL) {
+        iterator->current = tag;
+    }
+}
+
+/**
+ * Gets the next album tag value
+ * @param iterator initialized iterator
+ * @return next value or NULL when all values have been read
+ */
+const char *album_tag_iterator_next(struct t_album_tag_iterator *iterator) {
+    const struct t_album_tag_value *tag = iterator->current;
+    if (tag == NULL) {
+        return NULL;
+    }
+    iterator->current = tag->next;
     return tag->value;
 }
 
@@ -262,7 +298,7 @@ void album_set_discs(struct t_album *album, const char *disc) {
     }
     unsigned d;
     enum str2int_errno rc = str2uint(&d, disc);
-    if (rc == STR2INT_SUCCESS && 
+    if (rc == STR2INT_SUCCESS &&
         d > album->disc_count)
     {
         album->disc_count = d;
@@ -373,20 +409,17 @@ bool album_append_tags(struct t_album *album,
  *         false if the tag could not be added
  */
 bool album_append_tag(struct t_album *album, enum mpd_tag_type type, const char *value) {
-    struct t_album_tag_value *tag = &album->tags[type];
-
     if ((int)type < 0 ||
         type >= MPD_TAG_COUNT)
     {
         return false;
     }
 
+    struct t_album_tag_value *tag = &album->tags[type];
+
     if (tag->value == NULL) {
         tag->next = NULL;
-        tag->value = my_strdup(value, strlen(value));
-        if (tag->value == NULL) {
-            return false;
-        }
+        tag->value = sdsnew(value);
     }
     else {
         while (tag->next != NULL) {
@@ -403,11 +436,7 @@ bool album_append_tag(struct t_album *album, enum mpd_tag_type type, const char 
         struct t_album_tag_value *prev = tag;
         tag = malloc_assert(sizeof(*tag));
 
-        tag->value = my_strdup(value, strlen(value));
-        if (tag->value == NULL) {
-            FREE_PTR(tag);
-            return false;
-        }
+        tag->value = sdsnew(value);
 
         tag->next = NULL;
         prev->next = tag;
@@ -425,12 +454,12 @@ bool album_append_tag(struct t_album *album, enum mpd_tag_type type, const char 
  */
 bool album_copy_tags(struct t_album *album, enum mpd_tag_type src, enum mpd_tag_type dst) {
     const char *value;
-    unsigned value_nr = 0;
-    while ((value = album_get_tag(album, src, value_nr)) != NULL) {
+    struct t_album_tag_iterator iterator;
+    album_tag_iterator_init(&iterator, album, src);
+    while ((value = album_tag_iterator_next(&iterator)) != NULL) {
         if (album_append_tag(album, dst, value) == false) {
             return false;
         }
-        value_nr++;
     }
     return true;
 }
@@ -441,10 +470,7 @@ bool album_copy_tags(struct t_album *album, enum mpd_tag_type src, enum mpd_tag_
  * @param uri new uri to set
  */
 void album_set_uri(struct t_album *album, const char *uri) {
-    size_t len = strlen(uri);
-    album->uri = realloc_assert(album->uri, len + 1);
-    memcpy(album->uri, uri, len);
-    album->uri[len] = '\0';
+    album->uri = sdscpy(album->uri, uri);
 }
 
 /**
@@ -463,7 +489,7 @@ sds album_get_tag_value_string(const struct t_album *album, enum mpd_tag_type ta
             tag_values = get_tag_value_string(album, MPD_TAG_NAME, tag_values, &value_count);
             if (value_count == 0) {
                 //title fallback to filename
-                tag_values = sdscat(tag_values, album_get_uri(album));
+                tag_values = sdscatsds(tag_values, album->uri);
                 sds_basename_uri(tag_values);
             }
         }
@@ -504,7 +530,7 @@ sds album_get_tag_value_padded(const struct t_album *album, enum mpd_tag_type ta
     const char *value = album_get_tag(album, tag, 0);
     size_t value_len = value == NULL
         ? 0
-        : strlen(value);
+        : sdslen(album->tags[tag].value);
     if (value_len < len) {
         len = len - value_len;
         for (size_t i = 0; i < len; i++) {
@@ -558,14 +584,22 @@ sds print_album_tags(sds buffer, const struct t_albums_config *album_config, con
 static sds get_tag_value_string(const struct t_album *album, enum mpd_tag_type tag,
         sds tag_values, unsigned *value_count)
 {
-    const char *value;
+    if ((int)tag < 0 ||
+        tag >= MPD_TAG_COUNT)
+    {
+        *value_count = 0;
+        return tag_values;
+    }
+
     unsigned count = 0;
+    const struct t_album_tag_value *tag_value = &album->tags[tag];
     //return comma separated tag list
-    while ((value = album_get_tag(album, tag, count)) != NULL) {
+    while (tag_value != NULL && tag_value->value != NULL) {
         if (count++) {
             tag_values = sdscatlen(tag_values, ", ", 2);
         }
-        tag_values = sdscat(tag_values, value);
+        tag_values = sdscatsds(tag_values, tag_value->value);
+        tag_value = tag_value->next;
     }
     *value_count = count;
     return tag_values;
@@ -584,6 +618,13 @@ static sds get_tag_value_string(const struct t_album *album, enum mpd_tag_type t
 static sds get_tag_values(const struct t_album *album, enum mpd_tag_type tag,
         sds tag_values, bool multi, unsigned *value_count)
 {
+    if ((int)tag < 0 ||
+        tag >= MPD_TAG_COUNT)
+    {
+        *value_count = 0;
+        return tag_values;
+    }
+
     const char *value;
     unsigned count = 0;
     size_t org_len = sdslen(tag_values);
@@ -597,7 +638,7 @@ static sds get_tag_values(const struct t_album *album, enum mpd_tag_type tag,
             //support semicolon separated MUSICBRAINZ_ARTISTID, MUSICBRAINZ_ALBUMARTISTID
             //workaround for https://github.com/MusicPlayerDaemon/MPD/issues/687
             int token_count = 0;
-            sds *tokens = sdssplitlen(value, (ssize_t)strlen(value), ";", 1, &token_count);
+            sds *tokens = sdssplitlen(value, (ssize_t)sdslen(album->tags[tag].value), ";", 1, &token_count);
             for (int j = 0; j < token_count; j++) {
                 if (count++) {
                     tag_values = sdscatlen(tag_values, ",", 1);
@@ -608,11 +649,14 @@ static sds get_tag_values(const struct t_album *album, enum mpd_tag_type tag,
             sdsfreesplitres(tokens, token_count);
         }
         else {
-            while ((value = album_get_tag(album, tag, count)) != NULL) {
+            const struct t_album_tag_value *tag_value = &album->tags[tag];
+            while (tag_value != NULL && tag_value->value != NULL) {
+                value = tag_value->value;
                 if (count++) {
                     tag_values = sdscatlen(tag_values, ",", 1);
                 }
-                tag_values = sds_catjson(tag_values, value, strlen(value));
+                tag_values = sds_catjson(tag_values, value, sdslen(tag_value->value));
+                tag_value = tag_value->next;
             }
         }
         if (count > 0) {
@@ -625,11 +669,14 @@ static sds get_tag_values(const struct t_album *album, enum mpd_tag_type tag,
     else {
         //return json string
         tag_values = sdscatlen(tag_values, "\"", 1);
-        while ((value = album_get_tag(album, tag, count)) != NULL) {
+        const struct t_album_tag_value *tag_value = &album->tags[tag];
+        while (tag_value != NULL && tag_value->value != NULL) {
+            value = tag_value->value;
             if (count++) {
                 tag_values = sdscatlen(tag_values, ", ", 2);
             }
-            tag_values = sds_catjson_plain(tag_values, value, strlen(value));
+            tag_values = sds_catjson_plain(tag_values, value, sdslen(tag_value->value));
+            tag_value = tag_value->next;
         }
         if (count > 0) {
             tag_values = sdscatlen(tag_values, "\"", 1);

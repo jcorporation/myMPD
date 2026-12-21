@@ -11,9 +11,9 @@
 #include "compile_time.h"
 #include "src/webserver/proxy.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/cache/cache_disk_images.h"
-#include "src/lib/config/config_def.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/mimetype.h"
@@ -23,35 +23,23 @@
 #include "src/webserver/utility.h"
 
 /**
- * Private definitions
- */
-static const char *allowed_proxy_hosts[] = {
-    "jcorporation.github.io",
-    "raw.githubusercontent.com",
-    "musicbrainz.org",
-    "listenbrainz.org",
-    NULL
-};
-
-/**
- * Public functions
- */
-
-/**
  * Checks if uri is in proxy whitelist
  * @param uri uri to check
+ * @param proxy_acl sds array of proxy acl entries
  * @return true if allowed, else false
  */
-bool is_allowed_proxy_uri(const char *uri) {
-    struct mg_str host = mg_url_host(uri);
-    const char **p = NULL;
-    for (p = allowed_proxy_hosts; *p != NULL; p++) {
-        if (mg_strcmp(host, mg_str(*p)) == 0) {
-            MYMPD_LOG_DEBUG(NULL, "Host \"%.*s\" is on whitelist", (int)host.len, host.buf);
+bool is_allowed_proxy_uri(const char *uri, struct t_sds_array *proxy_acl) {
+    if (proxy_acl == NULL) {
+        MYMPD_LOG_WARN(NULL, "Uri \"%s\" is not on whitelist", uri);
+        return false;
+    }
+    for (size_t i = 0; i < proxy_acl->length; i++) {
+        if (mg_match(mg_str(uri), mg_str(proxy_acl->items[i]), NULL) == true) {
+            MYMPD_LOG_DEBUG(NULL, "Uri \"%s\" is on whitelist", uri);
             return true;
         }
     }
-    MYMPD_LOG_WARN(NULL, "Host \"%.*s\" is not on whitelist", (int)host.len, host.buf);
+    MYMPD_LOG_WARN(NULL, "Uri \"%s\" is not on whitelist", uri);
     return false;
 }
 
@@ -92,12 +80,11 @@ void handle_backend_close(struct mg_connection *nc) {
 void send_backend_request(struct mg_connection *nc) {
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *) nc->mgr->userdata;
     struct t_backend_nc_data *backend_nc_data = (struct t_backend_nc_data *)nc->fn_data;
-    mg_user_data->connection_count++;
     struct mg_str host = mg_url_host(backend_nc_data->uri);
     MYMPD_LOG_INFO(NULL, "Backend connection \"%lu\" established, host \"%.*s\"", nc->id, (int)host.len, host.buf);
     if (mg_url_is_ssl(backend_nc_data->uri)) {
         struct mg_tls_opts tls_opts = {
-            .name = host
+            .name = host,
         };
         if (mg_user_data->config->cert_check == true) {
             tls_opts.ca = mg_str(mg_user_data->config->ca_certs);
@@ -139,10 +126,14 @@ struct mg_connection *create_backend_connection(struct mg_connection *nc, struct
         struct t_backend_nc_data *backend_nc_data = malloc_assert(sizeof(struct t_backend_nc_data));
         backend_nc_data->uri = sdsdup(uri);
         backend_nc_data->frontend_nc = nc;
+        backend_nc_data->response_started = false;
+        struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
+        mg_user_data->connection_count++;
         backend_nc = stream == false
             ? mg_http_connect(nc->mgr, uri, fn, backend_nc_data)  // http connection with MG_EV_HTTP_MSG event
             : mg_connect(nc->mgr, uri, fn, backend_nc_data); // tcp connection with MG_EV_READ event
         if (backend_nc == NULL) {
+            mg_user_data->connection_count--;
             //no backend connection, close frontend connection
             MYMPD_LOG_WARN(NULL, "Failure creating backend connection");
             webserver_send_error(nc, 502, "Failure creating backend connection");
@@ -184,9 +175,16 @@ void forward_backend_to_frontend_stream(struct mg_connection *nc, int ev, void *
         }
         case MG_EV_ERROR:
             MYMPD_LOG_ERROR(NULL, "HTTP connection to \"%s\", connection %lu failed", backend_nc_data->uri, nc->id);
+            if (backend_nc_data->frontend_nc != NULL &&
+                backend_nc_data->response_started == false)
+            {
+                backend_nc_data->response_started = true;
+                webserver_send_error(backend_nc_data->frontend_nc, 502, "Backend connection failed");
+            }
             break;
         case MG_EV_READ:
             if (backend_nc_data->frontend_nc != NULL) {
+                backend_nc_data->response_started = true;
                 mg_send(backend_nc_data->frontend_nc, nc->recv.buf, nc->recv.len);
             }
             mg_iobuf_del(&nc->recv, 0, nc->recv.len);
@@ -213,7 +211,9 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
         }
         case MG_EV_ERROR: {
             MYMPD_LOG_ERROR(NULL, "HTTP connection to \"%s\", connection %lu failed", backend_nc_data->uri, nc->id);
-            webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+            if (backend_nc_data->frontend_nc != NULL) {
+                webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+            }
             break;
         }
         case MG_EV_HTTP_MSG: {
@@ -250,6 +250,7 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
                     MYMPD_LOG_ERROR(NULL, "Invalid response size from connection \"%lu\", received %lu bytes, expected %u bytes",
                         nc->id, (unsigned long)hm->body.len, content_length);
                     webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+                    nc->is_draining = 1;
                     break;
                 }
                 sds binary = sdsnewlen(hm->body.buf, hm->body.len);

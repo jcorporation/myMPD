@@ -136,9 +136,9 @@ static inline void *realloc_assert_count(void *ptr, size_t count, size_t size) {
  * @param PTR pointer to free
  */
 #define FREE_PTR(PTR) do { \
-    if (PTR != NULL) \
+    if ((PTR) != NULL) \
         free(PTR); \
-    PTR = NULL; \
+    (PTR) = NULL; \
 } while (0)
 
 #endif

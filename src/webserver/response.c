@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/response.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/webserver/albumart.h"
@@ -100,8 +100,10 @@ void webserver_send_api_response(struct mg_mgr *mgr, struct t_work_response *res
  */
 void webserver_send_error(struct mg_connection *nc, int code, const char *msg) {
     mg_http_reply(nc, code,
-        "Content-Type: text/html\r\n"
-        "Connection: %s\r\n",
+        (nc->data[2] == 'C'
+            ? "Content-Type: text/html; charset=utf-8\r\n"EXTRA_HEADERS_SAFE_CLOSE
+            : "Content-Type: text/html; charset=utf-8\r\n"EXTRA_HEADERS_SAFE_KEEP_ALIVE
+        ),
         "<!DOCTYPE html>"
         "<html lang=\"en\">"
           "<head>"
@@ -113,30 +115,11 @@ void webserver_send_error(struct mg_connection *nc, int code, const char *msg) {
             "<p>%s</p>"
           "</body>"
         "</html>",
-        (nc->data[2] == 'C' ? "close" : "keep-alive"),
         msg);
     if (code >= 400) {
         MYMPD_LOG_ERROR(NULL, "HTTP %d: %s", code, msg);
     }
     webserver_handle_connection_close(nc);
-}
-
-/**
- * Sends a http OK reply with content-length header
- * @param nc mongoose connection
- * @param len length for the content-length header
- * @param headers extra headers to add
- */
-void webserver_send_header_ok(struct mg_connection *nc, size_t len, const char *headers) {
-    mg_printf(nc, "HTTP/1.1 200 OK\r\n"
-        "%s"
-        "Content-Length: %lu\r\n"
-        "Connection: %s\r\n"
-        "\r\n",
-        headers,
-        (unsigned long)len,
-        (nc->data[2] == 'C' ? "close" : "keep-alive")
-    );
 }
 
 /**
@@ -148,8 +131,18 @@ void webserver_send_header_ok(struct mg_connection *nc, size_t len, const char *
  */
 void webserver_send_data(struct mg_connection *nc, const char *data, size_t len, const char *headers) {
     MYMPD_LOG_DEBUG(NULL, "Sending %lu bytes to %lu", (unsigned long)len, nc->id);
-    webserver_send_header_ok(nc, len, headers);
-    mg_send(nc, data, len);
+    mg_printf(nc, "HTTP/1.1 200 OK\r\n"
+        "%s"
+        "Content-Length: %lu\r\n"
+        "Connection: %s\r\n"
+        "\r\n",
+        headers,
+        (unsigned long)len,
+        (nc->data[2] == 'C' ? "close" : "keep-alive")
+    );
+    if (nc->data[1] != 'H') {
+        mg_send(nc, data, len);
+    }
     webserver_handle_connection_close(nc);
 }
 
@@ -283,7 +276,7 @@ void webserver_send_cors_reply(struct mg_connection *nc) {
     bool webserver_serve_embedded_files(struct mg_connection *nc, sds uri) {
         //decode uri
         sds uri_decoded = sds_urldecode(sdsempty(), uri, sdslen(uri), false);
-        if (sdslen(uri_decoded) == 0) {
+        if (uri_decoded == NULL) {
             webserver_send_error(nc, 500, "Failed to decode uri");
             FREE_SDS(uri_decoded);
             return false;
@@ -291,36 +284,36 @@ void webserver_send_cors_reply(struct mg_connection *nc) {
         //find fileinfo
         struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *)nc->mgr->userdata;
         const struct t_embedded_file *p = NULL;
-        for (p = mg_user_data->embedded_files; p->uri != NULL; p++) {
-            if (strcmp(p->uri, uri_decoded) == 0){
+        for (size_t i = 0; i < mg_user_data->embedded_file_count; i++) {
+            if (strcmp(mg_user_data->embedded_files[i].uri, uri_decoded) == 0) {
+                p = &mg_user_data->embedded_files[i];
                 break;
             }
         }
 
-        if (p->uri != NULL) {
+        if (p != NULL) {
+            size_t size = (size_t)*p->size;
             //send header
             mg_printf(nc, "HTTP/1.1 200 OK\r\n"
                 EXTRA_HEADERS_SAFE
                 "%s"
-                "Content-Length: %d\r\n"
+                "Content-Length: %lu\r\n"
                 "Content-Type: %s\r\n"
                 "Connection: %s\r\n"
                 "%s\r\n",
                 (p->cache == true ? EXTRA_HEADERS_CACHE : ""),
-                p->size,
+                (unsigned long)size,
                 p->mimetype,
                 (nc->data[2] == 'C' ? "close" : "keep-alive"),
                 (p->compressed == true ? EXTRA_HEADER_CONTENT_ENCODING : "")
             );
             //send data
-            mg_send(nc, p->data, p->size);
+            mg_send(nc, p->data, size);
             webserver_handle_connection_close(nc);
             FREE_SDS(uri_decoded);
             return true;
         }
-        sds errormsg = sdscatfmt(sdsempty(), "Embedded asset \"%S\" not found", uri_decoded);
-        webserver_send_error(nc, 404, errormsg);
-        FREE_SDS(errormsg);
+        webserver_send_error(nc, 404, "Embedded asset not found");
         FREE_SDS(uri_decoded);
         return false;
     }

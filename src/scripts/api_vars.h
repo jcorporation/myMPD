@@ -20,6 +20,6 @@ bool scripts_vars_delete(struct t_list *script_var_list, sds key);
 bool scripts_vars_save(struct t_list *script_var_list, sds key, sds value);
 bool scripts_vars_file_read(struct t_list *script_var_list, sds workdir);
 bool scripts_vars_file_save(struct t_list *script_var_list, sds workdir);
-sds scripts_vars_list(struct t_list *script_var_list, sds buffer, unsigned request_id);
+sds scripts_vars_list(struct t_list *script_var_list, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
 
 #endif

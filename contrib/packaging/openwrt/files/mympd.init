@@ -17,7 +17,6 @@ start_service() {
     [ -z "${mpd_port}" ] && mpd_port='6600'
     config_get main mpd_port > ${statedir}/mpd_port
 
-    config_get main acl > ${configdir}/acl
     config_get main http_host > ${configdir}/http_host
     config_get main http_port > ${configdir}/http_port
     config_get main loglevel > ${configdir}/loglevel
@@ -29,7 +28,6 @@ start_service() {
     config_get main cache_thumbs_keep_days > ${configdir}/cache_thumbs_keep_days
 
     config_get main lualibs > ${configdir}/lualibs
-    config_get main scriptacl > ${configdir}/scriptacl
 
     config_get main ssl > ${configdir}/ssl
     config_get main ssl_port > ${configdir}/ssl_port

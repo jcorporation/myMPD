@@ -87,7 +87,10 @@ function showListPartitions() {
     elGetById('modalPartitionsNewTab').classList.remove('active');
     elShowId('modalPartitionsListFooter');
     elHideId('modalPartitionsNewFooter');
-    sendAPI("MYMPD_API_PARTITION_LIST", {}, parsePartitionList, true);
+    sendAPI("MYMPD_API_PARTITION_LIST", {
+        "offset": 0,
+        "limit": 100
+    }, parsePartitionList, true);
 }
 
 /**
@@ -101,7 +104,7 @@ function deletePartition(el, partition) {
         sendAPIpartition("default", "MYMPD_API_PARTITION_RM", {
             "name": partition
         }, deletePartitionCheckError, true);
-    });  
+    });
 }
 
 /**

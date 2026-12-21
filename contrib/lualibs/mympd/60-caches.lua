@@ -1,6 +1,6 @@
----
---- myMPD functions for caches
----
+--
+-- myMPD functions for caches
+--
 
 --- Creates a temporary file for the misc cache
 -- @return filename or nil on error

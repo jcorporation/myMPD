@@ -11,17 +11,20 @@
 #include "compile_time.h"
 #include "src/mympd_client/random_select.h"
 
-#include "src/lib/convert.h"
+#include "src/lib/cache/cache_rax.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/random.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/search/search.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/playlists.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
+#include <errno.h>
 #include <string.h>
 
 /*
@@ -45,7 +48,7 @@ static bool add_uri_constraint_or_expression(const char *include_expression, str
  */
 enum random_add_uniq_result {
     RANDOM_ADD_UNIQ_IN_QUEUE = -2,
-    RANDOM_ADD_UNIQ_IS_UNIQ = -1
+    RANDOM_ADD_UNIQ_IS_UNIQ = -1,
 };
 
 /*
@@ -97,10 +100,10 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
     //parse mpd search expression
     //invalid search expressions are ignored
     struct t_list *include_expr_list = constraints->filter_include != NULL && constraints->filter_include[0] != '\0'
-        ? search_expression_parse(constraints->filter_include, SEARCH_TYPE_SONG)
+        ? search_expression_parse(constraints->filter_include, SEARCH_TYPE_ALBUM)
         : NULL;
     struct t_list *exclude_expr_list = constraints->filter_exclude != NULL && constraints->filter_exclude[0] != '\0'
-        ? search_expression_parse(constraints->filter_exclude, SEARCH_TYPE_SONG)
+        ? search_expression_parse(constraints->filter_exclude, SEARCH_TYPE_ALBUM)
         : NULL;
 
     sds tag_value = sdsempty();
@@ -120,7 +123,17 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
             check_expression_album(album, &partition_state->mpd_state->tags_mpd, include_expr_list, exclude_expr_list) == true &&
             check_uniq_tag(albumid, tag_value, queue_list, add_list) == RANDOM_ADD_UNIQ_IS_UNIQ)
         {
-            if (randrange(0, lineno) < add_albums) {
+            if (lineno == 0 || add_albums == 0) {
+                lineno++;
+                continue;
+            }
+            errno = 0;
+            unsigned random_album = randrange_fast(0, lineno);
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(partition_state->name, "Can not generate random album index");
+                break;
+            }
+            if (random_album < add_albums) {
                 if (add_list->length < add_list_expected_len) {
                     // append to fill the queue
                     if (list_push(add_list, albumid, lineno, tag_value, NULL) == false) {
@@ -130,9 +143,16 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
                 else {
                     // replace at initial_length + random position
                     // existing entries should not be touched
-                    unsigned pos = add_albums > 1
-                        ? initial_length + randrange(0, add_albums)
-                        : initial_length;
+                    unsigned pos = initial_length;
+                    if (add_albums > 1) {
+                        errno = 0;
+                        unsigned random_pos = randrange_fast(0, add_albums);
+                        if (errno != 0) {
+                            MYMPD_LOG_ERROR(partition_state->name, "Can not generate random album position");
+                            break;
+                        }
+                        pos += random_pos;
+                    }
                     if (list_replace(add_list, pos, albumid, lineno, tag_value, NULL) == false) {
                         MYMPD_LOG_ERROR(partition_state->name, "Can't replace list element pos %u", pos);
                     }
@@ -269,7 +289,17 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
                 check_expression_song(song, &partition_state->mpd_state->tags_mpd, include_expr_list, exclude_expr_list) == true &&
                 check_uniq_tag(uri, tag_value, queue_list, add_list) == RANDOM_ADD_UNIQ_IS_UNIQ)
             {
-                if (randrange(0, lineno) < add_songs) {
+                if (lineno == 0 || add_songs == 0) {
+                    lineno++;
+                    continue;
+                }
+                errno = 0;
+                unsigned random_song = randrange_fast(0, lineno);
+                if (errno != 0) {
+                    MYMPD_LOG_ERROR(partition_state->name, "Can not generate random song index");
+                    break;
+                }
+                if (random_song < add_songs) {
                     if (add_list->length < add_list_expected_len) {
                         // append to fill the queue
                         if (list_push(add_list, uri, lineno, tag_value, NULL) == false) {
@@ -279,9 +309,16 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
                     else {
                         // replace at initial_length + random position
                         // existing entries should not be touched
-                        unsigned pos = add_songs > 1
-                            ? initial_length + randrange(0, add_songs)
-                            : initial_length;
+                        unsigned pos = initial_length;
+                        if (add_songs > 1) {
+                            errno = 0;
+                            unsigned random_pos = randrange_fast(0, add_songs);
+                            if (errno != 0) {
+                                MYMPD_LOG_ERROR(partition_state->name, "Can not generate random song position");
+                                break;
+                            }
+                            pos += random_pos;
+                        }
                         if (list_replace(add_list, pos, uri, lineno, tag_value, NULL) == false) {
                             MYMPD_LOG_ERROR(partition_state->name, "Can't replace list element pos %u", pos);
                         }

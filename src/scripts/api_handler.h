@@ -12,7 +12,8 @@
 #define MYMPD_SCRIPTS_API_HANDLER_H
 
 #include "src/scripts/util.h"
-#include "src/lib/api.h"
+
+struct t_work_request;
 
 void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_request *request);
 

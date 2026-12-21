@@ -13,7 +13,8 @@
 #define MYMPD_WEB_SERVER_WEBSOCKET_H
 
 #include "dist/mongoose/mongoose.h"
-#include "src/lib/api.h"
+
+struct t_work_response;
 
 void websocket_send_notify(struct mg_mgr *mgr, struct t_work_response *response);
 void websocket_send_notify_client(struct mg_mgr *mgr, struct t_work_response *response);

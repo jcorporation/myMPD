@@ -36,8 +36,8 @@ struct t_mympd_msg {
  * Queue types
  */
 enum mympd_queue_types {
-    QUEUE_TYPE_REQUEST,  //!< queue holds only t_work_request entries
-    QUEUE_TYPE_RESPONSE  //!< queue holds only t_work_response entries
+    QUEUE_TYPE_REQUEST,   //!< queue holds only t_work_request entries
+    QUEUE_TYPE_RESPONSE,  //!< queue holds only t_work_response entries
 };
 
 /**
@@ -45,6 +45,7 @@ enum mympd_queue_types {
  */
 struct t_mympd_queue {
     unsigned length;              //!< length of the queue
+    bool stopped;                  //!< queue consumers should stop waiting
     struct t_mympd_msg *head;     //!< pointer to first message
     struct t_mympd_msg *tail;     //!< pointer to last message
     pthread_mutex_t mutex;        //!< the mutex
@@ -61,6 +62,7 @@ struct t_mympd_queue {
 struct t_mympd_queue *mympd_queue_create(const char *name, enum mympd_queue_types type,
         bool event);
 void *mympd_queue_free(struct t_mympd_queue *queue);
+void mympd_queue_stop(struct t_mympd_queue *queue);
 bool mympd_queue_push(struct t_mympd_queue *queue, void *data, unsigned id);
 void *mympd_queue_shift(struct t_mympd_queue *queue, int timeout_ms, unsigned id);
 int mympd_queue_expire_age(struct t_mympd_queue *queue, time_t max_age_s);

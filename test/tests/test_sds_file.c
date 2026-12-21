@@ -4,13 +4,37 @@
  https://github.com/jcorporation/mympd
 */
 
-#include "compile_time.h"
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 
 #include <libgen.h>
+#include <stdio.h>
+
+UTEST(sds_file, file_size_limit_is_inclusive) {
+    FILE *fp = tmpfile();
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_EQ(fwrite("data", 1, 4, fp), 4U);
+    ASSERT_EQ(fseek(fp, 0, SEEK_SET), 0);
+
+    int nread = 0;
+    sds content = sds_getfile_from_fp(sdsempty(), fp, 4, false, &nread);
+    ASSERT_EQ(nread, 4);
+    ASSERT_STREQ(content, "data");
+    FREE_SDS(content);
+    ASSERT_EQ(fclose(fp), 0);
+
+    fp = tmpfile();
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_EQ(fwrite("data!", 1, 5, fp), 5U);
+    ASSERT_EQ(fseek(fp, 0, SEEK_SET), 0);
+    content = sds_getfile_from_fp(sdsempty(), fp, 4, false, &nread);
+    ASSERT_EQ(nread, FILE_TO_BIG);
+    FREE_SDS(content);
+    ASSERT_EQ(fclose(fp), 0);
+}
 
 const char *test_dirnames[] = {
     "/dir1/file1",
@@ -87,6 +111,7 @@ UTEST(sds_file, test_basename_uri) {
 UTEST(sds_file, test_strip_slash) {
     struct t_input_result testcases[] = {
         {"//",           ""},
+        {"///",          ""},
         {"/test/woext/", "/test/woext"},
         {"",             ""},
         {"sdf/",         "sdf"},
@@ -109,6 +134,7 @@ UTEST(sds_file, test_strip_file_extension) {
     struct t_input_result testcases[] = {
         {"/test/test.mp3",   "/test/test"},
         {"/test/woext",      "/test/woext"},
+        {"filename",         "filename"},
         {"",                 ""},
         {"/tes/tet.mp3.mp3", "/tes/tet.mp3"},
         {NULL,               NULL}

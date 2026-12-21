@@ -16,9 +16,11 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/mpack.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_url.h"
 #include "src/lib/utility.h"
+
 #include <pthread.h>
 
 /**
@@ -66,13 +68,13 @@ sds webradio_get_extm3u(struct t_webradios *webradio_favorites, struct t_webradi
 /**
  * Creates a new webradio data struct
  * @param type Webradio type
- * @return struct t_webradio_data* 
+ * @return struct t_webradio_data*
  */
 struct t_webradio_data *webradio_data_new(enum webradio_type type) {
     struct t_webradio_data *data = malloc_assert(sizeof(struct t_webradio_data));
     list_init(&data->uris);
-    list_init(&data->genres);
-    list_init(&data->languages);
+    sds_array_init(&data->genres, 5);
+    sds_array_init(&data->languages, 1);
     data->name = NULL;
     data->image = NULL;
     data->homepage = NULL;
@@ -94,8 +96,10 @@ void webradio_data_free(struct t_webradio_data *data) {
         return;
     }
     list_clear(&data->uris);
-    list_clear(&data->genres);
-    list_clear(&data->languages);
+    sds_array_clear(&data->genres);
+    sds_array_clear(&data->languages);
+    free((sds)data->genres.items);
+    free((sds)data->languages.items);
     FREE_SDS(data->name);
     FREE_SDS(data->image);
     FREE_SDS(data->homepage);
@@ -159,13 +163,13 @@ static const char *webradio_tag_types_names[WEBRADIO_TAG_COUNT] = {
     [WEBRADIO_TAG_GENRES] = "Genres",
     [WEBRADIO_TAG_LANGUAGES] = "Languages",
     [WEBRADIO_TAG_ADDED] = "Added",
-    [WEBRADIO_TAG_LASTMODIFIED] = "Last-Modified"
+    [WEBRADIO_TAG_LASTMODIFIED] = "Last-Modified",
 };
 
 /**
  * Parses a string to a webradio tag type
  * @param name string to parse
- * @return enum webradio_tag_type 
+ * @return enum webradio_tag_type
  */
 enum webradio_tag_type webradio_tag_name_parse(const char *name) {
     for (unsigned i = 0; i < WEBRADIO_TAG_COUNT; ++i) {
@@ -182,7 +186,7 @@ enum webradio_tag_type webradio_tag_name_parse(const char *name) {
  * @return Name of the webradio type
  */
 const char *webradio_type_name(enum webradio_type type) {
-    return type == WEBRADIO_WEBRADIODB 
+    return type == WEBRADIO_WEBRADIODB
         ? "webradiodb"
         : "favorite";
 }
@@ -194,7 +198,7 @@ const char *webradio_type_name(enum webradio_type type) {
  * @param idx Index of tag
  * @return Tag value or NULL if not exists
  */
-const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx) {
+sds webradio_get_tag(const struct t_webradio_data *webradio, enum webradio_tag_type tag_type, unsigned int idx) {
     switch(tag_type) {
         case WEBRADIO_TAG_NAME:
             return idx == 0 ? webradio->name : NULL;
@@ -219,18 +223,10 @@ const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webrad
             return NULL;
         }
         case WEBRADIO_TAG_GENRES: {
-            struct t_list_node *node = list_node_at(&webradio->genres, idx);
-            if (node == NULL) {
-                return NULL;
-            }
-            return node->key;
+            return sds_array_node_at(&webradio->genres, idx);
         }
         case WEBRADIO_TAG_LANGUAGES: {
-            struct t_list_node *node = list_node_at(&webradio->languages, idx);
-            if (node == NULL) {
-                return NULL;
-            }
-            return node->key;
+            return sds_array_node_at(&webradio->languages, idx);
         }
         case WEBRADIO_TAG_BITRATE:
         case WEBRADIO_TAG_ADDED:
@@ -250,18 +246,24 @@ const char *webradio_get_tag(const struct t_webradio_data *webradio, enum webrad
  * @return Pointer to buffer
  */
 sds webradio_to_extm3u(const struct t_webradio_data *webradio, sds buffer, const char *uri) {
+    if (uri == NULL) {
+        if (webradio->uris.head == NULL) {
+            return sdscat(buffer, "Webradio has no streams");
+        }
+        uri = webradio->uris.head->key;
+    }
     return sdscatfmt(buffer, "#EXTM3U\n"
         "#EXTINF:-1,%s\n"
         "#PLAYLIST:%s\n"
         "%s\n",
         webradio->name,
         webradio->name,
-        (uri == NULL ? webradio->uris.head->key : uri));
+        uri);
 }
 
 /**
  * Initializes the webradios struct
- * @return struct t_webradios* 
+ * @return struct t_webradios*
  */
 struct t_webradios *webradios_new(void) {
     struct t_webradios *webradios = malloc_assert(sizeof(struct t_webradios));
@@ -414,7 +416,6 @@ bool webradios_save_to_disk(struct t_config *config, struct t_webradios *webradi
     raxIterator iter;
     raxStart(&iter, webradios->db);
     raxSeek(&iter, "^", NULL, 0);
-    struct t_list_node *current;
     while (raxNext(&iter)) {
         mpack_build_map(&writer);
         struct t_webradio_data *data = (struct t_webradio_data *)iter.data;
@@ -427,33 +428,29 @@ bool webradios_save_to_disk(struct t_config *config, struct t_webradios *webradi
         mpack_write_kv(&writer, "Added", (int64_t)data->added);
         mpack_write_kv(&writer, "Last-Modified", (int64_t)data->last_modified);
         mpack_write_cstr(&writer, "Genres");
-        mpack_build_array(&writer);
-        current = data->genres.head;
-        while (current != NULL) {
-            mpack_write_cstr(&writer, current->key);
-            current = current->next;
+        mpack_start_array(&writer, data->genres.length);
+        for (unsigned i = 0; i < data->genres.length; i++) {
+            mpack_write_cstr(&writer, data->genres.items[i]);
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_write_cstr(&writer, "Languages");
-        mpack_build_array(&writer);
-        current = data->languages.head;
-        while (current != NULL) {
-            mpack_write_cstr(&writer, current->key);
-            current = current->next;
+        mpack_start_array(&writer, data->languages.length);
+        for (unsigned i = 0; i < data->languages.length; i++) {
+            mpack_write_cstr(&writer, data->languages.items[i]);
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_write_cstr(&writer, "Streams");
-        mpack_build_array(&writer);
-        current = data->uris.head;
+        mpack_start_array(&writer, data->uris.length);
+        struct t_list_node *current = data->uris.head;
         while (current != NULL) {
-            mpack_build_map(&writer);
+            mpack_start_map(&writer, 3);
             mpack_write_kv(&writer, "Uri", current->key);
             mpack_write_kv(&writer, "Codec", current->value_p);
             mpack_write_kv(&writer, "Bitrate", current->value_i);
-            mpack_complete_map(&writer);
+            mpack_finish_map(&writer);
             current = current->next;
         }
-        mpack_complete_array(&writer);
+        mpack_finish_array(&writer);
         mpack_complete_map(&writer);
     }
     raxStop(&iter);
@@ -521,14 +518,26 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
         mpack_node_t genre_node = mpack_node_map_cstr(entry, "Genres");
         size_t genre_len = mpack_node_array_length(genre_node);
         for (size_t j = 0; j < genre_len; j++) {
-            mpack_node_t array_node = mpack_node_array_at(genre_node, j);
-            list_push_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            if (j < WEBRADIO_TAG_VALUES_MAX) {
+                mpack_node_t array_node = mpack_node_array_at(genre_node, j);
+                sds_array_push_cstr_len(&data->genres, mpack_node_str(array_node), mpack_node_data_len(array_node));
+            }
+            else {
+                MYMPD_LOG_ERROR(NULL, "Too many genres: %lu", (unsigned long)genre_len);
+                break;
+            }
         }
         mpack_node_t lang_node = mpack_node_map_cstr(entry, "Languages");
         size_t lang_len = mpack_node_array_length(lang_node);
         for (size_t j = 0; j < lang_len; j++) {
-            mpack_node_t array_node = mpack_node_array_at(lang_node, j);
-            list_push_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node),0, NULL, 0, NULL);
+            if (j < WEBRADIO_TAG_VALUES_MAX) {
+                mpack_node_t array_node = mpack_node_array_at(lang_node, j);
+                sds_array_push_cstr_len(&data->languages, mpack_node_str(array_node), mpack_node_data_len(array_node));
+            }
+            else {
+                MYMPD_LOG_ERROR(NULL, "Too many languages: %lu", (unsigned long)lang_len);
+                break;
+            }
         }
         mpack_node_t streams_node = mpack_node_map_cstr(entry, "Streams");
         size_t streams_len = mpack_node_array_length(streams_node);
@@ -541,11 +550,12 @@ bool webradios_read_from_disk(struct t_config *config, struct t_webradios *webra
             sdsclear(uri);
             sdsclear(codec);
         }
-        if (sdslen(data->name) == 0) {
+        size_t data_name_len = sdslen(data->name);
+        if (data_name_len == 0 || data->uris.head == NULL) {
             MYMPD_LOG_ERROR(NULL, "Failure reading webradio entry");
             webradio_data_free(data);
         }
-        else if (raxTryInsert(webradios->db, (unsigned char *)data->name, strlen(data->name), data, NULL) == 1) {
+        else if (raxTryInsert(webradios->db, (unsigned char *)data->name, data_name_len, data, NULL) == 1) {
             // write uri index
             struct t_list_node *current = data->uris.head;
             while (current != NULL) {

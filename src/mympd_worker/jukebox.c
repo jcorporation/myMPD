@@ -10,6 +10,7 @@
 
 #include "src/mympd_worker/jukebox.h"
 
+#include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
@@ -78,7 +79,7 @@ bool mympd_worker_jukebox_queue_fill(struct t_mympd_worker_state *mympd_worker_s
         .last_played = mympd_worker_state->partition_state->jukebox.last_played,
         .ignore_hated = mympd_worker_state->partition_state->jukebox.ignore_hated,
         .min_song_duration = mympd_worker_state->partition_state->jukebox.min_song_duration,
-        .max_song_duration = mympd_worker_state->partition_state->jukebox.max_song_duration
+        .max_song_duration = mympd_worker_state->partition_state->jukebox.max_song_duration,
     };
 
     unsigned expected_length;
@@ -107,7 +108,6 @@ bool mympd_worker_jukebox_queue_fill(struct t_mympd_worker_state *mympd_worker_s
 
     if (new_length < expected_length) {
         MYMPD_LOG_WARN(mympd_worker_state->partition_state->name, "Jukebox queue didn't contain %u entries", expected_length);
-        send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, mympd_worker_state->partition_state->name, "Filling jukebox queue failed");
         *error = sdscat(*error, "Filling jukebox queue failed");
         return false;
     }

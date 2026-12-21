@@ -8,7 +8,7 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/config/env.h"
+#include "src/config/env.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/validate.h"
 
@@ -21,7 +21,7 @@ UTEST(env, test_getenv_int) {
     int testvar = getenv_int("TESTVAR", 5, 0, 20, &rc);
     ASSERT_EQ(testvar, 10);
     ASSERT_TRUE(rc);
-    
+
     setenv("TESTVAR", "30", 1);
     testvar = getenv_int("TESTVAR", 5, 0, 20, &rc);
     ASSERT_EQ(testvar, 5);

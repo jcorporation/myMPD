@@ -23,22 +23,25 @@ Reference of all webserver uris.
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/api/<partition>``                                            | jsonrpc api endpoint                                                                   |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
-| ``/browse/``                                                    | Prints the list of :doc:`published directories <published-directories>`                |
-+-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/ca.crt``                                                     | Returns the myMPD CA certificate                                                       |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/doc/``                                                       | Locally installed documentation, same as https://jcorporation.github.io/myMPD/         |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/folderart?path=<path>``                                      | Returns the folderart thumbnail.                                                       |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
+| ``/music/<path>``                                               | Serves files from the mpd music directory.                                             |
++-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/playlistart?type=<plist,smartpls>&playlist=<playlist name>`` | Returns the playlistart thumbnail or a redirect to the placeholder image if not found. |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
-| ``/proxy?uri=<uri>``                                            | Fetches the response from the uri (GET), allowed hosts: ``jcorporation.github.io``,    |
-|                                                                 | ``musicbrainz.org``, ``listenbrainz.org``                                              |
+| ``/pics/``                                                      | Serves files from the ``<work_dir>/pics`` folder.                                      |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
-| ``/script/<partition>/<script>``                                | Executes a script (Script should return a valid http response)                         |
+| ``/proxy-covercache?uri=<uri>``                                 | Proxy for images, that are cached. URLs are limited by the `proxy_acl`                 |
+|                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
-| ``/script-api/<partition>``                                     | Jsonrpc api endpoint for mympd-script                                                  |
+| ``/proxy?uri=<uri>``                                            | Generic proxy to fetch resources. URLs are limited by the `proxy_acl`                  |
+|                                                                 | :doc:`configuration </020-configuration/configuration-files>`                          |
++-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
+| ``/script/<partition>/<script>``                                | Executes a script (Script must return a valid http response)                           |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+
 | ``/serverinfo``                                                 | Returns the ip address of myMPD                                                        |
 +-----------------------------------------------------------------+----------------------------------------------------------------------------------------+

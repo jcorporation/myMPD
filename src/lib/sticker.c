@@ -31,7 +31,7 @@ static const char *const mpd_sticker_types_names[STICKER_TYPE_COUNT] = {
     [STICKER_TYPE_TAG_WORK] = "Work",
     [STICKER_TYPE_TAG_ENSEMBLE] = "Ensemble",
     [STICKER_TYPE_TAG_LOCATION] = "Location",
-    [STICKER_TYPE_TAG_LABEL] = "Label"
+    [STICKER_TYPE_TAG_LABEL] = "Label",
 };
 
 /**
@@ -73,7 +73,7 @@ static const char *const mympd_sticker_names[STICKER_COUNT] = {
     [STICKER_LAST_PLAYED] = "lastPlayed",
     [STICKER_LAST_SKIPPED] = "lastSkipped",
     [STICKER_ELAPSED] = "elapsed",
-    [STICKER_RATING] = "rating"
+    [STICKER_RATING] = "rating",
 };
 
 /**
@@ -110,7 +110,7 @@ enum mympd_sticker_names sticker_name_parse(const char *name) {
  * @param sticker struct to init
  */
 void sticker_struct_init(struct t_sticker *sticker) {
-    memset(sticker->mympd, 0, sizeof(sticker->mympd));
+    memset(sticker->mympd, 0, sizeof(sticker->mympd)); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     sticker->mympd[STICKER_LIKE] = 1;
     list_init(&sticker->user);
 }
@@ -120,7 +120,7 @@ void sticker_struct_init(struct t_sticker *sticker) {
  * @param sticker 
  */
 void sticker_struct_clear(struct t_sticker *sticker) {
-    memset(sticker->mympd, 0, sizeof(sticker->mympd));
+    memset(sticker->mympd, 0, sizeof(sticker->mympd)); // NOLINT(clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     list_clear(&sticker->user);
 }
 

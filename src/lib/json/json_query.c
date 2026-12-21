@@ -12,10 +12,12 @@
 #include "src/lib/json/json_query.h"
 
 #include "dist/mongoose/mongoose.h"
-#include "src/lib/convert.h"
+#include "dist/sds/sds.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
+#include "src/lib/number/convert.h"
+#include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/sticker.h"
@@ -66,13 +68,12 @@ void json_parse_error_clear(struct t_json_parse_error *parse_error) {
  * @return true on success, else false
  */
 bool json_get_fields_as_string(sds s, sds *fields, struct t_json_parse_error *error) {
-    struct t_list col_list;
-    list_init(&col_list);
-    bool rc = json_get_array_string(s, "$.params.fields", &col_list, vcb_isfield, 20, error);
+    struct t_sds_array *col_array = sds_array_new(0);
+    bool rc = json_get_array_string(s, "$.params.fields", col_array, vcb_isfield, 20, error);
     if (rc == true) {
-        *fields = list_to_json_array(*fields, &col_list);
+        *fields = sds_array_to_json_array(*fields, col_array);
     }
-    list_clear(&col_list);
+    sds_array_free(col_array);
     return rc;
 }
 
@@ -433,13 +434,13 @@ bool json_iterate_object(sds s, const char *path, iterate_callback icb, void *ic
 }
 
 /**
- * Iteration callback to populate a list with json array of strings
+ * Iteration callback to populate an sds array with json array of strings
  * @param path json path
  * @param key json key
  * @param value json value
  * @param vtype mjson value type
  * @param vcb validation callback
- * @param userdata pointer to a t_list struct to populate
+ * @param userdata pointer to a t_sds_array to populate
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
@@ -451,34 +452,37 @@ static bool icb_json_get_array_string(const char *path, sds key, sds value, enum
         set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
         return false;
     }
-    struct t_list *l = (struct t_list *)userdata;
-    list_push(l, value, 0, NULL, NULL);
+    struct t_sds_array *a = (struct t_sds_array *)userdata;
+    if (sds_array_push_cstr_len(a, value, sdslen(value)) == false) {
+        set_parse_error(error, path, "", "String array has reached its maximum capacity");
+        return false;
+    }
     return true;
 }
 
 /**
- * Converts a json array of strings to a t_list struct
+ * Converts a json array of strings to a t_sds_array
  * Shortcut for json_iterate_object with icb_json_get_array_string
  * @param s json object to parse
  * @param path mjson path expression
- * @param l t_list struct to populate
+ * @param a Already allocated t_sds_array struct to populate
  * @param vcb validation callback
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
-bool json_get_array_string(sds s, const char *path, struct t_list *l, validate_callback vcb, int max_elements, struct t_json_parse_error *error) {
-    return json_iterate_object(s, path, icb_json_get_array_string, l, vcb, vcb, max_elements, error);
+bool json_get_array_string(sds s, const char *path, struct t_sds_array *a, validate_callback vcb, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_string, a, vcb, vcb, max_elements, error);
 }
 
 /**
- * Iteration callback to populate a list with json array of int64_t
+ * Iteration callback to populate an int array from a JSON array of int64_t
  * @param path json path
  * @param key json key
  * @param value json value
  * @param vtype mjson value type
  * @param vcb validation callback - not used
- * @param userdata pointer to a t_list struct to populate
+ * @param userdata pointer to a t_int_array struct to populate
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
@@ -489,28 +493,76 @@ static bool icb_json_get_array_int64(const char *path, sds key, sds value, enum 
         set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
         return false;
     }
-    int64_t value_int64; 
+    int64_t value_int64;
     enum str2int_errno rc = str2int64(&value_int64, value);
     if (rc != STR2INT_SUCCESS) {
         return false;
     }
-    struct t_list *l = (struct t_list *)userdata;
-    list_push(l, "", value_int64, NULL, NULL);
+    struct t_int_array *a = (struct t_int_array *)userdata;
+    if (int_array_push(a, value_int64) == false) {
+        set_parse_error(error, path, "", "Integer array reached its maximum capacity");
+        return false;
+    }
     return true;
 }
 
 /**
- * Converts a json array of int64_t to a t_list struct
+ * Converts a json array of int64_t to a t_int_array struct
  * Shortcut for json_iterate_object with icb_json_get_array_int64
  * @param s json object to parse
  * @param path mjson path expression
- * @param l t_list struct to populate
+ * @param a t_int_array struct to populate
  * @param max_elements maximum of elements
  * @param error pointer to t_json_parse_error
  * @return true on success, else false
  */
-bool json_get_array_int64(sds s, const char *path, struct t_list *l, int max_elements, struct t_json_parse_error *error) {
-    return json_iterate_object(s, path, icb_json_get_array_int64, l, NULL, NULL, max_elements, error);
+bool json_get_array_int64(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_int64, a, NULL, NULL, max_elements, error);
+}
+
+/**
+ * Iteration callback to populate an int array from a JSON array of unsigned integers
+ * @param path json path
+ * @param key json key
+ * @param value json value
+ * @param vtype mjson value type
+ * @param vcb validation callback - not used
+ * @param userdata pointer to a t_int_array struct to populate
+ * @param error pointer to t_json_parse_error
+ * @return true on success, else false
+ */
+static bool icb_json_get_array_uint(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error) {
+    (void)key;
+    (void)vcb;
+    if (vtype != JSON_TOK_NUMBER) {
+        set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
+        return false;
+    }
+    unsigned value_uint;
+    enum str2int_errno rc = str2uint(&value_uint, value);
+    if (rc != STR2INT_SUCCESS) {
+        return false;
+    }
+    struct t_int_array *a = (struct t_int_array *)userdata;
+    if (int_array_push(a, (int64_t)value_uint) == false) {
+        set_parse_error(error, path, "", "Integer array reached its maximum capacity");
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Converts a json array of unsigned integers to a t_int_array struct
+ * Shortcut for json_iterate_object with icb_json_get_array_int64
+ * @param s json object to parse
+ * @param path mjson path expression
+ * @param a t_int_array struct to populate
+ * @param max_elements maximum of elements
+ * @param error pointer to t_json_parse_error
+ * @return true on success, else false
+ */
+bool json_get_array_uint(sds s, const char *path, struct t_int_array *a, int max_elements, struct t_json_parse_error *error) {
+    return json_iterate_object(s, path, icb_json_get_array_uint, a, NULL, NULL, max_elements, error);
 }
 
 /**
@@ -639,11 +691,19 @@ static bool icb_json_get_field(const char *path, sds key, sds value, enum json_v
     struct t_fields *fields = (struct t_fields *) userdata;
     enum mpd_tag_type mpd_tag = mpd_tag_name_iparse(value);
     if (mpd_tag != MPD_TAG_UNKNOWN) {
+        if (fields->mpd_tags.len >= MPD_TAG_COUNT) {
+            set_parse_error(error, path, key, "Excessive tag count", value);
+            return false;
+        }
         fields->mpd_tags.tags[fields->mpd_tags.len++] = mpd_tag;
         return true;
     }
     enum mympd_sticker_names sticker = sticker_name_parse(value);
     if (sticker != STICKER_UNKNOWN) {
+        if (fields->stickers.len >= STICKER_COUNT) {
+            set_parse_error(error, path, key, "Excessive sticker count", value);
+            return false;
+        }
         fields->stickers.stickers[fields->stickers.len++] = sticker;
         return true;
     }
@@ -736,7 +796,7 @@ static bool json_get_string_unescape(sds s, const char *path, size_t min, size_t
 /**
  * Detects the json value type by first char of value
  * @param p First char of value
- * @return bool 
+ * @return bool
  */
 static enum json_vtype get_vtype(char p) {
     switch(p) {

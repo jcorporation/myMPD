@@ -17,7 +17,7 @@ enum log_types {
     LOG_TO_TTY,
     LOG_TO_SYSTEMD,
     LOG_TO_STDOUT,
-    LOG_WITH_TS
+    LOG_WITH_TS,
 };
 
 /**

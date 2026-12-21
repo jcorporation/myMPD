@@ -94,6 +94,9 @@ struct mpd_status {
 	/** the name of the current partition */
 	char *partition;
 
+	/** the name of the last loaded stored playlist */
+	char *last_loaded_playlist;
+
 	/** error message */
 	char *error;
 };
@@ -126,6 +129,7 @@ mpd_status_begin(void)
 	status->mixrampdb = 100.0;
 	status->mixrampdelay = -1.0;
 	status->partition = NULL;
+	status->last_loaded_playlist = NULL;
 	status->error = NULL;
 	status->update_id = 0;
 
@@ -147,7 +151,7 @@ parse_ms(const char *p)
 		return 0;
 
 	if (*p >= '0' && *p <= '9')
-		ms += 10 * (*p - '0');
+		ms += 10 * (*p++ - '0');
 	else
 		return ms;
 
@@ -280,6 +284,9 @@ mpd_status_feed(struct mpd_status *status, const struct mpd_pair *pair)
 	} else if (strcmp(pair->name, "partition") == 0) {
 		free(status->partition);
 		status->partition = strdup(pair->value);
+	} else if (strcmp(pair->name, "lastloadedplaylist") == 0) {
+		free(status->last_loaded_playlist);
+		status->last_loaded_playlist = strdup(pair->value);
 	} else if (strcmp(pair->name, "error") == 0) {
 		free(status->error);
 		status->error = strdup(pair->value);
@@ -300,6 +307,7 @@ void mpd_status_free(struct mpd_status * status)
 	assert(status != NULL);
 
 	free(status->partition);
+	free(status->last_loaded_playlist);
 	free(status->error);
 	free(status);
 }
@@ -495,6 +503,14 @@ mpd_status_get_partition(const struct mpd_status *status)
 	assert(status != NULL);
 
 	return status->partition;
+}
+
+const char *
+mpd_status_get_last_loaded_playlist(const struct mpd_status *status)
+{
+	assert(status != NULL);
+
+	return status->last_loaded_playlist;
 }
 
 const char *

@@ -2,8 +2,9 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-const CACHE = 'myMPD-cache-v__VERSION__';
 const subdir = self.location.pathname.replace('/sw.js', '').replace(/\/$/, '');
+const CACHE_PREFIX = 'myMPD-cache-' + (subdir === '' ? 'root' : encodeURIComponent(subdir)) + '-';
+const CACHE = CACHE_PREFIX + 'v__VERSION__';
 const urlsToCache = [
     subdir + '/',
     subdir + '/custom.css',
@@ -29,7 +30,6 @@ const urlsToCache = [
 const ignoreRequests = new RegExp(subdir + '/(' + [
     'api/.*',
     'doc/.*',
-    'script-api',
     'serverinfo',
     'ca.crt',
     'ws/.*',
@@ -37,31 +37,34 @@ const ignoreRequests = new RegExp(subdir + '/(' + [
     'albumart.*',
     'tagart.*',
     'folderart.*',
+    'music.*',
     'playlistart.*',
     'webradio.*',
     'proxy.*',
-    'browse/.*'].join('|') + ')$');
+    'pics/.*'].join('|') + ')$');
 
 self.addEventListener('install', function(event) {
     event.waitUntil(
         caches.open(CACHE).then(function(cache) {
-            urlsToCache.map(function(url) {
+            return Promise.all(urlsToCache.map(function(url) {
                 return cache.add(url).catch(function (reason) {
                     return console.log('ServiceWorker: ' + String(reason) + ' ' + url);
                 });
-            });
+            }));
         })
     );
 });
 
 self.addEventListener('fetch', function(event) {
-    if (event.request.url.indexOf('https://' + self.location.hostname + '/') !== 0 ||
+    if (new URL(event.request.url).origin !== self.location.origin ||
         ignoreRequests.test(event.request.url))
     {
         return false;
     }
     event.respondWith(
-        caches.match(event.request).then(function(response) {
+        caches.open(CACHE).then(function(cache) {
+            return cache.match(event.request);
+        }).then(function(response) {
             if (response) {
                 return response;
             }
@@ -77,7 +80,7 @@ self.addEventListener('activate', function(event) {
         caches.keys().then(function(cacheNames) {
             return Promise.all(
                 cacheNames.map(function(cacheName) {
-                    if (cacheName !== CACHE) {
+                    if (cacheName.startsWith(CACHE_PREFIX) && cacheName !== CACHE) {
                         return caches.delete(cacheName);
                     }
                 })

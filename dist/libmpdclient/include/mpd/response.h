@@ -31,6 +31,9 @@ mpd_response_finish(struct mpd_connection *connection);
  * Finishes the response of the current list command.  If there are
  * data pairs left, they are discarded.
  *
+ * Only valid in a command list started by mpd_command_list_begin()
+ * with discrete_ok=true.
+ *
  * @return true on success, false on error
  */
 bool

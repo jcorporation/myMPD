@@ -83,11 +83,11 @@ function parseInfoTxt(text) {
             );
         }
     }
-    catch(error) {
+    catch(err) {
         infoTxtEl.appendChild(
             elCreateTextTn('div', {"class": ["alert", "alert-warning"]}, 'Markdown could not be parsed.')
         );
-        logError(error);
+        logError("Failed to parse markdown", err);
     }
     uiElements.modalInfoTxt.show();
 }

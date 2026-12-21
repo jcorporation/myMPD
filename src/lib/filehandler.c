@@ -8,17 +8,18 @@
  * \brief File handling
  */
 
-#include "compile_time.h"
 #include "src/lib/filehandler.h"
 
 #include "dist/sds/sds.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 
+#include <assert.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -253,8 +254,14 @@ FILE *open_tmp_file(sds filepath) {
  * @return true on success else false
  */
 bool rename_tmp_file(FILE *fp, sds tmp_file, bool write_rc) {
+    if (fp == NULL || tmp_file == NULL) {
+        return false;
+    }
+    size_t tmp_len = sdslen(tmp_file);
+    assert(tmp_len > 7);
     if (fclose(fp) != 0 ||
-        write_rc == false)
+        write_rc == false ||
+        tmp_len < 7)
     {
         MYMPD_LOG_ERROR(NULL, "Error writing data to file \"%s\"", tmp_file);
         rm_file(tmp_file);
@@ -262,7 +269,7 @@ bool rename_tmp_file(FILE *fp, sds tmp_file, bool write_rc) {
     }
     errno = 0;
     //filepath is tmp_file without .XXXXXX suffix
-    sds filepath = sdscatlen(sdsempty(), tmp_file, sdslen(tmp_file) - 7);
+    sds filepath = sdscatlen(sdsempty(), tmp_file, tmp_len - 7);
     if (is_file(tmp_file, false) == false) {
         FREE_SDS(filepath);
         return false;

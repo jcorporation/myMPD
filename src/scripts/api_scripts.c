@@ -11,7 +11,6 @@
 #include "compile_time.h"
 #include "src/scripts/api_scripts.h"
 
-#include "src/lib/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
@@ -47,8 +46,18 @@ static bool parse_script(int dir_fd, const char *scriptfilename, sds *metadata, 
  * @return true on success, else false
  */
 bool scripts_file_reload(struct t_scripts_state *scripts_state) {
-    list_clear_user_data(&scripts_state->script_list, list_free_cb_script_list_user_data);
-    return scripts_file_read(scripts_state);
+    struct t_scripts_state new_state = {0};
+    new_state.config = scripts_state->config;
+    list_init(&new_state.script_list);
+    if (scripts_file_read(&new_state) == false) {
+        list_clear_user_data(&new_state.script_list, list_free_cb_script_list_user_data);
+        return false;
+    }
+
+    struct t_list old_script_list = scripts_state->script_list;
+    scripts_state->script_list = new_state.script_list;
+    list_clear_user_data(&old_script_list, list_free_cb_script_list_user_data);
+    return true;
 }
 
 /**
@@ -113,36 +122,43 @@ bool scripts_file_read(struct t_scripts_state *scripts_state) {
 }
 
 /**
- * Lists scripts
+ * Lists scripts using offset/limit pagination.
  * @param script_list list of scripts
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param all true = print all scripts, false = print only scripts with order > 0
+ * @param offset number of matching scripts to skip
+ * @param limit maximum number of scripts to return
  * @return pointer to buffer
  */
-sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, bool all) {
+sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, bool all, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_SCRIPT_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
+    unsigned total_entities = 0;
     unsigned returned_entities = 0;
     struct t_list_node *current = script_list->head;
     while (current != NULL) {
-        if (all == true ||
-            current->value_i > 0)
-        {
-            if (returned_entities++) {
-                buffer = sdscatlen(buffer, ",", 1);
+        if (all == true || current->value_i > 0) {
+            if (total_entities >= offset && returned_entities < limit) {
+                if (returned_entities > 0) {
+                    buffer = sdscatlen(buffer, ",", 1);
+                }
+                buffer = sdscatlen(buffer, "{", 1);
+                buffer = tojson_sds(buffer, "name", current->key, true);
+                buffer = tojson_raw_sds(buffer, "metadata", current->value_p, false);
+                buffer = sdscatlen(buffer, "}", 1);
+                returned_entities++;
             }
-            buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_char(buffer, "name", current->key, true);
-            buffer = tojson_raw(buffer, "metadata", current->value_p, false);
-            buffer = sdscatlen(buffer, "}", 1);
+            total_entities++;
         }
         current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
-    buffer = tojson_uint(buffer, "totalEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
@@ -154,11 +170,15 @@ sds script_list(struct t_list *script_list, sds buffer, unsigned request_id, boo
  * @return true on success, else false
  */
 bool script_delete(struct t_scripts_state *scripts_state, sds scriptname) {
-    bool rc = false;
-    if (list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data) == true) {
-        sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
-        rc = rm_file(filepath);
-        FREE_SDS(filepath);
+    if (list_get_node(&scripts_state->script_list, scriptname) == NULL) {
+        return false;
+    }
+
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
+    bool rc = rm_file(filepath);
+    FREE_SDS(filepath);
+    if (rc == true) {
+        list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data);
     }
     return rc;
 }
@@ -177,40 +197,39 @@ bool script_delete(struct t_scripts_state *scripts_state, sds scriptname) {
  * @return true on success, else false
  */
 bool script_save(struct t_scripts_state *scripts_state, sds scriptname, sds oldscript,
-        sds file, int order, int version, sds content, struct t_list *arguments, sds *error)
+        sds file, int order, int version, sds content, struct t_sds_array *arguments, sds *error)
 {
     sds filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, scriptname);
-    sds argstr = list_to_json_array(sdsempty(), arguments);
+    sds argstr = sds_array_to_json_array(sdsempty(), arguments);
     sds metadata = sdscatlen(sdsempty(), "{", 1);
     metadata = tojson_int(metadata, "order", order, true);
     metadata = tojson_sds(metadata, "file", file, true);
     metadata = tojson_int(metadata, "version", version, true);
-    metadata = tojson_raw(metadata, "arguments", argstr, false);
+    metadata = tojson_raw_sds(metadata, "arguments", argstr, false);
     metadata = sdscatlen(metadata, "}", 1);
     sds scriptfile_content = sdscatfmt(sdsempty(), "-- %S\n%S", metadata, content);
     bool rc = write_data_to_file(filepath, scriptfile_content, sdslen(scriptfile_content));
-    //delete old scriptfile
-    if (rc == true &&
-        sdslen(oldscript) > 0)
-    {
-        if (strcmp(scriptname, oldscript) != 0) {
-            sds old_filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, oldscript);
-            rc = rm_file(old_filepath);
-            FREE_SDS(old_filepath);
-        }
-        list_remove_node_by_key_user_data(&scripts_state->script_list, oldscript, list_free_cb_script_list_user_data);
-    }
-    FREE_SDS(argstr);
-    FREE_SDS(scriptfile_content);
-    FREE_SDS(filepath);
     if (rc == true) {
+        list_remove_node_by_key_user_data(&scripts_state->script_list, scriptname, list_free_cb_script_list_user_data);
         struct t_script_list_data *user_data = malloc_assert(sizeof(struct t_script_list_data));
         user_data->bytecode = NULL;
         user_data->script = sdsdup(content);
         list_push(&scripts_state->script_list, scriptname, order, metadata, user_data);
         list_sort_by_key(&scripts_state->script_list, LIST_SORT_ASC);
+
+        if (sdslen(oldscript) > 0 && strcmp(scriptname, oldscript) != 0) {
+            sds old_filepath = sdscatfmt(sdsempty(), "%S/%s/%S.lua", scripts_state->config->workdir, DIR_WORK_SCRIPTS, oldscript);
+            rc = rm_file(old_filepath);
+            FREE_SDS(old_filepath);
+            if (rc == true) {
+                list_remove_node_by_key_user_data(&scripts_state->script_list, oldscript, list_free_cb_script_list_user_data);
+            }
+        }
     }
-    else {
+    FREE_SDS(argstr);
+    FREE_SDS(scriptfile_content);
+    FREE_SDS(filepath);
+    if (rc == false) {
         *error = sdscat(*error, "Could not save script");
     }
     FREE_SDS(metadata);
@@ -237,7 +256,7 @@ sds script_get(struct t_list *script_list, sds buffer, unsigned request_id, sds 
 
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = tojson_sds(buffer, "script", scriptname, true);
-    buffer = tojson_raw(buffer, "metadata", script->value_p, true);
+    buffer = tojson_raw_sds(buffer, "metadata", script->value_p, true);
     buffer = tojson_sds(buffer, "content", data->script, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
@@ -274,8 +293,8 @@ static bool parse_script(int dir_fd, const char *scriptfilename, sds *metadata, 
         return false;
     }
 
-    int nread = 0;
-    sds line = sds_getline(sdsempty(), fp, LINE_LENGTH_MAX, &nread);
+    sds line = sdsempty();
+    int nread = sds_getline(fp, LINE_LENGTH_MAX, &line);
     if (nread >= 0 &&
         strncmp(line, "-- ", 3) == 0)
     {

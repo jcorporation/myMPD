@@ -67,17 +67,20 @@ function initModalScripts() {
     modalScriptsAPIcallSelectEl.appendChild(
         elCreateTextTn('option', {"value": ""}, 'Select method')
     );
-    for (const m of Object.keys(APImethods).sort()) {
+    for (const method of openRPCschema.methods.map((definition) => definition.name).sort()) {
         modalScriptsAPIcallSelectEl.appendChild(
-            elCreateText('option', {"value": m}, m)
+            elCreateText('option', {"value": method}, method)
         );
     }
 
     modalScriptsAPIcallSelectEl.addEventListener('change', function(event) {
         const value = getSelectValue(event.target);
-        elGetById('modalScriptsAPIdesc').textContent = value !== '' ? APImethods[value].desc : '';
+        const methodDefinition = value !== '' ? getMethod(value) : null;
+        elGetById('modalScriptsAPIdesc').textContent = methodDefinition !== null
+            ? methodDefinition.description || ''
+            : '';
     }, false);
-  
+
     const modalScriptsFunctionSelectEl = elGetById('modalScriptsFunctionSelect');
     modalScriptsFunctionSelectEl.addEventListener('change', function(event) {
         const value = getSelectValue(event.target);
@@ -123,25 +126,28 @@ function initModalScripts() {
 function initModalScriptAPItab() {
     const modalScriptAPIcmdsInput = elGetById('modalScriptAPIcmdsInput');
     modalScriptAPIcmdsInput.appendChild(elCreateEmpty('option',{}));
-    const methods = Object.keys(APImethods).sort();
+    const methods = openRPCschema.methods.map((definition) => definition.name).sort();
     for (const method of methods) {
         modalScriptAPIcmdsInput.appendChild(elCreateText('option',{'value': method}, method));
     }
     modalScriptAPIcmdsInput.addEventListener('change', function() {
-        document.getElementById('modalScriptAPIparams').textContent = '';
+        elClearId('modalScriptAPIparams');
         const method = this.options[this.selectedIndex].value;
-        if (method !== '' && APImethods[method].params !== undefined) {
-            elGetById('modalScriptAPIparams').appendChild(exploreAPIparamsToForm(APImethods[method].params, ''));
-            document.getElementById('modalScriptAPIdesc').textContent = APImethods[method].desc;
+        const methodDefinition = method !== '' ? getMethod(method) : null;
+        if (methodDefinition !== null && methodDefinition.params.length > 0) {
+            elGetById('modalScriptAPIparams').appendChild(exploreAPIparamsToForm(methodDefinition.params, ''));
+            elGetById('modalScriptAPIdesc').textContent = methodDefinition.description || '';
         }
         else {
-            document.getElementById('modalScriptAPIdesc').textContent = '';
+            elGetById('modalScriptAPIdesc').textContent = methodDefinition !== null
+                ? methodDefinition.description || ''
+                : '';
         }
-        document.getElementById('modalScriptAPIresultState').textContent = tn('Result');
-        document.getElementById('modalScriptAPIresultText').textContent = '';
+        elGetById('modalScriptAPIresultState').textContent = tn('Result');
+        elClearId('modalScriptAPIresultText');
         elHideId('modalScriptAPIresult');
     }, false);
-    document.getElementById('modalScriptAPISubmitBtn').addEventListener('click', function(event) {
+    elGetById('modalScriptAPISubmitBtn').addEventListener('click', function(event) {
         event.preventDefault();
         exploreAPIsendRequest();
     }, false);
@@ -149,31 +155,63 @@ function initModalScriptAPItab() {
 
 /**
  * Creates a HTML form from an jsonrpc param object
- * @param {object} p Jsonrpc params object
- * @param {string} k Parent key
- * @returns {HTMLElement} HTML form
+ * @param {Array<object>} params OpenRPC parameter descriptors.
+ * @param {string} key Parent key for generated input IDs.
+ * @returns {HTMLElement} HTML form.
  */
-function exploreAPIparamsToForm(p, k) {
+function exploreAPIparamsToForm(params, key) {
     const form = elCreateEmpty('div', {});
-    for (const param in p) {
-        if (p[param].params !== undefined) {
+    for (const parameter of params) {
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        const schema = descriptor.schema;
+        if (schema.type === 'object' && Object.keys(schema.properties || {}).length > 0) {
+            const nestedParams = Object.keys(schema.properties).map((name) => ({
+                name: name,
+                description: schema.properties[name].description || '',
+                schema: schema.properties[name]
+            }));
             form.appendChild(
                 elCreateNodes('div', {'class': ['form-group', 'row']}, [
-                    elCreateText('label', {'class': ['col-sm-4', 'col-form-label']}, param),
-                    elCreateNode('col', {'class': ['col-sm-8']}, exploreAPIparamsToForm(p[param].params, param))
+                    elCreateText('label', {'class': ['col-sm-4', 'col-form-label']}, descriptor.name),
+                    elCreateNode('col', {'class': ['col-sm-8']}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
                 ])
             );
         }
         else {
+            const id = 'exploreAPIparam' + key + descriptor.name;
+            let input;
+            if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+                input = elCreateEmpty('select', {'class': ['form-select'], 'id': id});
+                for (const enumValue of schema.enum) {
+                    const value = JSON.stringify(enumValue);
+                    const label = typeof enumValue === 'string' ? enumValue : value;
+                    input.appendChild(elCreateText('option', {'value': value}, label));
+                }
+                if (Array.isArray(schema.examples) && schema.examples.length > 0) {
+                    const example = JSON.stringify(schema.examples[0]);
+                    if (schema.enum.some((enumValue) => JSON.stringify(enumValue) === example)) {
+                        input.value = example;
+                    }
+                }
+            }
+            else {
+                const example = Array.isArray(schema.examples) && schema.examples.length > 0
+                    ? schema.examples[0]
+                    : '';
+                const value = typeof example === 'object' && example !== null
+                    ? JSON.stringify(example)
+                    : example;
+                input = elCreateEmpty('input', {'class': ['form-control'], 'id': id, 'value': value});
+            }
             form.appendChild(
                 elCreateNodes('div', {'class': ['form-group', 'row']}, [
                     elCreateNodes('label', {'class': ['col-sm-4', 'col-form-label']}, [
-                        document.createTextNode(param),
-                        elCreateText('small', {}, ' (' + p[param].type + ')')
+                        document.createTextNode(descriptor.name),
+                        elCreateText('small', {}, ' (' + (schema.type || 'any') + ')')
                     ]),
                     elCreateNodes('col', {'class': ['col-sm-8']}, [
-                        elCreateEmpty('input', {'class': ['form-control'], 'id': 'exploreAPIparam' + k + param, 'value': p[param].example}),
-                        elCreateText('small', {}, p[param].desc)
+                        input,
+                        elCreateText('small', {}, descriptor.description || schema.description || '')
                     ])
                 ])
             );
@@ -183,39 +221,47 @@ function exploreAPIparamsToForm(p, k) {
 }
 
 /**
- * Creates an json object with values from a HTML form created by exploreAPIparamsToForm()
- * @param {object} p Jsonrpc params object
- * @param {string} k Parent key
- * @returns {object} JSON object
+ * Creates request parameters from the OpenRPC descriptors and generated form.
+ * @param {Array<object>} params OpenRPC parameter descriptors.
+ * @param {string} key Parent key for generated input IDs.
+ * @returns {object} Request parameters.
  */
-function exploreAPIFormToParams(p, k) {
+function exploreAPIFormToParams(params, key) {
     const request = {};
-    for (const param in p) {
-        if (p[param].params !== undefined) {
-            request[param] = exploreAPIFormToParams(p[param].params, param);
+    for (const parameter of params) {
+        const descriptor = resolveOpenRPCParameterDescriptor(parameter);
+        const schema = descriptor.schema;
+        if (schema.type === 'object' && Object.keys(schema.properties || {}).length > 0) {
+            const nestedParams = Object.keys(schema.properties).map((name) => ({
+                name: name,
+                description: schema.properties[name].description || '',
+                schema: schema.properties[name]
+            }));
+            request[descriptor.name] = exploreAPIFormToParams(nestedParams, key + descriptor.name);
+            continue;
+        }
+        const input = elGetById('exploreAPIparam' + key + descriptor.name);
+        const value = input.value;
+        if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+            request[descriptor.name] = JSON.parse(value);
+        }
+        else if (value === '') {
+            request[descriptor.name] = value;
+        }
+        else if (value.charAt(0) === '{' || value.charAt(0) === '[') {
+            request[descriptor.name] = JSON.parse(value);
+        }
+        else if (value === 'true') {
+            request[descriptor.name] = true;
+        }
+        else if (value === 'false') {
+            request[descriptor.name] = false;
+        }
+        else if (!isNaN(value)) {
+            request[descriptor.name] = Number(value);
         }
         else {
-            let value = document.getElementById('exploreAPIparam' + k + param).value;
-            if (value.charAt(0) === '{' ||
-                value.charAt(0) === '[')
-            {
-                request[param] = JSON.parse(value);
-            }
-            else {
-                if (value === '') {
-                    //do nothing
-                }
-                else if (value === 'true') {
-                    value = true;
-                }
-                else if (value === 'false') {
-                    value = false;
-                }
-                else if (!isNaN(value)) {
-                    value = Number(value);
-                }
-                request[param] = value;
-            }
+            request[descriptor.name] = value;
         }
     }
     return request;
@@ -226,11 +272,12 @@ function exploreAPIFormToParams(p, k) {
  * @returns {void}
  */
 function exploreAPIsendRequest() {
-    document.getElementById('modalScriptAPIresultState').textContent = tn('Sending');
-    document.getElementById('modalScriptAPIresultText').textContent = '';
+    elGetById('modalScriptAPIresultState').textContent = tn('Sending');
+    elClearId('modalScriptAPIresultText');
     const method = getSelectValueId('modalScriptAPIcmdsInput');
-    const params = APImethods[method].params !== undefined
-        ? exploreAPIFormToParams(APImethods[method].params, '')
+    const methodDefinition = getMethod(method);
+    const params = methodDefinition !== null
+        ? exploreAPIFormToParams(methodDefinition.params, '')
         : {};
     elShowId('modalScriptAPIresult');
     sendAPI(method, params, function(obj) {
@@ -276,11 +323,15 @@ function addScriptAPIcall(event) {
     if (method === '') {
         return;
     }
+    const methodDefinition = getMethod(method);
+    if (methodDefinition === null) {
+        return;
+    }
     const el = elGetById('modalScriptsContentInput');
     const [start, end] = [el.selectionStart, el.selectionEnd];
     const newText =
         'local options = {}\n' +
-        apiParamsToArgs(APImethods[method].params) +
+        apiParamsToArgs(methodDefinition.params) +
         'local rc, result = mympd.api("' + method + '", options)\n' +
         'if rc == 0 then\n' +
         '\n' +
@@ -292,26 +343,29 @@ function addScriptAPIcall(event) {
 
 /**
  * Adds the documented api params to the options lua table for the add api call function
- * @param {object} p parameters object
- * @returns {string} lua code
+ * @param {Array<object>} params OpenRPC parameter descriptors.
+ * @returns {string} Lua code.
  */
-function apiParamsToArgs(p) {
+function apiParamsToArgs(params) {
     let args = '';
-    for (const param in p) {
-        args += 'options["' + param + '"] = ';
-        switch(p[param].type) {
-            case APItypes.string:
-                args += '"' + p[param].example + '"';
-                break;
-            case APItypes.array:
-                args += '{' + p[param].example.slice(1, -1) + '}';
-                break;
-            case APItypes.object: {
-                args += '{}';
-                break;
-            }
-            default:
-                args += p[param].example;
+    for (const parameter of params) {
+        const schema = parameter.schema;
+        const example = Array.isArray(schema.examples) && schema.examples.length > 0
+            ? schema.examples[0]
+            : '';
+        args += 'options["' + parameter.name + '"] = ';
+        if (schema.type === 'string') {
+            args += '"' + String(example).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+        }
+        else if (schema.type === 'array') {
+            const values = Array.isArray(example) ? example : [];
+            args += '{' + values.map((value) => typeof value === 'string' ? '"' + value + '"' : String(value)).join(', ') + '}';
+        }
+        else if (schema.type === 'object') {
+            args += '{}';
+        }
+        else {
+            args += String(example);
         }
         args += '\n';
     }
@@ -568,7 +622,9 @@ function deleteScriptCheckError(obj) {
  */
 function getScriptList(all) {
     sendAPI("MYMPD_API_SCRIPT_LIST", {
-        "all": all
+        "all": all,
+        "offset": 0,
+        "limit": 250
     }, parseScriptList, true);
 }
 
@@ -587,6 +643,21 @@ function parseScriptList(obj) {
     elClear(triggerScripts);
     const widgetScripts = elGetById('modalHomeWidgetScriptInput');
     elClear(widgetScripts);
+    const settingsScriptWidgetPlayback = elGetById('modalSettingsScriptWidgetPlaybackInput');
+    elClear(settingsScriptWidgetPlayback);
+    settingsScriptWidgetPlayback.appendChild(
+        elCreateEmpty('option', {'value': ''})
+    );
+    const settingsScriptWidgetAlbumDetail = elGetById('modalSettingsScriptWidgetAlbumDetailInput');
+    elClear(settingsScriptWidgetAlbumDetail);
+    settingsScriptWidgetAlbumDetail.appendChild(
+        elCreateEmpty('option', {'value': ''})
+    );
+    const settingsScriptWidgetPlaylistDetail = elGetById('modalSettingsScriptWidgetPlaylistDetailInput');
+    elClear(settingsScriptWidgetPlaylistDetail);
+    settingsScriptWidgetPlaylistDetail.appendChild(
+        elCreateEmpty('option', {'value': ''})
+    );
 
     if (checkResult(obj, table, 'modalTable') === false) {
         return;
@@ -624,11 +695,14 @@ function parseScriptList(obj) {
             setData(tr, 'href', {"script": obj.result.data[i].name, "arguments": obj.result.data[i].metadata.arguments});
             tbodyScripts.appendChild(tr);
 
-            //script list select for timers, triggers and home widgets
+            //script list select for timers, triggers, home widgets and settings
             const option = elCreateText('option', {"value": obj.result.data[i].name}, obj.result.data[i].name);
             addOptionToScriptSelect(timerActions, option, obj.result.data[i].metadata.arguments);
             addOptionToScriptSelect(triggerScripts, option, obj.result.data[i].metadata.arguments);
             addOptionToScriptSelect(widgetScripts, option, obj.result.data[i].metadata.arguments);
+            addOptionToScriptSelect(settingsScriptWidgetPlayback, option, obj.result.data[i].metadata.arguments);
+            addOptionToScriptSelect(settingsScriptWidgetAlbumDetail, option, obj.result.data[i].metadata.arguments);
+            addOptionToScriptSelect(settingsScriptWidgetPlaylistDetail, option, obj.result.data[i].metadata.arguments);
         }
     }
 
@@ -823,14 +897,13 @@ function doImportScript(text) {
         setDataId('modalScriptsEditTab', 'version', obj.version);
         elGetById('modalScriptsContentInput').value = lines.join('\n');
     }
-    catch(error) {
+    catch(err) {
         showModalAlert({
             "error": {
                 "message": "Can not parse script metadata."
             }
         });
-        logError('Can not parse script metadata:' + firstLine);
-        logError(error);
+        logError('Can not parse script metadata:' + firstLine, err);
         rc = false;
     }
     elEnableId('modalScriptsContentInput');

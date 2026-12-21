@@ -155,7 +155,10 @@ function showTriggerScriptArgs(option, values) {
 function showListTrigger() {
     cleanupModalId('modalTrigger');
     showModalTab('modalTriggerListTab', 'modalTriggerListFooter');
-    sendAPI("MYMPD_API_TRIGGER_LIST", {}, parseTriggerList, true);
+    sendAPI("MYMPD_API_TRIGGER_LIST", {
+        "offset": 0,
+        "limit": 100
+    }, parseTriggerList, true);
 }
 
 /**
@@ -173,7 +176,7 @@ function parseTriggerList(obj) {
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
         const row = elCreateNodes('tr', {"title": tn('Edit')}, [
-            elCreateText('td', {}, obj.result.data[i].name + 
+            elCreateText('td', {}, obj.result.data[i].name +
                 (obj.result.data[i].partition === '!all!' ? ' (' + tn('All partitions') + ')' : '')
             ),
             elCreateTextTn('td', {}, obj.result.data[i].eventName),

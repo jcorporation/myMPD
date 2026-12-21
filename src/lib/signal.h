@@ -11,14 +11,15 @@
 #ifndef MYMPD_LIB_SIGNAL_H
 #define MYMPD_LIB_SIGNAL_H
 
-#include <signal.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 
-extern sig_atomic_t s_signal_received;
+extern _Atomic bool s_signal_received;
 
 bool signal_eventfd_init(void);
 int signal_eventfd_get(void);
 void signal_eventfd_close(void);
+void signal_eventfd_request_shutdown(void);
 bool signal_eventfd_handler(void);
 
 #endif

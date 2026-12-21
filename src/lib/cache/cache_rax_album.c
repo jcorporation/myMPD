@@ -160,7 +160,11 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
         }
         enum mpd_tag_type tag = mpd_tag_name_parse(value);
         if (tag != MPD_TAG_UNKNOWN) {
-            album_tags->tags[album_tags->len++] = tag;
+            if (album_tags->len >= MPD_TAG_COUNT) {
+                MYMPD_LOG_ERROR(NULL, "Excessive tag count");
+            } else {
+                album_tags->tags[album_tags->len++] = tag;
+            }
         }
         else {
             MYMPD_LOG_ERROR(NULL, "Unkown MPD tag type: \"%s\"", value);
@@ -266,19 +270,19 @@ bool album_cache_write(struct t_cache *album_cache, sds workdir, const struct t_
         mpack_write_str(&writer, (char *)iter.key, (uint32_t)iter.key_len);
         for (unsigned tagnr = 0; tagnr < album_tags->len; ++tagnr) {
             enum mpd_tag_type tag = album_tags->tags[tagnr];
-            if (album_get_tag(album, tag, 0) == NULL) {
+            struct t_album_tag_iterator tag_iterator;
+            album_tag_iterator_init(&tag_iterator, album, tag);
+            const char *value = album_tag_iterator_next(&tag_iterator);
+            if (value == NULL) {
                 // do not write empty tags
                 continue;
             }
             if (is_multivalue_tag(tag) == true) {
-                const char *value;
-                unsigned count = 0;
                 mpack_write_cstr(&writer, mpd_tag_name(tag));
                 mpack_build_array(&writer);
-                while ((value = album_get_tag(album, tag, count)) != NULL) {
+                do {
                     mpack_write_cstr(&writer, value);
-                    count++;
-                }
+                } while ((value = album_tag_iterator_next(&tag_iterator)) != NULL);
                 mpack_complete_array(&writer);
             }
             else {

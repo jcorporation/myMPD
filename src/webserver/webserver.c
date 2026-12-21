@@ -11,24 +11,28 @@
 #include "compile_time.h"
 #include "src/webserver/webserver.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/response.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/thread.h"
 #include "src/webserver/albumart.h"
 #include "src/webserver/folderart.h"
+#include "src/webserver/mpd_music_dir.h"
 #include "src/webserver/placeholder.h"
 #include "src/webserver/playlistart.h"
 #include "src/webserver/proxy.h"
 #include "src/webserver/request_handler.h"
 #include "src/webserver/response.h"
 #include "src/webserver/tagart.h"
+#include "src/webserver/utility.h"
 #include "src/webserver/websocket.h"
+#include <string.h>
 
 #ifdef MYMPD_ENABLE_LUA
     #include "src/webserver/scripts.h"
@@ -62,8 +66,6 @@ struct mg_mgr *webserver_init_mgr(struct t_config *config, struct t_mg_user_data
     struct mg_mgr *mgr = malloc_assert(sizeof(struct mg_mgr));
     mg_mgr_init(mgr);
     mgr->userdata = mg_user_data;
-    mgr->product_name = "myMPD "MYMPD_VERSION;
-    mgr->directory_listing_css = DIRECTORY_LISTING_CSS;
     //set dns server
     mgr->dns4.url = get_dnsserver();
     MYMPD_LOG_DEBUG(NULL, "Setting dns server to %s", mgr->dns4.url);
@@ -222,46 +224,27 @@ static bool parse_internal_message(struct t_work_response *response, struct t_mg
         struct set_mg_user_data_request *new_mg_user_data = (struct set_mg_user_data_request *)response->extra;
         struct t_config *config = mg_user_data->config;
 
-        sdsclear(mg_user_data->browse_directory);
-        mg_user_data->browse_directory = sdscatfmt(mg_user_data->browse_directory, "%S/%s", config->workdir, DIR_WORK_EMPTY);
-        mg_user_data->browse_directory = sdscatfmt(mg_user_data->browse_directory, ",/browse/pics=%S/%s", config->workdir, DIR_WORK_PICS);
-        mg_user_data->browse_directory = sdscatfmt(mg_user_data->browse_directory, ",/browse/smartplaylists=%S/%s", config->workdir, DIR_WORK_SMARTPLS);
-        if (sdslen(new_mg_user_data->playlist_directory) > 0) {
-            mg_user_data->browse_directory = sdscatfmt(mg_user_data->browse_directory, ",/browse/playlists=%S", new_mg_user_data->playlist_directory);
-            mg_user_data->publish_playlists = true;
-        }
-        else {
-            mg_user_data->publish_playlists = false;
-        }
+        mg_user_data->playlist_directory = sds_replace(mg_user_data->playlist_directory, new_mg_user_data->playlist_directory);
         FREE_SDS(new_mg_user_data->playlist_directory);
 
-        if (sdslen(new_mg_user_data->music_directory) > 0)
-        {
-            mg_user_data->browse_directory = sdscatfmt(mg_user_data->browse_directory, ",/browse/music=%S", new_mg_user_data->music_directory);
-            mg_user_data->publish_music = true;
-        }
-        else {
-            mg_user_data->publish_music = false;
-        }
         mg_user_data->music_directory = sds_replace(mg_user_data->music_directory, new_mg_user_data->music_directory);
         FREE_SDS(new_mg_user_data->music_directory);
-        MYMPD_LOG_DEBUG(NULL, "Document root: \"%s\"", mg_user_data->browse_directory);
 
         //webradios
         mg_user_data->webradiodb = new_mg_user_data->webradiodb;
         mg_user_data->webradio_favorites = new_mg_user_data->webradio_favorites;
 
         //coverimage names
-        sdsfreesplitres(mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
-        mg_user_data->image_names_sm = sds_split_comma_trim(new_mg_user_data->image_names_sm, &mg_user_data->image_names_sm_len);
+        sds_array_free(mg_user_data->image_names_sm);
+        mg_user_data->image_names_sm = sds_array_split(new_mg_user_data->image_names_sm, sdslen(new_mg_user_data->image_names_sm), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_sm);
 
-        sdsfreesplitres(mg_user_data->image_names_md, mg_user_data->image_names_md_len);
-        mg_user_data->image_names_md = sds_split_comma_trim(new_mg_user_data->image_names_md, &mg_user_data->image_names_md_len);
+        sds_array_free(mg_user_data->image_names_md);
+        mg_user_data->image_names_md = sds_array_split(new_mg_user_data->image_names_md, sdslen(new_mg_user_data->image_names_md), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_md);
 
-        sdsfreesplitres(mg_user_data->image_names_lg, mg_user_data->image_names_lg_len);
-        mg_user_data->image_names_lg = sds_split_comma_trim(new_mg_user_data->image_names_lg, &mg_user_data->image_names_lg_len);
+        sds_array_free(mg_user_data->image_names_lg);
+        mg_user_data->image_names_lg = sds_array_split(new_mg_user_data->image_names_lg, sdslen(new_mg_user_data->image_names_lg), ",", 1, true);
         FREE_SDS(new_mg_user_data->image_names_lg);
 
         // Lyrics
@@ -367,8 +350,8 @@ static bool check_request(struct mg_connection *nc, struct mg_http_message *hm) 
     }
     else {
         MYMPD_LOG_ERROR(NULL, "Invalid http protocol \"%.*s\" (%lu)", (int)hm->proto.len, hm->proto.buf, nc->id);
+        nc->data[2] = 'C';
         webserver_send_error(nc, 405, "Invalid http protocol");
-        nc->is_draining = 1;
         return false;
     }
     //limit allowed http methods
@@ -388,22 +371,22 @@ static bool check_request(struct mg_connection *nc, struct mg_http_message *hm) 
     }
     else {
         MYMPD_LOG_ERROR(NULL, "Invalid http method \"%.*s\" (%lu)", (int)hm->method.len, hm->method.buf, nc->id);
+        nc->data[2] = 'C';
         webserver_send_error(nc, 405, "Invalid http method");
-        //nc->is_draining = 1;
         return false;
     }
     //check uri length
     if (hm->uri.len > URI_LENGTH_MAX) {
         MYMPD_LOG_ERROR(NULL, "Uri is too long, length is %lu, maximum length is %d (%lu)", (unsigned long)hm->uri.len, URI_LENGTH_MAX, nc->id);
+        nc->data[2] = 'C';
         webserver_send_error(nc, 414, "Uri is too long");
-        //nc->is_draining = 1;
         return false;
     }
     //check post requests length
     if (nc->data[1] == 'P' && (hm->body.len == 0 || hm->body.len > BODY_SIZE_MAX)) {
         MYMPD_LOG_ERROR(NULL, "POST request with body of size %lu is out of bounds (%lu)", (unsigned long)hm->body.len, nc->id);
+        nc->data[2] = 'C';
         webserver_send_error(nc, 413, "Post request is too large");
-        //nc->is_draining = 1;
         return false;
     }
     //respect connection close header
@@ -476,16 +459,9 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                 mg_tls_init(nc, &mg_user_data->tls_opts);
             }
             //enforce connection limit
-            if (webserver_enforce_conn_limit(nc, mg_user_data->connection_count) == false) {
-                break;
-            }
-            //enforce acl
-            if (webserver_enforce_acl(nc, config->acl) == false) {
-                break;
-            }
+            webserver_enforce_conn_limit(nc, mg_user_data->connection_count);
             break;
         case MG_EV_WS_OPEN: {
-            nc->is_resp = 1;
             break;
         }
         case MG_EV_WS_MSG: {
@@ -523,7 +499,6 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
             break;
         }
         case MG_EV_HTTP_MSG: {
-            nc->is_resp = 1;
             struct mg_http_message *hm = (struct mg_http_message *) ev_data;
             if (check_request(nc, hm) == false) {
                 break;
@@ -535,6 +510,7 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                     //mympd_api thread not yet ready
                     MYMPD_LOG_WARN(frontend_nc_data->partition, "mympd_api thread not yet ready");
                     webserver_send_jsonrpc_response(nc, GENERAL_API_NOT_READY, 0, JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "myMPD not yet ready");
+                    break;
                 }
                 //check partition
                 if (get_partition_from_uri(nc, hm, frontend_nc_data) == false) {
@@ -575,14 +551,14 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
             else if (mg_match(hm->uri, mg_str("/folderart"), NULL)) {
                 request_handler_folderart(nc, hm);
             }
+            else if (mg_match(hm->uri, mg_str("/music/#"), NULL)) {
+                request_handler_mpd_music_directory(nc, hm);
+            }
             else if (mg_match(hm->uri, mg_str("/tagart"), NULL)) {
                 request_handler_tagart(nc, hm);
             }
             else if (mg_match(hm->uri, mg_str("/playlistart"), NULL)) {
                 request_handler_playlistart(nc, hm);
-            }
-            else if (mg_match(hm->uri, mg_str("/browse/#"), NULL)) {
-                request_handler_browse(nc, hm, mg_user_data);
             }
             else if (mg_match(hm->uri, mg_str("/webradio"), NULL)) {
                 request_handler_extm3u(nc, hm, mg_user_data);
@@ -605,8 +581,8 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                 }
                 struct t_list_node *node = list_get_node(&mg_user_data->stream_uris, frontend_nc_data->partition);
                 if (node == NULL) {
+                    nc->data[2] = 'C';
                     webserver_send_error(nc, 404, "Stream uri not configured");
-                    //nc->is_draining = 1;
                     break;
                 }
                 create_backend_connection(nc, frontend_nc_data->backend_nc, node->value_p, forward_backend_to_frontend_stream, true);
@@ -622,36 +598,6 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
             else if (mg_match(hm->uri, mg_str("/serverinfo"), NULL)) {
                 request_handler_serverinfo(nc);
             }
-        #ifdef MYMPD_ENABLE_LUA
-            else if (mg_match(hm->uri, mg_str("/script-api/*"), NULL)) {
-                if (config->scripts_external == false) {
-                    MYMPD_LOG_ERROR(frontend_nc_data->partition, "External scripts are disabled");
-                    webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "External scripts are disabled");
-                    break;
-                }
-                //enforce script acl
-                if (webserver_enforce_acl(nc, config->scriptacl) == false) {
-                    break;
-                }
-                //check partition
-                if (get_partition_from_uri(nc, hm, frontend_nc_data) == false) {
-                    break;
-                }
-                sds body = sdsnewlen(hm->body.buf, hm->body.len);
-                bool rc = request_handler_script_api(nc, body);
-                FREE_SDS(body);
-                if (rc == false) {
-                    MYMPD_LOG_ERROR(frontend_nc_data->partition, "Invalid script API request");
-                    webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SCRIPT, JSONRPC_SEVERITY_ERROR, "Invalid script API request");
-                }
-            }
-            else if (mg_match(hm->uri, mg_str("/script/*/*"), NULL)) {
-                script_execute_http(nc, hm, config);
-            }
-            else if (mg_match(hm->uri, mg_str("/bgimage/*"), NULL)) {
-                script_execute_bgimage(nc, hm);
-            }
-        #endif
             else if (mg_match(hm->uri, mg_str("/assets/coverimage-booklet"), NULL)) {
                 webserver_serve_placeholder_image(nc, hm, mg_user_data->placeholder_booklet);
             }
@@ -712,6 +658,23 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                     webserver_send_header_redirect(nc, "https://jcorporation.github.io/myMPD/", "");
                 #endif
             }
+            else if (mg_match(hm->uri, mg_str("/pics/#"), NULL)) {
+                // Serve pictures
+                static struct mg_http_serve_opts s_http_server_opts;
+                s_http_server_opts.root_dir = mg_user_data->pics_root_directory;
+                s_http_server_opts.mime_types = EXTRA_MIME_TYPES;
+                s_http_server_opts.extra_headers = EXTRA_HEADERS_UNSAFE;
+                mg_http_serve_dir(nc, hm, &s_http_server_opts);
+                webserver_handle_connection_close(nc);
+            }
+        #ifdef MYMPD_ENABLE_LUA
+            else if (mg_match(hm->uri, mg_str("/script/*/*"), NULL)) {
+                script_execute_http(nc, hm, config);
+            }
+            else if (mg_match(hm->uri, mg_str("/bgimage/*"), NULL)) {
+                script_execute_bgimage(nc, hm);
+            }
+        #endif
             else {
                 // All other uris
                 #ifndef MYMPD_EMBEDDED_ASSETS
@@ -729,6 +692,7 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                     }
                     s_http_server_opts.mime_types = EXTRA_MIME_TYPES;
                     mg_http_serve_dir(nc, hm, &s_http_server_opts);
+                    webserver_handle_connection_close(nc);
                 #else
                     //serve embedded files
                     sds uri = sdsnewlen(hm->uri.buf, hm->uri.len);
@@ -792,13 +756,7 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
             break;
         case MG_EV_ACCEPT:
             //enforce connection limit
-            if (webserver_enforce_conn_limit(nc, mg_user_data->connection_count) == false) {
-                break;
-            }
-            //enforce acl
-            if (webserver_enforce_acl(nc, config->acl) == false) {
-                break;
-            }
+            webserver_enforce_conn_limit(nc, mg_user_data->connection_count);
             break;
         case MG_EV_HTTP_MSG: {
             struct mg_http_message *hm = (struct mg_http_message *) ev_data;
@@ -818,7 +776,9 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
             #endif
             //redirect to https
             struct mg_str *host_hdr = mg_http_get_header(hm, "Host");
-            if (host_hdr == NULL) {
+            if (host_hdr == NULL ||
+                host_hdr->len == 0)
+            {
                 MYMPD_LOG_ERROR(NULL, "No host header found, closing connection");
                 webserver_send_error(nc, 405, "No host header found");
                 //nc->is_closing = 1;
@@ -834,7 +794,6 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
             }
             MYMPD_LOG_INFO(NULL, "Redirecting to %s", s_redirect);
             webserver_send_header_found(nc, s_redirect, "");
-            //nc->is_draining = 1;
             sdsfreesplitres(tokens, count);
             FREE_SDS(host_header);
             FREE_SDS(s_redirect);

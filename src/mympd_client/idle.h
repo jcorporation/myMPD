@@ -11,8 +11,11 @@
 #ifndef MYMPD_MPD_CLIENT_IDLE_H
 #define MYMPD_MPD_CLIENT_IDLE_H
 
-#include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include <stdbool.h>
+
+struct t_mympd_state;
+struct t_partition_state;
+struct t_work_request;
 
 bool mympd_client_idle(struct t_mympd_state *mympd_state, struct t_work_request *request);
 void mympd_client_scrobble(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state);

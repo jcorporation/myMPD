@@ -12,6 +12,7 @@
 
 #include "src/lib/mem.h"
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -37,6 +38,10 @@
 bool mympd_search_fuzzy_match(const char *haystack, size_t haystack_len,
         const char *needle, size_t needle_len)
 {
+    if (needle_len >= SIZE_MAX) {
+        MYMPD_LOG_ERROR(NULL, "Invalid needle length: %lu", (unsigned long)needle_len);
+        return false;
+    }
     if (needle_len <= 1) {
         return true;
     }
@@ -50,10 +55,6 @@ bool mympd_search_fuzzy_match(const char *haystack, size_t haystack_len,
         ? 1
         : (needle_len / 10) + 1;
     size_t *cache = calloc_assert(needle_len + 1, sizeof(size_t));
-    if (cache == NULL) {
-        MYMPD_LOG_EMERG(NULL, "Failure allocating %lu bytes of memory", (unsigned long) (needle_len + 1) * sizeof(size_t));
-        abort();
-    }
     const char *p = haystack;
     while (*p != '\0' &&
            haystack_len >= needle_len)

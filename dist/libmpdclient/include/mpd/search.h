@@ -52,7 +52,7 @@ bool
 mpd_search_db_songs(struct mpd_connection *connection, bool exact);
 
 /**
- * Search for songs in the database and adds the result to the queue.
+ * Search for songs in the database and add the result to the queue.
  * Constraints may be specified with mpd_search_add_tag_constraint().
  * Send the search command with mpd_search_commit().
  *
@@ -64,7 +64,7 @@ bool
 mpd_search_add_db_songs(struct mpd_connection *connection, bool exact);
 
 /**
- * Search for songs in the database and adds the result to a playlist.
+ * Search for songs in the database and add the result to a playlist.
  * Constraints may be specified with mpd_search_add_tag_constraint().
  * Send the search command with mpd_search_commit().
  *
@@ -73,7 +73,7 @@ mpd_search_add_db_songs(struct mpd_connection *connection, bool exact);
  * added
  * @return true on success, false on error
  *
- * @since libmpdclient 2.17.
+ * @since libmpdclient 2.17, MPD 0.17
  */
 bool
 mpd_search_add_db_songs_to_playlist(struct mpd_connection *connection,
@@ -125,6 +125,8 @@ bool mpd_count_db_songs(struct mpd_connection *connection);
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
+ *
+ * @since libmpdclient 2.21, MPD 0.24
  */
 bool
 mpd_searchcount_db_songs(struct mpd_connection *connection);
@@ -137,7 +139,7 @@ mpd_searchcount_db_songs(struct mpd_connection *connection);
  * @param value the URI relative to the music directory
  * @return true on success, false on error
  *
- * @since libmpdclient 2.9
+ * @since libmpdclient 2.9, MPD 0.18
  */
 bool
 mpd_search_add_base_constraint(struct mpd_connection *connection,
@@ -193,7 +195,7 @@ mpd_search_add_any_tag_constraint(struct mpd_connection *connection,
  * @param value the reference time stamp
  * @return true on success, false on error
  *
- * @since libmpdclient 2.10
+ * @since libmpdclient 2.10, MPD 0.19
  */
 bool
 mpd_search_add_modified_since_constraint(struct mpd_connection *connection,
@@ -246,8 +248,9 @@ mpd_search_add_group_tag(struct mpd_connection *connection,
  * Sort the results by the specified named attribute.
  *
  * @param connection a #mpd_connection
- * @param name the attribute name to sort with; can be a tag name or
- * "Last-Modified"
+ * @param name the attribute name to sort with; can be a tag name,
+ * "Last-Modified", "Added" (MPD 0.24) or, in queue searches, "prio"
+ * (MPD 0.24)
  * @param descending sort in reverse order?
  * @return true on success, false on error
  *
@@ -265,7 +268,7 @@ mpd_search_add_sort_name(struct mpd_connection *connection,
  * @param descending sort in reverse order?
  * @return true on success, false on error
  *
- * @since MPD 0.21, libmpdclient 2.11; #descending since libmpdclient
+ * @since MPD 0.21, libmpdclient 2.11; @p descending since libmpdclient
  * 2.15
  */
 bool
@@ -277,11 +280,11 @@ mpd_search_add_sort_tag(struct mpd_connection *connection,
  *
  * @param connection a #mpd_connection
  * @param start the start offset (including)
- * @param end the end offset (not including)
+ * @param end the end offset (not including); the special
  * value "UINT_MAX" makes the end of the range open
  * @return true on success, false on error
  *
- * @since libmpdclient 2.10
+ * @since libmpdclient 2.10, MPD 0.20
  */
 bool
 mpd_search_add_window(struct mpd_connection *connection,
@@ -293,16 +296,17 @@ mpd_search_add_window(struct mpd_connection *connection,
  * @param connection a #mpd_connection
  * @param position the position in the queue
  * @param whence how to interpret the position parameter
- * 
- * @since libmpdclient 2.20
+ * @return true on success, false on error
+ *
+ * @since libmpdclient 2.20, MPD 0.23
  */
 bool
 mpd_search_add_position(struct mpd_connection *connection,
 			unsigned position, enum mpd_position_whence whence);
 
 /**
- * Starts the real search with constraints added with
- * mpd_search_add_constraint().
+ * Starts the real search with constraints added with the
+ * mpd_search_add_*() functions.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error

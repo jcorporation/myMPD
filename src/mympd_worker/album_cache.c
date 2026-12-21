@@ -12,6 +12,7 @@
 #include "src/mympd_worker/album_cache.h"
 
 #include "src/lib/album.h"
+#include "src/lib/api/request.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/datetime.h"
 #include "src/lib/filehandler.h"
@@ -84,18 +85,18 @@ bool mympd_worker_album_cache_create(struct t_mympd_worker_state *mympd_worker_s
             ? album_cache_create(mympd_worker_state, album_cache.cache)
             : album_cache_create_simple(mympd_worker_state, album_cache.cache);
         if (rc == true) {
+            // Persist before transferring ownership to the API thread.
+            album_cache_write(&album_cache, mympd_worker_state->config->workdir,
+                &mympd_worker_state->mpd_state->tags_album, &mympd_worker_state->config->albums, false);
             struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_ALBUMCACHE_CREATED, "", mympd_worker_state->partition_state->name);
             request->extra = (void *) album_cache.cache;
             request->extra_free = album_cache_free_rt_void;
             if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
                 MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
                 free_request(request);
-                album_cache_free(&album_cache);
                 return false;
             }
             send_jsonrpc_notify(JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_INFO, MPD_PARTITION_ALL, "Updated album cache");
-            album_cache_write(&album_cache, mympd_worker_state->config->workdir,
-                &mympd_worker_state->mpd_state->tags_album, &mympd_worker_state->config->albums, false);
         }
         else {
             album_cache_free(&album_cache);
@@ -140,8 +141,7 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
     }
 
     unsigned start = 0;
-    unsigned end = start + MPD_RESULTS_MAX;
-    unsigned i = 0;
+    unsigned received;
     int album_count = 0;
     int skip_count = 0;
 
@@ -176,6 +176,8 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
         ? "((AlbumArtist != ''))"
         : "((Album != '') AND (AlbumArtist != ''))";
     do {
+        unsigned end = start + MPD_RESULTS_MAX;
+        received = 0;
         if (mpd_search_db_songs(mympd_worker_state->partition_state->conn, false) == false ||
             mpd_search_add_expression(mympd_worker_state->partition_state->conn, search_expression) == false ||
             mympd_client_add_search_window(mympd_worker_state->partition_state->conn, start, end) == false)
@@ -224,7 +226,11 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
                             album_copy_tags(album, MPD_TAG_ARTIST, MPD_TAG_ALBUM_ARTIST);
                         }
                         if (raxTryInsert(album_cache, (unsigned char *)key, sdslen(key), (void *)album, NULL) == 0) {
-                            MYMPD_LOG_ERROR(NULL, "Duplicate album id for AlbumArtist: \"%s\", Album: \"%s\"", album_get_tag(album, MPD_TAG_ALBUM_ARTIST, 0), album_get_tag(album, MPD_TAG_ALBUM, 0));
+                            const char *album_artist = album_get_tag(album, MPD_TAG_ALBUM_ARTIST, 0);
+                            const char *album_name = album_get_tag(album, MPD_TAG_ALBUM, 0);
+                            MYMPD_LOG_ERROR(NULL, "Duplicate album id for AlbumArtist: \"%s\", Album: \"%s\"",
+                                album_artist != NULL ? album_artist : "",
+                                album_name != NULL ? album_name : "");
                             album_free(album);
                             skip_count++;
                         }
@@ -237,7 +243,7 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
                     skip_count++;
                 }
                 mpd_song_free(song);
-                i++;
+                received++;
             }
         }
         if (mympd_check_error_and_recover(mympd_worker_state->partition_state, NULL, "mpd_search_commit") == false) {
@@ -246,8 +252,7 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
             return false;
         }
         start = end;
-        end = end + MPD_RESULTS_MAX;
-    } while (i >= start);
+    } while (received == MPD_RESULTS_MAX);
     FREE_SDS(key);
     #ifdef MYMPD_DEBUG
         MEASURE_END
@@ -279,8 +284,7 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
         MYMPD_LOG_DEBUG("default", "Additional group tag: None");
     }
     unsigned start = 0;
-    unsigned end = start + MPD_RESULTS_MAX;
-    unsigned i = 0;
+    unsigned received_albums;
     int album_count = 0;
     int skip_count = 0;
     enum mpd_tag_type tag_albumartist = mympd_worker_state->partition_state->mpd_state->tag_albumartist;
@@ -313,6 +317,8 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
     const char *tag_name_albumartist = mpd_tag_name(tag_albumartist);
     const char *tag_name_group = mpd_tag_name(mympd_worker_state->config->albums.group_tag);
     do {
+        unsigned end = start + MPD_RESULTS_MAX;
+        received_albums = 0;
         if (mpd_search_db_tags(mympd_worker_state->partition_state->conn, MPD_TAG_ALBUM) == false ||
             mpd_search_add_group_tag(mympd_worker_state->partition_state->conn, tag_albumartist) == false ||
             mympd_client_add_search_group_param(mympd_worker_state->partition_state->conn, mympd_worker_state->config->albums.group_tag) == false ||
@@ -330,6 +336,7 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
             struct mpd_pair *pair;
             while ((pair = mpd_recv_pair(mympd_worker_state->partition_state->conn)) != NULL) {
                 if (strcmp(pair->name, tag_name_album) == 0) {
+                    received_albums++;
                     album_name = sds_replace(album_name, pair->value);
                     if (sdslen(album_name) > 0 &&
                         sdslen(artist) > 0)
@@ -368,7 +375,6 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
                     group_tag = sds_replace(group_tag, pair->value);
                 }
                 mpd_return_pair(mympd_worker_state->partition_state->conn, pair);
-                i++;
             }
         }
         if (mympd_check_error_and_recover(mympd_worker_state->partition_state, NULL, "mpd_search_db_tags") == false) {
@@ -380,8 +386,8 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
             return false;
         }
         start = end;
-        end = end + MPD_RESULTS_MAX;
-    } while (i >= start);
+    } while (mympd_worker_state->partition_state->mpd_state->feat.mpd_0_25_0 == true &&
+             received_albums == MPD_RESULTS_MAX);
 
     FREE_SDS(key);
     FREE_SDS(album_name);

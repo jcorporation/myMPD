@@ -11,8 +11,10 @@
 #ifndef MYMPD_MPD_WORKER_UTILITY_H
 #define MYMPD_MPD_WORKER_UTILITY_H
 
-#include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
+#include "src/lib/fields.h"
+
+#include <stdbool.h>
 
 /**
  * State struct for the mympd_worker thread
@@ -34,4 +36,5 @@ struct t_mympd_worker_state {
 };
 
 void mympd_worker_state_free(struct t_mympd_worker_state *mympd_worker_state);
+
 #endif

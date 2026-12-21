@@ -17,38 +17,43 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 
 /**
  * Getline function that trims whitespace characters
- * @param s an already allocated sds string
  * @param fp a file descriptor to read from
  * @param max max line length to read
- * @param nread Number of bytes read,
-                -1 on EOF
- * @return Pointer to s
+ * @param line pointer to sds string that will hold the line read
+ * @return Number of bytes read, -1 on EOF, -2 on read error
  */
-sds sds_getline(sds s, FILE *fp, size_t max, int *nread) {
-    sdsclear(s);
-    s = sdsMakeRoomFor(s, max + 1);
+int sds_getline(FILE *fp, size_t max, sds *line) {
+    if (max >= (size_t)INT_MAX) {
+        return -2;
+    }
+    sdsclear(*line);
+    *line = sdsMakeRoomFor(*line, max + 1);
 
     size_t i = 0;
     int c = '\0';
     while (i < max && (c = fgetc(fp)) != EOF && c != '\n') {
-        s[i++] = (char)c;
+        (*line)[i++] = (char)c;
     }
 
     // Add null terminator and trim whitespace characters
-    s[i] = '\0';
-    sdssetlen(s, i);
-    sdstrim(s, "\r \t");
+    (*line)[i] = '\0';
+    sdssetlen(*line, i);
+    sdstrim(*line, "\r \t");
 
-    if (c == EOF && i == 0) {
-        *nread = -1;
-    } else {
-        *nread = (int)sdslen(s);
+    if (c == EOF) {
+        if (ferror(fp)) {
+            return -2;
+        }
+        if (i == 0) {
+            return -1;
+        }
     }
-    return s;
+    return (int)sdslen(*line);
 }
 
 /**
@@ -65,6 +70,10 @@ sds sds_getline(sds s, FILE *fp, size_t max, int *nread) {
  * @return pointer to s
  */
 sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, bool warn, int *nread) {
+    if (max >= (size_t)INT_MAX) {
+        *nread =  -2;
+        return s;
+    }
     errno = 0;
     FILE *fp = fopen(file_path, OPEN_FLAGS_READ);
     if (fp == NULL) {
@@ -97,35 +106,39 @@ sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, b
  * @return pointer to s
  */
 sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *nread) {
+    if (max >= (size_t)(INT_MAX - 1)) {
+        *nread =  -2;
+        return s;
+    }
     sdsclear(s);
     s = sdsMakeRoomFor(s, max + 1);
-    size_t nr_read = fread(s, sizeof(char), max, fp);
-    if (nr_read > max) {
+    size_t nr_read = fread(s, sizeof(char), max + 1, fp);
+    bool too_big = nr_read > max;
+    if (too_big == true) {
         nr_read = max;
     }
-    s[nr_read] = '\0';
-    sdssetlen(s, nr_read);
+    sdsIncrLen(s, (ssize_t)nr_read);
 
     if (remove_newline == true) {
         sds_merge_lines(s);
     } else {
         sdstrim(s, "\r \t\n");
     }
-    *nread = feof(fp) == 0
-        ? FILE_TO_BIG
-        : (int)sdslen(s);
+    *nread = ferror(fp) != 0
+        ? FILE_ERROR
+        : too_big == true ? FILE_TO_BIG : (int)sdslen(s);
     return s;
 }
 
 /**
  * Replacement for basename function.
  * Modifies the sds string in place.
- * @param s sds string to apply basename function
+ * @param s sds string to apply basename function; must not be NULL
  * @return new pointer to s
  */
 sds sds_basename(sds s) {
-    if (!s || !*s) {
-        sdsclear(s);
+    assert(s);
+    if (s[0] == '\0') {
         return sdscat(s, ".");
     }
 
@@ -146,12 +159,12 @@ sds sds_basename(sds s) {
 /**
  * Replacement for dirname function.
  * Modifies the sds string in place.
- * @param s sds string to apply dirname function
+ * @param s sds string to apply dirname function; must not be NULL
  * @return new pointer to s
  */
 sds sds_dirname(sds s) {
-    if (!s || !*s) {
-        sdsclear(s);
+    assert(s);
+    if (s[0] == '\0') {
         return sdscat(s, ".");
     }
     size_t idx = sdslen(s) - 1;
@@ -184,9 +197,10 @@ sds sds_dirname(sds s) {
  * Calculates the basename for files and uris
  * - for files the path is removed
  * - for uris the query string and hash is removed
- * @param uri sds string to modify in place
+ * @param uri sds string to modify in place; must not be NULL
  */
 void sds_basename_uri(sds uri) {
+    assert(uri);
     size_t len = sdslen(uri);
     if (len == 0) {
         return;
@@ -219,14 +233,10 @@ void sds_basename_uri(sds uri) {
  * @param dirname sds string to strip
  */
 void sds_strip_slash(sds dirname) {
-    char *sp = dirname;
-    char *ep = dirname + sdslen(dirname) - 1;
-    while(ep >= sp &&
-          *ep == '/')
-    {
-        ep--;
+    size_t len = sdslen(dirname);
+    while (len > 0 && dirname[len - 1] == '/') {
+        len--;
     }
-    size_t len = (size_t)(ep-sp)+1;
     dirname[len] = '\0';
     sdssetlen(dirname, len);
 }
@@ -236,16 +246,15 @@ void sds_strip_slash(sds dirname) {
  * @param filename sds string to remove the extension
  */
 void sds_strip_file_extension(sds filename) {
-    char *sp = filename;
-    char *ep = filename + sdslen(filename) - 1;
-    while (ep >= sp) {
-        if (*ep == '.') {
-            size_t len = (size_t)(ep-sp);
+    size_t len = sdslen(filename);
+    while (len > 0) {
+        if (filename[len - 1] == '.') {
+            len--;
             filename[len] = '\0';
             sdssetlen(filename, len);
             break;
         }
-        ep --;
+        len--;
     }
 }
 
@@ -256,6 +265,9 @@ void sds_strip_file_extension(sds filename) {
  * @return newly allocated sds string with new file extension
  */
 sds sds_replace_file_extension(sds filename, const char *ext) {
+    assert(filename);
+    assert(ext);
+
     sds newname = sdsdup(filename);
     sds_strip_file_extension(newname);
     if (sdslen(newname) == 0) {
@@ -275,6 +287,8 @@ static const char *invalid_filename_chars = "<>/.:?&$%!#=;\a\b\f\n\r\t\v\\|";
  * @param filename sds string to sanitize
  */
 void sds_sanitize_filename(sds filename) {
+    assert(filename);
+
     const size_t len = strlen(invalid_filename_chars);
     for (size_t i = 0; i < len; i++) {
         for (size_t j = 0; j < sdslen(filename); j++) {
@@ -296,6 +310,8 @@ static const char *invalid_filename_chars2 = "\a\b\f\n\r\t\v/\\";
  * @param filename sds string to sanitize
  */
 void sds_sanitize_filename2(sds filename) {
+    assert(filename);
+
     const size_t len = strlen(invalid_filename_chars2);
     for (size_t i = 0; i < len; i++) {
         for (size_t j = 0; j < sdslen(filename); j++) {

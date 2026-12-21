@@ -12,12 +12,12 @@
 #include "src/mympd_client/jukebox.h"
 
 #include "dist/sds/sds.h"
+#include "src/config/mympd_state.h"
+#include "src/lib/api/request.h"
 #include "src/lib/cache/cache_rax_album.h"
-#include "src/lib/config/mympd_state.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
-#include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/timer.h"
@@ -114,10 +114,17 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
     request->data = jsonrpc_end(request->data);
 
     struct t_list *queue_list = jukebox_get_last_played(partition_state, partition_state->jukebox.mode);
+    if (queue_list == NULL) {
+        free_request(request);
+        partition_state->jukebox.filling = false;
+        return false;
+    }
     request->extra = queue_list;
+    request->extra_free = list_free_void;
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
         MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
         free_request(request);
+        partition_state->jukebox.filling = false;
         return false;
     }
     return true;
@@ -171,7 +178,7 @@ bool jukebox_run(struct t_mympd_state *mympd_state, struct t_partition_state *pa
         // Start mympd worker thread
         return jukebox_request_worker(partition_state, MYMPD_API_JUKEBOX_REFILL_ADD, add_songs);
     }
-    
+
     // Add from jukebox queue to MPD queue
     sds error = sdsempty();
     bool rc = jukebox_add_to_queue(partition_state, album_cache, add_songs, &error);
@@ -211,7 +218,8 @@ bool jukebox_add_to_queue(struct t_partition_state *partition_state,
 {
     unsigned added = 0;
     struct t_list_node *current;
-    while (added < add_songs &&
+    while (partition_state->conn_state == MPD_CONNECTED &&
+           added < add_songs &&
            (current = list_shift_first(partition_state->jukebox.queue)) != NULL)
     {
         if (partition_state->jukebox.mode == JUKEBOX_ADD_SONG ||
@@ -246,9 +254,8 @@ bool jukebox_add_to_queue(struct t_partition_state *partition_state,
     //notify clients
     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_JUKEBOX, partition_state->name);
 
-    if (added == 0) {
+    if (added == 0 || partition_state->conn_state != MPD_CONNECTED) {
         MYMPD_LOG_ERROR(partition_state->name, "Error adding song(s)");
-        send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, "Adding songs from jukebox to queue failed");
         if (sdslen(*error) == 0) {
             *error = sdscat(*error, "Adding songs from jukebox to queue failed");
         }
@@ -257,11 +264,14 @@ bool jukebox_add_to_queue(struct t_partition_state *partition_state,
 
     // start playback
     mympd_client_queue_status_update(partition_state);
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        *error = sdscat(*error, "Start playing failed");
+        return false;
+    }
     if (partition_state->play_state != MPD_STATE_PLAY) {
         MYMPD_LOG_DEBUG(partition_state->name, "Jukebox: start playback");
         mpd_run_play(partition_state->conn);
         if (mympd_check_error_and_recover(partition_state, NULL, "mpd_run_play") == false) {
-            send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, "Start playing failed");
             *error = sdscat(*error, "Start playing failed");
             return false;
         }
@@ -321,7 +331,7 @@ static struct t_list *jukebox_get_last_played(struct t_partition_state *partitio
         }
     }
     if (mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_queue_meta") == false) {
-        FREE_PTR(queue_list);
+        list_free(queue_list);
         return NULL;
     }
 
@@ -342,6 +352,10 @@ static struct t_list *jukebox_get_last_played(struct t_partition_state *partitio
                 }
             }
             mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_meta");
+            if (partition_state->conn_state != MPD_CONNECTED) {
+                list_free(queue_list);
+                return NULL;
+            }
             current = current->next;
         }
     }

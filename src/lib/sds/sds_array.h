@@ -24,16 +24,22 @@ struct t_sds_array {
     sds *items;          //!< Pointer to the array of sds strings
 };
 
-enum {
-    SDS_ARRAY_START_CAPACITY = 16
-};
-
-struct t_sds_array *sds_array_new(void);
-void sds_array_init(struct t_sds_array *array);
+struct t_sds_array *sds_array_new(unsigned capacity);
+void sds_array_init(struct t_sds_array *array, unsigned capacity);
 void sds_array_clear(struct t_sds_array *array);
 void sds_array_free(struct t_sds_array *array);
+
 bool sds_array_push(struct t_sds_array *array, sds s);
+bool sds_array_push_cstr(struct t_sds_array *array, const char *str);
+bool sds_array_push_cstr_len(struct t_sds_array *array, const char *str, size_t len);
+bool sds_array_push_sdsdup(struct t_sds_array *array, sds s);
+
 bool sds_array_shuffle(struct t_sds_array *array);
 bool sds_array_sort(struct t_sds_array *array, bool desc);
+
+sds sds_array_node_at(const struct t_sds_array *array, unsigned idx);
+bool sds_array_contains(const struct t_sds_array *playlists, const char *str);
+
+struct t_sds_array *sds_array_split(const char *str, size_t len, const char *sep, size_t seplen, bool trim);
 
 #endif

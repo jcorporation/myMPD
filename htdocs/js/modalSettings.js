@@ -256,7 +256,7 @@ function saveLocalSettings() {
         }
     }
     catch(err) {
-        logError('Can not save settings to localStorage: ' + err.message);
+        logError('Can not save settings to localStorage', err);
         return false;
     }
     return true;
@@ -291,6 +291,9 @@ function saveSettings(target, closeModal) {
         settingsParams.tagListBrowse = getTagMultiSelectValues(elGetById('modalSettingsBrowseTagsList'), false);
         settingsParams.webuiSettings.feedback = getBtnGroupValueId('modalSettingsFeedbackGroup');
         settingsParams.webuiSettings.dynamicBackground = getBtnGroupValueId('modalSettingsBackgroundGroup');
+
+
+        validateWebuiSettings(settingsParams);
 
         btnWaiting(target, true);
         if (closeModal === true) {

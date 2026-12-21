@@ -4,12 +4,14 @@
  https://github.com/jcorporation/mympd
 */
 
+#include <stdio.h>
+
 #include "compile_time.h"
 #include "utility.h"
 
 #include "dist/sds/sds.h"
 #include "dist/utest/utest.h"
-#include "src/lib/convert.h"
+#include "src/lib/number/convert.h"
 
 UTEST(convert, test_str2int) {
     int i;
@@ -134,17 +136,19 @@ UTEST(convert, test_str2int64) {
 
 UTEST(convert, test_str2float) {
     float i;
-    char str[20];
+    char str[320];
     sds s = sdsnew("123.234561");
     enum str2int_errno e = str2float(&i, s);
-    sprintf(str, "%.4f", i);
+    int written = snprintf(str, sizeof(str), "%.4f", i);
+    ASSERT_TRUE(written >= 0 && (size_t)written < sizeof(str));
     ASSERT_STREQ("123.2346", str);
     ASSERT_EQ(STR2INT_SUCCESS, (int)e);
     sdsfree(s);
 
     s = sdsnew("-123.234561");
     e = str2float(&i, s);
-    sprintf(str, "%.4f", i);
+    written = snprintf(str, sizeof(str), "%.4f", i);
+    ASSERT_TRUE(written >= 0 && (size_t)written < sizeof(str));
     ASSERT_STREQ("-123.2346", str);
     ASSERT_EQ(STR2INT_SUCCESS, (int)e);
     sdsfree(s);

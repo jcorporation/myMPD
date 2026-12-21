@@ -14,12 +14,13 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 
+#include <assert.h>
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 
 // Private definitions
 static size_t calc_b64_decode_len(sds b64input);
-static int b64_decode(sds b64message, unsigned char** buffer);
+static int b64_decode(sds b64message, unsigned char **buffer);
 
 // Public functions
 
@@ -41,85 +42,84 @@ bool script_sig_verify(sds script, sds signature_base64) {
     char *header = NULL;
     uint8_t *data = NULL;
     long datalen = 0;
+    EVP_PKEY *pub_key = NULL;
+    EVP_MD_CTX *verify_ctx = NULL;
+    unsigned char *signature = NULL;
+    bool verified = false;
+
     if (PEM_read_bio(bio, &name, &header, &data, &datalen) <= 0) {
         MYMPD_LOG_ERROR(NULL, "Failure reading bio");
-        BIO_free_all(bio);
-        return false;
+        goto cleanup;
     }
 
-    const uint8_t *data_pkey = (const uint8_t*)data;
-    EVP_PKEY *pub_key = NULL;
+    const uint8_t *data_pkey = (const uint8_t *)data;
     if (d2i_PUBKEY(&pub_key, &data_pkey, datalen) == NULL) {
         MYMPD_LOG_ERROR(NULL, "Failure reading public key");
-        BIO_free_all(bio);
-        return false;
+        goto cleanup;
     }
 
-    int verify_status = 0;
-    EVP_MD_CTX* verify_ctx = EVP_MD_CTX_create();
-    if (EVP_DigestVerifyInit(verify_ctx, NULL, EVP_sha256(), NULL, pub_key) == 1 &&
-        EVP_DigestVerifyUpdate(verify_ctx, script, sdslen(script)) == 1)
+    verify_ctx = EVP_MD_CTX_create();
+    if (verify_ctx == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Failure creating digest context");
+        goto cleanup;
+    }
+    if (EVP_DigestVerifyInit(verify_ctx, NULL, EVP_sha256(), NULL, pub_key) != 1 ||
+        EVP_DigestVerifyUpdate(verify_ctx, script, sdslen(script)) != 1)
     {
-        unsigned char *signature = NULL;
-        int signature_len = b64_decode(signature_base64, &signature);
-        if (signature_len > 0 && signature != NULL) {
-            verify_status = EVP_DigestVerifyFinal(verify_ctx, signature, (size_t)signature_len);
-        }
-        else {
-            MYMPD_LOG_ERROR(NULL, "Failure decoding signature");
-        }
-        FREE_PTR(signature);
-    }
-    else {
         MYMPD_LOG_ERROR(NULL, "Failure verifying signature");
+        goto cleanup;
     }
+
+    int signature_len = b64_decode(signature_base64, &signature);
+    if (signature_len <= 0 || signature == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Failure decoding signature");
+        goto cleanup;
+    }
+    verified = EVP_DigestVerifyFinal(verify_ctx, signature, (size_t)signature_len) == 1;
+
+cleanup:
+    FREE_PTR(signature);
     EVP_MD_CTX_free(verify_ctx);
     EVP_PKEY_free(pub_key);
     BIO_free_all(bio);
-    if (name != NULL) {
-        OPENSSL_free(name);
-    }
-    if (header != NULL) {
-        OPENSSL_free(header);
-    }
-    if (data != NULL) {
-        OPENSSL_free(data);
-    }
-    return verify_status == 1
-        ? true
-        : false;
+    OPENSSL_free(name);
+    OPENSSL_free(header);
+    OPENSSL_free(data);
+    return verified;
 }
 
 // Private functions
 
 /**
- * Base64 decoding
+ * Decodes a Base64 string.
  * @param b64message Message to decode
- * @param buffer Pointer to buffer to malloc
- * @return Length of buffer
+ * @param buffer Pointer to buffer to allocate
+ * @return Decoded length, or -1 on invalid input or decode failure
  */
 static int b64_decode(sds b64message, unsigned char **buffer) {
-    BIO *bio;
-    BIO *b64;
-  
-    if (b64message == NULL ||
-        sdslen(b64message) == 0 ||
-        sdslen(b64message) > (size_t)INT_MAX)
-    {
-        *buffer = NULL;
-        return -1;
-    }
+    *buffer = NULL;
+    assert(b64message);
 
     size_t decode_len = calc_b64_decode_len(b64message);
+    BIO *input = BIO_new_mem_buf(b64message, (int)sdslen(b64message));
+    if (input == NULL) {
+        return -1;
+    }
+    BIO *decoder = BIO_new(BIO_f_base64());
+    if (decoder == NULL) {
+        BIO_free_all(input);
+        return -1;
+    }
+    BIO *bio = BIO_push(decoder, input);
+
     *buffer = malloc_assert(decode_len + 1);
     (*buffer)[decode_len] = '\0';
-  
-    bio = BIO_new_mem_buf(b64message, -1);
-    b64 = BIO_new(BIO_f_base64());
-    bio = BIO_push(b64, bio);
-  
-    int length = BIO_read(bio, *buffer, (int)sdslen(b64message));
+    int length = BIO_read(bio, *buffer, (int)decode_len);
     BIO_free_all(bio);
+    if (length <= 0) {
+        FREE_PTR(*buffer);
+        return -1;
+    }
     return length;
 }
 
@@ -142,5 +142,5 @@ static size_t calc_b64_decode_len(sds b64input) {
     else if (len >= 1 && b64input[len - 1] == '=') {
         padding = 1;
     }
-    return ((len * 3) / 4) - padding;
+    return ((len / 4) * 3) - padding;
 }

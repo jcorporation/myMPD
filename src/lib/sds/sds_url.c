@@ -12,8 +12,12 @@
 
 #include "dist/sds/sds.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/utf8_wrapper.h"
 
+#include <assert.h>
 #include <ctype.h>
+#include <stdint.h>
+#include <string.h>
 
 /**
  * Converts hex to integer
@@ -43,8 +47,14 @@ static bool is_url_safe(unsigned char c) {
  * @return modified sds string
  */
 sds sds_urlencode(sds s, const char *p, size_t len) {
-    // Pre-allocate memory
-    s = sdsMakeRoomFor(s, len + (len / 2));
+    if (p == NULL || len > SIZE_MAX / 3 ||
+        (len * 3) > SIZE_MAX - sdslen(s) - 1)
+    {
+        sdsclear(s);
+        return s;
+    }
+    // Pre-allocate memory for the worst case: each byte becomes %XX
+    s = sdsMakeRoomFor(s, len * 3);
 
     for (size_t i = 0; i < len; i++) {
         if (is_url_safe((unsigned char)p[i])) {
@@ -55,7 +65,7 @@ sds sds_urlencode(sds s, const char *p, size_t len) {
             char hex[3] = {
                 '%',
                 "0123456789ABCDEF"[c >> 4],
-                "0123456789ABCDEF"[c & 0x0F]
+                "0123456789ABCDEF"[c & 0x0F],
             };
             s = sdscatlen(s, hex, 3);
         }
@@ -65,13 +75,21 @@ sds sds_urlencode(sds s, const char *p, size_t len) {
 
 /**
  * Url decodes a string
- * @param s sds string to append the url decoded string
- * @param p string to url decode
+ * @param s sds string to append the decoded string; consumed and freed on failure; must not be NULL
+ * @param p string to url decode; must not be NULL
  * @param len string length to url decode
  * @param is_form_url_encoded true decodes + chars to spaces
- * @return modified sds string
+ * @return modified sds string on success, else NULL for malformed encoding or
+ *         embedded null bytes; invalid UTF-8 is rejected when UTF-8 support is enabled
  */
 sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
+    assert(s);
+    assert(p);
+
+    if (len > SIZE_MAX - sdslen(s) - 1) {
+        FREE_SDS(s);
+        return NULL;
+    }
     size_t i;
     int a;
     int b;
@@ -82,7 +100,7 @@ sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
     for (i = 0; i < len; i++) {
         switch(*p) {
             case '%':
-                if (i < len - 2 && isxdigit(*(const unsigned char *) (p + 1)) &&
+                if (len - i >= 3 && isxdigit(*(const unsigned char *) (p + 1)) &&
                     isxdigit(*(const unsigned char *) (p + 2)))
                 {
                     a = tolower(*(const unsigned char *) (p + 1));
@@ -92,9 +110,8 @@ sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
                     p += 2;
                 }
                 else {
-                    //error - return blank string
-                    sdsclear(s);
-                    return s;
+                    FREE_SDS(s);
+                    return NULL;
                 }
                 break;
             case '+':
@@ -108,5 +125,16 @@ sds sds_urldecode(sds s, const char *p, size_t len, bool is_form_url_encoded) {
         }
         p++;
     }
+    size_t decoded_len = sdslen(s);
+    if (memchr(s, '\0', decoded_len) != NULL) {
+        FREE_SDS(s);
+        return NULL;
+    }
+    #ifdef MYMPD_ENABLE_UTF8
+        if (utf8_wrap_validate(s, decoded_len) == false) {
+            FREE_SDS(s);
+            return NULL;
+        }
+    #endif
     return s;
 }

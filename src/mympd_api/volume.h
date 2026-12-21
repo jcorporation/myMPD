@@ -12,8 +12,9 @@
 #define MYMPD_API_VOLUME_H
 
 #include "dist/sds/sds.h"
-#include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/lib/api/api.h"
+
+struct t_partition_state;
 
 sds mympd_api_volume_set(struct t_partition_state *partition_state, unsigned volume_min, unsigned volume_max,
         sds buffer, enum mympd_cmd_ids cmd_id, unsigned request_id, unsigned volume);

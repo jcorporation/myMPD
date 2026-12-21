@@ -1,7 +1,7 @@
 Installation
 ============
 
-myMPD should run on all current linux distributions. There are four ways to install myMPD:
+myMPD runs on current Linux distributions. Use a distribution package if available; otherwise use a prebuilt package. Choose Docker for container deployments, or compile from source for custom builds and supported platforms not covered by packages.
 
 .. toctree::
    :titlesonly:

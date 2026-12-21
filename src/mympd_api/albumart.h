@@ -11,7 +11,11 @@
 #ifndef MYMPD_API_COVER_H
 #define MYMPD_API_COVER_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
+
+struct t_mympd_state;
+struct t_partition_state;
+struct t_cache;
 
 sds mympd_api_albumart_getcover_by_album_id(struct t_partition_state *partition_state, struct t_cache *album_cache,
         sds buffer, unsigned request_id, sds albumid, unsigned size);

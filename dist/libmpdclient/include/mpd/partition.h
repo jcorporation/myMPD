@@ -65,7 +65,7 @@ mpd_partition_get_name(const struct mpd_partition *partition);
  * @param partition the partition name
  * @return true on success
  *
- * @since libmpdclient 2.17
+ * @since libmpdclient 2.17, MPD 0.21
  */
 bool
 mpd_send_newpartition(struct mpd_connection *connection, const char *partition);
@@ -77,7 +77,7 @@ mpd_send_newpartition(struct mpd_connection *connection, const char *partition);
  * @param partition the partition name
  * @return true on success
  *
- * @since libmpdclient 2.17
+ * @since libmpdclient 2.17, MPD 0.21
  */
 bool
 mpd_run_newpartition(struct mpd_connection *connection, const char *partition);
@@ -115,7 +115,7 @@ mpd_run_delete_partition(struct mpd_connection *connection,
  * @param partition the partition name
  * @return true on success
  *
- * @since libmpdclient 2.17
+ * @since libmpdclient 2.17, MPD 0.21
  */
 bool
 mpd_send_switch_partition(struct mpd_connection *connection,
@@ -128,7 +128,7 @@ mpd_send_switch_partition(struct mpd_connection *connection,
  * @param partition the partition name
  * @return true on success
  *
- * @since libmpdclient 2.17
+ * @since libmpdclient 2.17, MPD 0.21
  */
 bool
 mpd_run_switch_partition(struct mpd_connection *connection,
@@ -141,7 +141,7 @@ mpd_run_switch_partition(struct mpd_connection *connection,
  * @param connection the connection to MPD
  * @return true on success
  *
- * @since libmpdclient 2.17
+ * @since libmpdclient 2.17, MPD 0.21
  */
 bool
 mpd_send_listpartitions(struct mpd_connection *connection);

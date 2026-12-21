@@ -13,7 +13,7 @@ if(CMAKE_BUILD_TYPE MATCHES "(Release|Debug)")
 endif()
 
 target_include_directories(mympd
-  PRIVATE 
+  PRIVATE
     ${PROJECT_BINARY_DIR}
     ${PROJECT_SOURCE_DIR}
     ${OPENSSL_INCLUDE_DIR}
@@ -42,27 +42,29 @@ endif()
 target_sources(mympd
   PRIVATE
     main.c
+    config/cacertstore.c
+    config/cacertstore_find.c
+    config/cert.c
+    config/config.c
+    config/env.c
+    config/handle_options.c
+    config/jukebox_state.c
+    config/mympd_mpd_state.c
+    config/mympd_state.c
+    config/partition_state.c
+    config/pin.c
+    config/state_files.c
+    config/stickerdb_state.c
     lib/album.c
-    lib/api.c
+    lib/api/api.c
+    lib/api/notify.c
+    lib/api/request.c
+    lib/api/response.c
     lib/cache/cache_disk_images.c
     lib/cache/cache_disk_lyrics.c
     lib/cache/cache_disk.c
     lib/cache/cache_rax_album.c
     lib/cache/cache_rax.c
-    lib/config/cacertstore.c
-    lib/config/cacertstore_find.c
-    lib/config/cert.c
-    lib/config/config.c
-    lib/config/env.c
-    lib/config/handle_options.c
-    lib/config/jukebox_state.c
-    lib/config/mympd_mpd_state.c
-    lib/config/mympd_state.c
-    lib/config/partition_state.c
-    lib/config/pin.c
-    lib/config/state_files.c
-    lib/config/stickerdb_state.c
-    lib/convert.c
     lib/datetime.c
     lib/event.c
     lib/fields.c
@@ -74,7 +76,12 @@ target_sources(mympd
     lib/json/json_rpc.c
     lib/jukebox.c
     lib/last_played.c
+    lib/array/array.c
+    lib/array/array_shuffle.c
+    lib/array/array_sort.c
     lib/list/list.c
+    lib/number/convert.c
+    lib/number/int_array.c
     lib/list/shuffle.c
     lib/list/sort.c
     lib/log.c
@@ -82,6 +89,7 @@ target_sources(mympd
     lib/mem.c
     lib/mpack.c
     lib/msg_queue.c
+    lib/random_xoshiro256.c
     lib/random.c
     lib/rax_extras.c
     lib/search/search_fuzzy.c
@@ -116,7 +124,10 @@ target_sources(mympd
     mympd_client/presets.c
     mympd_client/random_select.c
     mympd_client/search.c
-    mympd_client/stickerdb.c
+    mympd_client/stickerdb/connection.c
+    mympd_client/stickerdb/errorhandler.c
+    mympd_client/stickerdb/internal.c
+    mympd_client/stickerdb/stickerdb.c
     mympd_client/shortcuts.c
     mympd_client/tags.c
     mympd_client/volume.c
@@ -148,11 +159,28 @@ target_sources(mympd
     mympd_api/partitions.c
     mympd_api/pictures.c
     mympd_api/playlistart.c
-    mympd_api/playlists.c
-    mympd_api/queue.c
+    mympd_api/playlists/albums.c
+    mympd_api/playlists/common.c
+    mympd_api/playlists/content.c
+    mympd_api/playlists/playlists.c
+    mympd_api/playlists/search.c
+    mympd_api/playlists/uris.c
+    mympd_api/queue/album.c
+    mympd_api/queue/common.c
+    mympd_api/queue/content.c
+    mympd_api/queue/playlists.c
+    mympd_api/queue/queue.c
+    mympd_api/queue/search.c
+    mympd_api/queue/uris.c
     mympd_api/requests.c
     mympd_api/search.c
-    mympd_api/settings.c
+    mympd_api/settings/common.c
+    mympd_api/settings/mpd.c
+    mympd_api/settings/partitions.c
+    mympd_api/settings/print.c
+    mympd_api/settings/settings.c
+    mympd_api/settings/views.c
+    mympd_api/settings/webserver.c
     mympd_api/smartpls.c
     mympd_api/song.c
     mympd_api/stats.c
@@ -171,6 +199,7 @@ target_sources(mympd
     webserver/folderart.c
     webserver/lyrics.c
     webserver/mg_user_data.c
+    webserver/mpd_music_dir.c
     webserver/placeholder.c
     webserver/proxy.c
     webserver/sessions.c

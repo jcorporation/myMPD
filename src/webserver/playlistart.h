@@ -12,7 +12,6 @@
 #define MYMPD_WEB_SERVER_PLAYLISTART_H
 
 #include "dist/mongoose/mongoose.h"
-#include "src/webserver/mg_user_data.h"
 
 #include <stdbool.h>
 

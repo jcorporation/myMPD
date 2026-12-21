@@ -24,13 +24,19 @@ function initModalPartitionOutputs() {
 
     elGetById('modalPartitionOutputs').addEventListener('show.bs.modal', function() {
         //get all outputs
-        sendAPIpartition("default", "MYMPD_API_PLAYER_OUTPUT_LIST", {}, function(allOutputs) {
+        sendAPIpartition("default", "MYMPD_API_PLAYER_OUTPUT_LIST", {
+            "offset": 0,
+            "limit": 100
+        }, function(allOutputs) {
             const outputList = elGetById('modalPartitionOutputsList');
             if (checkResult(allOutputs, outputList, 'modalTable') === false) {
                 return;
             }
             //get partition specific outputs
-            sendAPI("MYMPD_API_PLAYER_OUTPUT_LIST", {}, function(partitionOutputs) {
+            sendAPI("MYMPD_API_PLAYER_OUTPUT_LIST", {
+                "offset": 0,
+                "limit": 100
+            }, function(partitionOutputs) {
                 parsePartitionOutputsList(allOutputs, partitionOutputs);
                 uiElements.modalPartitionOutputs.show();
             }, true);

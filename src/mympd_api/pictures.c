@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/pictures.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -30,9 +30,11 @@
  * @param buffer sds string to append the response
  * @param request_id jsonrpc request id
  * @param subdir subdirectory in workdir/pics/ to get images from
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
-sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id, sds subdir) {
+sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id, sds subdir, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_PICTURE_LIST;
     sds pic_dirname = sdscatfmt(sdsempty(), "%S/%s/%S", workdir, DIR_WORK_PICS, subdir);
     errno = 0;
@@ -56,6 +58,7 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
 
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
+    unsigned total_entities = 0;
     unsigned returned_entities = 0;
     struct dirent *next_file;
     while ((next_file = readdir(pic_dir)) != NULL ) {
@@ -63,17 +66,23 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
             continue;
         }
         if (is_image(next_file->d_name) == true) {
-            if (returned_entities++) {
-                buffer = sdscatlen(buffer, ",", 1);
+            if (total_entities >= offset && returned_entities < limit) {
+                if (returned_entities > 0) {
+                    buffer = sdscatlen(buffer, ",", 1);
+                }
+                buffer = sds_catjson(buffer, next_file->d_name, strlen(next_file->d_name));
+                returned_entities++;
             }
-            buffer = sds_catjson(buffer, next_file->d_name, strlen(next_file->d_name));
+            total_entities++;
         }
     }
     closedir(pic_dir);
     FREE_SDS(pic_dirname);
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "totalEntities", returned_entities, true);
-    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }

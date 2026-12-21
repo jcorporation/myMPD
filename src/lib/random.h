@@ -5,16 +5,16 @@
 */
 
 /*! \file
- * \brief Random number generator functions based on OpenSSL
+ * \brief Cryptographic and fast random number generator functions
  */
 
 #ifndef MYMPD_RANDOM_H
 #define MYMPD_RANDOM_H
 
-#include <inttypes.h>
 #include <stddef.h>
 
 unsigned randrange(unsigned lower, unsigned upper);
+unsigned randrange_fast(unsigned lower, unsigned upper);
 char randchar(void);
 void randstring(char *buffer, size_t len);
 

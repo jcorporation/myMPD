@@ -48,7 +48,7 @@ enum trigger_events {
     TRIGGER_MPD_MESSAGE = 0x400,       //!< mpd message idle event
     TRIGGER_MPD_PARTITION = 0x800,     //!< mpd partition idle event
     TRIGGER_MPD_NEIGHBOR = 0x1000,     //!< mpd neighbor idle event
-    TRIGGER_MPD_MOUNT = 0x2000         //!< mpd mount idle event
+    TRIGGER_MPD_MOUNT = 0x2000,        //!< mpd mount idle event
 };
 
 /**
@@ -69,7 +69,8 @@ struct t_trigger_data {
 
 bool mympd_api_trigger_save(struct t_list *trigger_list, sds name, int trigger_id, int event, sds partition,
         struct t_trigger_data *trigger_data, sds *error);
-sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id, const char *partition);
+sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit);
 sds mympd_api_trigger_get(struct t_list *trigger_list, sds buffer, unsigned request_id, unsigned trigger_id);
 bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir);
 bool mympd_api_trigger_file_save(struct t_list *trigger_list, sds workdir);

@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/smartpls.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/api.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -36,7 +36,7 @@ sds mympd_api_smartpls_get(sds workdir, sds buffer, unsigned request_id, const c
     sds content = sds_getfile(sdsempty(), pl_file, SMARTPLS_SIZE_MAX, true, true, &nread);
     FREE_SDS(pl_file);
     if (nread <= 0) {
-        buffer = jsonrpc_respond_message(buffer, cmd_id, request_id, 
+        buffer = jsonrpc_respond_message(buffer, cmd_id, request_id,
             JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, "Can not read smart playlist file");
         FREE_SDS(content);
         return buffer;

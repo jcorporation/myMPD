@@ -30,15 +30,23 @@ void lyricsextract_flac(struct t_list *extracted, sds media_file, bool is_ogg, c
     #ifdef MYMPD_ENABLE_FLAC
     MYMPD_LOG_DEBUG(NULL, "Exctracting lyrics from \"%s\"", media_file);
     FLAC__Metadata_Chain *chain = FLAC__metadata_chain_new();
+    if (chain == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Error creating FLAC__Metadata_Chain");
+        return;
+    }
 
     if (! (is_ogg? FLAC__metadata_chain_read_ogg(chain, media_file) : FLAC__metadata_chain_read(chain, media_file)) ) {
-        MYMPD_LOG_ERROR(NULL, "Can't read metadata from file \"%s\"", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't read metadata from file \"%s\"", media_file);
         FLAC__metadata_chain_delete(chain);
         return;
     }
 
     FLAC__Metadata_Iterator *iterator = FLAC__metadata_iterator_new();
-    assert(iterator);
+    if (iterator == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Failure creating FLAC__Metadata_Iterator for \"%s\"", media_file);
+        FLAC__metadata_chain_delete(chain);
+        return;
+    }
     FLAC__metadata_iterator_init(iterator, chain);
     int found_lyrics = 0;
     sds buffer = sdsempty();

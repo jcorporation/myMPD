@@ -12,7 +12,7 @@
 #include "src/lib/log.h"
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/env.h"
+#include "src/config/env.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -44,7 +44,7 @@ static const char *loglevel_names[8] = {
     [LOG_WARNING] = "WARN",
     [LOG_NOTICE] = "NOTICE",
     [LOG_INFO] = "INFO",
-    [LOG_DEBUG] = "DEBUG"
+    [LOG_DEBUG] = "DEBUG",
 };
 
 /**
@@ -58,12 +58,12 @@ static const char *loglevel_colors[8] = {
     [LOG_WARNING] = "\033[0;33m",
     [LOG_NOTICE] = "",
     [LOG_INFO] = "",
-    [LOG_DEBUG] = "\033[0;32m"
+    [LOG_DEBUG] = "\033[0;32m",
 };
 
 /**
  * Returns the name of the loglevel
- * @param level 
+ * @param level
  * @return the loglevel name or empty string if loglevel is invalid
  */
 const char *get_loglevel_name(int level) {
@@ -80,6 +80,9 @@ const char *get_loglevel_name(int level) {
  * @param level loglevel to set
  */
 void set_loglevel(int level) {
+    #ifdef MYMPD_DEBUG
+        level = LOG_DEBUG;
+    #endif
     if (level > LOGLEVEL_MAX) {
         level = 7;
     }
@@ -181,7 +184,7 @@ void mympd_log(int level, const char *file, int line, const char *partition, con
     else if (log_type == LOG_TO_SYSTEMD) {
         thread_logline = sdscatfmt(thread_logline, "<%i>", level);
     }
-    thread_logline = sdscatprintf(thread_logline, "%-8s %-11s", loglevel_names[level], thread_logname);
+    thread_logline = sdscatprintf(thread_logline, "%-8s %-12s", loglevel_names[level], thread_logname);
     #ifdef MYMPD_DEBUG
         thread_logline = sdscatfmt(thread_logline, "%s:%i: ", file, line);
     #else

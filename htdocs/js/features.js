@@ -15,11 +15,10 @@ function setFeatures() {
     features.featCacert = settings.features.featCacert;
     features.featHome = settings.webuiSettings.enableHome;
     features.featVolumeLevel = settings.webuiSettings.footerVolumeLevel;
-    features.featScripting = settings.webuiSettings.enableScripting
-        ? settings.features.featScripting
-        : false;
+    features.featScripting = settings.webuiSettings.enableScripting && settings.features.featScripting;
     features.featTimer = settings.webuiSettings.enableTimer;
-    features.featMediaSession = checkMediaSessionSupport();
+    features.featMediaSession = settings.webuiSettings.mediaSession && detectFeatureMediaSession();
+    features.featMediaSessionSetPositionState = detectFeatureMediaSessionSetPositionState();
     features.featFooterNotifications = settings.webuiSettings.footerNotifications;
     features.featSession = settings.pin;
     features.featFooterAudioFormat = settings.webuiSettings.footerAudioFormat;
@@ -75,6 +74,7 @@ function setFeatures() {
         features.featDbAdded = settings.features.featDbAdded;
         features.featStickerAdv  = features.featStickers && settings.features.featStickerAdv;
         features.featStringnormalization = settings.features.featStringnormalization;
+        features.featMoveOutput = settings.features.featMoveOutput && features.featPartitions;
     }
 }
 
@@ -100,6 +100,14 @@ function applyFeatures() {
             el.style.display = displayValue;
         }
     }
+
+    if (features.featScripting === false &&
+        features.featTimer === false)
+    {
+        elHideId('mainMenuDividerFeatures');
+    } else {
+        elShowId('mainMenuDividerFeatures');
+    }
 }
 
 /**
@@ -107,12 +115,40 @@ function applyFeatures() {
  * @returns {boolean} true if supported, else false
  */
 function detectFeatureLocalPlaybackOutput() {
-    if (navigator.mediaDevices !== undefined &&
-        'setSinkId' in HTMLAudioElement.prototype)
+    const mediaDevices = navigator.mediaDevices;
+    if (window.isSecureContext === true &&
+        mediaDevices !== undefined &&
+        mediaDevices !== null &&
+        typeof mediaDevices.getUserMedia === 'function' &&
+        typeof mediaDevices.enumerateDevices === 'function' &&
+        typeof HTMLAudioElement.prototype.setSinkId === 'function')
     {
         logDebug('Enabling local playback output selection');
         return true;
     }
     logDebug('Disabling local playback output selection');
     return false;
+}
+
+/**
+ * Checks for support of the media session api
+ * @returns {boolean} true if media session api is supported, else false
+ */
+function detectFeatureMediaSession() {
+    const mediaSession = navigator.mediaSession;
+    return mediaSession !== null &&
+        typeof mediaSession === 'object' &&
+        typeof mediaSession.setActionHandler === 'function' &&
+        typeof MediaMetadata === 'function';
+}
+
+/**
+ * Checks for support of the media session api setPositionState method
+ * @returns {boolean} true if supported, else false
+ */
+function detectFeatureMediaSessionSetPositionState() {
+    const mediaSession = navigator.mediaSession;
+    return mediaSession !== null &&
+        typeof mediaSession === 'object' &&
+        typeof mediaSession.setPositionState === 'function';
 }

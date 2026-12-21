@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/timer.h"
 
-#include "src/lib/config/state_files.h"
+#include "src/config/state_files.h"
 #include "src/lib/datetime.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
@@ -37,6 +37,7 @@
 static void mympd_api_timer_free_node(struct t_list_node *node);
 static struct t_list_node *get_timer_from_fd(struct t_timer_list *l, int fd);
 static sds print_timer_node(sds buffer, unsigned timer_id, struct t_timer_node *current);
+static unsigned get_next_user_timer_id(struct t_timer_list *timer_list);
 
 /**
  * Public functions
@@ -107,6 +108,34 @@ bool mympd_api_timer_check(int fd, struct t_timer_list *timer_list, struct t_mym
 }
 
 /**
+ * Finds the next unused id in the automatically assigned timer range.
+ * @param timer_list pointer to timer list
+ * @return available timer id, or 0 if the range is full
+ */
+static unsigned get_next_user_timer_id(struct t_timer_list *timer_list) {
+    unsigned timer_id = timer_list->last_id;
+    unsigned num_ids = USER_TIMER_ID_MAX - USER_TIMER_ID_MIN + 1;
+    for (unsigned i = 0; i < num_ids; i++) {
+        timer_id = timer_id < USER_TIMER_ID_MIN || timer_id >= USER_TIMER_ID_MAX
+            ? USER_TIMER_ID_MIN
+            : timer_id + 1;
+        bool in_use = false;
+        struct t_list_node *current = timer_list->list.head;
+        while (current != NULL) {
+            if (current->value_i == (int64_t)timer_id) {
+                in_use = true;
+                break;
+            }
+            current = current->next;
+        }
+        if (in_use == false) {
+            return timer_id;
+        }
+    }
+    return 0;
+}
+
+/**
  * Saves a new or existing timer
  * @param partition_state pointer to partition state
  * @param timer_list pointer to timer list
@@ -119,14 +148,11 @@ bool mympd_api_timer_check(int fd, struct t_timer_list *timer_list, struct t_mym
 bool mympd_api_timer_save(struct t_partition_state *partition_state, struct t_timer_list *timer_list, int interval, unsigned timerid,
         struct t_timer_definition *timer_def, sds *error)
 {
-    if (timer_list->list.length > LIST_TIMER_MAX) {
+    bool new = timerid == 0;
+    if (new == true && timer_list->list.length > LIST_TIMER_MAX) {
         *error = sdscat(*error, "Too many timers defined");
         return false;
     }
-
-    bool new = timerid == 0
-        ? true
-        : false;
     if (interval > 0 &&
         interval < TIMER_INTERVAL_MIN)
     {
@@ -136,7 +162,11 @@ bool mympd_api_timer_save(struct t_partition_state *partition_state, struct t_ti
         return false;
     }
     if (new == true) {
-        timerid = timer_list->last_id + 1;
+        timerid = get_next_user_timer_id(timer_list);
+        if (timerid == 0) {
+            *error = sdscat(*error, "Too many timers defined");
+            return false;
+        }
     }
     else if (timerid < USER_TIMER_ID_MIN) {
         //existing timer
@@ -284,44 +314,13 @@ bool mympd_api_timer_remove(struct t_timer_list *l, unsigned timer_id) {
 }
 
 /**
- * Removes a timer with given fd
- * @param l Timer list
- * @param fd Timer fd to remove
- * @return true on success, else false
- */
-bool mympd_api_timer_remove_by_fd(struct t_timer_list *l, int fd) {
-    *l->repopulate_pfds = true;
-    struct t_list_node *current = l->list.head;
-    unsigned idx = 0;
-    while (current != NULL) {
-        struct t_timer_node *current_timer = (struct t_timer_node *)current->user_data;
-        if (current_timer->fd == fd) {
-            break;
-        }
-        idx++;
-        current = current->next;
-    }
-    if (current != NULL) {
-        struct t_timer_node *timer_node = (struct t_timer_node *)current->user_data;
-        if (timer_node->definition == NULL ||
-            timer_node->definition->enabled == true)
-        {
-            l->active--;
-        }
-        list_remove_node_user_data(&l->list, idx, mympd_api_timer_free_node);
-        return true;
-    }
-    return false;
-}
-
-/**
  * Removes all user defines timers for specified partition
  * @param l Timer list
  * @param partition Partition name
  * @return Number of removed timers or -1 on error
  */
 int mympd_api_timer_remove_partition(struct t_timer_list *l, sds partition) {
-    int64_t timer_ids[LIST_TIMER_MAX];
+    int64_t timer_ids[LIST_TIMER_MAX + 1];
     int count = 0;
     // First get all timer ids to remove
     struct t_list_node *current = l->list.head;
@@ -469,35 +468,45 @@ int mympd_api_timer_calc_starttime(int start_hour, int start_minute, int interva
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param partition mpd partition
+ * @param offset first matching timer to return
+ * @param limit maximum number of timers to return
  * @return pointer to buffer
  */
-sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id, const char *partition) {
+sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit)
+{
     enum mympd_cmd_ids cmd_id = MYMPD_API_TIMER_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entities_returned = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     struct t_list_node *current = timer_list->list.head;
     while (current != NULL) {
         struct t_timer_node *current_timer = (struct t_timer_node *)current->user_data;
         if (current->value_i >= USER_TIMER_ID_START &&
-            current_timer->definition != NULL)
+            current_timer->definition != NULL &&
+            strcmp(partition, current_timer->definition->partition) == 0)
         {
-            if (strcmp(partition, current_timer->definition->partition) == 0) {
-                if (entities_returned++) {
+            if (total_entities >= offset && total_entities - offset < limit) {
+                if (returned_entities++) {
                     buffer = sdscatlen(buffer, ",", 1);
                 }
                 buffer = sdscatlen(buffer, "{", 1);
                 buffer = print_timer_node(buffer, (unsigned)current->value_i, current_timer);
                 buffer = sdscatlen(buffer, "}", 1);
             }
+            total_entities++;
         }
         current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Gets the timer with the given id as an jsonrpc response
@@ -554,8 +563,7 @@ bool mympd_api_timer_file_read(struct t_timer_list *timer_list, sds workdir) {
     int i = 0;
     sds line = sdsempty();
     sds param = sdsempty();
-    int nread = 0;
-    while ((line = sds_getline(line, fp, LINE_LENGTH_MAX, &nread)) && nread >= 0) {
+    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
         if (i > LIST_TIMER_MAX) {
             MYMPD_LOG_WARN(NULL, "Too many timers defined");
             break;
@@ -579,7 +587,10 @@ bool mympd_api_timer_file_read(struct t_timer_list *timer_list, sds workdir) {
                     timer_list->last_id = timerid;
                 }
                 int start_in = mympd_api_timer_calc_starttime(timer_def->start_hour, timer_def->start_minute, interval);
-                mympd_api_timer_add(timer_list, start_in, interval, timer_handler_select, timerid, timer_def);
+                if (mympd_api_timer_add(timer_list, start_in, interval, timer_handler_select, timerid, timer_def) == false) {
+                    MYMPD_LOG_ERROR(NULL, "Could not add timer from file");
+                    mympd_api_timer_free_definition(timer_def);
+                }
             }
             else {
                 MYMPD_LOG_ERROR(NULL, "Invalid timer line");
@@ -697,7 +708,7 @@ static sds print_timer_node(sds buffer, unsigned timer_id, struct t_timer_node *
     buffer = tojson_sds(buffer, "subaction", current->definition->subaction, true);
     buffer = tojson_uint(buffer, "volume", current->definition->volume, true);
     buffer = tojson_sds(buffer, "playlist", current->definition->playlist, true);
-    buffer = tojson_char(buffer, "preset", current->definition->preset, true);
+    buffer = tojson_sds(buffer, "preset", current->definition->preset, true);
     buffer = sdscat(buffer, "\"weekdays\":[");
     for (int i = 0; i < 7; i++) {
         if (i > 0) {

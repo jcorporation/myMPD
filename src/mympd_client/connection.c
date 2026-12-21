@@ -10,7 +10,7 @@
 
 #include "src/mympd_client/connection.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/notify.h"
 #include "src/lib/event.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
@@ -81,7 +81,10 @@ bool mympd_client_connect(struct t_partition_state *partition_state) {
     assert(partition_state->repopulate_pfds);
     *partition_state->repopulate_pfds = true;
     //set connection options
-    mympd_client_set_connection_options(partition_state);
+    if (mympd_client_set_connection_options(partition_state) == false) {
+        mympd_client_disconnect_silent(partition_state);
+        return false;
+    }
     return true;
 }
 
@@ -122,12 +125,14 @@ static bool mympd_client_set_protocol_options(struct t_partition_state *partitio
             MYMPD_LOG_INFO(partition_state->name, "Setting binarylimit to %u kB", partition_state->mpd_state->mpd_binarylimit);
             if (mpd_send_binarylimit(partition_state->conn, partition_state->mpd_state->mpd_binarylimit) == false) {
                 mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_binarylimit");
+                return false;
             }
         }
         if (mpd_connection_cmp_server_version(partition_state->conn, 0, 24, 0) >= 0) {
             MYMPD_LOG_INFO(partition_state->name, "Enabling all protocol features");
             if (mpd_send_all_protocol_features(partition_state->conn) == false) {
                 mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_all_protocol_features");
+                return false;
             }
         }
         if (mpd_connection_cmp_server_version(partition_state->conn, 0, 25, 0) >= 0) {
@@ -135,12 +140,14 @@ static bool mympd_client_set_protocol_options(struct t_partition_state *partitio
                 MYMPD_LOG_INFO(partition_state->name, "Enabling all stringnormalization options");
                 if (mpd_send_all_stringnormalization(partition_state->conn) == false) {
                     mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_all_stringnormalization");
+                    return false;
                 }
             }
             else {
                 MYMPD_LOG_INFO(partition_state->name, "Disabling all stringnormalization options");
                 if (mpd_send_clear_stringnormalization(partition_state->conn) == false) {
                     mympd_set_mpd_failure(partition_state, "Failure adding command to command list mpd_send_clear_stringnormalization");
+                    return false;
                 }
             }
         }
@@ -189,6 +196,12 @@ void mympd_client_disconnect_silent(struct t_partition_state *partition_state) {
     }
     partition_state->conn = NULL;
     partition_state->conn_state = MPD_DISCONNECTED;
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+    assert(partition_state->conn == NULL);
+    assert(partition_state->conn_state == MPD_DISCONNECTED);
+    assert(partition_state->in_idle == false);
+#endif
     if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
         MYMPD_LOG_WARN(partition_state->name, "Clear pending mpd idle events");
         partition_state->waiting_events &= ~(unsigned)PFD_TYPE_PARTITION;

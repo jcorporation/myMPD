@@ -11,6 +11,9 @@
 #include "compile_time.h"
 #include "src/mympd_worker/api.h"
 
+#include "src/lib/api/notify.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
 #include "src/lib/cache/cache_disk.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -74,15 +77,15 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
             break;
         }
         case MYMPD_API_JUKEBOX_REFILL_ADD: {
-            if (request->type != REQUEST_TYPE_DISCARD) {
-                response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_QUEUE);
-                push_response(response);
-            }
-            else {
-                free_response(response);
-            }
             struct t_list *queue_list = (struct t_list *)request->extra;
-            if (json_get_uint(request->data, "$.params.addSongs", 1, JUKEBOX_ADD_SONG_MAX, &uint_buf1, &parse_error) == true ) {
+            if (json_get_uint(request->data, "$.params.addSongs", 1, JUKEBOX_ADD_SONG_MAX, &uint_buf1, &parse_error) == true) {
+                if (request->type != REQUEST_TYPE_DISCARD) {
+                    response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_QUEUE);
+                    push_response(response);
+                }
+                else {
+                    free_response(response);
+                }
                 rc = mympd_worker_jukebox_queue_fill_add(mympd_worker_state, queue_list, uint_buf1, &error);
                 if (rc == true) {
                     mympd_worker_jukebox_push(mympd_worker_state);
@@ -90,10 +93,14 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                 else {
                     mympd_worker_jukebox_error(mympd_worker_state, error);
                 }
+                async = true;
+            }
+            else if (request->type == REQUEST_TYPE_DISCARD) {
+                free_response(response);
+                async = true;
             }
             list_free(queue_list);
             request->extra = NULL;
-            async = true;
             break;
         }
         case MYMPD_API_QUEUE_ADD_RANDOM:
@@ -188,11 +195,11 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf2 = sdsfromlonglong((long long)result);
                     if (bool_buf1 == true) {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_PLAYLIST,
-                            JSONRPC_SEVERITY_WARN, "Removed %{count} entries from playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
+                            JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
                     }
                     else {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_PLAYLIST,
-                            JSONRPC_SEVERITY_WARN, "%{count} invalid entries in playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
+                            JSONRPC_SEVERITY_INFO, "%{count} invalid entries in playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
                     }
                 }
             }
@@ -215,11 +222,11 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf2 = sdsfromlonglong((long long)result);
                     if (bool_buf1 == true) {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_PLAYLIST,
-                            JSONRPC_SEVERITY_WARN, "Removed %{count} entries from playlist %{plist}", 2, "count", sds_buf2);
+                            JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlists", 2, "count", sds_buf2);
                     }
                     else {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_PLAYLIST,
-                            JSONRPC_SEVERITY_WARN, "%{count} invalid entries in playlists", 2, "count", sds_buf2);
+                            JSONRPC_SEVERITY_INFO, "%{count} invalid entries in playlists", 2, "count", sds_buf2);
                     }
                 }
                 ws_notify(sds_buf1, MPD_PARTITION_ALL);
@@ -243,11 +250,11 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf2 = sdsfromlonglong((long long)result);
                     if (bool_buf1 == true) {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "Removed %{count} entries from playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
                     }
                     else {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "%{count} duplicate entries in playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "%{count} duplicate entries in playlist %{plist}", 4, "count", sds_buf2, "plist", sds_buf1);
                     }
                 }
             }
@@ -271,11 +278,11 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf2 = sdsfromlonglong((long long)result);
                     if (bool_buf1 == true) {
                         buffer = jsonrpc_notify_phrase(sdsempty(),
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "Removed %{count} entries from playlists", 2, "count", sds_buf2);
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Removed %{count} entries from playlists", 2, "count", sds_buf2);
                     }
                     else {
                         buffer = jsonrpc_notify_phrase(sdsempty(),
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "%{count} duplicate entries in playlists", 2, "count", sds_buf2);
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "%{count} duplicate entries in playlists", 2, "count", sds_buf2);
                     }
                 }
                 ws_notify(buffer, MPD_PARTITION_ALL);
@@ -299,7 +306,7 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                         JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, "Deduplication of playlist %{plist} failed: %{error}", 4, "plist", sds_buf1, "error", error);
                     break;
                 }
-                
+
                 if (result1 + result2 == 0) {
                     response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Content of playlist %{plist} is valid and uniq", 2, "plist", sds_buf1);
@@ -309,12 +316,12 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf3 = sdsfromlonglong((long long)result2);
                     if (bool_buf1 == true) {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "Removed %{count1} invalid and %{count2} duplicate entries from playlist %{plist}",
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Removed %{count1} invalid and %{count2} duplicate entries from playlist %{plist}",
                             6, "count1", sds_buf2, "count2", sds_buf3, "plist", sds_buf1);
                     }
                     else {
                         response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "%{count1} invalid and %{count2} duplicate entries in playlist %{plist}",
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "%{count1} invalid and %{count2} duplicate entries in playlist %{plist}",
                             6, "count1", sds_buf2, "count2", sds_buf3, "plist", sds_buf1);
                     }
                 }
@@ -347,12 +354,12 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     sds_buf3 = sdsfromlonglong((long long)result2);
                     if (bool_buf1 == true) {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(),
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "Removed %{count1} invalid and %{count2} duplicate entries from playlists",
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Removed %{count1} invalid and %{count2} duplicate entries from playlists",
                             4, "count1", sds_buf2, "count2", sds_buf3);
                     }
                     else {
                         sds_buf1 = jsonrpc_notify_phrase(sdsempty(),
-                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_WARN, "%{count1} invalid and %{count2} duplicate entries in playlists",
+                            JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "%{count1} invalid and %{count2} duplicate entries in playlists",
                             4, "count1", sds_buf2, "count2", sds_buf3);
                     }
                 }

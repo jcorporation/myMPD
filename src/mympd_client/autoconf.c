@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_client/autoconf.h"
 
-#include "src/lib/config/env.h"
+#include "src/config/env.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
@@ -106,7 +106,7 @@ void mympd_client_autoconf(struct t_mympd_state *mympd_state) {
         "/run/mpd/socket",
         "/var/run/mpd/socket",
         "/var/lib/mpd/socket", //Gentoo default
-        NULL
+        NULL,
     };
 
     const char **p = test_sockets;

@@ -56,8 +56,12 @@ mpd_socket_global_init(struct mpd_error_info *error)
 static int
 mpd_socket_wait_writable(int fd, struct timeval *tv)
 {
+#ifndef _WIN32
+	/* on Windows, FD_SETSIZE limits the number of sockets in an
+	   fd_set, not their values */
 	if (fd >= FD_SETSIZE)
 		return -1;
+#endif
 
 	fd_set fds;
 	int ret;

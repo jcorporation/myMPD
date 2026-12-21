@@ -8,23 +8,25 @@ configure_file(utility.h.in "${PROJECT_BINARY_DIR}/test/utility.h")
 set(TEST_SOURCES
   main.c
   utility.c
+  ../src/config/cacertstore_find.c
+  ../src/config/cacertstore.c
+  ../src/config/cert.c
+  ../src/config/config.c
+  ../src/config/env.c
+  ../src/config/jukebox_state.c
+  ../src/config/mympd_mpd_state.c
+  ../src/config/mympd_state.c
+  ../src/config/partition_state.c
+  ../src/config/state_files.c
+  ../src/config/stickerdb_state.c
   ../src/lib/album.c
-  ../src/lib/api.c
+  ../src/lib/api/api.c
+  ../src/lib/api/notify.c
+  ../src/lib/api/request.c
+  ../src/lib/api/response.c
   ../src/lib/cache/cache_disk_lyrics.c
   ../src/lib/cache/cache_rax_album.c
   ../src/lib/cache/cache_rax.c
-  ../src/lib/config/cacertstore_find.c
-  ../src/lib/config/cacertstore.c
-  ../src/lib/config/cert.c
-  ../src/lib/config/config.c
-  ../src/lib/config/env.c
-  ../src/lib/config/jukebox_state.c
-  ../src/lib/config/mympd_mpd_state.c
-  ../src/lib/config/mympd_state.c
-  ../src/lib/config/partition_state.c
-  ../src/lib/config/state_files.c
-  ../src/lib/config/stickerdb_state.c
-  ../src/lib/convert.c
   ../src/lib/datetime.c
   ../src/lib/event.c
   ../src/lib/fields.c
@@ -36,7 +38,12 @@ set(TEST_SOURCES
   ../src/lib/json/json_rpc.c
   ../src/lib/jukebox.c
   ../src/lib/last_played.c
+  ../src/lib/array/array.c
+  ../src/lib/array/array_shuffle.c
+  ../src/lib/array/array_sort.c
   ../src/lib/list/list.c
+  ../src/lib/number/convert.c
+  ../src/lib/number/int_array.c
   ../src/lib/list/shuffle.c
   ../src/lib/list/sort.c
   ../src/lib/log.c
@@ -44,6 +51,7 @@ set(TEST_SOURCES
   ../src/lib/mem.c
   ../src/lib/mpack.c
   ../src/lib/msg_queue.c
+  ../src/lib/random_xoshiro256.c
   ../src/lib/random.c
   ../src/lib/rax_extras.c
   ../src/lib/sds/sds_array.c
@@ -59,6 +67,7 @@ set(TEST_SOURCES
   ../src/lib/smartpls.c
   ../src/lib/sticker.c
   ../src/lib/timer.c
+  ../src/lib/thread.c
   ../src/lib/utf8_wrapper.c
   ../src/lib/utility.c
   ../src/lib/validate.c
@@ -74,7 +83,10 @@ set(TEST_SOURCES
   ../src/mympd_client/random_select.c
   ../src/mympd_client/search.c
   ../src/mympd_client/shortcuts.c
-  ../src/mympd_client/stickerdb.c
+  ../src/mympd_client/stickerdb/connection.c
+  ../src/mympd_client/stickerdb/errorhandler.c
+  ../src/mympd_client/stickerdb/internal.c
+  ../src/mympd_client/stickerdb/stickerdb.c
   ../src/mympd_client/tags.c
   ../src/mympd_client/jukebox.c
   ../src/mympd_client/volume.c
@@ -84,19 +96,24 @@ set(TEST_SOURCES
   ../src/mympd_api/jukebox.c
   ../src/mympd_api/lua_mympd_state.c
   ../src/mympd_api/requests.c
-  ../src/mympd_api/settings.c
+  ../src/mympd_api/settings/common.c
+  ../src/mympd_api/settings/mpd.c
+  ../src/mympd_api/settings/settings.c
+  ../src/mympd_api/settings/webserver.c
   ../src/mympd_api/status.c
   ../src/mympd_api/sticker.c
   ../src/mympd_api/timer.c
   ../src/mympd_api/timer_handlers.c
   ../src/mympd_api/trigger.c
-  ../src/mympd_api/queue.c
+  ../src/mympd_api/queue/common.c
+  ../src/mympd_api/queue/queue.c
   ../src/mympd_api/webradio.c
   ../src/scripts/events.c
   ../src/webserver/mg_user_data.c
   ../src/webserver/parser.c
   tests/test_album_cache.c
   tests/test_api.c
+  tests/test_array_sort.c
   tests/test_cacertstore.c
   tests/test_cert.c
   tests/test_convert.c
@@ -105,6 +122,7 @@ set(TEST_SOURCES
   tests/test_filehandler.c
   tests/test_http_client.c
   tests/test_http_client_cache.c
+  tests/test_int_array.c
   tests/test_jsonprint.c
   tests/test_jsonquery.c
   tests/test_list.c
@@ -115,12 +133,15 @@ set(TEST_SOURCES
   tests/test_mympd_state.c
   tests/test_radix_sort.c
   tests/test_random.c
-  tests/test_sds_extras.c
   tests/test_sds_array.c
+  tests/test_sds_extras.c
+  tests/test_sds_file.c
+  tests/test_sds_url.c
   tests/test_search.c
   tests/test_state_files.c
   tests/test_tags.c
   tests/test_timer.c
+  tests/test_thread.c
   tests/test_utf8wrap.c
   tests/test_utility.c
   tests/test_validate.c
@@ -147,7 +168,7 @@ add_executable(unit_test
 )
 
 target_include_directories(unit_test
-  PRIVATE 
+  PRIVATE
     ${PROJECT_BINARY_DIR}
     ${PROJECT_BINARY_DIR}/test
     ${PROJECT_SOURCE_DIR}
@@ -202,6 +223,7 @@ list(APPEND test_categories
   "env"
   "filehandler"
   "http_client"
+  "int_array"
   "jsonprint"
   "jsonquery"
   "list"
@@ -224,11 +246,16 @@ list(APPEND test_categories
   "state_files"
   "tags"
   "timer"
+  "thread"
   "utf8wrap"
   "utility"
   "validate"
   "webserver_parser"
 )
+
+if(MYMPD_ENABLE_LUA)
+  list(APPEND test_categories "scripts")
+endif()
 
 if(LIBID3TAG_FOUND)
   list(APPEND test_categories "lyrics_id3")

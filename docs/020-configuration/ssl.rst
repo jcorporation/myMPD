@@ -38,7 +38,7 @@ The server certificate SAN is:
 
 You can set the environment variable ``MYMPD_SSL_SAN`` before starting myMPD to add additional names or ip addresses to the certificate, e.g. ``export MYMPD_SSL_SAN="DNS:jukebox.local"``.
 
-To regenerate the server certificate stop myMPD, and remove the ``/var/lib/mympd/ssl/server.crt`` and ``/var/lib/mympd/ssl/server.key`` files.
+To regenerate the server certificate stop myMPD, and remove the ``/var/lib/mympd/ssl/server.pem`` and ``/var/lib/mympd/ssl/server.key`` files.
 
 Default CA
 ----------

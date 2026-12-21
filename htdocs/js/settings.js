@@ -6,6 +6,20 @@
 /** @module settings_js */
 
 /**
+ * Validates the webuiSettings object, and resets invalid values to default.
+ * @param {object} obj webuiSettings object
+ * @returns {void}
+ */
+function validateWebuiSettings(obj) {
+    if (isNaN(obj.webuiSettings.maxElementsPerPage) ||
+        obj.webuiSettings.maxElementsPerPage < 25 ||
+        obj.webuiSettings.maxElementsPerPage > 1000)
+    {
+        obj.webuiSettings.maxElementsPerPage = 1;
+    }
+}
+
+/**
  * Fetches all myMPD and MPD settings
  * @param {Function} [callback] callback function to execute
  * @returns {void}
@@ -55,6 +69,8 @@ function parseSettings(obj) {
         }
     }
 
+    validateWebuiSettings(settings);
+
     //set session state
     setSessionState();
 
@@ -100,7 +116,7 @@ function parseSettings(obj) {
             domCache.body.style.backgroundImage = 'url("' + subdir + myEncodeURI(settings.webuiSettings.bgImage) + '")';
         }
         else if (settings.webuiSettings.bgImage !== '') {
-            domCache.body.style.backgroundImage = 'url("' + subdir + '/browse/pics/backgrounds/' + myEncodeURI(settings.webuiSettings.bgImage) + '")';
+            domCache.body.style.backgroundImage = 'url("' + subdir + '/pics/backgrounds/' + myEncodeURI(settings.webuiSettings.bgImage) + '")';
         }
         else {
             domCache.body.style.backgroundImage = '';
@@ -290,21 +306,27 @@ function parseSettings(obj) {
 
     //mediaSession support
     if (features.featMediaSession === true) {
-        try {
-            navigator.mediaSession.setActionHandler('play', clickPlay);
-            navigator.mediaSession.setActionHandler('pause', clickPlay);
-            navigator.mediaSession.setActionHandler('stop', clickStop);
-            navigator.mediaSession.setActionHandler('seekbackward', clickFastRewind);
-            navigator.mediaSession.setActionHandler('seekforward', clickFastForward);
-            navigator.mediaSession.setActionHandler('previoustrack', clickPrev);
-            navigator.mediaSession.setActionHandler('nexttrack', clickNext);
-        }
-        catch(err) {
-            logWarn('mediaSession.setActionHandler not supported by browser: ' + err.message);
-        }
-        if (!navigator.mediaSession.setPositionState) {
-            logDebug('mediaSession.setPositionState not supported by browser');
-        }
+        const mediaSession = navigator.mediaSession;
+        const setActionHandler = (action, handler) => {
+            try {
+                mediaSession.setActionHandler(action, handler);
+            }
+            catch(err) {
+                logDebug('Media Session action "' + action + '" unavailable', err);
+            }
+        };
+        setActionHandler('play', clickPlay);
+        setActionHandler('pause', clickPause);
+        setActionHandler('stop', clickStop);
+        setActionHandler('seekbackward', clickFastRewind);
+        setActionHandler('seekforward', clickFastForward);
+        setActionHandler('seekto', (details) => {
+            if (Number.isFinite(details?.seekTime)) {
+                clickSeek(details.seekTime, false);
+            }
+        });
+        setActionHandler('previoustrack', clickPrev);
+        setActionHandler('nexttrack', clickNext);
     }
     else {
         logDebug('mediaSession not supported by browser or not enabled');

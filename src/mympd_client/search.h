@@ -11,8 +11,14 @@
 #ifndef MYMPD_MPD_CLIENT_SEARCH_H
 #define MYMPD_MPD_CLIENT_SEARCH_H
 
+#include "dist/sds/sds.h"
 #include "src/lib/album.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
+
+#include <stdbool.h>
+
+struct t_albums_config;
+struct t_partition_state;
 
 bool mympd_client_search_add_to_plist(struct t_partition_state *partition_state, const char *expression,
         const char *plist, unsigned to, const char *sort, bool sortdesc, sds *error);

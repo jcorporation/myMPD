@@ -41,6 +41,15 @@ function setJsonRpcError(id, method, error) {
 }
 
 /**
+ * Returns the method definition for a given method name.
+ * @param {string} method myMPD api method
+ * @returns {object|null} The OpenRPC method definition or null if not found.
+ */
+function getMethod(method) {
+    return openRPCschema.methods.find((m) => m.name === method) || null;
+}
+
+/**
  * Sends a JSON-RPC API request and handles the response.
  * @param {string} partition partition endpoint
  * @param {string} method jsonrpc api method
@@ -50,14 +59,15 @@ function setJsonRpcError(id, method, error) {
  * @returns {Promise<void>}
  */
 async function sendAPIpartition(partition, method, params, callback, onerror) {
-    if (APImethods[method] === undefined) {
+    const methodDefinition = getMethod(method);
+    if (methodDefinition === null) {
         logError('Method "' + method + '" is not defined');
         return;
     }
     if (settings.pin === true &&
         session.token === '' &&
         session.timeout < getTimestamp() &&
-        APImethods[method].protected === true)
+        methodDefinition["x-protected"] === true)
     {
         logDebug('Request must be authorized but we have no session');
         enterPin(method, params, callback, onerror);
@@ -87,13 +97,12 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
             )
         });
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' +
             tn('Error accessing %{uri}', {"uri": uri}),
             'general', 'error'
         );
-        logError('Error posting to ' + uri);
-        logError(error);
+        logError('Error posting to ' + uri, err);
         if (onerror === true) {
             setJsonRpcError(id, method, tn("Error posting to %{uri}", {"uri": uri}));
             if (isFunction(callback) === true) {
@@ -131,11 +140,11 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
         }
         return;
     }
-    
+
     //successful http response - extend session
     if (settings.pin === true &&
         session.token !== '' &&
-        APImethods[method].protected === true)
+        methodDefinition["x-protected"] === true)
     {
         //session was extended through request
         session.timeout = getTimestamp() + sessionLifetime;
@@ -147,13 +156,12 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
     try {
         obj = await response.json();
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' +
             tn('Failed to parse response from %{uri}', {"uri": uri}),
             'general', 'error'
         );
-        logError('Failed to parse response from ' + uri);
-        logError(error);
+        logError('Failed to parse response from ' + uri, err);
         if (onerror === true) {
             setJsonRpcError(id, method, tn("Failed to parse response from %{uri}", {"uri": uri}));
             if (isFunction(callback) === true) {
@@ -173,7 +181,9 @@ async function sendAPIpartition(partition, method, params, callback, onerror) {
  * @returns {void}
  */
 function checkAPIresponse(obj, callback, onerror) {
-    logDebug('Got API response: ' + JSON.stringify(obj));
+    if (settings.loglevel === 7) {
+        logDebug('Got API response: ' + JSON.stringify(obj));
+    }
     myMPDready = true;
 
     if (obj.error &&

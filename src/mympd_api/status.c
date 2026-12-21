@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/status.h"
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/datetime.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -41,7 +41,7 @@ static const char *playstate_names[] = {
     [MPD_STATE_UNKNOWN] = "unknown",
     [MPD_STATE_STOP] = "stop",
     [MPD_STATE_PLAY] = "play",
-    [MPD_STATE_PAUSE] = "pause"
+    [MPD_STATE_PAUSE] = "pause",
 };
 
 /**
@@ -216,7 +216,7 @@ sds mympd_api_status_get(struct t_partition_state *partition_state, struct t_cac
             }
         }
 
-        #ifdef MYMPD_DEBUG 
+        #ifdef MYMPD_DEBUG
             char fmt_time_now[32];
             readable_time(fmt_time_now, now);
             char fmt_time_start[32];
@@ -330,7 +330,7 @@ sds mympd_api_status_current_song(struct t_mympd_state *mympd_state, struct t_pa
         if (mpd_send_status(partition_state->conn) == false) {
             mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_status");
         }
-        if (mpd_send_current_song(partition_state->conn) == false) {
+        else if (mpd_send_current_song(partition_state->conn) == false) {
             mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_current_song");
         }
         if (mympd_client_command_list_end_check(partition_state) == true) {

@@ -20,7 +20,8 @@
 #include "src/mympd_api/sticker.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
 /**
@@ -43,17 +44,15 @@ void mympd_api_jukebox_clear(struct t_list *list, sds partition_name) {
  * @param error pointer to sds string to populate an error string
  * @return true on success, else false
  */
-bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_list *positions, sds partition_name, sds *error) {
+bool mympd_api_jukebox_rm_entries(struct t_list *list, struct t_int_array *positions, sds partition_name, sds *error) {
     if (positions->length == 0) {
         *error = sdscat(*error, "No song positions provided");
         return false;
     }
-    list_sort_by_value_i(positions, LIST_SORT_DESC);
-    struct t_list_node *current;
+    int_array_sort(positions, true);
     bool rc = true;
-    while ((current = list_shift_first(positions)) != NULL) {
-        rc = list_remove_node(list, (unsigned)current->value_i);
-        list_node_free(current);
+    for (unsigned i = 0; i < positions->length; i++) {
+        rc = list_remove_node(list, (unsigned)positions->items[i]);
         if (rc == false) {
             *error = sdscat(*error, "Could not remove song from jukebox queue");
             break;
@@ -85,20 +84,20 @@ sds mympd_api_jukebox_length(struct t_partition_state *partition_state,
  * Appends songs the the jukebox queue.
  * This is only allowed in jukebox script mode.
  * @param partition_state pointer to myMPD partition state
- * @param uris list of uris to add
+ * @param uris array of uris to add
  * @return true on success, else false
  */
 bool mympd_api_jukebox_append_uris(struct t_partition_state *partition_state,
-        struct t_list *uris)
+        struct t_sds_array *uris)
 {
-    if (partition_state->jukebox.mode != JUKEBOX_SCRIPT) {
-        MYMPD_LOG_ERROR(partition_state->name, "Inserting jukebox songs is only allowed in script mode.");
+    if (partition_state->jukebox.mode != JUKEBOX_SCRIPT &&
+        partition_state->jukebox.mode != JUKEBOX_ADD_SONG)
+    {
+        MYMPD_LOG_ERROR(partition_state->name, "Adding jukebox songs is only allowed in song and script mode.");
         return false;
     }
-    struct t_list_node *current = uris->head;
-    while (current != NULL) {
-        list_push(partition_state->jukebox.queue, current->key, 0, NULL, NULL);
-        current = current->next;
+    for (unsigned i = 0; i < uris->length; i++) {
+        list_push(partition_state->jukebox.queue, uris->items[i], 0, NULL, NULL);
     }
     return true;
 }
@@ -125,7 +124,8 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
     unsigned entities_returned = 0;
     unsigned entities_found = 0;
     unsigned real_limit = offset + limit;
-    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_SONG);
+    struct t_list *expr_list = search_expression_parse(expression,
+        (partition_state->jukebox.mode == JUKEBOX_ADD_ALBUM ? SEARCH_TYPE_ALBUM : SEARCH_TYPE_SONG));
     if (expr_list == NULL) {
         sdsclear(buffer);
         buffer = jsonrpc_respond_message(buffer, cmd_id, request_id,
@@ -134,7 +134,7 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
     }
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(stickerdb);
     }
@@ -210,6 +210,7 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
     buffer = tojson_char(buffer, "jukeboxMode", jukebox_mode_str, true);
     buffer = tojson_uint(buffer, "totalEntities", entities_found, true);
     buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
     buffer = jsonrpc_end(buffer);
 

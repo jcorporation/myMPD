@@ -118,6 +118,7 @@ mpd_parser_get_at(const struct mpd_parser *parser);
  * freed/modified.
  *
  * @param parser the #mpd_parser object
+ * @return the message, or NULL if MPD did not send one
  */
 mpd_pure
 const char *

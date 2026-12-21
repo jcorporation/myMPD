@@ -37,12 +37,12 @@ void lyricsextract_unsynced_id3(struct t_list *extracted, sds media_file) {
     MYMPD_LOG_DEBUG(NULL, "Exctracting unsynced lyrics from %s", media_file);
     struct id3_file *file_struct = id3_file_open(media_file, ID3_FILE_MODE_READONLY);
     if (file_struct == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't parse id3_file: %s", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't parse id3_file: %s", media_file);
         return;
     }
     struct id3_tag *tags = id3_file_tag(file_struct);
     if (tags == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't read id3 tags from file: %s", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't read id3 tags from file: %s", media_file);
         id3_file_close(file_struct);
         return;
     }
@@ -111,12 +111,12 @@ void lyricsextract_synced_id3(struct t_list *extracted, sds media_file) {
     MYMPD_LOG_DEBUG(NULL, "Exctracting synced lyrics from \"%s\"", media_file);
     struct id3_file *file_struct = id3_file_open(media_file, ID3_FILE_MODE_READONLY);
     if (file_struct == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't parse id3_file: %s", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't parse id3_file: %s", media_file);
         return;
     }
     struct id3_tag *tags = id3_file_tag(file_struct);
     if (tags == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Can't read id3 tags from file \"%s\"", media_file);
+        MYMPD_LOG_WARN(NULL, "Can't read id3 tags from file \"%s\"", media_file);
         id3_file_close(file_struct);
         return;
     }

@@ -132,7 +132,7 @@ function parseState(obj) {
     if (currentState.currentSongId !== obj.result.currentSongId ||
         currentState.queueVersion !== obj.result.queueVersion)
     {
-        sendAPI("MYMPD_API_PLAYER_CURRENT_SONG", {}, parseCurrentSong, false);
+        requestCurrentSong();
     }
     //save state
     currentState = obj.result;
@@ -143,8 +143,7 @@ function parseState(obj) {
         setPlayingRow();
     }
     //media session
-    mediaSessionSetState();
-    mediaSessionSetPositionState(obj.result.totalTime, obj.result.elapsedTime);
+    mediaSessionSetState(obj.result.totalTime, obj.result.elapsedTime);
     //local playback
     controlLocalPlayback(currentState.state);
     //queue badge in navbar
@@ -196,7 +195,7 @@ function parseState(obj) {
 
     //handle mpd update status
     toggleAlert('alertUpdateDBState', (obj.result.updateState === 0 ? false : true), tn('Updating MPD database'));
-    
+
     //handle myMPD cache update status
     toggleAlert('alertUpdateCacheState', obj.result.updateCacheState, tn('Updating caches'));
 
@@ -407,31 +406,12 @@ function clearCurrentCover() {
 }
 
 /**
- * Sets the elapsed time for the media session api
- * @param {number} duration song duration
- * @param {number} position elapsed time
- * @returns {void}
- */
-function mediaSessionSetPositionState(duration, position) {
-    if (features.featMediaSession === false ||
-        navigator.mediaSession.setPositionState === undefined)
-    {
-        return;
-    }
-    if (position < duration) {
-        //streams have position > duration
-        navigator.mediaSession.setPositionState({
-            duration: duration,
-            position: position
-        });
-    }
-}
-
-/**
  * Sets the state for the media session api
+ * @param {number} duration song duration
+ * @param {number} elapsed elapsed time
  * @returns {void}
  */
-function mediaSessionSetState() {
+function mediaSessionSetState(duration, elapsed) {
     if (features.featMediaSession === false) {
         return;
     }
@@ -440,6 +420,18 @@ function mediaSessionSetState() {
         : 'paused';
     logDebug('Set mediaSession.playbackState to ' + state);
     navigator.mediaSession.playbackState = state;
+    if (features.featMediaSessionSetPositionState === true) {
+        if (elapsed < duration) {
+            //streams have position > duration
+            navigator.mediaSession.setPositionState({
+                duration: duration,
+                position: elapsed
+            });
+        }
+        else {
+            navigator.mediaSession.setPositionState({});
+        }
+    }
 }
 
 /**

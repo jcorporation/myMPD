@@ -33,8 +33,8 @@ struct mpd_async;
  *         return;
  *     }
  *     if (mpd_connection_get_error(conn) != MPD_ERROR_SUCCESS) {
- *         fprintf(stderr, "%s\n", mpd_connection_get_error_message(c));
- *         mpd_connection_free(c);
+ *         fprintf(stderr, "%s\n", mpd_connection_get_error_message(conn));
+ *         mpd_connection_free(conn);
  *         return;
  *     }
  *
@@ -76,7 +76,7 @@ extern "C" {
  *
  * @param host the server's host name, IP address or Unix socket path.
  * If the resolver returns more than one IP address for a host name,
- * this functions tries all of them until one accepts the connection.
+ * this function tries all of them until one accepts the connection.
  * `NULL` is allowed here, which will connect to the default host
  * (using the `MPD_HOST` environment variable if present).
  * @param port the TCP port to connect to, 0 for default port (using

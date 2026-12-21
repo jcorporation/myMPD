@@ -24,6 +24,7 @@ if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
       "-Wno-incompatible-pointer-types-discards-qualifiers"
       "-Wformat"
       "-Wno-format-nonliteral"
+      "-Wno-cast-align"
   )
 
   if(CMAKE_C_COMPILER_ID STREQUAL "GNU")

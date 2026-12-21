@@ -91,7 +91,7 @@ mpd_output_get_enabled(const struct mpd_output *output);
 /**
  * Find an attribute with the given name and return its value.
  *
- * @return the attribute value or NULL if there is no such attributes
+ * @return the attribute value or NULL if there is no such attribute
  *
  * @since libmpdclient 2.16, MPD 0.21
  */
@@ -197,7 +197,7 @@ mpd_run_disable_output(struct mpd_connection *connection, unsigned output_id);
  * mpd_recv_output())
  * @return true on success
  *
- * @since libmpdclient 2.9
+ * @since libmpdclient 2.9, MPD 0.18
  */
 bool
 mpd_send_toggle_output(struct mpd_connection *connection, unsigned output_id);
@@ -210,7 +210,7 @@ mpd_send_toggle_output(struct mpd_connection *connection, unsigned output_id);
  * mpd_recv_output())
  * @return true on success
  *
- * @since libmpdclient 2.9
+ * @since libmpdclient 2.9, MPD 0.18
  */
 bool
 mpd_run_toggle_output(struct mpd_connection *connection, unsigned output_id);
@@ -234,6 +234,13 @@ mpd_send_output_set(struct mpd_connection *connection, unsigned output_id,
 
 /**
  * Shortcut for mpd_send_output_set() and mpd_response_finish().
+ *
+ * @param connection a valid and connected mpd_connection
+ * @param output_id an identifier for the output device (see
+ * mpd_recv_output())
+ * @param attribute_name the attribute name
+ * @param attribute_value the attribute value
+ * @return true on success
  *
  * @since libmpdclient 2.14, MPD 0.21
  */

@@ -44,4 +44,27 @@ void set_threadname(const char *threadname) {
 
 #endif
 
+/**
+ * Reserves a worker slot. Allows one worker above max_threads, matching the
+ * existing soft-limit behavior.
+ * @param worker_threads Pointer to the atomic worker counter
+ * @param max_threads Configured worker threshold
+ * @return true if the slot was reserved, else false
+ */
+bool worker_thread_reserve(_Atomic int *worker_threads, int max_threads) {
+    int active = atomic_fetch_add(worker_threads, 1);
+    if (active <= max_threads) {
+        return true;
+    }
+    atomic_fetch_sub(worker_threads, 1);
+    return false;
+}
+
+/**
+ * Releases a previously reserved worker slot.
+ * @param worker_threads Pointer to the atomic worker counter
+ */
+void worker_thread_release(_Atomic int *worker_threads) {
+    atomic_fetch_sub(worker_threads, 1);
+}
 

@@ -4,6 +4,55 @@ https://github.com/jcorporation/myMPD/
 
 ***
 
+## myMPD v27.0.0 (2026-12-21)
+
+This release brings major API and webserver changes. The `/browse` endpoint is removed because Mongoose no longer supports HTML directory listings. Use `/pics/` for pictures and `/music/` for files in the MPD music directory.
+
+### Breaking changes
+
+- `MYMPD_API_SCRIPT_EXECUTE` does not require an event parameter.
+- Several endpoints were reworked for consistency, with improved asynchronous response handling.
+- OpenRPC replaces the custom API documentation.
+- API tests were reworked and expanded to cover sessions, queues, playlists, player, partitions, outputs and mounts.
+- Removed the `/api/script` endpoint.
+- Removed the acl settings as they are only for IPv4 and not for IPv6 and Dual-Stack.
+- Removed the `mympd-script` executable.
+
+### Changelog
+
+- Feat: New configuration file `proxy_acl` limits the URLs for the `/proxy` and `/proxy-covercache` endpoints.
+- Feat: Always sort UTF-8 aware.
+- Feat: Add option to configure timezone.
+- Feat: Add 'Mark as played' and 'Reset playback stickers' to context menu of songs.
+- Feat: Add setting to define script widgets for playback, album and playlist detail views.
+- Feat: Rework API tests and expand coverage for sessions, queues, playlists, player, partitions, outputs and mounts.
+- Feat: Improve local playback - try recovering from error.
+- Feat: Support JXL images.
+- Feat: Replace custom API documentation with OpenRPC specification.
+- Upd: Improve webUI logging.
+- Upd: Improve mediaSession support.
+- Upd: Improve local playback features.
+- Upd: Improve and harden Lua script handling.
+- Upd: Improve search for albums, add DiscCount and SongCount to searchable fields.
+- Upd: Use SDS strings and dynamic arrays for album/tag data; simplify initialization and improve lint workflows.
+- Upd: Improve playlist validation and insertion ordering; tighten async API response handling.
+- Upd: Embedded mpack library
+- Upd: Hide 'Move an output to this partition' for MPD 0.25 and above.
+- Upd: Improve JSON-RPC response handling for scripts.
+- Upd: Improve documentation for script error and response handling.
+- Upd: Improve song skip detection: A song counts as skipped if it was played for less than half of its total duration.
+- Upd: libmpdclient to current master
+- Upd: Mongoose to 7.24
+- Upd: bootstrap.native v5.2.0 #1604
+- Fix: Too many timers defined
+- Fix: Add WebradioDB entry to playlist
+- Fix: Allow login when no PIN is configured.
+- Fix: Harden input and bounds handling, add NULL guards, and correct sticker/API error handling.
+- Fix: Linter warnings
+- Fix: Home icon drag and drop
+
+***
+
 ## myMPD v26.1.3 (2026-11-06)
 
 This is a small bug fix release.

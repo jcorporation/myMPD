@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/lib/smartpls.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
@@ -23,7 +23,7 @@
 
 //privat definitions
 static bool smartpls_save(sds workdir, const char *smartpltype, const char *playlist,
-        const char *fields, const char *sort, bool sortdesc, int max_entries);
+        sds fields, const char *sort, bool sortdesc, int max_entries);
 
 //public functions
 
@@ -106,14 +106,12 @@ bool is_smartpls(sds workdir, const char *playlist) {
 }
 
 /**
- * Sends a request to the mympd_api_queue to update a smart playlist
+ * Queues a fire-and-forget request to update a smart playlist
  * @param playlist smart playlist to update
- * @param conn_id mongoose connection id
- * @param request_id jsonrpc request id
  * @return true on success else false
  */
-bool smartpls_update(const char *playlist, unsigned long conn_id, unsigned int request_id) {
-    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, conn_id, request_id, MYMPD_API_SMARTPLS_UPDATE, NULL, MPD_PARTITION_DEFAULT);
+bool smartpls_update(const char *playlist) {
+    struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, MYMPD_API_SMARTPLS_UPDATE, NULL, MPD_PARTITION_DEFAULT);
     request->data = tojson_char(request->data, "plist", playlist, false);
     request->data = jsonrpc_end(request->data);
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
@@ -130,7 +128,7 @@ bool smartpls_update(const char *playlist, unsigned long conn_id, unsigned int r
  * @return true on success else false
  */
 bool smartpls_update_all(bool force) {
-    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, 0, 0, MYMPD_API_SMARTPLS_UPDATE_ALL, NULL, MPD_PARTITION_DEFAULT);
+    struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, MYMPD_API_SMARTPLS_UPDATE_ALL, NULL, MPD_PARTITION_DEFAULT);
     request->data = tojson_bool(request->data, "force", force, false);
     request->data = jsonrpc_end(request->data);
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
@@ -155,11 +153,11 @@ bool smartpls_update_all(bool force) {
  * @return true on success else false
  */
 static bool smartpls_save(sds workdir, const char *smartpltype, const char *playlist,
-        const char *fields, const char *sort, bool sortdesc, int max_entries)
+        sds fields, const char *sort, bool sortdesc, int max_entries)
 {
     sds line = sdscatlen(sdsempty(), "{", 1);
     line = tojson_char(line, "type", smartpltype, true);
-    line = sdscat(line, fields);
+    line = sdscatsds(line, fields);
     line = tojson_int(line, "maxentries", max_entries, true);
     line = tojson_char(line, "sort", sort, true);
     line = tojson_bool(line, "sortdesc", sortdesc, false);

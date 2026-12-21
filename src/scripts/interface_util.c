@@ -10,7 +10,7 @@
 
 #include "src/scripts/interface_util.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/notify.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
@@ -68,6 +68,7 @@ int lua_util_notify(lua_State *lua_vm) {
     else {
         ws_notify_client(message_sds, request_id);
     }
+    FREE_SDS(message_sds);
     lua_pop(lua_vm, n);
     return 0;
 }
@@ -220,6 +221,9 @@ int lua_util_urldecode(lua_State *lua_vm) {
     }
     sds decoded = sds_urldecode(sdsempty(), str, strlen(str), form);
     lua_pop(lua_vm, n);
+    if (decoded == NULL) {
+        return luaL_error(lua_vm, "Invalid URL-encoded string");
+    }
     lua_pushstring(lua_vm, decoded);
     FREE_SDS(decoded);
     //return response count

@@ -13,7 +13,6 @@
 
 #include "dist/mongoose/mongoose.h"
 #include "dist/sds/sds.h"
-#include "src/webserver/mg_user_data.h"
 
 /**
  * Albumart types
@@ -21,7 +20,7 @@
 enum albumart_sizes {
     ALBUMART_SM,
     ALBUMART_MD,
-    ALBUMART_LG
+    ALBUMART_LG,
 };
 
 void webserver_send_albumart_redirect(struct mg_connection *nc, sds data);

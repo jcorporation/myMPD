@@ -99,7 +99,7 @@ setversion() {
   for F in contrib/packaging/alpine/APKBUILD contrib/packaging/arch/PKGBUILD \
       contrib/packaging/rpm/mympd.spec contrib/packaging/debian/changelog \
       contrib/packaging/openwrt/Makefile contrib/man/mympd.1 contrib/man/mympd-config.1 \
-      contrib/man/mympd-script.1 contrib/packaging/freebsd/multimedia/mympd/Makefile
+      contrib/packaging/freebsd/multimedia/mympd/Makefile
   do
     echo "$F"
     sed -e "s/__VERSION__/${VERSION}/g" -e "s/__DATE_F1__/$DATE_F1/g" -e "s/__DATE_F2__/$DATE_F2/g" \
@@ -271,10 +271,10 @@ createassets() {
   $ZIP "$MYMPD_BUILDDIR/htdocs/css/combined.css"
 
   echo "Compressing i18n json"
-  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default" | \
+  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default" | \
     while read -r CODE
     do
-      minify json "$STARTPATH/src/i18n/json/${CODE}.json" "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json"
+      minify json "$STARTPATH/i18n/json/${CODE}.json" "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json"
       $ZIPCAT "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.min.json" > "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.json.gz"
     done
 
@@ -295,6 +295,10 @@ createassets() {
   echo "Copy webfont"
   cp -v dist/material-icons/MaterialIcons-Regular.woff2 "$MYMPD_BUILDDIR/htdocs/assets/"
   $ZIPCAT dist/material-icons/ligatures.json > "$MYMPD_BUILDDIR/htdocs/assets/ligatures.json.gz"
+
+  echo "Copy schema"
+  minify json "$STARTPATH/contrib/openrpc/openrpc.json" "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json"
+  $ZIPCAT "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json" > "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json.gz"
 
   [ -z "${MYMPD_ENABLE_LUA+x}" ] && MYMPD_ENABLE_LUA="ON"
   if [ "${MYMPD_ENABLE_LUA}" = "on" ] || [ "${MYMPD_ENABLE_LUA}" = "ON" ]
@@ -417,11 +421,13 @@ copyassets() {
   cp -v "$MYMPD_BUILDDIR/htdocs/js/i18n.js" "$STARTPATH/htdocs/js/i18n.js"
   rm -fr "$STARTPATH/htdocs/assets/i18n/"
   install -d "$STARTPATH/htdocs/assets/i18n"
-  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default" | \
+  jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default" | \
     while read -r CODE
     do
-      minify json "$STARTPATH/src/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
+      minify json "$STARTPATH/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
     done
+  #OpenRPC schema
+  cp -v "${STARTPATH}/contrib/openrpc/openrpc.json" "${STARTPATH}/htdocs/assets/openrpc.json"
 }
 
 builddebug() {
@@ -442,8 +448,9 @@ builddebug() {
   VERBOSE=1 cmake --build debug
 
   echo "Linking compilation database"
-  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation//g' -e 's/-Wformat-overflow=2//g' -e 's/-fsanitize=bounds-strict//g' \
-    -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
+  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation=2//g' -e 's/-Wformat-overflow=2//g' -e 's/-Warray-bounds=2/-Warray-bounds/g' \
+    -e 's/-Wcast-align=strict/-Wcast-align/g' -e 's/-Wstringop-overflow=4//g' -e 's/-Wuse-after-free=3//g' \
+    -e 's/-fsanitize=bounds-strict//g' -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
     debug/compile_commands.json > src/compile_commands.json
 }
 
@@ -458,12 +465,13 @@ buildtest() {
     .
   VERBOSE=1 cmake --build debug
   echo "Linking compilation database"
-  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation//g' -e 's/-Wformat-overflow=2//g' -e 's/-fsanitize=bounds-strict//g' \
-    -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
+  sed -e 's/\\t/ /g' -e 's/-Wformat-truncation=2//g' -e 's/-Wformat-overflow=2//g' -e 's/-Warray-bounds=2/-Warray-bounds/g' \
+    -e 's/-Wcast-align=strict/-Wcast-align/g' -e 's/-Wstringop-overflow=4//g' -e 's/-Wuse-after-free=3//g' \
+    -e 's/-fsanitize=bounds-strict//g' -e 's/-Wno-stringop-overread//g' -e 's/-fstack-clash-protection//g' \
     debug/compile_commands.json > test/compile_commands.json
 
   echo "Running tests"
-  ctest --rerun-failed --output-on-failure --test-dir debug 
+  ctest --rerun-failed --output-on-failure --test-dir debug
 }
 
 cleanup() {
@@ -499,7 +507,7 @@ cleanup() {
   rm -fr dist/bootstrap/node_modules
 
   #clang tidy
-  rm -f clang-tidy.out
+  rm -f "$STARTPATH/clang-tidy.out"
 }
 
 cleanuposc() {
@@ -508,10 +516,10 @@ cleanuposc() {
 
 check_docs() {
   rc=0
-  METHODS=$(grep -v '//' src/lib/api.h | grep 'X(MYMPD' | cut -d\( -f2 | cut -d\) -f1)
+  METHODS=$(grep -v '//' src/lib/api/api.h | grep 'X(MYMPD' | cut -d\( -f2 | cut -d\) -f1)
   for METHOD in $METHODS
   do
-    if ! grep -q "$METHOD" htdocs/js/apidoc.js
+    if ! grep -q "$METHOD" contrib/openrpc/openrpc.json
     then
       echo_warn "API $METHOD not documented"
       rc=1
@@ -570,9 +578,9 @@ check_file() {
   if check_cmd clang-tidy
   then
     echo "Running clang-tidy"
-    rm -f clang-tidy.out
-    clang-tidy --config-file="$STARTPATH/.clang-tidy" "$FILE" > ../clang-tidy.out 2>/dev/null
-    grep -v -E "(/usr/include/|memset|memcpy|_XOPEN_SOURCE|\^)" ../clang-tidy.out
+    rm -f "$STARTPATH/clang-tidy.out"
+    clang-tidy --config-file="$STARTPATH/.clang-tidy" "$FILE" > "$STARTPATH/clang-tidy.out" 2>/dev/null
+    cat "$STARTPATH/clang-tidy.out"
   else
     echo_warn "clang-tidy not found"
   fi
@@ -600,14 +608,13 @@ check() {
   if check_cmd clang-tidy
   then
     echo "Running clang-tidy"
-    rm -f clang-tidy.out
+    rm -f "$STARTPATH/clang-tidy.out"
     cd src || exit 1
     find ./ -name '*.c' -exec clang-tidy \
-      --config-file="$STARTPATH/.clang-tidy" {} \; >> ../clang-tidy.out 2>/dev/null
-    ERRORS=$(grep -v -E "(memset|memcpy|\^)" ../clang-tidy.out)
-    if [ -n "$ERRORS" ]
+      --config-file="$STARTPATH/.clang-tidy" {} + >> "$STARTPATH/clang-tidy.out" 2>/dev/null
+    if [ -s "$STARTPATH/clang-tidy.out" ]
     then
-      echo "$ERRORS"
+      cat "$STARTPATH/clang-tidy.out"
       return 1
     fi
     cd .. || return 1
@@ -701,16 +708,9 @@ pkgbuildx() {
 }
 
 pkgalpine() {
-  if [ -z "${1+x}" ]
-  then
-    TARONLY=""
-  else
-    TARONLY=$1
-  fi
   check_cmd abuild
   prepare
   tar -czf "mympd_${VERSION}.orig.tar.gz" -- *
-  [ "$TARONLY" = "taronly" ] && return 0
   cp contrib/packaging/alpine/* .
   abuild checksum
   abuild -r
@@ -771,7 +771,7 @@ pkgarch() {
 
 pkgosc() {
   if [ -z "${OSC_BIN+x}" ]
-  then 
+  then
     if ! OSC_BIN=$(command -v osc)
     then
       echo_error "Command osc not found"
@@ -923,26 +923,29 @@ updatelibmpdclient() {
 }
 
 updatebootstrapnative() {
-  check_cmd git npm
-  #clone repository
+  check_cmd git pnpm perl
+  BOOTSTRAP_NATIVE_VERSION="${BOOTSTRAP_NATIVE_VERSION:-v5.2.0}"
   TMPDIR=$(mktemp -d)
-  cd "$TMPDIR" || exit 1
-  git clone --depth=1 git@github.com:thednp/bootstrap.native.git
-  cd bootstrap.native
-  npm install vite
-  #copy custom config
+  trap 'rm -rf "$TMPDIR"' EXIT HUP INT TERM
+
+  git clone --depth=1 --branch "$BOOTSTRAP_NATIVE_VERSION" https://github.com/thednp/bootstrap.native.git "$TMPDIR/bootstrap.native"
+  cd "$TMPDIR/bootstrap.native" || exit 1
+  pnpm install --no-frozen-lockfile
+
+  # Apply myMPD's component exports and data API initialization.
   cp "$STARTPATH/dist/bootstrap-native/mympd-config.ts" src/index.ts
-  cp "$STARTPATH/dist/bootstrap-native/mympd-init.ts" src/util/
-  #minified build
-  npm run build-vite
-  grep -v "^//" dist/bootstrap-native.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.min.js"
-  #normal build
-  sed -i 's/sourcemap: true,/sourcemap: true,\nminify: false/' vite.config.mts
-  npm run build-vite
-  grep -v "^//" dist/bootstrap-native.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.js"
-  #cleanup
+  cp "$STARTPATH/dist/bootstrap-native/mympd-init.ts" src/util/mympd-init.ts
+
+  # v5.2.0's IIFE bundle is dist/index.js; preserve both minified and expanded builds.
+  pnpm run build
+  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.min.js"
+  perl -0pi -e 's/minify: true,/minify: false,/' vite.config.ts
+  pnpm run build
+  grep -v "^//" dist/index.js > "$STARTPATH/dist/bootstrap-native/bootstrap-native.js"
+
   cd "$STARTPATH" || exit 1
   rm -rf "$TMPDIR"
+
   #update debug build
   if [ -d debug ]
   then
@@ -978,16 +981,12 @@ uninstall() {
   [ -z "${DESTDIR+x}" ] && DESTDIR=""
   #CMAKE_INSTALL_PREFIX="/usr"
   rm -f "$DESTDIR/usr/bin/mympd"
-  rm -f "$DESTDIR/usr/bin/mympd-script"
   rm -rf "$DESTDIR/usr/share/doc/mympd"
   rm -f "$DESTDIR/usr/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/usr/local"
   rm -f "$DESTDIR/usr/local/bin/mympd"
-  rm -f "$DESTDIR/usr/local/bin/mympd-script"
   rm -rf "$DESTDIR/usr/local/share/doc/mympd"
   rm -f "$DESTDIR/usr/local/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/local/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/opt/mympd/"
   rm -rf "$DESTDIR/opt/mympd"
   #systemd
@@ -1012,7 +1011,6 @@ purge() {
   rm -f "$DESTDIR/etc/init.d/mympd"
   rm -rf "$DESTDIR/usr/share/doc/mympd"
   rm -f "$DESTDIR/usr/share/man/man1/mympd.1.gz"
-  rm -f "$DESTDIR/usr/share/man/man1/mympd-script.1.gz"
   #CMAKE_INSTALL_PREFIX="/opt/mympd/"
   rm -rf "$DESTDIR/var/opt/mympd"
   #remove user
@@ -1050,7 +1048,7 @@ purge() {
 check_phrases() {
   check_cmd jq
   echo "Validating translation phrases"
-  for F in "src/i18n/json/"*.json
+  for F in "i18n/json/"*.json
   do
     if ! jq "." "$F" > /dev/null
     then
@@ -1068,7 +1066,7 @@ create_js_defines() {
     I=0
     printf "{"
     perl -npe 's/\\\n//g; s/^\s+//g' < "$STARTPATH/src/compile_time.h.in" \
-      | perl -ne 's/MPD_TAG_ARTIST/"Artist"/g; s/""//g; 
+      | perl -ne 's/MPD_TAG_ARTIST/"Artist"/g; s/""//g;
       if (not /\$/ and /^#define ((MYMPD|PARTITION)_\w+)\s+(\S+)/) {
         print "$1|$3\n";
       }
@@ -1092,20 +1090,20 @@ createi18n() {
   check_cmd perl
   install -d "$MYMPD_BUILDDIR/htdocs/js"
   echo "Creating i18n json"
-  if ! perl ./src/i18n/translate.pl
+  if ! perl ./i18n/translate.pl
   then
     echo "Error creating translation files"
     exit 1
   fi
   #json to js
   printf "const i18n = " > "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
-  BYTES=$(wc -c < src/i18n/json/i18n.json)
+  BYTES=$(wc -c < i18n/json/i18n.json)
   BYTES=$((BYTES-1))
-  head -c "$BYTES" "src/i18n/json/i18n.json" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
+  head -c "$BYTES" "i18n/json/i18n.json" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
   echo ";" >> "$MYMPD_BUILDDIR/htdocs/js/i18n.js"
   #Update serviceworker
   TO_CACHE=""
-  for CODE in $(jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/src/i18n/json/i18n.json" | grep -v "default")
+  for CODE in $(jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default")
   do
     TO_CACHE="${TO_CACHE}\nsubdir + '/assets/i18n/${CODE}.json',"
   done
@@ -1278,22 +1276,26 @@ run_eslint() {
   createassets
   rc=0
   echo ""
-  for F in htdocs/sw.js release/htdocs/js/mympd.js
-  do
-    echo "Linting $F"
-    if ! npx eslint $F
-    then
-      rc=1
-    fi
-  done
-  for F in release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
-  do
-    echo "Linting $F"
-    if ! npx eslint $F
-    then
-      rc=1
-    fi
-  done
+  echo "Checking JavaScript source files"
+  if ! npx eslint --no-warn-ignored htdocs/js
+  then
+    rc=1
+  fi
+  echo "Checking release files"
+  if ! npx eslint htdocs/sw.js release/htdocs/js/mympd.js
+  then
+    rc=1
+  fi
+  echo "Checking minified release files"
+  if ! npx eslint release/htdocs/sw.min.js release/htdocs/js/mympd.min.js release/htdocs/js/i18n.min.js
+  then
+    rc=1
+  fi
+  echo "Checking test files"
+  if ! find htdocs/test -name "*.js" -exec npx eslint {} +
+  then
+    rc=1
+  fi
   echo "Check for forbidden js functions"
   FORBIDDEN_CMDS="innerHTML outerHTML insertAdjacentHTML innerText getElements"
   for F in $FORBIDDEN_CMDS
@@ -1318,16 +1320,12 @@ run_stylelint() {
   then
     return 1
   fi
-  rc=0
-  for F in mympd.css theme-light.css theme-dark.css
-  do
-    echo "Linting $F"
-    if ! npx stylelint "htdocs/css/$F"
-    then
-      rc=1
-    fi
-  done
-  return "$rc"
+  RC=0
+  if ! find htdocs/ -name "*.css" ! -path "htdocs/css/bootstrap.css" -exec npx stylelint {} +
+  then
+    RC=1
+  fi
+  return "$RC"
 }
 
 run_htmlhint() {
@@ -1335,12 +1333,13 @@ run_htmlhint() {
   then
     return 1
   fi
-  echo "Linting htdocs/index.html"
-  if ! npx htmlhint htdocs/index.html
+  echo "Linting html"
+  RC=0
+  if ! find htdocs/ -name "*.html" -exec npx htmlhint {} +
   then
-    return 1
+    RC=1
   fi
-  return 0
+  return "$RC"
 }
 
 run_luacheck() {
@@ -1446,9 +1445,9 @@ translation_import() {
     URL=$(echo "$RESPONSE" | jq -r ".result.url")
     if [ "$URL" != "null" ]
     then
-      if curl -s -f --show-error "$URL" -o "src/i18n/json/$LANG_CODE.tmp"
+      if curl -s -f --show-error "$URL" -o "i18n/json/$LANG_CODE.tmp"
       then
-        mv "src/i18n/json/$LANG_CODE.tmp" "src/i18n/json/$LANG_CODE.json"
+        mv "i18n/json/$LANG_CODE.tmp" "i18n/json/$LANG_CODE.json"
         return 0
       fi
     else
@@ -1472,7 +1471,7 @@ translation_import_all() {
     [ "$LANG_CODE" = "en-US" ] && continue
     echo "$LANG_SHORT: $LANG_DESC"
     translation_import "$LANG_SHORT" "$LANG_CODE"
-  done < src/i18n/i18n.txt
+  done < i18n/i18n.txt
 }
 
 terms_export() {
@@ -1488,7 +1487,7 @@ terms_export() {
     -F id="550213" \
     -F updating="terms" \
     -F sync_terms="1" \
-    -F file=@"src/i18n/json/phrases.json"
+    -F file=@"i18n/json/phrases.json"
   echo ""
 }
 
@@ -1530,6 +1529,16 @@ case "$ACTION" in
   ;;
   test)
     buildtest
+  ;;
+  apitest)
+    check_cmd node
+    shift
+    node "$STARTPATH/htdocs/test/apitest/apitest-cli.mjs" "$@"
+  ;;
+  fuzzer)
+    check_cmd node
+    shift
+    node "$STARTPATH/htdocs/test/fuzzer/fuzzer-cli.mjs" "$@"
   ;;
   installdeps)
     installdeps
@@ -1608,7 +1617,7 @@ case "$ACTION" in
     if [ -z "${2+x}" ] || [ -z "${3+x}" ]
     then
       echo "Usage: $0 $1 <code short> <file>"
-      echo "  e.g. $0 $1 de src/i18n/json/de-DE.json"
+      echo "  e.g. $0 $1 de i18n/json/de-DE.json"
       exit 1
     fi
     translation_export  "$2" "$3"
@@ -1626,10 +1635,10 @@ case "$ACTION" in
     translation_import_all
   ;;
   translate)
-    src/i18n/translate.pl verbose
+    i18n/translate.pl verbose
   ;;
   transstatus)
-    src/i18n/translate.pl
+    i18n/translate.pl
   ;;
   materialicons)
     materialicons
@@ -1652,6 +1661,7 @@ case "$ACTION" in
   lint)
     run_htmlhint
     run_eslint
+    run_jsdoc "$MYMPD_BUILDDIR"
     run_stylelint
     #run_tsc
     run_checkjs
@@ -1698,8 +1708,11 @@ case "$ACTION" in
       echo "Could not create lua api documentation"
       exit 1
     fi
-    cp -v htdocs/js/apidoc.js "$2/html/assets/apidoc.js"
-    cp -v docs/assets/create-apidoc.js "$2/html/assets/"
+    cp -v contrib/openrpc/openrpc.json "$2/html/assets/openrpc.json"
+    cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
+    cp -v htdocs/js/apidoc.js "$2/html/assets/"
+    cp -v htdocs/test/openrpc.js "$2/html/assets/"
+    cp -v dist/bootstrap-native/bootstrap-native.min.js "$2/html/assets/"
   ;;
   doc)
     if [ -z "${2+x}" ]
@@ -1738,6 +1751,10 @@ case "$ACTION" in
     echo "                    linked with the sanitizer and serves assets from htdocs"
     echo "  test:             builds and runs the unit tests in directory debug"
     echo "                    linked with libasan3"
+    echo "  apitest:          runs API integration tests against a configured disposable instance"
+    echo "                    set MYMPD_API_TEST_URL to a disposable instance"
+    echo "  fuzzer:           fuzzes API methods against a disposable instance"
+    echo "                    set MYMPD_FUZZER_URL; use './build.sh fuzzer --help' for options"
     echo "  installdeps:      installs build and runtime dependencies"
     echo "  createassets:     creates the minfied and compressed dist files"
     echo "                    following environment variables are respected"

@@ -10,10 +10,18 @@
 #include "dist/utest/utest.h"
 #include "src/lib/random.h"
 
-UTEST(random, test_random_char) {
+#include <string.h>
+
+UTEST(random, test_randstring) {
     char buffer[25];
-    randstring(buffer, 25);
-    ASSERT_STRNE(buffer, "");
+    randstring(buffer, sizeof(buffer));
+    ASSERT_EQ(errno, 0);
+    ASSERT_EQ(buffer[sizeof(buffer) - 1], '\0');
+
+    static const char alphabet[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+    for (size_t i = 0; i < sizeof(buffer) - 1; i++) {
+        ASSERT_TRUE(strchr(alphabet, buffer[i]) != NULL);
+    }
     printf("Random chars: %s", buffer);
 }
 
@@ -91,6 +99,33 @@ UTEST(random, test_random_larg) {
     ASSERT_LE(m, 30000);
     ASSERT_LE(l, 30000);
     ASSERT_LE(x, 30000);
+}
+
+UTEST(random, test_randstring_zero_length) {
+    char buffer = 'x';
+    randstring(&buffer, 0);
+    ASSERT_EQ(buffer, 'x');
+    randstring(NULL, 10);
+}
+
+UTEST(random, test_random_fast) {
+    for (int i = 0; i < 100000; i++) {
+        unsigned r = randrange_fast(20, 40);
+        ASSERT_GE(r, 20U);
+        ASSERT_LT(r, 40U);
+    }
+
+    ASSERT_EQ(randrange_fast(123, 124), 123U);
+
+    errno = 0;
+    for (int i = 0; i < 1000; i++) {
+        unsigned r = randrange_fast(0, UINT_MAX);
+        ASSERT_LT(r, UINT_MAX);
+    }
+
+    errno = 0;
+    ASSERT_EQ(randrange_fast(10, 10), 0U);
+    ASSERT_EQ(errno, EINVAL);
 }
 
 UTEST(random, test_random_max) {

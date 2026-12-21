@@ -357,7 +357,10 @@ function showTimerScriptArgs(optionEl, values) {
 function showListTimer() {
     cleanupModalId('modalTimer');
     showModalTab('modalTimerListTab', 'modalTimerListFooter');
-    sendAPI("MYMPD_API_TIMER_LIST", {}, parseListTimer, true);
+    sendAPI("MYMPD_API_TIMER_LIST", {
+        "offset": 0,
+        "limit": 100
+    }, parseListTimer, true);
 }
 
 /**

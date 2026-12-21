@@ -104,7 +104,8 @@ mpd_entity_get_playlist(const struct mpd_entity *entity);
  * Begins parsing a new entity.
  *
  * @param pair the first pair in this entity
- * @return the new #mpd_entity object, or NULL on error (out of memory)
+ * @return the new #mpd_entity object, or NULL on error (out of memory
+ * or malformed pair)
  */
 mpd_malloc
 struct mpd_entity *

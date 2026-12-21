@@ -10,6 +10,8 @@
 
 #include "src/lib/json/json_print.h"
 
+#include "src/lib/list/list.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_json.h"
 
 #include <math.h>
@@ -54,6 +56,24 @@ sds tojson_raw(sds buffer, const char *key, const char *value, bool comma) {
 }
 
 /**
+ * Prints a JSON key/value pair for an already encoded SDS value
+ * @param buffer SDS string to append
+ * @param key JSON key
+ * @param value raw SDS data
+ * @param comma true to append a comma
+ * @return pointer to buffer
+ */
+sds tojson_raw_sds(sds buffer, const char *key, sds value, bool comma) {
+    buffer = sds_catjson(buffer, key, strlen(key));
+    buffer = sdscatlen(buffer, ":", 1);
+    buffer = sdscatsds(buffer, value);
+    if (comma) {
+        buffer = sdscatlen(buffer, ",", 1);
+    }
+    return buffer;
+}
+
+/**
  * Prints a json key/value pair for 0-terminated char values
  * value is encoded as json
  * @param buffer sds string to append
@@ -69,16 +89,16 @@ sds tojson_char(sds buffer, const char *key, const char *value, bool comma) {
 }
 
 /**
- * Prints a json key/value pair for sds values
- * value is encoded as json
- * @param buffer sds string to append
- * @param key json key
- * @param value as sds string to encode as json
+ * Prints a JSON key/value pair for an SDS value, treating NULL as an empty string.
+ * @param buffer SDS string to append
+ * @param key JSON key
+ * @param value SDS value to encode, or NULL
  * @param comma true to append a comma
  * @return pointer to buffer
  */
 sds tojson_sds(sds buffer, const char *key, sds value, bool comma) {
-    return tojson_char_len(buffer, key, value, sdslen(value), comma);
+    size_t len = value != NULL ? sdslen(value) : 0;
+    return tojson_char_len(buffer, key, value, len, comma);
 }
 
 /**
@@ -244,6 +264,25 @@ sds list_to_json_array(sds s, struct t_list *l) {
         }
         s = sds_catjson(s, current->key, sdslen(current->key));
         current = current->next;
+    }
+    s = sdscatlen(s, "]", 1);
+    return s;
+}
+
+/**
+ * Prints the strings in an sds array as a JSON array.
+ * Leading and ending square brackets are added.
+ * @param s sds string to append
+ * @param a pointer to the array to serialize
+ * @return pointer to s
+ */
+sds sds_array_to_json_array(sds s, struct t_sds_array *a) {
+    s = sdscatlen(s, "[", 1);
+    for (unsigned i = 0; i < a->length; i++) {
+        if (i > 0) {
+            s = sdscatlen(s, ",", 1);
+        }
+        s = sds_catjson(s, a->items[i], sdslen(a->items[i]));
     }
     s = sdscatlen(s, "]", 1);
     return s;

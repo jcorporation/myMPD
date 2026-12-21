@@ -46,7 +46,12 @@ extern "C" {
 #endif
 
 /**
- * Parse a #mpd_pair value to check which replay gain mode it contains.
+ * Parses a replay gain mode name (e.g. the value of a
+ * "replay_gain_mode" pair).
+ *
+ * @return the mode, or #MPD_REPLAY_UNKNOWN if the name was not recognized
+ *
+ * @since libmpdclient 2.19.
  */
 mpd_pure
 enum mpd_replay_gain_mode
@@ -79,7 +84,7 @@ mpd_send_replay_gain_status(struct mpd_connection *connection);
 
 /**
  * Receives the current state of replay gain mode on MPD.
- * Shortcut for mpd_recv_pair_named() and mpd_parse_replay_gain_name() ad
+ * Shortcut for mpd_recv_pair_named() and mpd_parse_replay_gain_name() and
  * mpd_return_pair().
  *
  * @param connection the connection to MPD
@@ -121,7 +126,7 @@ mpd_send_replay_gain_mode(struct mpd_connection *connection,
  * Shortcut for mpd_send_replay_gain_mode() and mpd_response_finish().
  *
  * @param connection the connection to MPD
- * @param mode mode the desired replay gain mode
+ * @param mode the desired replay gain mode
  * @return true on success, false on error
  *
  * @since MPD 0.16, libmpdclient 2.19.

@@ -11,7 +11,7 @@
 #ifndef MYMPD_API_STATUS_H
 #define MYMPD_API_STATUS_H
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
 #include "src/lib/json/json_rpc.h"
 
 unsigned mympd_api_get_elapsed_seconds(struct mpd_status *status);

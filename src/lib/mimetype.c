@@ -15,6 +15,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/utility.h"
 
+#include <assert.h>
 #include <errno.h>
 #include <string.h>
 
@@ -39,22 +40,22 @@ enum magic_bytes {
  * Magic bytes to extension and mime type handling
  */
 static const struct t_mime_type_entry mime_entries[] = {
-    {0, "89504E470D0A1A0A", "png",  "image/png"},
-    {0, "FFD8FF",           "jpg",  "image/jpeg"},
-    {0, "FFD8FF",           "jpeg", "image/jpeg"},
-    {0, "52494646",         "webp", "image/webp"},
-    {4, "667479706d696631", "avif", "image/avif"},
-    {0, "494433",           "mp3",  "audio/mpeg"},
-    {0, "664C6143",         "flac", "audio/flac"},
-    {0, "4F676753",         "oga",  "audio/ogg"},
-    {0, "4F676753",         "ogg",  "audio/ogg"},
-    {0, "4F676753",         "opus", "audio/ogg"},
-    {0, "4F676753",        "spx",  "audio/ogg"},
-    {0, "",                "svg",  "image/svg+xml"},
-    {0, "FF0A", "jxl", "image/jxl"},
+    {0, "89504E470D0A1A0A",         "png",  "image/png"},
+    {0, "FFD8FF",                   "jpg",  "image/jpeg"},
+    {0, "FFD8FF",                   "jpeg", "image/jpeg"},
+    {0, "52494646",                 "webp", "image/webp"},
+    {4, "667479706d696631",         "avif", "image/avif"},
+    {0, "494433",                   "mp3",  "audio/mpeg"},
+    {0, "664C6143",                 "flac", "audio/flac"},
+    {0, "4F676753",                 "oga",  "audio/ogg"},
+    {0, "4F676753",                 "ogg",  "audio/ogg"},
+    {0, "4F676753",                 "opus", "audio/ogg"},
+    {0, "4F676753",                 "spx",  "audio/ogg"},
+    {0, "",                         "svg",  "image/svg+xml"},
+    {0, "FF0A",                     "jxl",  "image/jxl"},
     {0, "0000000C4A584C200D0A870A", "jxl", "image/jxl"},
     // must be last entry
-    {0, NULL,              NULL,   "application/octet-stream"}
+    {0, NULL,              NULL,   "application/octet-stream"},
 };
 
 /**
@@ -78,10 +79,11 @@ const char *get_mime_type_by_ext(const char *filename) {
 
 /**
  * Gets the extension by mime type
- * @param mime_type 
- * @return the extension
+ * @param mime_type Mime type to get the extension for
+ * @return the extension or NULL if not found
  */
 const char *get_ext_by_mime_type(const char *mime_type) {
+    assert(mime_type);
     const struct t_mime_type_entry *p = NULL;
     for (p = mime_entries; p->extension != NULL; p++) {
         if (strcasecmp(mime_type, p->mime_type) == 0) {
@@ -111,11 +113,13 @@ const char *get_mime_type_by_magic_stream(sds stream) {
             continue;
         }
         char *tmp_buffer = hex_buffer;
-        if (p->skip > 0 && sdslen(hex_buffer) > p->skip) {
+        size_t tmp_buffer_len = sdslen(hex_buffer);
+        if (p->skip > 0 && tmp_buffer_len > p->skip) {
             tmp_buffer += p->skip;
+            tmp_buffer_len -= p->skip;
         }
         size_t magic_bytes_len = strlen(p->magic_bytes);
-        if (strlen(tmp_buffer) >= magic_bytes_len &&
+        if (tmp_buffer_len >= magic_bytes_len &&
             strncmp(tmp_buffer, p->magic_bytes, magic_bytes_len) == 0)
         {
             MYMPD_LOG_DEBUG(NULL, "Matched magic bytes for mime_type: %s", p->mime_type);
@@ -131,7 +135,7 @@ const char *get_mime_type_by_magic_stream(sds stream) {
 
 /**
  * Gets the mime type by magic numbers in binary file
- * @param filename 
+ * @param filename
  * @return the mime type or generic application/octet-stream
  */
 const char *get_mime_type_by_magic_file(const char *filename) {
@@ -167,12 +171,12 @@ static const char *image_extensions[] = {
     "avif",
     "svg",
     "jxl",
-    NULL
+    NULL,
 };
 
 /**
  * Checks the filetype by extension
- * @param filename 
+ * @param filename
  * @return true if it is a image extension else false
  */
 bool is_image(const char *filename) {

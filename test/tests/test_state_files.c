@@ -8,12 +8,14 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
-#include "src/lib/config/state_files.h"
+#include "src/config/state_files.h"
 #include "src/lib/filehandler.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 
 
 #include <sys/stat.h>
+#include <unistd.h>
 
 sds get_file_content(void) {
     int nread = 0;
@@ -52,6 +54,43 @@ UTEST(state_files, test_state_file_rw_string) {
     ASSERT_STREQ(value, content);
     sdsfree(content);
     sdsfree(value);
+
+    value = state_file_rw_string(workdir, "state", "test", NULL, vcb_isalnum, false);
+    ASSERT_STREQ("blub", value);
+    FREE_SDS(value);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_string_missing_without_default) {
+    init_testenv();
+
+    sds value = state_file_rw_string(workdir, "state", "test", NULL, vcb_isalnum, true);
+    ASSERT_TRUE(value == NULL);
+    ASSERT_EQ(-1, access("/tmp/mympd-test/state/test", F_OK));
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_string_invalid_without_default) {
+    init_testenv();
+
+    bool written = state_file_write(workdir, "state", "test", "not valid!");
+    ASSERT_TRUE(written);
+    sds value = state_file_rw_string(workdir, "state", "test", NULL, vcb_isalnum, false);
+    ASSERT_TRUE(value == NULL);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_string_invalid_uses_default) {
+    init_testenv();
+
+    bool written = state_file_write(workdir, "state", "test", "not valid!");
+    ASSERT_TRUE(written);
+    sds value = state_file_rw_string(workdir, "state", "test", "fallback", vcb_isalnum, false);
+    ASSERT_STREQ("fallback", value);
+    FREE_SDS(value);
 
     clean_testenv();
 }
@@ -112,6 +151,20 @@ UTEST(state_files, test_state_file_write) {
     sds content = get_file_content();
     ASSERT_STREQ("blub", content);
     sdsfree(content);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_write_sds) {
+    init_testenv();
+
+    sds value = sdsnew("blub");
+    bool rc = state_file_write_sds(workdir, "state", "test", value);
+    ASSERT_TRUE(rc);
+    sds content = get_file_content();
+    ASSERT_STREQ(value, content);
+    sdsfree(content);
+    sdsfree(value);
 
     clean_testenv();
 }

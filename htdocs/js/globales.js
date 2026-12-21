@@ -42,6 +42,12 @@ let websocketReconnectDelay = websocketReconnectDelayMin;
 let websocketKeepAliveTimer = null;
 let websocketLastPong = null;
 
+// Local Playback
+let localPlaybackRetryTimer = null;
+const localPlaybackRetryDelayMin = 1000;
+const localPlaybackRetryDelayMax = 10000;
+let localPlaybackRetryDelay = localPlaybackRetryDelayMin;
+
 // Global timers
 let searchTimer = null;
 let progressTimer = null;
@@ -243,10 +249,20 @@ const messagesMax = 100;
 const debugMode = document.querySelector("script").src.replace(/^.*[/]/, '') === 'combined.js' ? false : true;
 
 /** @type {object} */
-const imageExtensions = ['webp', 'png', 'jpg', 'jpeg', 'svg', 'avif'];
+const imageExtensions = ['webp', 'png', 'jpg', 'jxl', 'jpeg', 'svg', 'avif'];
 
 /** @type {string} */
 let locale = navigator.language || navigator.userLanguage;
+
+
+/** @type {Array} */
+const allTimeZones = Intl.supportedValuesOf('timeZone');
+
+/** @type {string} */
+let browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+if (allTimeZones.includes(browserTimeZone) === false) {
+    browserTimeZone = 'UTC';
+}
 
 const localeMap = {
     'de': 'de-DE',
@@ -269,6 +285,9 @@ let materialIcons = {};
 let phrasesDefault = null;
 /** @type {object} */
 let phrases = null;
+
+/** @type {object} */
+let openRPCschema = null;
 
 /** @type {number} */
 let lastSeekStep = 10;
@@ -948,6 +967,13 @@ const settingsWebuiFields = {
         "form": "modalSettingsLocaleFrm",
         "onChange": "eventChangeLocale"
     },
+    "timezone": {
+        "defaultValue": browserTimeZone,
+        "inputType": "select",
+        "title": "Timezone",
+        "form": "modalSettingsLocaleFrm",
+        "validValues": allTimeZones
+    },
     "startupView": {
         "defaultValue": "Home",
         "validValues": {
@@ -959,7 +985,8 @@ const settingsWebuiFields = {
             "Browse/Database": "Database",
             "Browse/Playlist": "Playlists",
             "Browse/Filesystem": "Filesystem",
-            "Browse/Radio": "Webradios",
+            "Browse/Radio/Favorites": "Webradio Favorites",
+            "Browse/Radio/Webradiodb": "WebradioDB",
             "Search": "Search"
         },
         "inputType": "select",
@@ -1032,6 +1059,27 @@ const settingsWebuiFields = {
         "title": "Default search operator",
         "form": "modalSettingsTagsFrm",
         "help": "helpSettingssearchOperatorDefault"
+    },
+    "scriptWidgetAlbumDetail": {
+        "defaultValue": "",
+        "validValues": {},
+        "inputType": "select",
+        "title": "Album view",
+        "form": "modalSettingsScriptWidgetsFrm"
+    },
+    "scriptWidgetPlayback": {
+        "defaultValue": "",
+        "validValues": {},
+        "inputType": "select",
+        "title": "Playback view",
+        "form": "modalSettingsScriptWidgetsFrm"
+    },
+    "scriptWidgetPlaylistDetail": {
+        "defaultValue": "",
+        "validValues": {},
+        "inputType": "select",
+        "title": "Playlist view",
+        "form": "modalSettingsScriptWidgetsFrm"
     }
 };
 
@@ -1350,14 +1398,14 @@ const browseFilesystemHistory = {};
 /** @type {Array} */
 const stickerListAll = [
     'like',
-    'rating',
-    'playCount',
-    'lastPlayed'
+    'rating'
 ];
 
 //list of stickers for songs
 /** @type {Array} */
 const stickerListSongs = stickerListAll.concat([
+    'playCount',
+    'lastPlayed',
     'skipCount',
     'lastSkipped',
     'elapsed'
@@ -1647,7 +1695,7 @@ const features = {
 //keyboard shortcuts
 const keymap = {
     "playback": {"order": 0, "desc": "Playback"},
-        " ": {"order": 1, "cmd": "clickPlay", "options": [], "desc": "Toggle play / pause", "key": "space_bar"},
+        " ": {"order": 1, "cmd": "togglePlay", "options": [], "desc": "Toggle play / pause", "key": "space_bar"},
         "s": {"order": 2, "cmd": "clickStop", "options": [], "desc": "Stop playing"},
         "ArrowLeft": {"order": 3, "cmd": "clickPrev", "options": [], "desc": "Previous song", "key": "keyboard_arrow_left"},
         "ArrowRight": {"order": 4, "cmd": "clickNext", "options": [], "desc": "Next song", "key": "keyboard_arrow_right"},
@@ -1673,7 +1721,7 @@ const keymap = {
         "T": {"order": 207, "cmd": "openModal", "options": ["modalSettings"], "desc": "Open settings"},
         "V": {"order": 207, "cmd": "showListVariablesModal", "options": [], "desc": "Open variables", "feature": "featScripting"},
         "?": {"order": 207, "cmd": "openModal", "options": ["modalAbout"], "desc": "Open about"},
-        
+
     "navigation": {"order": 300, "desc": "Navigation"},
         "0": {"order": 301, "cmd": "appGoto", "options": ["Home"], "desc": "Show home", "feature": "featHome"},
         "1": {"order": 302, "cmd": "appGoto", "options": ["Playback"], "desc": "Show playback"},

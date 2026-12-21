@@ -13,6 +13,8 @@
 #include "src/lib/utility.h"
 #include "src/mympd_client/errorhandler.h"
 
+#include <string.h>
+
 /**
  * Returns the mpd database last modification time
  * @param partition_state pointer to partition specific states
@@ -35,18 +37,27 @@ time_t mympd_client_get_db_mtime(struct t_partition_state *partition_state) {
  * Checks for a song in the database
  * @param partition_state Pointer to partition state
  * @param uri Song uri to check
- * @return true on success or uri is a stream, else false
+ * @return whether the song exists, is missing, or could not be checked
  */
-bool mympd_client_song_exists(struct t_partition_state *partition_state, const char *uri) {
+enum mympd_song_exists_result mympd_client_song_exists(struct t_partition_state *partition_state, const char *uri) {
     if (is_streamuri(uri) == true) {
-        return true;
+        return MPD_SONG_EXISTS;
     }
-    if (mpd_send_list_all(partition_state->conn, uri) == true &&
-        mpd_response_finish(partition_state->conn) == true)
-    {
-        return true;
+    if (mpd_send_list_all(partition_state->conn, uri) == false) {
+        mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_all");
+        return MPD_SONG_CHECK_ERROR;
     }
-    // Song does not exist
-    mympd_clear_finish(partition_state);
-    return false;
+
+    bool exists = false;
+    struct mpd_song *song;
+    while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
+        if (strcmp(mpd_song_get_uri(song), uri) == 0) {
+            exists = true;
+        }
+        mpd_song_free(song);
+    }
+    if (mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_all") == false) {
+        return MPD_SONG_CHECK_ERROR;
+    }
+    return exists == true ? MPD_SONG_EXISTS : MPD_SONG_NOT_FOUND;
 }

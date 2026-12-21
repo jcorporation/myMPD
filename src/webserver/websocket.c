@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/websocket.h"
 
+#include "src/lib/api/response.h"
 #include "src/lib/log.h"
 #include "src/webserver/utility.h"
 

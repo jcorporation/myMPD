@@ -13,7 +13,6 @@ target_sources(mongoose
 
 target_compile_options(mongoose
   PRIVATE
-    "-DMG_ENABLE_DIRLIST=1"
     "-DMG_ENABLE_SSI=0"
     "-DMG_TLS=MG_TLS_OPENSSL"
 )
@@ -21,8 +20,10 @@ target_compile_options(mongoose
 if(CMAKE_BUILD_TYPE MATCHES "(Debug|Release|RelWithDebInfo|MinSizeRel)")
   target_compile_options(mongoose
     PRIVATE
+      "-Wno-redundant-decls"
       "-Wno-unused-parameter"
       "-Wno-deprecated-declarations" # OpenSSL 4.0 compatibility
+      "-Wno-cast-align"
   )
 endif()
 

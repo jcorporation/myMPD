@@ -10,10 +10,10 @@
 
 #include "src/lib/search/search.h"
 
-#include "src/lib/convert.h"
 #include "src/lib/datetime.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/search/search_fuzzy.h"
 #include "src/lib/search/search_pcre.h"
@@ -41,7 +41,9 @@ enum search_operators {
     SEARCH_OP_NOT_REGEX,
     SEARCH_OP_GREATER,
     SEARCH_OP_GREATER_EQUAL,
-    SEARCH_OP_FUZZY
+    SEARCH_OP_FUZZY,
+    SEARCH_OP_LESS,
+    SEARCH_OP_LESS_EQUAL,
 };
 
 /**
@@ -56,22 +58,26 @@ enum search_filters {
     SEARCH_FILTER_BASE = -7,
     SEARCH_FILTER_PRIO = -8,
     SEARCH_FILTER_AUDIO_FORMAT = -9,
+    SEARCH_FILTER_DISC_COUNT = -10,
+    SEARCH_FILTER_SONG_COUNT = -11,
 };
 
 /**
  * Struct to hold a parsed search expression triple
  */
 struct t_search_expression {
-    int tag;                    //!< Tag to search in
-    enum search_operators op;   //!< Search operator
-    sds value;                  //!< Value
-    char *value_utf8;           //!< Normalized utf8 value to match
-    size_t value_utf8_len;      //!< Length of value_utf8
-    int64_t value_i;            //!< Integer value to match
-    pcre2_code *re_compiled;    //!< Compiled regex if operator is a regex
+    int tag;                      //!< Tag to search in
+    enum search_operators op;     //!< Search operator
+    sds value;                    //!< Value
+    char *value_utf8;             //!< Normalized utf8 value to match
+    size_t value_utf8_len;        //!< Length of value_utf8
+    int64_t value_i;              //!< Integer value to match
+    pcre2_code *re_compiled;      //!< Compiled regex if operator is a regex
+    pcre2_match_data *match_data; //!< Pcre match data to reuse
 };
 
 static int expr_get_tag_song(const char *p, size_t *len);
+static int expr_get_tag_album(const char *p, size_t *len);
 static int expr_get_tag_webradio(const char *p, size_t *len);
 static int expr_get_op(const char *p, int tag, size_t *len);
 static sds expr_get_value(const char *p, const char *end, int tag, sds buf, bool *rc);
@@ -97,19 +103,29 @@ struct t_list *search_expression_parse(const char *expression, enum search_type 
     sds *tokens = sdssplitlen(expression, (ssize_t)strlen(expression), ") AND (", 7, &count);
     for (int j = 0; j < count; j++) {
         sdstrim(tokens[j], "() ");
+        size_t token_len = sdslen(tokens[j]);
+        if (token_len == 0) {
+            MYMPD_LOG_ERROR(NULL, "Can not parse empty search expression token");
+            search_expression_free(expr_list);
+            expr_list = NULL;
+            break;
+        }
         MYMPD_LOG_DEBUG(NULL, "Parsing expression: %s", tokens[j]);
         struct t_search_expression *expr = malloc_assert(sizeof(struct t_search_expression));
         expr->value = sdsempty();
         expr->value_utf8 = NULL;
         expr->value_utf8_len = 0;
         expr->re_compiled = NULL;
+        expr->match_data = NULL;
         char *p = tokens[j];
-        char *end = p + sdslen(tokens[j]) - 1;
+        char *end = p + token_len - 1;
         // Tag
         size_t skip;
         expr->tag = type == SEARCH_TYPE_SONG
             ? expr_get_tag_song(p, &skip)
-            : expr_get_tag_webradio(p, &skip);
+            : type == SEARCH_TYPE_ALBUM
+                ? expr_get_tag_album(p, &skip)
+                : expr_get_tag_webradio(p, &skip);
         p += skip;
         if (expr->tag == MPD_TAG_UNKNOWN ||
             p > end)
@@ -281,6 +297,24 @@ bool search_expression_album(const struct t_album *album, const struct t_list *e
             case SEARCH_FILTER_AUDIO_FORMAT:
                 // Not implemented
                 break;
+            case SEARCH_FILTER_DISC_COUNT: {
+                unsigned count = album_get_disc_count(album);
+                if (expr->op == SEARCH_OP_EQUAL && expr->value_i != count) { return false; }
+                if (expr->op == SEARCH_OP_GREATER && count <= expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_LESS && count >= expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_GREATER_EQUAL && count < expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_LESS_EQUAL && count > expr->value_i) { return false; }
+                break;
+            }
+            case SEARCH_FILTER_SONG_COUNT: {
+                unsigned count = album_get_song_count(album);
+                if (expr->op == SEARCH_OP_EQUAL && expr->value_i != count) { return false; }
+                if (expr->op == SEARCH_OP_GREATER && count <= expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_LESS && count >= expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_GREATER_EQUAL && count < expr->value_i) { return false; }
+                if (expr->op == SEARCH_OP_LESS_EQUAL && count > expr->value_i) { return false; }
+                break;
+            }
             default: {
                 one_tag.tags[0] = (enum mpd_tag_type)expr->tag;
                 const struct t_mympd_mpd_tags *tags = expr->tag == SEARCH_FILTER_ANY_TAG
@@ -290,13 +324,13 @@ bool search_expression_album(const struct t_album *album, const struct t_list *e
                 bool rc = false;
                 for (size_t tag_count = 0; tag_count < tags->len; tag_count++) {
                     rc = false;
-                    unsigned value_count = 0;
                     const char *value = NULL;
                     char *value_utf8 = NULL;
                     size_t value_utf8_len;
-                    while ((value = album_get_tag(album, tags->tags[tag_count], value_count)) != NULL) {
+                    struct t_album_tag_iterator tag_iterator;
+                    album_tag_iterator_init(&tag_iterator, album, tags->tags[tag_count]);
+                    while ((value = album_tag_iterator_next(&tag_iterator)) != NULL) {
                         value_utf8 = utf8_wrap_normalize(value, strlen(value), &value_utf8_len);
-                        value_count++;
                         rc = match_tag(value_utf8, value_utf8_len, expr);
                         if (exit_search_loop(rc, expr) == true) {
                             FREE_PTR(value_utf8);
@@ -304,7 +338,7 @@ bool search_expression_album(const struct t_album *album, const struct t_list *e
                         }
                         FREE_PTR(value_utf8);
                     }
-                    if (value_count == 0) {
+                    if (value == NULL) {
                         //no tag value found
                         rc = expr->op == SEARCH_OP_NOT_EQUAL || expr->op == SEARCH_OP_NOT_REGEX
                             ? true
@@ -416,10 +450,10 @@ static bool match_tag(const char *value, size_t value_len, struct t_search_expre
         case SEARCH_OP_CONTAINS:    return strstr(value, expr->value_utf8) != NULL;
         case SEARCH_OP_STARTS_WITH: return strncmp(value, expr->value_utf8, expr->value_utf8_len) == 0;
         case SEARCH_OP_EQUAL:       return strcmp(value, expr->value_utf8) == 0;
-        case SEARCH_OP_REGEX:       return mympd_search_pcre_match(value, value_len, expr->re_compiled);
+        case SEARCH_OP_REGEX:       return mympd_search_pcre_match(value, value_len, expr->re_compiled, expr->match_data);
         case SEARCH_OP_FUZZY:       return mympd_search_fuzzy_match(value, value_len, expr->value_utf8, expr->value_utf8_len);
         case SEARCH_OP_NOT_EQUAL:   return strcmp(value, expr->value_utf8) != 0;
-        case SEARCH_OP_NOT_REGEX:   return mympd_search_pcre_match(value, value_len, expr->re_compiled) == false;
+        case SEARCH_OP_NOT_REGEX:   return mympd_search_pcre_match(value, value_len, expr->re_compiled, expr->match_data) == false;
         default:                    return false;
     }
 }
@@ -493,9 +527,66 @@ static int expr_get_tag_song(const char *p, size_t *len) {
     }
     FREE_SDS(tag_str);
     while (*p == ' ') {
+        tag_len++;
+        p++;
+    }
+    *len = tag_len;
+    return tag;
+}
+
+/**
+ * Extracts the tag from a song search expression
+ * @param p Pointer to start of expression
+ * @param len Set to count of bytes parsed
+ * @return MPD song tag, filter type or -1 on error
+ */
+static int expr_get_tag_album(const char *p, size_t *len) {
+    size_t tag_len = 0;
+    *len = 0;
+    while (*p != ' ') {
         if (*p == '\0') {
             return MPD_TAG_UNKNOWN;
         }
+        tag_len++;
+        p++;
+    }
+    sds tag_str = sdsnewlen(p - tag_len, tag_len);
+    int tag = mpd_tag_name_iparse(tag_str);
+    if (tag == MPD_TAG_UNKNOWN) {
+        if (strcasecmp(tag_str, "any") == 0) {
+            tag = SEARCH_FILTER_ANY_TAG;
+        }
+        else if (strcasecmp(tag_str, "modified-since") == 0) {
+            tag = SEARCH_FILTER_MODIFIED_SINCE;
+        }
+        else if (strcasecmp(tag_str, "added-since") == 0) {
+            tag = SEARCH_FILTER_ADDED_SINCE;
+        }
+        else if (strcasecmp(tag_str, "file") == 0) {
+            tag = SEARCH_FILTER_FILE;
+        }
+        else if (strcasecmp(tag_str, "base") == 0) {
+            tag = SEARCH_FILTER_BASE;
+        }
+        else if (strcasecmp(tag_str, "prio") == 0) {
+            tag = SEARCH_FILTER_PRIO;
+        }
+        else if (strcasecmp(tag_str, "AudioFormat") == 0) {
+            tag = SEARCH_FILTER_AUDIO_FORMAT;
+        }
+        else if (strcasecmp(tag_str, "DiscCount") == 0) {
+            tag = SEARCH_FILTER_DISC_COUNT;
+        }
+        else if (strcasecmp(tag_str, "SongCount") == 0) {
+            tag = SEARCH_FILTER_SONG_COUNT;
+        }
+        else {
+            FREE_SDS(tag_str);
+            return MPD_TAG_UNKNOWN;
+        }
+    }
+    FREE_SDS(tag_str);
+    while (*p == ' ') {
         tag_len++;
         p++;
     }
@@ -528,9 +619,6 @@ static int expr_get_tag_webradio(const char *p, size_t *len) {
     }
     FREE_SDS(tag_str);
     while (*p == ' ') {
-        if (*p == '\0') {
-            return WEBRADIO_TAG_UNKNOWN;
-        }
         tag_len++;
         p++;
     }
@@ -576,11 +664,15 @@ static int expr_get_op(const char *p, int tag, size_t *len) {
     else if (strcmp(op_str, "!~") == 0) { op = SEARCH_OP_NOT_REGEX; }
     else if (strcmp(op_str, "~~") == 0) { op = SEARCH_OP_FUZZY; }
     else if (tag == SEARCH_FILTER_PRIO && strcmp(op_str, ">=") == 0) { op = SEARCH_OP_GREATER_EQUAL; }
+    else if (tag == SEARCH_FILTER_DISC_COUNT || tag == SEARCH_FILTER_SONG_COUNT) {
+        if (strcmp(op_str, "==") == 0) { op = SEARCH_OP_EQUAL; }
+        else if (strcmp(op_str, ">") == 0) { op = SEARCH_OP_GREATER; }
+        else if (strcmp(op_str, "<") == 0) { op = SEARCH_OP_LESS; }
+        else if (strcmp(op_str, ">=") == 0) { op = SEARCH_OP_GREATER_EQUAL; }
+        else if (strcmp(op_str, "<=") == 0) { op = SEARCH_OP_LESS_EQUAL; }
+    }
     FREE_SDS(op_str);
     while (*p == ' ') {
-        if (*p == '\0') {
-            return SEARCH_OP_UNKNOWN;
-        }
         op_len++;
         p++;
     }
@@ -598,7 +690,10 @@ static int expr_get_op(const char *p, int tag, size_t *len) {
  * @return Pointer to buf
  */
 static sds expr_get_value(const char *p, const char *end, int tag, sds buf, bool *rc) {
-    if (tag == SEARCH_FILTER_PRIO) {
+    if (tag == SEARCH_FILTER_PRIO ||
+        tag == SEARCH_FILTER_DISC_COUNT ||
+        tag == SEARCH_FILTER_SONG_COUNT)
+    {
         // Value is not in quotes and must be a number
         while (*p != '\0') {
             if (isdigit((unsigned char)*p) == 0) {
@@ -647,7 +742,9 @@ static sds expr_get_value(const char *p, const char *end, int tag, sds buf, bool
  */
 static bool expr_parse_value(struct t_search_expression *expr) {
     if (expr->tag == SEARCH_FILTER_BITRATE ||
-        expr->tag == SEARCH_FILTER_PRIO)
+        expr->tag == SEARCH_FILTER_PRIO ||
+        expr->tag == SEARCH_FILTER_DISC_COUNT ||
+        expr->tag == SEARCH_FILTER_SONG_COUNT)
     {
         // Convert to number
         if (str2int64(&expr->value_i, expr->value) != STR2INT_SUCCESS) {
@@ -676,6 +773,10 @@ static bool expr_parse_value(struct t_search_expression *expr) {
         if (expr->re_compiled == NULL) {
             return false;
         }
+        expr->match_data = pcre2_match_data_create_from_pattern(expr->re_compiled, NULL);
+        if (expr->match_data == NULL) {
+            return false;
+        }
     }
     return true;
 }
@@ -688,7 +789,8 @@ static bool expr_parse_value(struct t_search_expression *expr) {
 static void *free_search_expression_struct(struct t_search_expression *expr) {
     FREE_SDS(expr->value);
     FREE_PTR(expr->value_utf8);
-    FREE_PTR(expr->re_compiled);
+    pcre2_code_free(expr->re_compiled);
+    pcre2_match_data_free(expr->match_data);
     FREE_PTR(expr);
     return NULL;
 }

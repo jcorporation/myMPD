@@ -1,19 +1,20 @@
 Checks: '*,
          -altera-*,
-         -android-cloexec-open,
          -bugprone-assignment-in-if-condition,
          -bugprone-easily-swappable-parameters,
+         -bugprone-invalid-enum-default-initialization,
+         -bugprone-signed-bitwise,
          -bugprone-switch-missing-default-case,
+         -bugprone-unhandled-code-paths,
          -clang-analyzer-optin.core.EnumCastOutOfRange,
          -clang-analyzer-optin.performance.Padding,
-         -clang-analyzer-security.ArrayBound,
          -clang-diagnostic-invalid-command-line-argument,
          -concurrency-mt-unsafe,
          -cppcoreguidelines*,
          -google-readability-casting,
          -google-readability-function-size,
-         -google-readability-todo,
          -hicpp-*,
+         -llvm-header-guard,
          -llvmlibc-restrict-system-libc-headers,
          -misc-include-cleaner,
          -modernize-avoid-c-style-cast,
@@ -25,9 +26,11 @@ Checks: '*,
          -readability-magic-numbers,
          -readability-non-const-parameter,
          -readability-redundant-casting,
+         -readability-redundant-nested-if,
+         -readability-trivial-switch,
         '
 WarningsAsErrors:  ''
-HeaderFilterRegex: ''
+HeaderFilterRegex: '(^|.*/)src/.*'
 FormatStyle:       none
 CheckOptions:
   bugprone-reserved-identifier.AllowedIdentifiers: _XOPEN_SOURCE;__asan_default_options

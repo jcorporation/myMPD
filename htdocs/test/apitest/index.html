@@ -1,0 +1,113 @@
+<!--
+ SPDX-License-Identifier: GPL-3.0-or-later
+ myMPD (c) 2018-2026 Juergen Mang <mail@jcgames.de>
+ https://github.com/jcorporation/mympd
+-->
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>myMPD: API Test</title>
+  <link href="../../css/bootstrap.css" rel="stylesheet"/>
+  <link href="../../css/mympd.css" rel="stylesheet"/>
+  <link href="../../css/theme-dark.css" rel="stylesheet"/>
+  <link href="../test.css" rel="stylesheet"/>
+  <link href="../../assets/appicon-192.png" rel="icon"/>
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-expand fixed-top">
+      <a class="navbar-brand" href="../index.html">
+        <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+          <ellipse id="logoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745"/>
+          <path d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458"/>
+          <path d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458"/>
+          <path d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458"/>
+          <path d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458"/>
+        </svg>
+      </a>
+      <h5 class="mt-2">API Tests</h5>
+    </nav>
+  </header>
+  <main role="main" class="container-fluid text-break">
+    <div class="card">
+      <div class="card-header">Select API test categories<div class="float-end"><span id="testCount"></span></div></div>
+      <div class="card-body">
+        <section class="mb-3">
+          <div class="mb-3">
+            <button id="runSelectedTests" class="btn btn-success" type="button">Run selected</button>
+            <button id="selectAllTests" class="btn btn-secondary" type="button">Select all</button>
+            <button id="clearTestSelection" class="btn btn-secondary" type="button">Clear selection</button>
+          </div>
+          <div id="testCategories" class="row ms-4 g-1"></div>
+          <p id="testRunStatus" class="mt-2"></p>
+        </section>
+        <h5 id="testProgress"></h5>
+        <table class="table table-sm">
+          <thead>
+            <tr><th class="counter">#</th><th class="w30prct">Test</th><th>&nbsp;&nbspState</th><th>Response</th></tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <script src="../openrpc.js"></script>
+  <script src="../../js/apidoc.js"></script>
+  <script src="helpers/apiMethodsHelpers.js"></script>
+  <script src="helpers/playlistsHelpers.js"></script>
+  <script src="apitest-init.js"></script>
+  <script src="apitest-config.js"></script>
+  <!-- Start test scripts -->
+  <script src="tests/testAlbum.js"></script>
+  <script src="tests/testCaches.js"></script>
+  <script src="tests/testChannel.js"></script>
+  <script src="tests/testDatabase.js"></script>
+  <script src="tests/testHomeIcons.js"></script>
+  <script src="tests/testJukebox.js"></script>
+  <script src="tests/testMount.js"></script>
+  <script src="tests/testOutputs.js"></script>
+  <script src="tests/testPartition.js"></script>
+  <script src="tests/testPlayer.js"></script>
+  <script src="tests/testPlaylistContent.js"></script>
+  <script src="tests/testPlaylistContentAlbums.js"></script>
+  <script src="tests/testPlaylistContentAlbumTag.js"></script>
+  <script src="tests/testPlaylistContentSearch.js"></script>
+  <script src="tests/testPlaylistContentUris.js"></script>
+  <script src="tests/testPlaylists.js"></script>
+  <script src="tests/testPlaylistsCopy.js"></script>
+  <script src="tests/testPlaylistsReset.js"></script>
+  <script src="tests/testPlaylistsSmart.js"></script>
+  <script src="tests/testPresets.js"></script>
+  <script src="tests/testQueue.js"></script>
+  <script src="tests/testQueueAlbums.js"></script>
+  <script src="tests/testQueueAlbumTag.js"></script>
+  <script src="tests/testQueueAlbumRange.js"></script>
+  <script src="tests/testQueuePlaylistRange.js"></script>
+  <script src="tests/testQueuePlaylists.js"></script>
+  <script src="tests/testQueuePriority.js"></script>
+  <script src="tests/testQueueSearch.js"></script>
+  <script src="tests/testQueueUriResume.js"></script>
+  <script src="tests/testQueueUris.js"></script>
+  <script src="tests/testQueueUriTags.js"></script>
+  <script src="tests/testScript.js"></script>
+  <script src="tests/testScriptTmp.js"></script>
+  <script src="tests/testScriptVar.js"></script>
+  <script src="tests/testSession.js"></script>
+  <script src="tests/testSettings.js"></script>
+  <script src="tests/testSong.js"></script>
+  <script src="tests/testStickerAlbum.js"></script>
+  <script src="tests/testStickerPlaylist.js"></script>
+  <script src="tests/testStickerSong.js"></script>
+  <script src="tests/testStickerTag.js"></script>
+  <script src="tests/testTimer.js"></script>
+  <script src="tests/testTrigger.js"></script>
+  <script src="tests/testWebradio.js"></script>
+  <script src="tests/testWebradioFavorite.js"></script>
+  <!-- End test scripts -->
+  <script src="apitest.js"></script>
+  <script src="apitest-ui.js"></script>
+</body>
+</html>

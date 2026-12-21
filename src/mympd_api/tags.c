@@ -16,9 +16,8 @@
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
-#include "src/lib/rax_extras.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
-#include "src/lib/sds/sds_utf8.h"
 #include "src/lib/utf8_wrapper.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
@@ -83,8 +82,8 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     }
 
     unsigned real_limit = offset + limit;
-    rax *taglist = raxNew();
-    sds key = sdsempty();
+    struct t_sds_array *taglist = sds_array_new(0);
+    bool array_error = false;
     size_t searchstr_len;
     char *searchstr_utf8 = utf8_wrap_normalize(searchstr, sdslen(searchstr), &searchstr_len);
 
@@ -98,24 +97,29 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
                 MYMPD_LOG_DEBUG(partition_state->name, "Value is empty, skipping");
             }
             else if (searchstr_len == 0 ||
-                (searchstr_len <= 2 && strcmp(searchstr_utf8, value_utf8) == 0) ||
-                (searchstr_len > 2 && strstr(value_utf8, searchstr_utf8) != NULL))
+                     (searchstr_len <= 2 && strcmp(searchstr_utf8, value_utf8) == 0) ||
+                     (searchstr_len > 2 && strstr(value_utf8, searchstr_utf8) != NULL))
             {
-                key = sdscat(key, pair->value);
-                key = sds_utf8_normalize(key);
-                sds data = sdsnew(pair->value);
-                key = rax_insert_no_dup(taglist, key, data);
-                sdsclear(key);
+                if (sds_array_push_cstr(taglist, pair->value) == false) {
+                    array_error = true;
+                    FREE_PTR(value_utf8);
+                    mpd_return_pair(partition_state->conn, pair);
+                    break;
+                }
             }
             mpd_return_pair(partition_state->conn, pair);
             FREE_PTR(value_utf8);
         }
     }
-    FREE_SDS(key);
     FREE_PTR(searchstr_utf8);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_search_db_tags") == false) {
-        rax_free_sds_data(taglist);
+        sds_array_free(taglist);
         return buffer;
+    }
+    if (array_error == true || sds_array_sort(taglist, sortdesc) == false) {
+        sds_array_free(taglist);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
+            JSONRPC_SEVERITY_ERROR, "Error sorting tag results");
     }
 
     //print list
@@ -123,18 +127,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     buffer = sdscat(buffer, "\"data\":[");
     unsigned entity_count = 0;
     unsigned entities_returned = 0;
-    raxIterator iter;
-    raxStart(&iter, taglist);
-    int (*iterator)(struct raxIterator *iter);
-    if (sortdesc == false) {
-        raxSeek(&iter, "^", NULL, 0);
-        iterator = &raxNext;
-    }
-    else {
-        raxSeek(&iter, "$", NULL, 0);
-        iterator = &raxPrev;
-    }
-    while (iterator(&iter)) {
+    while (entity_count < taglist->length) {
         if (entity_count >= offset &&
             entity_count < real_limit)
         {
@@ -142,13 +135,11 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
                 buffer = sdscatlen(buffer, ",", 1);
             }
             buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_sds(buffer, "Value", (sds)iter.data, false);
+            buffer = tojson_sds(buffer, "Value", taglist->items[entity_count], false);
             buffer = sdscatlen(buffer, "}", 1);
         }
         entity_count++;
-        FREE_SDS(iter.data);
     }
-    raxStop(&iter);
 
     //checks if this tag has a directory with pictures in /var/lib/mympd/pics
     sds pic_path = sdscatfmt(sdsempty(), "%S/%s/%s", partition_state->config->workdir, DIR_WORK_PICS, tag);
@@ -158,7 +149,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     FREE_SDS(pic_path);
 
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint64(buffer, "totalEntities", taglist->numele, true);
+    buffer = tojson_uint(buffer, "totalEntities", taglist->length, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
     buffer = tojson_uint(buffer, "offset", offset, true);
     buffer = tojson_uint(buffer, "limit", limit, true);
@@ -167,7 +158,7 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
     buffer = tojson_bool(buffer, "sortdesc", sortdesc, true);
     buffer = tojson_bool(buffer, "pics", pic, false);
     buffer = jsonrpc_end(buffer);
-    raxFree(taglist);
+    sds_array_free(taglist);
     return buffer;
 }
 

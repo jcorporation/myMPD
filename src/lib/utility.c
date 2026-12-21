@@ -21,7 +21,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
-#include <sys/stat.h>
 
 /**
  * Private definitions
@@ -40,7 +39,7 @@ static sds get_local_ip(void);
 void my_msleep(int msec) {
     struct timespec ts = {
         .tv_sec = (time_t)(msec / 1000),
-        .tv_nsec = (msec % 1000L) * 1000000L
+        .tv_nsec = (msec % 1000L) * 1000000L,
     };
     nanosleep(&ts, NULL);
 }
@@ -110,12 +109,13 @@ struct t_mympd_uris {
 static const struct t_mympd_uris mympd_uris[] = {
     {"mympd://webradio/", "/webradio?uri=" },
     {"mympd://",          "/"},
-    {NULL,                NULL}
+    {NULL,                NULL},
 };
 
 /**
- * Resolves mympd:// uris to the real myMPD host address and respects the mympd_uri config option
- * @param uri uri to resolv
+ * Resolves mympd:// uris to the real myMPD host address and respects the mympd_uri config option.
+ * Modifies the uri in place.
+ * @param uri uri to resolve
  * @param mpd_host mpd host
  * @param config pointer to config struct
  * @param prefer_ssl Prefer https over http

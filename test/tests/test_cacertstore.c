@@ -9,8 +9,8 @@
 
 #include "dist/utest/utest.h"
 
-#include "src/lib/config/cacertstore_find.h"
-#include "src/lib/config/cacertstore.h"
+#include "src/config/cacertstore_find.h"
+#include "src/config/cacertstore.h"
 
 UTEST(cacertstore, test_find_ca_cert_store) {
     const char *cabundle = find_ca_cert_store(false);

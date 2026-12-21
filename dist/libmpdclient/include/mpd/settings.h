@@ -41,8 +41,8 @@ extern "C" {
  * timeout (the environment variable MPD_TIMEOUT may specify a timeout
  * in seconds)
  * @param reserved reserved for future use, pass NULL
- * @param password the password, or NULL to use the default (MPD_HOST
- * before "@")
+ * @param password the password, or NULL; ignored if "host" (or
+ * MPD_HOST) has the form "password@host", which takes precedence
  * @return a #mpd_settings object or NULL if out of memory
  *
  * @since libmpdclient 2.4

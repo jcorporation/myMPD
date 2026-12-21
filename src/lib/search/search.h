@@ -13,7 +13,7 @@
 
 #include "src/lib/album.h"
 #include "src/lib/fields.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/webradio.h"
 
 #include <stdbool.h>
@@ -23,7 +23,8 @@
  */
 enum search_type {
     SEARCH_TYPE_SONG,
-    SEARCH_TYPE_WEBRADIO
+    SEARCH_TYPE_ALBUM,
+    SEARCH_TYPE_WEBRADIO,
 };
 
 struct t_list *search_expression_parse(const char *expression, enum search_type type);

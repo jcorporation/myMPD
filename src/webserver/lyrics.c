@@ -22,6 +22,7 @@
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/utility.h"
 #include "src/lib/validate.h"
+#include "src/webserver/mg_user_data.h"
 #include "src/webserver/response.h"
 
 #include <string.h>

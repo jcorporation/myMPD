@@ -6,7 +6,7 @@ myMPD supports local coverart for albums, streams and tags.
 Albumart
 --------
 
-myMPD can get albumart through through direct access to the MPD music directory, through the MPD protocol or with the help of scripts.
+myMPD can get albumart through direct access to the MPD music directory, through the MPD protocol or with the help of scripts.
 
 Direct access
 ~~~~~~~~~~~~~
@@ -28,7 +28,7 @@ This offers:
 
 1. Albumart in folders per album
 
-   - Put the pictures and thumbnails in the album folders, name it always the same, e.g. cover-sm.webp (thumbnail) and cover.webp (full image)
+   - Put the pictures and thumbnails in the album folders, name them consistently, e.g. cover-sm.webp (thumbnail) and cover.webp (full image)
    - Configure the name in the settings (albumart filenames and thumbnail names), a comma separated list of filenames and only basenames (filenames without extensions) are also supported
 
 2. Embedded albumart in the music files
@@ -75,7 +75,7 @@ You can download artistart with the script from https://github.com/jcorporation/
 
 Tag values are case sensitive and are sanitized: ``/`` and ``\`` are replaced with ``_`` (``AC/DC`` -> ``AC_DC``)
 
-If the tag directory exists and myMPD can not find the tagart it emmits the ``mympd_tagart`` trigger. Attach a script to fetch and deliver tagart to this trigger. Only one script is supported for this event.
+If the tag directory exists and myMPD cannot find the tagart, it emits the ``mympd_tagart`` trigger. Attach a script to fetch and deliver tagart to this trigger. Only one script is supported for this event.
 
 A fully working example implementation can be found in the `mympd-scripts repository <https://github.com/jcorporation/mympd-scripts/tree/main/Tagart>`__.
 
@@ -95,7 +95,7 @@ Pictures for the home icons must be placed in the directory ``/var/lib/mympd/pic
 Playlist pictures
 ~~~~~~~~~~~~~~~~~
 
-Pictures for playlists must be placed in the directory ``/var/lib/mympd/pics/playlists``. This directory does not exists in the default installation. Create it to enable the playlists picture feature.
+Pictures for playlists must be placed in the directory ``/var/lib/mympd/pics/playlists``. This directory does not exist in the default installation. Create it to enable the playlists picture feature.
 
 Background images
 ~~~~~~~~~~~~~~~~~
@@ -109,7 +109,7 @@ Supported file extensions
 
 myMPD recognizes following file extensions:
 
-- webp, png, jpg, jpeg, svg, avif
+- webp, png, jpg, jpeg, jxl, svg, avif
 
 Custom placeholder images
 -------------------------
@@ -130,6 +130,6 @@ You can use every supported file extension.
 Picture caches
 --------------
 
-myMPD caches covers in the folder ``/var/cache/mympd/cover`` and pictures for other tags in ``/var/cache/mympd/thumbs``. Files in this folders can be safely deleted. myMPD housekeeps the caches on startup and each day.
+myMPD caches covers in the folder ``/var/cache/mympd/cover`` and pictures for other tags in ``/var/cache/mympd/thumbs``. Files in these folders can be safely deleted. myMPD housekeeps the caches on startup and each day.
 
 You can disable the caches by setting the ``cache_cover_keep_days`` or ``cache_thumbs_keep_days`` configuration value to ``0`` or disable the cleanup of the cache by setting it to ``-1``.

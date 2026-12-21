@@ -102,6 +102,11 @@
 #define CFG_MYMPD_LOG_TO_SYSLOG false
 #define CFG_MYMPD_LOGLEVEL 5
 
+// Default whitelist for the proxy endpoints
+#define CFG_PROXY_ACL_WEBRADIO_PICS "https://jcorporation.github.io/webradiodb/#"
+#define CFG_PROXY_ACL_SCRIPTS_IMPORT "https://raw.githubusercontent.com/jcorporation/mympd-scripts/#"
+#define CFG_PROXY_ACL CFG_PROXY_ACL_WEBRADIO_PICS "," CFG_PROXY_ACL_SCRIPTS_IMPORT
+
 #define CFG_SMARTPLS_TAG 1000       // max. number of tag values for automatic smartpls creation
 #define CFG_SMARTPLS_TAG_MAX 10000  // max. number of tag values for automatic smartpls creation
 
@@ -233,16 +238,6 @@
 #define EXTRA_HEADERS_JSON_CONTENT "Content-Type: application/json\r\n"\
     EXTRA_HEADERS_SAFE
 
-#define DIRECTORY_LISTING_CSS "h1{top:0;font-size:inherit;font-weight:inherit}address{bottom:0;font-style:normal}"\
-    "h1,address{background-color:#343a40;color:#f8f9fa;padding:1rem;position:fixed;"\
-    "box-sizing:border-box;width:100%;margin-top:0}body{margin:5rem 0;background-color:#f7f7f7;"\
-    "color:#212529;font-family:sans-serif;font-size:1rem;font-weight:400;line-height:1.5}"\
-    "table{border-collapse:collapse;margin:1rem}th{border-bottom:2px solid #dee2e6;"\
-    "border-top:1px solid #dee2e6;text-align:left;padding:.3rem;font-family:inherit}"\
-    "td{text-align:left;padding:.3rem;font-family:inherit;border-bottom:1px solid #dee2e6}"\
-    "td:last-child{text-align:right}a,a:visited,a:active{color:#212529;text-decoration:none}"\
-    "a:hover{text-decoration:underline}"
-
 #define EXTRA_MIME_TYPES "avif=image/avif,flac=audio/flac,oga=audio/ogg,ogg=audio/ogg,"\
     "opus=audio/ogg,spx=audio/ogg,pem=application/x-x509-ca-cert,woff2=font/woff2,"\
     "m3u=audio/mpegurl,json=application/json,jxl=image/jxl"
@@ -300,6 +295,10 @@
 #define CONTENT_LEN_MAX 102400
 #define EXPRESSION_LEN_MAX 1000
 #define FIELDS_MAX 64
+
+//entity limits
+#define ENTITY_LIST_OFFSET_MAX INT_MAX
+#define ENTITY_LIST_LIMIT_MAX 2000
 
 //mpd limits
 #define MPD_OUTPUT_ID_MAX 40
@@ -369,6 +368,7 @@
 #define STICKER_RATING_MAX 10
 #define STICKER_OP_LEN_MAX 20 // max. length of sticker operators
 #define SORT_LEN_MAX 100
+#define WEBRADIO_TAG_VALUES_MAX 100
 
 //limits for lists
 #define LIST_HOME_ICONS_MAX 99
@@ -377,7 +377,7 @@
 #define LIST_TIMER_MAX 99
 #define USER_TIMER_ID_START 100
 #define USER_TIMER_ID_MIN 101
-#define USER_TIMER_ID_MAX 200
+#define USER_TIMER_ID_MAX 200 // upper bound for automatically assigned ids
 #define JUKEBOX_QUEUE_MIN 0
 #define JUKEBOX_QUEUE_MAX 999
 #define JUKEBOX_LAST_PLAYED_MIN 0

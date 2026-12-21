@@ -1,7 +1,7 @@
 /**
  * The MIT License (MIT)
  * 
- * Copyright (c) 2015-2021 Nicholas Fraser and the MPack authors
+ * Copyright (c) 2015-2026 Nicholas Fraser and the MPack authors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -138,7 +138,7 @@ void mpack_break_hit(const char* message) {
     fprintf(stderr, "%s\n", message);
     #endif
 
-    #if defined(__GNUC__) || defined(__clang__) && !MPACK_NO_BUILTINS
+    #if (defined(__GNUC__) || defined(__clang__)) && !MPACK_NO_BUILTINS
     __builtin_trap();
     #elif defined(WIN32) && !MPACK_NO_BUILTINS
     __debugbreak();
@@ -1144,9 +1144,10 @@ static void mpack_growable_writer_flush(mpack_writer_t* writer, const char* data
 
     if (data == writer->buffer) {
 
-        // teardown, do nothing
-        if (mpack_writer_buffer_used(writer) == count)
+        if (mpack_writer_buffer_used(writer) == count) {
+            // teardown, do nothing
             return;
+        }
 
         // otherwise leave the data in the buffer and just grow
         writer->position = writer->buffer + count;
@@ -1163,11 +1164,20 @@ static void mpack_growable_writer_flush(mpack_writer_t* writer, const char* data
             "extra flush for %i but there is %i space left in the buffer! (%i/%i)",
             (int)count, (int)mpack_writer_buffer_left(writer), (int)used, (int)size);
 
+    size_t needed;
+    if (mpack_checked_add_z(&needed, used, count)) {
+        mpack_writer_flag_error(writer, mpack_error_memory);
+        return;
+    }
+
     // grow to fit the data
-    // TODO: this really needs to correctly test for overflow
-    size_t new_size = size * 2;
-    while (new_size < used + count)
-        new_size *= 2;
+    size_t new_size = size;
+    do {
+        if (mpack_checked_mul_z(&new_size, new_size, 2)) {
+            mpack_writer_flag_error(writer, mpack_error_memory);
+            return;
+        }
+    } while (new_size < needed);
 
     mpack_log("flush growing buffer size from %i to %i\n", (int)size, (int)new_size);
 
@@ -2547,6 +2557,9 @@ static void mpack_builder_build(mpack_writer_t* writer, mpack_type_t type) {
         mpack_log("not enough space for a build. %zi bytes used of %zi in this page\n",
                 builder->current_page->bytes_used, mpack_builder_page_size(writer, builder->current_page));
         mpack_builder_add_page(writer);
+        if (mpack_writer_error(writer) != mpack_ok) {
+            return;
+        }
         // there is always enough space in a fresh page.
         offset = mpack_builder_align_build(builder->current_page->bytes_used);
     }
@@ -2821,7 +2834,7 @@ void mpack_reader_init_error(mpack_reader_t* reader, mpack_error_t error) {
 }
 
 void mpack_reader_init_data(mpack_reader_t* reader, const char* data, size_t count) {
-    mpack_assert(data != NULL, "data is NULL");
+    mpack_assert(count == 0 || data != NULL, "data is NULL for %zu bytes", count);
 
     mpack_memset(reader, 0, sizeof(*reader));
     reader->data = data;
@@ -3282,8 +3295,15 @@ char* mpack_read_bytes_alloc_impl(mpack_reader_t* reader, size_t count, bool nul
     if (count == 0 && null_terminated == false)
         return NULL;
 
+    // calculate size to allocate
+    size_t size = count;
+    if (null_terminated && mpack_checked_add_z(&size, size, 1)) {
+        mpack_reader_flag_error(reader, mpack_error_memory);
+        return NULL;
+    }
+
     // allocate data
-    char* data = (char*)MPACK_MALLOC(count + (null_terminated ? 1 : 0)); // TODO: can this overflow?
+    char* data = (char*)MPACK_MALLOC(size);
     if (data == NULL) {
         mpack_reader_flag_error(reader, mpack_error_memory);
         return NULL;
@@ -3755,46 +3775,89 @@ mpack_tag_t mpack_peek_tag(mpack_reader_t* reader) {
 }
 
 void mpack_discard(mpack_reader_t* reader) {
-    mpack_tag_t var = mpack_read_tag(reader);
-    if (mpack_reader_error(reader))
-        return;
-    switch (var.type) {
-        case mpack_type_str:
-            mpack_skip_bytes(reader, var.v.l);
-            mpack_done_str(reader);
-            break;
-        case mpack_type_bin:
-            mpack_skip_bytes(reader, var.v.l);
-            mpack_done_bin(reader);
-            break;
-        #if MPACK_EXTENSIONS
-        case mpack_type_ext:
-            mpack_skip_bytes(reader, var.v.l);
-            mpack_done_ext(reader);
-            break;
+    #if MPACK_READ_TRACKING
+    size_t depth = 0;
+    #endif
+
+    size_t remaining = 1;
+    while (remaining > 0) {
+        --remaining;
+        mpack_tag_t var = mpack_read_tag(reader);
+        if (mpack_reader_error(reader) != mpack_ok)
+            return;
+
+        switch (var.type) {
+            case mpack_type_str:
+                mpack_skip_bytes(reader, var.v.l);
+                mpack_done_str(reader);
+                if (mpack_reader_error(reader) != mpack_ok)
+                    return;
+                break;
+            case mpack_type_bin:
+                mpack_skip_bytes(reader, var.v.l);
+                mpack_done_bin(reader);
+                if (mpack_reader_error(reader) != mpack_ok)
+                    return;
+                break;
+
+            #if MPACK_EXTENSIONS
+            case mpack_type_ext:
+                mpack_skip_bytes(reader, var.v.l);
+                mpack_done_ext(reader);
+                if (mpack_reader_error(reader) != mpack_ok)
+                    return;
+                break;
+            #endif
+            case mpack_type_array:
+                if (var.v.n > SIZE_MAX
+                        || mpack_checked_add_z(&remaining, remaining, var.v.n))
+                {
+                    mpack_reader_flag_error(reader, mpack_error_too_big);
+                    return;
+                }
+                #if MPACK_READ_TRACKING
+                ++depth;
+                #endif
+                break;
+            case mpack_type_map: {
+                size_t elements;
+                if (var.v.n > SIZE_MAX
+                        || mpack_checked_mul_z(&elements, var.v.n, 2)
+                        || mpack_checked_add_z(&remaining, remaining, elements))
+                {
+                    mpack_reader_flag_error(reader, mpack_error_too_big);
+                    return;
+                }
+                #if MPACK_READ_TRACKING
+                ++depth;
+                #endif
+                break;
+            }
+            default:
+                break;
+        }
+
+        #if MPACK_READ_TRACKING
+        // pop any completed arrays and maps
+        while (depth > 0) {
+            mpack_track_t* track = &reader->track;
+            mpack_assert(track->count != 0, "discard depth with no track?");
+            mpack_track_element_t* element = &track->elements[track->count - 1];
+            if (element->left != 0) {
+                break;
+            }
+            --depth;
+            mpack_done_type(reader, element->type);
+        }
         #endif
-        case mpack_type_array: {
-            for (; var.v.n > 0; --var.v.n) {
-                mpack_discard(reader);
-                if (mpack_reader_error(reader))
-                    break;
-            }
-            mpack_done_array(reader);
-            break;
-        }
-        case mpack_type_map: {
-            for (; var.v.n > 0; --var.v.n) {
-                mpack_discard(reader);
-                mpack_discard(reader);
-                if (mpack_reader_error(reader))
-                    break;
-            }
-            mpack_done_map(reader);
-            break;
-        }
-        default:
-            break;
     }
+
+    // We early return on any error, so this is only reachable if no error
+    // occurred.
+    mpack_assert(mpack_reader_error(reader) == mpack_ok, "discard ending in error");
+    #if MPACK_READ_TRACKING
+    mpack_assert(depth == 0, "discard final depth not zero");
+    #endif
 }
 
 #if MPACK_EXTENSIONS
@@ -4486,7 +4549,9 @@ bool mpack_expect_array_max_or_nil(mpack_reader_t* reader, uint32_t max_count, u
 }
 
 #ifdef MPACK_MALLOC
-void* mpack_expect_array_alloc_impl(mpack_reader_t* reader, size_t element_size, uint32_t max_count, uint32_t* out_count, bool allow_nil) {
+void* mpack_expect_array_alloc_impl(mpack_reader_t* reader, size_t element_size,
+        uint32_t max_count, uint32_t* out_count, bool allow_nil)
+{
     mpack_assert(out_count != NULL, "out_count cannot be NULL");
     *out_count = 0;
 
@@ -4509,7 +4574,12 @@ void* mpack_expect_array_alloc_impl(mpack_reader_t* reader, size_t element_size,
         return NULL;
     }
 
-    void* p = MPACK_MALLOC(element_size * count);
+    size_t total;
+    if (mpack_checked_mul_z(&total, element_size, count)) {
+        mpack_reader_flag_error(reader, mpack_error_too_big);
+        return NULL;
+    }
+    void* p = MPACK_MALLOC(total);
     if (p == NULL) {
         mpack_reader_flag_error(reader, mpack_error_memory);
         return NULL;
@@ -4676,12 +4746,12 @@ static char* mpack_expect_cstr_alloc_unchecked(mpack_reader_t* reader, size_t ma
         return NULL;
     }
 
-    if (SIZE_MAX < MPACK_UINT32_MAX) {
-        if (maxsize > SIZE_MAX)
-            maxsize = SIZE_MAX;
-    } else {
-        if (maxsize > (size_t)MPACK_UINT32_MAX)
-            maxsize = (size_t)MPACK_UINT32_MAX;
+    // mpack_expect_str_max() takes a maxsize argument as uint32_t instead of
+    // size_t. Unfortunately the API is not very consistent here and it
+    // probably can't safely be changed. It's possible SIZE_MAX is smaller than
+    // UINT32_MAX, for example on AVR with a 16-bit size_t.
+    if (MPACK_UINT32_MAX < SIZE_MAX && maxsize > MPACK_UINT32_MAX) {
+        maxsize = (size_t)MPACK_UINT32_MAX;
     }
 
     size_t length = mpack_expect_str_max(reader, (uint32_t)maxsize - 1);
@@ -4753,12 +4823,10 @@ char* mpack_expect_bin_alloc(mpack_reader_t* reader, size_t maxsize, size_t* siz
     mpack_assert(size != NULL, "size cannot be NULL");
     *size = 0;
 
-    if (SIZE_MAX < MPACK_UINT32_MAX) {
-        if (maxsize > SIZE_MAX)
-            maxsize = SIZE_MAX;
-    } else {
-        if (maxsize > (size_t)MPACK_UINT32_MAX)
-            maxsize = (size_t)MPACK_UINT32_MAX;
+    // mpack_expect_bin_max() takes uint32_t. See comment in
+    // mpack_expect_cstr_alloc_unchecked()
+    if (MPACK_UINT32_MAX < SIZE_MAX && maxsize > MPACK_UINT32_MAX) {
+        maxsize = (size_t)MPACK_UINT32_MAX;
     }
 
     size_t length = mpack_expect_bin_max(reader, (uint32_t)maxsize);
@@ -4779,12 +4847,10 @@ char* mpack_expect_ext_alloc(mpack_reader_t* reader, int8_t* type, size_t maxsiz
     mpack_assert(size != NULL, "size cannot be NULL");
     *size = 0;
 
-    if (SIZE_MAX < MPACK_UINT32_MAX) {
-        if (maxsize > SIZE_MAX)
-            maxsize = SIZE_MAX;
-    } else {
-        if (maxsize > (size_t)MPACK_UINT32_MAX)
-            maxsize = (size_t)MPACK_UINT32_MAX;
+    // mpack_expect_ext_max() takes uint32_t. See comment in
+    // mpack_expect_cstr_alloc_unchecked()
+    if (MPACK_UINT32_MAX < SIZE_MAX && maxsize > MPACK_UINT32_MAX) {
+        maxsize = (size_t)MPACK_UINT32_MAX;
     }
 
     size_t length = mpack_expect_ext_max(reader, type, (uint32_t)maxsize);
@@ -4991,8 +5057,8 @@ static bool mpack_tree_reserve_fill(mpack_tree_t* tree) {
 
     // if the necessary bytes would put us over the maximum tree
     // size, fail right away.
-    // TODO: check for overflow?
-    if (tree->data_length + bytes > tree->max_size) {
+    size_t length;
+    if (mpack_checked_add_z(&length, tree->data_length, bytes) || length > tree->max_size) {
         mpack_tree_flag_error(tree, mpack_error_too_big);
         return false;
     }
@@ -5007,14 +5073,17 @@ static bool mpack_tree_reserve_fill(mpack_tree_t* tree) {
     }
 
     // expand the buffer if needed
-    if (tree->data_length + bytes > tree->buffer_capacity) {
-
-        // TODO: check for overflow?
+    if (length > tree->buffer_capacity) {
         size_t new_capacity = (tree->buffer_capacity == 0) ? MPACK_BUFFER_SIZE : tree->buffer_capacity;
-        while (new_capacity < tree->data_length + bytes)
-            new_capacity *= 2;
-        if (new_capacity > tree->max_size)
+        while (new_capacity < tree->data_length + bytes) {
+            if (mpack_checked_mul_z(&new_capacity, new_capacity, 2)) {
+                mpack_tree_flag_error(tree, mpack_error_too_big);
+                return false;
+            }
+        }
+        if (new_capacity > tree->max_size) {
             new_capacity = tree->max_size;
+        }
 
         mpack_log("expanding buffer from %i to %i\n", (int)tree->buffer_capacity, (int)new_capacity);
 
@@ -5084,17 +5153,13 @@ MPACK_STATIC_INLINE bool mpack_tree_reserve_bytes(mpack_tree_t* tree, size_t ext
     mpack_assert(tree->parser.state == mpack_tree_parse_state_in_progress);
 
     // We guard against overflow here. A compound type could declare more than
-    // MPACK_UINT32_MAX contents which overflows SIZE_MAX on 32-bit platforms. We
-    // flag mpack_error_invalid instead of mpack_error_too_big since it's far
-    // more likely that the message is corrupt than that the data is valid but
-    // not parseable on this architecture (see test_read_node_possible() in
-    // test-node.c .)
-    if ((uint64_t)tree->parser.current_node_reserved + (uint64_t)extra_bytes > SIZE_MAX) {
-        mpack_tree_flag_error(tree, mpack_error_invalid);
+    // MPACK_UINT32_MAX contents which overflows SIZE_MAX on 32-bit platforms.
+    size_t total_bytes;
+    if (mpack_checked_add_z(&total_bytes, tree->parser.current_node_reserved, extra_bytes)) {
+        mpack_tree_flag_error(tree, mpack_error_too_big);
         return false;
     }
-
-    tree->parser.current_node_reserved += extra_bytes;
+    tree->parser.current_node_reserved = total_bytes;
 
     // Note that possible_nodes_left already accounts for reserved bytes for
     // children of previous compound nodes. So even if there are hundreds of
@@ -5182,9 +5247,10 @@ static bool mpack_tree_parse_children(mpack_tree_t* tree, mpack_node_data_t* nod
         total *= 2;
     }
 
-    // Make sure we are under our total node limit (TODO can this overflow?)
-    tree->node_count += total;
-    if (tree->node_count > tree->max_nodes) {
+    // Make sure we are under our total node limit
+    if (mpack_checked_add_z(&tree->node_count, tree->node_count, total)
+            || tree->node_count > tree->max_nodes)
+    {
         mpack_tree_flag_error(tree, mpack_error_too_big);
         return false;
     }
@@ -5222,9 +5288,14 @@ static bool mpack_tree_parse_children(mpack_tree_t* tree, mpack_node_data_t* nod
         mpack_tree_page_t* page;
 
         if (total > MPACK_NODES_PER_PAGE || parser->nodes_left > MPACK_NODES_PER_PAGE / 8) {
-            // TODO: this should check for overflow
-            page = (mpack_tree_page_t*)MPACK_MALLOC(
-                    sizeof(mpack_tree_page_t) + sizeof(mpack_node_data_t) * (total - 1));
+            size_t page_size;
+            if (mpack_checked_mul_z(&page_size, sizeof(mpack_node_data_t), (total - 1))
+                    || mpack_checked_add_z(&page_size, page_size, sizeof(mpack_tree_page_t)))
+            {
+                mpack_tree_flag_error(tree, mpack_error_too_big);
+                return false;
+            }
+            page = (mpack_tree_page_t*)MPACK_MALLOC(page_size);
             if (page == NULL) {
                 mpack_tree_flag_error(tree, mpack_error_memory);
                 return false;
@@ -6091,8 +6162,11 @@ static void mpack_tree_init_stdfile_noclose(mpack_tree_t* tree, FILE* stdfile, s
 }
 
 void mpack_tree_init_stdfile(mpack_tree_t* tree, FILE* stdfile, size_t max_bytes, bool close_when_done) {
-    if (!mpack_tree_file_check_max_bytes(tree, max_bytes))
+    if (!mpack_tree_file_check_max_bytes(tree, max_bytes)) {
+        if (close_when_done)
+            fclose(stdfile);
         return;
+    }
 
     mpack_tree_init_stdfile_noclose(tree, stdfile, max_bytes);
 
@@ -6567,7 +6641,7 @@ char* mpack_node_cstr_alloc(mpack_node_t node, size_t maxlen) {
         return NULL;
     }
 
-    if (node.data->len > maxlen - 1) {
+    if (node.data->len > maxlen - 1 || node.data->len == SIZE_MAX) {
         mpack_node_flag_error(node, mpack_error_too_big);
         return NULL;
     }
@@ -6577,7 +6651,7 @@ char* mpack_node_cstr_alloc(mpack_node_t node, size_t maxlen) {
         return NULL;
     }
 
-    char* ret = (char*) MPACK_MALLOC((size_t)(node.data->len + 1));
+    char* ret = (char*) MPACK_MALLOC((size_t)node.data->len + 1);
     if (ret == NULL) {
         mpack_node_flag_error(node, mpack_error_memory);
         return NULL;
@@ -6604,7 +6678,7 @@ char* mpack_node_utf8_cstr_alloc(mpack_node_t node, size_t maxlen) {
         return NULL;
     }
 
-    if (node.data->len > maxlen - 1) {
+    if (node.data->len > maxlen - 1 || node.data->len == SIZE_MAX) {
         mpack_node_flag_error(node, mpack_error_too_big);
         return NULL;
     }
@@ -6614,7 +6688,7 @@ char* mpack_node_utf8_cstr_alloc(mpack_node_t node, size_t maxlen) {
         return NULL;
     }
 
-    char* ret = (char*) MPACK_MALLOC((size_t)(node.data->len + 1));
+    char* ret = (char*) MPACK_MALLOC((size_t)node.data->len + 1);
     if (ret == NULL) {
         mpack_node_flag_error(node, mpack_error_memory);
         return NULL;

@@ -19,7 +19,7 @@ function setView(viewName) {
     }
     const newContainer = mode === 'table'
         ? pEl.viewTable.cloneNode(true)
-        : mode === 'grid' 
+        : mode === 'grid'
             ? pEl.viewGrid.cloneNode(true)
             : pEl.viewList.cloneNode(true);
     if (viewName === 'Home') {
@@ -39,7 +39,7 @@ function setView(viewName) {
     newContainer.firstElementChild.addEventListener('contextmenu', function(event) {
         viewRightClickHandler(event);
     }, false);
-    
+
     //init drag and drop
     switch(viewName) {
         case 'Home':
@@ -195,7 +195,10 @@ function viewRightClickHandler(event) {
         showContextMenu(event);
     }
     else if (mode === 'grid') {
-        if (event.target.closest('.card').classList.contains('no-contextmenu')) {
+        const card = event.target.closest('.card');
+        if (card === null ||
+            card.classList.contains('no-contextmenu'))
+        {
             return;
         }
         if (event.target.classList.contains('card-title') ||
@@ -207,7 +210,10 @@ function viewRightClickHandler(event) {
         }
     }
     else {
-        if (event.target.closest('.list-group-item').classList.contains('no-contextmenu')) {
+        const listItem = event.target.closest('.list-group-item');
+        if (listItem === null ||
+            listItem.classList.contains('no-contextmenu'))
+        {
             return;
         }
         showContextMenu(event);
@@ -640,7 +646,7 @@ function setFields(tableName) {
             break;
         // No Default
     }
-    //sort tags 
+    //sort tags
     tags.sort();
     //append stickers
     setFieldsStickers(tags, stickerListSongs);
@@ -715,7 +721,7 @@ function setEntryData(entry, data) {
         case 'webradio':
             data.Thumbnail = getImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(data.uri));
             break;
-        case 'dir': 
+        case 'dir':
             data.Thumbnail = getImageUri('/folderart?path=' + myEncodeURIComponent(data.uri));
             break;
         case 'plist':
@@ -733,4 +739,77 @@ function setEntryData(entry, data) {
     else {
         setData(entry, 'imageUrl', getImageUri('/assets/coverimage-notavailable'));
     }
+}
+
+const scriptWidgetBodiesWithClickHandler = new WeakSet();
+
+/**
+ * Handles clicks on script widget content.
+ * @param {MouseEvent} event click event
+ * @returns {void}
+ */
+function scriptWidgetClickHandler(event) {
+    const target = event.target;
+    if (target === null) {
+        return;
+    }
+    if (target.nodeName === 'A' &&
+        target.getAttribute('href') !== null)
+    {
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const href = getData(target, 'href');
+    if (href === undefined) {
+        return;
+    }
+    parseCmd(event, JSON.parse(href));
+}
+
+/**
+ * Updates the script widget
+ * @param {HTMLElement | ChildNode} card Widget to refresh
+ * @param {object} data Widget data
+ * @returns {void}
+ */
+function updateScriptWidget(card, data) {
+    const query = [];
+    for (const key in data.arguments) {
+        query.push(myEncodeURIComponent(key) + '=' + myEncodeURIComponent(data.arguments[key]));
+    }
+    setData(card, 'lastUpdate', getTimestamp());
+    httpGet(getMyMPDuri('http') + '/script/' +  localSettings.partition + '/' + myEncodeURIComponent(data.script) + '?' + query.join('&'),
+        function (response) {
+            const refreshLink = card.querySelector('.card-title a');
+            if (refreshLink !== null) {
+                setTimeout(function () {
+                    refreshLink.textContent = 'refresh';
+                }, 200);
+            }
+            let body = card.querySelector('.card-body');
+            if (body === null) {
+                body = card;
+            }
+            elClear(body);
+            if (response === null) {
+                body.appendChild(elCreateTextTn('div', {'class': ['alert', 'alert-danger', 'm-3']}, 'Error executing script'));
+                return;
+            }
+            const parser = new DOMParser();
+            const html = parser.parseFromString(response, "text/html");
+            html.querySelectorAll('a').forEach(el => {
+                const href = el.getAttribute('href');
+                if (href !== null && href.indexOf('http') === 0) {
+                    el.setAttribute('target', '_blank');
+                    el.classList.add('external', 'text-success');
+                }
+            });
+            body.appendChild(... html.body.childNodes);
+            if (scriptWidgetBodiesWithClickHandler.has(body) === false) {
+                body.addEventListener('click', scriptWidgetClickHandler, false);
+                scriptWidgetBodiesWithClickHandler.add(body);
+            }
+        },
+        false);
 }

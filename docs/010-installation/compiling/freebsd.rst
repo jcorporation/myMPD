@@ -13,8 +13,8 @@ https://github.com/jiixyj/epoll-shim is required.
 Building directly from the ports tree
 -------------------------------------
 
-This is the basic way to install myMPD on FreeBSD system and it is only
-advised for those using ports tree to install software directly.
+This is the basic way to install myMPD on a FreeBSD system and it is only
+advised for those using the ports tree to install software directly.
 
 It is expected you have /usr/ports populated.
 
@@ -37,8 +37,8 @@ It is expected you have /usr/ports populated.
 Building with poudriere
 -----------------------
 
-This is more advanced way to build packages for pkg(1) package manager.
-Consult the handbook how to setup the poudriere and its building jails.
+This is a more advanced way to build packages for pkg(1) package manager.
+Consult the handbook how to set up poudriere and its building jails.
 
 I would use the poudriere’s ports tree installed in
 ``/usr/local/poudriere/ports/local``, change this to your local setup.

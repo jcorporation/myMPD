@@ -11,13 +11,16 @@
 #include "compile_time.h"
 #include "src/mympd_api/partitions.h"
 
-#include "src/lib/api.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
+#include "src/config/partition_state.h"
+#include "src/lib/api/api.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/timer.h"
 #include "src/lib/utility.h"
 #include "src/mympd_client/connection.h"
 #include "src/mympd_client/errorhandler.h"
@@ -31,28 +34,37 @@
  * @param mympd_state pointer to central myMPD state
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
+ * @param offset offset for paging
+ * @param limit limit for paging
  * @return pointer to buffer
  */
-sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id) {
+sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit) {
     enum mympd_cmd_ids cmd_id = MYMPD_API_PARTITION_LIST;
     struct t_partition_state *partition_state = mympd_state->partition_state;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entity_count = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     while (partition_state != NULL) {
-        if (entity_count++) {
-            buffer = sdscatlen(buffer, ",", 1);
+        if (total_entities >= offset && returned_entities < limit) {
+            if (returned_entities > 0) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            buffer = sdscatlen(buffer, "{", 1);
+            buffer = tojson_sds(buffer, "name", partition_state->name, true);
+            buffer = tojson_sds(buffer, "highlightColor", partition_state->highlight_color, false);
+            buffer = sdscatlen(buffer, "}", 1);
+            returned_entities++;
         }
-        buffer = sdscatlen(buffer, "{", 1);
-        buffer = tojson_char(buffer, "name", partition_state->name, true);
-        buffer = tojson_char(buffer, "highlightColor", partition_state->highlight_color, false);
-        buffer = sdscatlen(buffer, "}", 1);
+        total_entities++;
         partition_state = partition_state->next;
     }
 
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "totalEntities", entity_count, true);
-    buffer = tojson_uint(buffer, "returnedEntities", entity_count, false);
+    buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
@@ -78,15 +90,13 @@ bool mympd_api_partition_new(struct t_partition_state *partition_state, sds part
 /**
  * Moves outputs to the partition
  * @param partition_state pointer to partition state
- * @param outputs list of outputs to move
+ * @param outputs array of outputs to move
  * @param error pointer to already allocated sds string to append the error message
  * @return true on success, else false
  */
-bool mympd_api_partition_outputs_move(struct t_partition_state *partition_state, struct t_list *outputs, sds *error) {
-    struct t_list_node *current;
-    while ((current = list_shift_first(outputs)) != NULL) {
-        mpd_run_move_output(partition_state->conn, current->key);
-        list_node_free(current);
+bool mympd_api_partition_outputs_move(struct t_partition_state *partition_state, struct t_sds_array *outputs, sds *error) {
+    for (unsigned i = 0; i < outputs->length; i++) {
+        mpd_run_move_output(partition_state->conn, outputs->items[i]);
         bool rc = mympd_check_error_and_recover(partition_state, error, "mpd_run_move_output");
         if (rc == false) {
             return false;
@@ -125,32 +135,58 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         return buffer;
     }
     //get assigned outputs
-    mpd_send_noidle(partition_to_remove->conn);
-    if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle") == false) {
+    assert_partition_idle_mode(partition_to_remove);
+    if (mpd_send_noidle(partition_to_remove->conn) == false) {
+#ifdef MYMPD_DEBUG
+        partition_to_remove->in_idle = false;
+#endif
+        mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle");
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure leaving MPD idle mode during partition removal");
+        }
         return buffer;
     }
-    struct t_list outputs;
-    list_init(&outputs);
+#ifdef MYMPD_DEBUG
+    partition_to_remove->in_idle = false;
+#endif
+    if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_noidle") == false) {
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure leaving MPD idle mode during partition removal");
+        }
+        return buffer;
+    }
+    struct t_sds_array *outputs = sds_array_new(4);
+    bool output_error = false;
     if (mpd_send_outputs(partition_to_remove->conn)) {
         struct mpd_output *output;
         while ((output = mpd_recv_output(partition_to_remove->conn)) != NULL) {
-            list_push(&outputs, mpd_output_get_name(output), 0, NULL, NULL);
+            if (output_error == false &&
+                sds_array_push_cstr(outputs, mpd_output_get_name(output)) == false)
+            {
+                output_error = true;
+            }
             mpd_output_free(output);
         }
     }
     if (mympd_check_error_and_recover_respond(partition_to_remove, &buffer, cmd_id, request_id, "mpd_send_outputs") == false) {
-        list_clear(&outputs);
+        sds_array_free(outputs);
+        if (partition_to_remove->conn_state == MPD_CONNECTED) {
+            mympd_set_mpd_failure(partition_to_remove, "Failure during partition removal; reconnecting partition");
+        }
         return buffer;
+    }
+    if (output_error == true) {
+        sds_array_free(outputs);
+        mympd_set_mpd_failure(partition_to_remove, "Could not store partition outputs; reconnecting partition");
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_MPD,
+                JSONRPC_SEVERITY_ERROR, "Could not store partition outputs");
     }
     //disconnect partition
     mympd_client_disconnect(partition_to_remove);
     //move outputs
     if (mpd_command_list_begin(partition_state->conn, false)) {
-        struct t_list_node *current;
-        while ((current = list_shift_first(&outputs)) != NULL) {
-            bool rc = mpd_send_move_output(partition_state->conn, current->key);
-            list_node_free(current);
-            if (rc == false) {
+        for (unsigned i = 0; i < outputs->length; i++) {
+            if (mpd_send_move_output(partition_state->conn, outputs->items[i]) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_move_output");
                 break;
             }
@@ -160,8 +196,9 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     else {
         MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
     }
-    list_clear(&outputs);
+    sds_array_free(outputs);
     if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_move_output") == false) {
+        mympd_timer_set(partition_to_remove->timer_fd_mpd_connect, 0, 5);
         return buffer;
     }
     //wait
@@ -176,6 +213,10 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         sds dirpath = sdscatfmt(sdsempty(),"%S/%s/%S",partition_state->config->workdir, DIR_WORK_STATE, partition);
         clean_rm_directory(dirpath);
         FREE_SDS(dirpath);
+    }
+    else {
+        // The partition still exists, so restore its connection after failed deletion.
+        mympd_timer_set(partition_to_remove->timer_fd_mpd_connect, 0, 5);
     }
     return buffer;
 }

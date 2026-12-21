@@ -12,12 +12,14 @@
 #include "src/mympd_client/playlists.h"
 
 #include "dist/rax/rax.h"
-#include "src/lib/convert.h"
+#include "src/config/partition_state.h"
+#include "src/lib/array/array.h"
+#include "src/lib/array/array_shuffle.h"
+#include "src/lib/array/array_sort.h"
 #include "src/lib/fields.h"
-#include "src/lib/list/shuffle.h"
 #include "src/lib/log.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/random.h"
-#include "src/lib/rax_extras.h"
 #include "src/lib/sds/sds_array.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/smartpls.h"
@@ -27,6 +29,7 @@
 #include "src/mympd_client/tags.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -93,24 +96,35 @@ bool mympd_client_playlist_delete_if_exists(struct t_partition_state *partition_
 /**
  * Gets all playlists.
  * @param partition_state pointer to partition state
- * @param l pointer to list to populate
+ * @param playlists array to populate
  * @param smartpls true = integrate smart playlists, false = ignore smart playlists
  * @param error pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_list *l, bool smartpls, sds *error) {
+bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, struct t_sds_array *playlists, bool smartpls, sds *error) {
+    bool array_error = false;
     if (mpd_send_list_playlists(partition_state->conn)) {
         struct mpd_playlist *pl;
         while ((pl = mpd_recv_playlist(partition_state->conn)) != NULL) {
             const char *plpath = mpd_playlist_get_path(pl);
-            bool sp = is_smartpls(partition_state->config->workdir, plpath);
-            if (!(smartpls == false && sp == true)) {
-                list_push(l, plpath, sp, NULL, NULL);
+            bool is_smart_playlist = is_smartpls(partition_state->config->workdir, plpath);
+            if ((smartpls == true || is_smart_playlist == false) &&
+                sds_array_push_cstr(playlists, plpath) == false)
+            {
+                array_error = true;
+                mpd_playlist_free(pl);
+                break;
             }
             mpd_playlist_free(pl);
         }
     }
     if (mympd_check_error_and_recover(partition_state, error, "mpd_send_list_playlists") == false) {
+        return false;
+    }
+    if (array_error == true) {
+        if (error != NULL && *error != NULL) {
+            *error = sdscat(*error, "Could not grow playlist array");
+        }
         return false;
     }
     return true;
@@ -151,21 +165,19 @@ time_t mympd_client_get_playlist_mtime(struct t_partition_state *partition_state
  */
 int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_state, bool remove, sds *error) {
     //get all playlists excluding smartplaylists
-    struct t_list plists;
-    list_init(&plists);
-    if (mympd_client_get_all_playlists(partition_state, &plists, false, error) == false) {
-        list_clear(&plists);
+    struct t_sds_array *playlists = sds_array_new(0);
+    if (mympd_client_get_all_playlists(partition_state, playlists, false, error) == false) {
+        sds_array_free(playlists);
         return -1;
     }
     int64_t result = 0;
-    struct t_list_node *current;
-    while ((current = list_shift_first(&plists)) != NULL) {
+    for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
             MYMPD_LOG_ERROR(NULL, "Canceling playlist deduplication, MPD is disconnected.");
+            result = -1;
             break;
         }
-        int64_t rc = mympd_client_playlist_dedup(partition_state, current->key, remove, error);
-        list_node_free(current);
+        int64_t rc = mympd_client_playlist_dedup(partition_state, playlists->items[i], remove, error);
         if (rc > -1) {
             result += rc;
         }
@@ -174,7 +186,7 @@ int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_stat
             break;
         }
     }
-    list_clear(&plists);
+    sds_array_free(playlists);
     return result;
 }
 
@@ -187,10 +199,10 @@ int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_stat
  * @return -1 on error, else number of duplicate songs
  */
 int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, const char *playlist, bool remove, sds *error) {
-    //list with duplicates
-    struct t_list duplicates;
-    list_init(&duplicates);
+    //Store duplicate URIs and their positions for reverse-order deletion.
+    struct t_array *duplicates = array_new();
     struct mpd_song *song;
+    bool array_error = false;
     //get the whole playlist
     rax *plist = raxNew();
     unsigned start = 0;
@@ -202,36 +214,44 @@ int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, c
                 const char *uri = mpd_song_get_uri(song);
                 if (raxTryInsert(plist, (unsigned char *)uri, strlen(uri), NULL, NULL) == 0) {
                     //duplicate
-                    list_insert(&duplicates, uri, pos, NULL, NULL);
+                    if (array_error == false && array_push(duplicates, uri, NULL, pos, NULL) == false) {
+                        array_error = true;
+                    }
                 }
                 mpd_song_free(song);
                 pos++;
             }
         }
         if (mympd_check_error_and_recover(partition_state, error, "mympd_send_list_playlist_range") == false) {
-            list_clear(&duplicates);
+            array_free(duplicates, NULL);
             raxFree(plist);
             return -1;
         }
         start = end;
         end = end + MPD_RESULTS_MAX;
-    } while (pos >= start);
+    } while (partition_state->mpd_state->feat.listplaylist_range && pos >= start);
     raxFree(plist);
+    if (array_error == true) {
+        if (error != NULL && *error != NULL) {
+            *error = sdscat(*error, "Could not grow duplicate URI array");
+        }
+        array_free(duplicates, NULL);
+        return -1;
+    }
 
-    int64_t rc = duplicates.length;
+    int64_t rc = duplicates->length;
     if (remove == true) {
-        struct t_list_node *current = duplicates.head;
-        while (current != NULL) {
-            mpd_run_playlist_delete(partition_state->conn, playlist, (unsigned)current->value_i);
+        for (unsigned i = duplicates->length; i > 0; i--) {
+            struct t_array_node *duplicate = &duplicates->nodes[i - 1];
+            mpd_run_playlist_delete(partition_state->conn, playlist, (unsigned)duplicate->value_i);
             if (mympd_check_error_and_recover(partition_state, error, "mpd_run_playlist_delete") == false) {
                 rc = -1;
                 break;
             }
-            MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": duplicate entry \"%s\" removed", playlist, current->key);
-            current = current -> next;
+            MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": duplicate entry \"%s\" removed", playlist, duplicate->key);
         }
     }
-    list_clear(&duplicates);
+    array_free(duplicates, NULL);
     return rc;
 }
 
@@ -244,21 +264,19 @@ int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, c
  */
 int mympd_client_playlist_validate_all(struct t_partition_state *partition_state, bool remove, sds *error) {
     //get all playlists excluding smartplaylists
-    struct t_list plists;
-    list_init(&plists);
-    if (mympd_client_get_all_playlists(partition_state, &plists, false, error) == false) {
-        list_clear(&plists);
+    struct t_sds_array *playlists = sds_array_new(0);
+    if (mympd_client_get_all_playlists(partition_state, playlists, false, error) == false) {
+        sds_array_free(playlists);
         return -1;
     }
     int result = 0;
-    struct t_list_node *current;
-    while ((current = list_shift_first(&plists)) != NULL) {
+    for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
             MYMPD_LOG_ERROR(NULL, "Canceling playlist validation, MPD is disconnected.");
+            result = -1;
             break;
         }
-        int rc = mympd_client_playlist_validate(partition_state, current->key, remove, error);
-        list_node_free(current);
+        int rc = mympd_client_playlist_validate(partition_state, playlists->items[i], remove, error);
         if (rc > -1) {
             result += rc;
         }
@@ -267,7 +285,7 @@ int mympd_client_playlist_validate_all(struct t_partition_state *partition_state
             break;
         }
     }
-    list_clear(&plists);
+    sds_array_free(playlists);
     return result;
 }
 
@@ -281,33 +299,35 @@ int mympd_client_playlist_validate_all(struct t_partition_state *partition_state
  */
 int mympd_client_playlist_validate(struct t_partition_state *partition_state, const char *playlist, bool remove, sds *error) {
     MYMPD_LOG_INFO(partition_state->name, "Validating playlist %s", playlist);
-    // Get the whole playlist in reverse order
-    struct t_list *plist = list_new();
-    if (mympd_client_playlist_get(partition_state, playlist, true, plist, error) == false) {
-        list_free(plist);
+    struct t_sds_array *uris = mympd_client_playlist_get_array(partition_state, playlist, error);
+    if (uris == NULL) {
         return -1;
     }
-    // Check each entry
-    struct t_list_node *current = plist->head;
     int rc = 0;
-    while (current != NULL) {
-        if (mympd_client_song_exists(partition_state, current->key) == false) {
+    for (unsigned i = uris->length; i > 0; i--) {
+        unsigned position = i - 1;
+        const char *uri = uris->items[position];
+        enum mympd_song_exists_result exists = mympd_client_song_exists(partition_state, uri);
+        if (exists == MPD_SONG_CHECK_ERROR) {
+            rc = -1;
+            break;
+        }
+        if (exists == MPD_SONG_NOT_FOUND) {
             if (remove == true) {
-                mpd_run_playlist_delete(partition_state->conn, playlist, (unsigned)current->value_i);
+                mpd_run_playlist_delete(partition_state->conn, playlist, position);
                 if (mympd_check_error_and_recover(partition_state, error, "mpd_run_playlist_delete") == false) {
                     rc = -1;
                     break;
                 }
-                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s removed", playlist, current->key);
+                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s removed", playlist, uri);
             }
             else {
-                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s not found", playlist, current->key);
+                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s not found", playlist, uri);
             }
             rc++;
         }
-        current = current -> next;
     }
-    list_free(plist);
+    sds_array_free(uris);
     return rc;
 }
 
@@ -330,10 +350,20 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
         return true;
     }
     // Shuffle the playlist
-    sds_array_shuffle(plist_array);
+    if (sds_array_shuffle(plist_array) == false) {
+        sds_array_free(plist_array);
+        *error = sdscat(*error, "Can not shuffle playlist");
+        return false;
+    }
     // Add shuffled songs to tmp playlist
     char rand_str[10];
+    errno = 0;
     randstring(rand_str, 10);
+    if (errno != 0) {
+        sds_array_free(plist_array);
+        *error = sdscat(*error, "Can not generate random playlist name");
+        return false;
+    }
     sds playlist_tmp = sdscatfmt(sdsempty(), "%s-tmp-%s", rand_str, playlist);
     bool rc = true;
 
@@ -346,9 +376,9 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
         }
 
         size_t batch_end = i + MPD_COMMANDS_MAX < plist_array->length
-            ? i + MPD_COMMANDS_MAX 
+            ? i + MPD_COMMANDS_MAX
             : plist_array->length;
-        
+
         for (size_t j = i; j < batch_end; j++) {
             rc = mpd_send_playlist_add(partition_state->conn, playlist_tmp, plist_array->items[j]);
             if (rc == false) {
@@ -540,32 +570,32 @@ bool mympd_send_list_playlist_range_meta(struct t_partition_state *partition_sta
         : mpd_send_list_playlist_meta(partition_state->conn, plist);
 }
 
+
 /**
- * Gets the contents of a playlist.
- * Uses the range feature for MPD 0.24+
+ * Appends the song URIs of a playlist to an array.
+ * Uses the range feature for MPD 0.24+.
  * @param partition_state Pointer to partition specific states
  * @param plist Playlist name
- * @param reverse List in reverse order?
- * @param l Already allocated list
+ * @param uris Array to append to
  * @param error Pointer to an already allocated sds string for the error message
  * @return true on success, else false
  */
-bool mympd_client_playlist_get(struct t_partition_state *partition_state,
-        const char *plist, bool reverse, struct t_list *l, sds *error)
+static bool mympd_client_playlist_get_array_append_impl(struct t_partition_state *partition_state,
+        const char *plist, struct t_sds_array *uris, sds *error)
 {
-    assert(l);
     unsigned start = 0;
-    unsigned end = start + MPD_RESULTS_MAX;
     unsigned pos = 0;
+    bool array_error = false;
+
     do {
+        unsigned end = start + MPD_RESULTS_MAX;
         if (mympd_send_list_playlist_range(partition_state, plist, start, end) == true) {
             struct mpd_song *song;
             while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
-                if (reverse == true) {
-                    list_insert(l, mpd_song_get_uri(song), pos, NULL, NULL);
-                }
-                else {
-                    list_push(l, mpd_song_get_uri(song), pos, NULL, NULL);
+                if (sds_array_push_cstr(uris, mpd_song_get_uri(song)) == false) {
+                    array_error = true;
+                    mpd_song_free(song);
+                    break;
                 }
                 mpd_song_free(song);
                 pos++;
@@ -575,44 +605,46 @@ bool mympd_client_playlist_get(struct t_partition_state *partition_state,
             return false;
         }
         start = end;
-        end = end + MPD_RESULTS_MAX;
-    } while (pos >= start);
+    } while (partition_state->mpd_state->feat.listplaylist_range == true && pos >= start);
+
+    if (array_error == true) {
+        if (error != NULL && *error != NULL) {
+            *error = sdscat(*error, "Could not grow playlist array");
+        }
+        return false;
+    }
     return true;
 }
 
 /**
- * Gets the contents of a playlist as sds_array.
- * Uses the range feature for MPD 0.24+
+ * Appends the song URIs of a playlist to an array.
+ * @param partition_state Pointer to partition specific states
+ * @param plist Playlist name
+ * @param uris Array to append to
+ * @param error Pointer to an already allocated sds string for the error message
+ * @return true on success, else false
+ */
+bool mympd_client_playlist_get_array_append(struct t_partition_state *partition_state,
+        const char *plist, struct t_sds_array *uris, sds *error)
+{
+    return mympd_client_playlist_get_array_append_impl(partition_state, plist, uris, error);
+}
+
+/**
+ * Gets the song URIs of a playlist as a newly allocated array.
  * @param partition_state Pointer to partition specific states
  * @param plist Playlist name
  * @param error Pointer to an already allocated sds string for the error message
- * @return struct t_sds_array or NULL on error
+ * @return Array of URIs, or NULL on error
  */
 struct t_sds_array *mympd_client_playlist_get_array(struct t_partition_state *partition_state,
         const char *plist, sds *error)
 {
-    struct t_sds_array *plist_array = sds_array_new();
-    unsigned start = 0;
-    unsigned end = start + MPD_RESULTS_MAX;
-    unsigned pos = 0;
-    
-    do {       
-        if (mympd_send_list_playlist_range(partition_state, plist, start, end) == true) {
-            struct mpd_song *song;
-            while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
-                sds_array_push(plist_array, sdsnew(mpd_song_get_uri(song)));
-                mpd_song_free(song);
-                pos++;
-            }
-        }
-        if (mympd_check_error_and_recover(partition_state, error, "mympd_send_list_playlist_range") == false) {
-            // Cleanup on error
-            sds_array_free(plist_array);
-            return NULL;
-        }
-        start = end;
-        end = end + MPD_RESULTS_MAX;
-    } while (pos >= start);
+    struct t_sds_array *plist_array = sds_array_new(0);
+    if (mympd_client_playlist_get_array_append_impl(partition_state, plist, plist_array, error) == false) {
+        sds_array_free(plist_array);
+        return NULL;
+    }
     return plist_array;
 }
 
@@ -644,7 +676,7 @@ static bool playlist_sort(struct t_partition_state *partition_state, const char 
     MYMPD_LOG_INFO(partition_state->name, "Sorting playlist \"%s\" by tag \"%s\"", playlist, tagstr);
     struct t_mympd_mpd_tags sort_tags = {
         .len = 1,
-        .tags[0] = mpd_tag_name_parse(tagstr)
+        .tags[0] = mpd_tag_name_parse(tagstr),
     };
     bool (*list_command)(struct t_partition_state *partition_state, const char *plist, unsigned start, unsigned end);
     const char *list_command_name;
@@ -684,66 +716,80 @@ static bool playlist_sort(struct t_partition_state *partition_state, const char 
         return false;
     }
 
-    rax *plist = raxNew();
+    struct t_array *plist = array_new();
     unsigned start = 0;
     unsigned end = start + MPD_RESULTS_MAX;
     unsigned pos = 0;
+    bool array_error = false;
+    sds key = sdsempty();
+
     do {
         if (list_command(partition_state, playlist, start, end) == true) {
-            sds key = sdsempty();
             struct mpd_song *song;
             while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
-                key = get_sort_key(key, sort_by, sort_tags.tags[0], song);
-                sds data = sdsnew(mpd_song_get_uri(song));
-                key = rax_insert_no_dup(plist, key, data);
+                if (array_error == false) {
+                    key = get_sort_key(key, sort_by, sort_tags.tags[0], song);
+                    if (array_push(plist, key, mpd_song_get_uri(song), 0, NULL) == false) {
+                        array_error = true;
+                        mpd_song_free(song);
+                        break;
+                    }
+                }
                 mpd_song_free(song);
-                sdsclear(key);
                 pos++;
+                sdsclear(key);
             }
-            FREE_SDS(key);
         }
         if (mympd_check_error_and_recover(partition_state, error, list_command_name) == false) {
-            //free data
-            rax_free_sds_data(plist);
+            array_free(plist, NULL);
+            FREE_SDS(key);
+            return false;
+        }
+        if (array_error == true) {
+            *error = sdscat(*error, "Could not build playlist sort array");
+            array_free(plist, NULL);
+            FREE_SDS(key);
             return false;
         }
         start = end;
         end = end + MPD_RESULTS_MAX;
-    } while (pos >= start);
+    } while (partition_state->mpd_state->feat.listplaylist_range && pos >= start);
+    FREE_SDS(key);
+
+    if (array_sort_by_key(plist, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC) == false) {
+        array_free(plist, NULL);
+        *error = sdscat(*error, "Could not sort playlist array");
+        return false;
+    }
 
     char rand_str[10];
+    errno = 0;
     randstring(rand_str, 10);
+    if (errno != 0) {
+        array_free(plist, NULL);
+        *error = sdscat(*error, "Can not generate random playlist name");
+        return false;
+    }
     sds playlist_tmp = sdscatfmt(sdsempty(), "%s-tmp-%s", rand_str, playlist);
 
     //add sorted songs to tmp playlist
     //uses command list to add MPD_COMMANDS_MAX songs at once
     unsigned i = 0;
-    raxIterator iter;
-    raxStart(&iter, plist);
-    int (*iterator)(struct raxIterator *iter);
-    if (sortdesc == false) {
-        raxSeek(&iter, "^", NULL, 0);
-        iterator = &raxNext;
-    }
-    else {
-        raxSeek(&iter, "$", NULL, 0);
-        iterator = &raxPrev;
-    }
     rc = true;
-    while (i < plist->numele) {
+    while (i < plist->length) {
         if (mpd_command_list_begin(partition_state->conn, false) == false) {
             MYMPD_LOG_ERROR(partition_state->name, "Error starting command list mpd_command_list_begin");
             rc = false;
             break;
         }
         unsigned j = 0;
-        while (iterator(&iter)) {
-            i++;
+        while (i < plist->length) {
             j++;
-            if (mpd_send_playlist_add(partition_state->conn, playlist_tmp, iter.data) == false) {
+            if (mpd_send_playlist_add(partition_state->conn, playlist_tmp, plist->nodes[i].value_p) == false) {
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_playlist_add");
                 break;
             }
+            i++;
             if (j == MPD_COMMANDS_MAX) {
                 break;
             }
@@ -754,8 +800,7 @@ static bool playlist_sort(struct t_partition_state *partition_state, const char 
             break;
         }
     }
-    raxStop(&iter);
-    rax_free_sds_data(plist);
+    array_free(plist, NULL);
     if (rc == true) {
         rc = playlist_replace(partition_state, playlist_tmp, playlist, error);
     }
@@ -799,4 +844,22 @@ static bool playlist_replace(struct t_partition_state *partition_state, const ch
     mpd_run_rm(partition_state->conn, backup_pl);
     FREE_SDS(backup_pl);
     return mympd_check_error_and_recover(partition_state, error, "mpd_run_rm");
+}
+
+/**
+ * Replaces a playlist, whether or not the destination already exists.
+ * @param partition_state partition state
+ * @param new_pl playlist to install
+ * @param to_replace_pl destination playlist
+ * @param error error output
+ * @return true on success, else false
+ */
+bool mympd_client_playlist_replace_if_exists(struct t_partition_state *partition_state, const char *new_pl,
+        const char *to_replace_pl, sds *error)
+{
+    if (mympd_client_playlist_exists(partition_state, to_replace_pl) == true) {
+        return playlist_replace(partition_state, new_pl, to_replace_pl, error);
+    }
+    mpd_run_rename(partition_state->conn, new_pl, to_replace_pl);
+    return mympd_check_error_and_recover(partition_state, error, "mpd_run_rename");
 }

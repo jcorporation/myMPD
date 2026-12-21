@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_client/presets.h"
 
+#include "src/config/partition_state.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"
@@ -18,7 +19,7 @@
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/mympd_api/requests.h"
-#include "src/mympd_api/settings.h"
+#include "src/mympd_api/settings/mpd.h"
 
 #include <errno.h>
 
@@ -96,7 +97,7 @@ bool preset_save(struct t_list *preset_list, sds preset_name, sds preset_value, 
  * Deletes a preset
  * @param preset_list pointer to preset list
  * @param preset_name preset name
- * @return bool 
+ * @return bool
  */
 bool preset_delete(struct t_list *preset_list, const char *preset_name) {
     unsigned idx = list_get_node_idx(preset_list, preset_name);
@@ -143,8 +144,7 @@ bool preset_list_load(struct t_partition_state *partition_state) {
     FILE *fp = fopen(filepath, OPEN_FLAGS_READ);
     if (fp != NULL) {
         sds line = sdsempty();
-        int nread = 0;
-        while ((line = sds_getline(line, fp, LINE_LENGTH_MAX, &nread)) && nread >= 0) {
+        while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
             sds name = NULL;
             if (json_get_string_max(line, "$.name", &name, vcb_isname, NULL) == true) {
                 list_push(&partition_state->preset_list, name, 0, line, NULL);

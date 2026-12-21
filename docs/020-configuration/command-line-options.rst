@@ -6,7 +6,7 @@ options have sane default values and should not be changed for default
 usage.
 
 The ``workdir`` and ``cachedir`` options are useful if you want to run
-more then one instance of myMPD on the same host.
+more than one instance of myMPD on the same host.
 
 +------------------------+---------------------------------------------+
 | OPTION                 | DESCRIPTION                                 |
@@ -17,7 +17,7 @@ more then one instance of myMPD on the same host.
 +------------------------+---------------------------------------------+
 | ``-h``, ``--help``     | displays this help                          |
 +------------------------+---------------------------------------------+
-| ``-v``, ``--version``  | displays this help                          |
+| ``-v``, ``--version``  | displays version information                |
 +------------------------+---------------------------------------------+
 | ``-s``, ``--syslog``   | enable syslog logging (facility: daemon)    |
 +------------------------+---------------------------------------------+

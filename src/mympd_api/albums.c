@@ -12,28 +12,27 @@
 #include "src/mympd_api/albums.h"
 
 #include "src/lib/album.h"
+#include "src/lib/array/array.h"
+#include "src/lib/array/array_sort.h"
 #include "src/lib/cache/cache_rax_album.h"
 #include "src/lib/fields.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
-#include "src/lib/rax_extras.h"
 #include "src/lib/sds/sds_extras.h"
-#include "src/lib/sds/sds_utf8.h"
 #include "src/lib/search/search.h"
 #include "src/lib/sticker.h"
 #include "src/mympd_api/extra_media.h"
 #include "src/mympd_api/sticker.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_client/tags.h"
 
 #include <string.h>
 
 // private definitions
-static sds get_sort_key_album(sds key, enum sort_by_type sort_by,
-        enum mpd_tag_type sort_tag, const struct t_album *album);
 static bool check_album_sort_tag(enum sort_by_type sort_by, enum mpd_tag_type sort_tag,
         struct t_albums_config *album_config);
 
@@ -91,7 +90,7 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
         album_set_disc_count(mpd_album, 0);
         album_set_song_count(mpd_album, 0);
     }
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(mympd_state->stickerdb);
     }
@@ -212,17 +211,9 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
         }
         else if (strcmp(sort, "Added") == 0) {
             sort_by = SORT_BY_ADDED;
-            //swap order
-            sortdesc = sortdesc == false
-                ? true
-                : false;
         }
         else if (strcmp(sort, "Last-Modified") == 0) {
             sort_by = SORT_BY_LAST_MODIFIED;
-            //swap order
-            sortdesc = sortdesc == false
-                ? true
-                : false;
         }
         else {
             MYMPD_LOG_WARN(partition_state->name, "Unknown sort tag: %s", sort);
@@ -237,58 +228,89 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
     }
 
     //parse mpd search expression
-    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_SONG);
+    struct t_list *expr_list = search_expression_parse(expression, SEARCH_TYPE_ALBUM);
     if (expr_list == NULL) {
         buffer = jsonrpc_respond_message(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
             JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_WARN, "Invalid search expression");
         return buffer;
     }
-    
+
     //search and sort albumlist
     unsigned real_limit = offset + limit;
-    rax *albums = raxNew();
+    struct t_array *albums = array_new();
     raxIterator iter;
     raxStart(&iter, mympd_state->album_cache.cache);
     raxSeek(&iter, "^", NULL, 0);
+    bool array_error = false;
+
     sds key = sdsempty();
+    sds value = sdsempty();
     while (raxNext(&iter)) {
         struct t_album *album = (struct t_album *)iter.data;
         if (expr_list->length == 0 ||
             search_expression_album(album, expr_list, &partition_state->mpd_state->tags_browse) == true)
         {
-            key = get_sort_key_album(key, sort_by, sort_tag, album);
-            key = rax_insert_no_dup(albums, key, iter.data);
+            time_t ts;
+            if (sort_by == SORT_BY_ADDED) {
+                ts = album_get_added(album);
+                key = album_get_tag_value_string(album, MPD_TAG_ALBUM, key);
+                value = album_get_tag_value_string(album, MPD_TAG_ALBUM_ARTIST, value);
+            }
+            else if (sort_by == SORT_BY_LAST_MODIFIED) {
+                ts = album_get_last_modified(album);
+                key = album_get_tag_value_string(album, MPD_TAG_ALBUM, key);
+                value = album_get_tag_value_string(album, MPD_TAG_ALBUM_ARTIST, value);
+            }
+            else {
+                ts = album_get_last_modified(album);
+                key = album_get_tag_value_string(album, sort_tag, key);
+                if (sort_tag == MPD_TAG_ALBUM) {
+                    value = album_get_tag_value_string(album, MPD_TAG_ALBUM_ARTIST, value);
+                }
+                else {
+                    value = album_get_tag_value_string(album, MPD_TAG_ALBUM, value);
+                }
+            }
+
+            if (array_push(albums, key, value, ts, album) == false) {
+                array_error = true;
+                break;
+            }
             sdsclear(key);
+            sdsclear(value);
         }
     }
     raxStop(&iter);
     search_expression_free(expr_list);
     FREE_SDS(key);
+    FREE_SDS(value);
+
+    bool sort_rc = sort_by == SORT_BY_ADDED || sort_by == SORT_BY_LAST_MODIFIED
+        ? array_sort_by_value_i_key_value_p(albums, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC)
+        : array_sort_by_key_value_p_value_i(albums, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC);
+
+    if (array_error == true ||
+        sort_rc == false)
+    {
+        array_free(albums, NULL);
+        return jsonrpc_respond_message(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
+            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not sort album results");
+    }
 
     //print album list
-    bool print_stickers = check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
+    bool print_stickers = stickerdb_check_get_sticker(partition_state->mpd_state->feat.stickers, &tagcols->stickers);
     if (print_stickers == true) {
         stickerdb_exit_idle(mympd_state->stickerdb);
     }
     unsigned entity_count = 0;
     unsigned entities_returned = 0;
-    raxStart(&iter, albums);
-    int (*iterator)(struct raxIterator *iter);
-    if (sortdesc == false) {
-        raxSeek(&iter, "^", NULL, 0);
-        iterator = &raxNext;
-    }
-    else {
-        raxSeek(&iter, "$", NULL, 0);
-        iterator = &raxPrev;
-    }
     sds album_exp = sdsempty();
-    while (iterator(&iter)) {
+    while (entity_count < albums->length) {
         if (entity_count >= offset) {
             if (entities_returned++) {
                 buffer = sdscatlen(buffer, ",", 1);
             }
-            struct t_album *album = (struct t_album *)iter.data;
+            struct t_album *album = (struct t_album *)albums->nodes[entity_count].user_data;
             buffer = sdscat(buffer, "{\"Type\": \"album\",");
             buffer = print_album_tags(buffer, &partition_state->mpd_state->config->albums, &tagcols->mpd_tags, album);
             buffer = sdscatlen(buffer, ",", 1);
@@ -297,9 +319,8 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
                 buffer = sdscatlen(buffer, ",", 1);
                 album_exp = get_search_expression_album(album_exp, mympd_state->mpd_state->tag_albumartist, album, &mympd_state->config->albums);
                 buffer = mympd_api_sticker_get_print_batch(buffer, mympd_state->stickerdb, STICKER_TYPE_FILTER, album_exp, &tagcols->stickers);
-                
             }
-            buffer = sdscatlen(buffer, "}", 1);
+            buffer = sds_catchar(buffer, '}');
         }
         entity_count++;
         if (entity_count == real_limit) {
@@ -312,52 +333,20 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
         stickerdb_enter_idle(mympd_state->stickerdb);
     }
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint64(buffer, "totalEntities", albums->numele, true);
+    buffer = tojson_uint(buffer, "totalEntities", albums->length, true);
     buffer = tojson_uint(buffer, "returnedEntities", entities_returned, true);
     buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, true);
     buffer = tojson_sds(buffer, "expression", expression, true);
     buffer = tojson_sds(buffer, "sort", sort, true);
     buffer = tojson_bool(buffer, "sortdesc", sortdesc, true);
     buffer = tojson_char(buffer, "tag", "Album", false);
     buffer = jsonrpc_end(buffer);
-    raxFree(albums);
+    array_free(albums, NULL);
     return buffer;
 }
 
 // private functions
-
-/**
- * Gets an alphanumeric string for sorting
- * @param key already allocated sds string to append
- * @param sort_by enum sort_by
- * @param sort_tag mpd tag to sort by
- * @param album pointer to t_album
- * @return pointer to key
- */
-static sds get_sort_key_album(sds key, enum sort_by_type sort_by, enum mpd_tag_type sort_tag, const struct t_album *album) {
-    if (sort_by == SORT_BY_LAST_MODIFIED) {
-        key = sds_pad_int((int64_t)album_get_last_modified(album), key);
-    }
-    else if (sort_by == SORT_BY_ADDED) {
-        key = sds_pad_int((int64_t)album_get_added(album), key);
-    }
-    else if (is_numeric_tag(sort_tag) == true) {
-        key = album_get_tag_value_padded(album, sort_tag, '0', PADDING_LENGTH, key);
-    }
-    else if (sort_tag > MPD_TAG_UNKNOWN) {
-        key = album_get_tag_value_string(album, sort_tag, key);
-        if (sdslen(key) == 0) {
-            key = sdscatlen(key, "zzzzzzzzzz", 10);
-        }
-    }
-    enum mpd_tag_type secondary_sort_tag = sort_tag == MPD_TAG_ALBUM
-        ? MPD_TAG_ALBUM_ARTIST
-        : MPD_TAG_ALBUM;
-    key = sdscatfmt(key, "::%s::%s", album_get_tag(album, secondary_sort_tag, 0), album_get_uri(album));
-    key = sds_utf8_normalize(key);
-    return key;
-}
-
 
 /**
  * Validates the album sort tag

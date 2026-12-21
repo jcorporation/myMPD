@@ -11,7 +11,7 @@
 #ifndef MYMPD_CACHE_DISK_H
 #define MYMPD_CACHE_DISK_H
 
-#include "src/lib/config/config_def.h"
+#include "src/config/config_def.h"
 
 #include <stdbool.h>
 
@@ -19,8 +19,8 @@
  * Disk cache config
  */
 enum cache_disk_conf {
-    CACHE_DISK_NO_PRUNE = -1,   //!< Do not prune the cache
-    CACHE_DISK_DISABLED = 0     //!< Cache is disbled
+    CACHE_DISK_NO_PRUNE = -1,  //!< Do not prune the cache
+    CACHE_DISK_DISABLED = 0,   //!< Cache is disabled
 };
 
 void cache_disk_clear(struct t_config *config);

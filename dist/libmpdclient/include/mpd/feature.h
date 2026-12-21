@@ -5,16 +5,21 @@
 #define LIBMPDCLIENT_FEATURE_H
 
 /**
- * @since libmpdclient 2.23
+ * Protocol features which can be enabled or disabled with
+ * mpd_send_enable_protocol_features() and
+ * mpd_send_disable_protocol_features().
+ *
+ * @since libmpdclient 2.23, MPD 0.24
  */
 enum mpd_protocol_feature
 {
 	/**
-	 * Special value returned by mpd_feature_parse() when an
+	 * Special value returned by mpd_feature_name_parse() when an
 	 * unknown name was passed.
 	 */
 	MPD_FEATURE_UNKNOWN = -1,
 
+	/** hide stored playlists in the "lsinfo" response of the root */
 	MPD_FEATURE_HIDE_PLAYLISTS_IN_ROOT,
 
 	/* IMPORTANT: the ordering above must be
@@ -32,7 +37,7 @@ extern "C" {
  *
  * @since libmpdclient 2.23
  *
- * @return the name, or NULL if the tag type is not valid
+ * @return the name, or NULL if the protocol feature is not valid
  */
 const char *
 mpd_feature_name(enum mpd_protocol_feature feature);

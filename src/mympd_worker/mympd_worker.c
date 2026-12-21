@@ -12,14 +12,19 @@
 #include "src/mympd_worker/mympd_worker.h"
 
 #include "dist/sds/sds.h"
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
+#include "src/lib/api/response.h"
+#include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/msg_queue.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/thread.h"
 #include "src/mympd_client/connection.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/connection.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_worker/api.h"
 
 #include <pthread.h>
@@ -30,6 +35,8 @@
  */
 
 static void *mympd_worker_run(void *arg);
+static void mympd_worker_respond_error(struct t_work_request *request, const char *message);
+static void mympd_worker_notify_cache_error(void);
 
 /**
  * Public functions
@@ -46,14 +53,23 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
         struct t_work_request *request)
 {
     MYMPD_LOG_NOTICE(NULL, "Starting mympd_worker thread for %s", get_cmd_id_method_name(request->cmd_id));
+    if (worker_thread_reserve(&mympd_worker_threads, MAX_MPD_WORKER_THREADS) == false) {
+        MYMPD_LOG_ERROR(NULL, "Too many worker threads are already running");
+        return false;
+    }
     pthread_t mympd_worker_thread;
     pthread_attr_t attr;
     if (pthread_attr_init(&attr) != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not init mympd_worker thread attribute");
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     if (pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not set mympd_worker thread to detached");
+        if (pthread_attr_destroy(&attr) != 0) {
+            MYMPD_LOG_ERROR(NULL, "Can not destroy mympd_worker thread attributes");
+        }
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     //create mpd worker state from mympd_state
@@ -102,9 +118,15 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
     }
 
     //create the worker thread
-    if (pthread_create(&mympd_worker_thread, &attr, mympd_worker_run, mympd_worker_state) != 0) {
+    int thread_rc = pthread_create(&mympd_worker_thread, &attr, mympd_worker_run, mympd_worker_state);
+    if (pthread_attr_destroy(&attr) != 0) {
+        MYMPD_LOG_ERROR(NULL, "Can not destroy mympd_worker thread attributes");
+    }
+    if (thread_rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Can not create mympd_worker thread");
+        mympd_worker_state->request = NULL;
         mympd_worker_state_free(mympd_worker_state);
+        worker_thread_release(&mympd_worker_threads);
         return false;
     }
     return true;
@@ -115,12 +137,35 @@ bool mympd_worker_start(struct t_mympd_state *mympd_state, struct t_partition_st
  */
 
 /**
+ * Responds to a worker request that could not be executed.
+ * @param request the work request
+ * @param message error message
+ */
+static void mympd_worker_respond_error(struct t_work_request *request, const char *message) {
+    struct t_work_response *response = create_response(request);
+    response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
+            JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, message);
+    push_response(response);
+}
+
+/**
+ * Notifies the API thread that an album-cache build failed.
+ */
+static void mympd_worker_notify_cache_error(void) {
+    struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0,
+            INTERNAL_API_ALBUMCACHE_ERROR, "", MPD_PARTITION_DEFAULT);
+    if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
+        MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
+        free_request(request);
+    }
+}
+
+/**
  * This is the main function of the worker thread.
  * @param arg void pointer to the mympd_worker_state
  * @return NULL
  */
 static void *mympd_worker_run(void *arg) {
-    mympd_worker_threads++;
     thread_logname = sdscatprintf(sdsempty(), "worker%02d", mympd_worker_threads);
     set_threadname(thread_logname);
     thread_logline = sdsempty();
@@ -135,6 +180,10 @@ static void *mympd_worker_run(void *arg) {
         if (strcmp(mympd_worker_state->partition_state->name, MPD_PARTITION_DEFAULT) != 0) {
             if (mpd_run_switch_partition(mympd_worker_state->partition_state->conn, mympd_worker_state->partition_state->name) == false) {
                 MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Could not switch to partition \"%s\"", mympd_worker_state->partition_state->name);
+                mympd_worker_respond_error(mympd_worker_state->request, "Could not switch MPD partition");
+                if (mympd_worker_state->request->cmd_id == MYMPD_API_CACHES_CREATE) {
+                    mympd_worker_notify_cache_error();
+                }
                 rc = false;
             }
         }
@@ -151,23 +200,15 @@ static void *mympd_worker_run(void *arg) {
     else {
         const char *method = get_cmd_id_method_name(mympd_worker_state->request->cmd_id);
         MYMPD_LOG_ERROR(NULL, "Running mympd_worker failed for %s", method);
+        mympd_worker_respond_error(mympd_worker_state->request, "Could not connect to MPD");
         // Notify mympd_api thread
-        switch (mympd_worker_state->request->cmd_id) {
-            case MYMPD_API_CACHES_CREATE: {
-                struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_ALBUMCACHE_ERROR, "", MPD_PARTITION_DEFAULT);
-                if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
-                    MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
-                    free_request(request);
-                }
-                break;
-            }
-            default:
-                break;
+        if (mympd_worker_state->request->cmd_id == MYMPD_API_CACHES_CREATE) {
+            mympd_worker_notify_cache_error();
         }
     }
     MYMPD_LOG_NOTICE(NULL, "Stopping mympd_worker thread");
     mympd_worker_state_free(mympd_worker_state);
-    mympd_worker_threads--;
+    worker_thread_release(&mympd_worker_threads);
     FREE_SDS(thread_logname);
     FREE_SDS(thread_logline);
     return NULL;

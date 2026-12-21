@@ -6,6 +6,7 @@
 #include <mpd/recv.h>
 #include <mpd/pair.h>
 #include <mpd/response.h>
+#include "internal.h"
 #include "run.h"
 
 #include <string.h>
@@ -88,8 +89,14 @@ bool
 mpd_send_replay_gain_mode(struct mpd_connection *connection,
 			  enum mpd_replay_gain_mode mode)
 {
-	return mpd_send_command(connection, "replay_gain_mode",
-			        mpd_lookup_replay_gain_mode(mode), NULL);
+	const char *mode_str = mpd_lookup_replay_gain_mode(mode);
+	if (mode_str == NULL) {
+		mpd_error_code(&connection->error, MPD_ERROR_ARGUMENT);
+		mpd_error_message(&connection->error, "invalid replay gain mode");
+		return false;
+	}
+
+	return mpd_send_command(connection, "replay_gain_mode", mode_str, NULL);
 }
 
 bool

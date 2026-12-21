@@ -21,6 +21,8 @@ struct mpd_connection;
 
 /**
  * Comparison operators for sticker search api
+ *
+ * @since libmpdclient 2.23
  */
 enum mpd_sticker_operator {
 	MPD_STICKER_OP_UNKOWN = -1,   // Keep typo, else we break the abi
@@ -37,6 +39,8 @@ enum mpd_sticker_operator {
 
 /**
  * Sort by settings for sticker search api
+ *
+ * @since libmpdclient 2.23
  */
 enum mpd_sticker_sort {
 	MPD_STICKER_SORT_UNKOWN = -1,   // Keep typo, else we break the abi
@@ -52,9 +56,11 @@ extern "C" {
 
 /**
  * Stickers are pieces of information attached to existing MPD objects (e.g.
- * song files, directories, albums; but currently, they are only implemented
- * for song). Clients can create arbitrary name/value pairs. MPD itself does
- * not assume any special meaning in them.
+ * song files, directories, albums).  Before MPD 0.24, they were only
+ * implemented for songs; since MPD 0.24, they can also be attached to
+ * playlists, some tag types and filter expressions.  Clients can create
+ * arbitrary name/value pairs. MPD itself does not assume any special
+ * meaning in them.
  *
  * The goal is to allow clients to share additional (possibly dynamic)
  * information about songs, which is neither stored on the client (not
@@ -65,7 +71,8 @@ extern "C" {
  * ensure interoperability.
  *
  * Objects which may have stickers are addressed by their object type ("song"
- * for song objects) and their URI (the path within the database for songs).
+ * for song objects, "playlist", a tag name such as "Album", or "filter")
+ * and their URI (the path within the database for songs).
  */
 
 /**
@@ -139,7 +146,7 @@ mpd_run_sticker_inc(struct mpd_connection *connection, const char *type,
  * @param type the object type, e.g. "song"
  * @param uri the URI of the object
  * @param name the name of the sticker
- * @param value the unsigned value to set or increment
+ * @param value the unsigned value to set or decrement
  * @return true on success, false on error
  *
  * @since libmpdclient 2.23, MPD 0.24
@@ -155,7 +162,7 @@ mpd_send_sticker_dec(struct mpd_connection *connection, const char *type,
  * @param type the object type, e.g. "song"
  * @param uri the URI of the object
  * @param name the name of the sticker
- * @param value the unsigned value to set or increment
+ * @param value the unsigned value to set or decrement
  * @return true on success, false on error
  *
  * @since libmpdclient 2.23, MPD 0.24
@@ -278,7 +285,7 @@ void
 mpd_return_sticker(struct mpd_connection *connection, struct mpd_pair *pair);
 
 /**
- * Obtains an uniq and sorted list of all sticker names. Call
+ * Obtains a unique and sorted list of all sticker names. Call
  * mpd_recv_pair() to receive each response item.
  *
  * @param connection the connection to MPD
@@ -290,7 +297,7 @@ bool
 mpd_send_stickernames(struct mpd_connection *connection);
 
 /**
- * Obtains an uniq list of all sticker types. Call
+ * Obtains a list of available sticker types. Call
  * mpd_recv_pair() to receive each response item.
  *
  * @param connection the connection to MPD
@@ -303,7 +310,7 @@ bool
 mpd_send_stickertypes(struct mpd_connection *connection);
 
 /**
- * Obtains an uniq and sorted list of all sticker names and their types. Call
+ * Obtains a unique and sorted list of all sticker names and their types. Call
  * mpd_recv_pair() to receive each response item.
  *
  * @param connection the connection to MPD
@@ -349,7 +356,7 @@ mpd_sticker_search_add_value_constraint(struct mpd_connection *connection,
 					const char *value);
 
 /**
- * Sort the results by the specified named attribute.
+ * Sort the results by the specified attribute.
  *
  * @param connection a #mpd_connection
  * @param sort sort by field

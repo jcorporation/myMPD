@@ -39,11 +39,11 @@ name  string  written filename
 Lyrics cache
 ------------
 
-Helper function to write a entry (file) to the lyrics cache (default: ``/var/cache/mympd/lyrics``).
+Helper function to write an entry (file) to the lyrics cache (default: ``/var/cache/mympd/lyrics``).
 
 .. code:: lua
 
-   local rc, name = mympd.mympd.cache_lyrics_write(str, uri)
+   local rc, name = mympd.cache_lyrics_write(str, uri)
 
 **Parameters:**
 
@@ -168,7 +168,7 @@ Updates the modification timestamp of a file.
 
 .. code:: lua
 
-   local rc = mympd.mympd_caches_update_mtime(filename)
+   local rc = mympd.update_mtime(filename)
    if rc == 1 then
      mympd.log(4, "Failure changing modification time of " .. filename)
    end

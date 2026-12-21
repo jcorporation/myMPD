@@ -12,8 +12,8 @@
 #include "src/lib/http_client/http_client_cache.h"
 
 #include "dist/mpack/mpack.h"
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk.h"
-#include "src/lib/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/log.h"
@@ -108,6 +108,9 @@ bool http_client_cache_write(struct t_config *config, const char *uri, struct mg
     if (config->cache_http_keep_days == CACHE_DISK_DISABLED) {
         MYMPD_LOG_DEBUG(NULL, "HTTP client cache disabled");
         return true;
+    }
+    if (mg_client_response->header.length > UINT32_MAX / 2) {
+        return false;
     }
     sds hash = sds_hash_sha256(uri);
     sds tmp_file = sdscatfmt(sdsempty(), "%S/%s/%s.XXXXXX", config->cachedir, DIR_CACHE_HTTP, hash);

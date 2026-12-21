@@ -11,8 +11,8 @@
 #ifndef MYMPD_LUA_MYMPD_STATE_H
 #define MYMPD_LUA_MYMPD_STATE_H
 
+#include "src/config/mympd_state.h"
 #include "src/lib/list/list.h"
-#include "src/lib/config/mympd_state.h"
 
 #include <stdbool.h>
 
@@ -24,7 +24,7 @@ enum lua_mympd_state_type {
     LUA_TYPE_INTEGER,
     LUA_TYPE_NUMBER,
     LUA_TYPE_BOOLEAN,
-    LUA_TYPE_MPD_SONG
+    LUA_TYPE_MPD_SONG,
 };
 
 /**

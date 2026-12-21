@@ -11,7 +11,7 @@
 #include "src/lib/validate.h"
 
 #include "src/lib/log.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/search/search.h"
 #include "src/lib/sticker.h"
 #include "src/lib/utf8_wrapper.h"
@@ -63,10 +63,12 @@ static const char *mympd_fields[]={
     // Columns for albums
     "DiscCount", "SongCount",
     // End
-    0};
+    0,
+};
 
 static bool check_for_invalid_chars(sds data, const char *invalid_chars);
 static bool validate_json(sds data, char start, char end);
+static bool validate_input_utf8(sds data);
 static bool is_mympd_field(sds token);
 
 /**
@@ -92,11 +94,48 @@ bool validate_json_array(sds data) {
 }
 
 /**
+ * Checks if string is valid base64 encoded
+ * @param data sds string to check
+ * @return true on success else false
+ */
+bool vcb_isbase64(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
+    size_t len = sdslen(data);
+    if (len == 0 || len % 4 != 0) {
+        return false;
+    }
+
+    size_t padding = 0;
+    if (data[len - 1] == '=') {
+        padding++;
+        if (len > 1 && data[len - 2] == '=') {
+            padding++;
+        }
+    }
+    for (size_t i = 0; i < len - padding; i++) {
+        unsigned char c = (unsigned char)data[i];
+        if (!((c >= 'A' && c <= 'Z') ||
+              (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') ||
+              c == '+' || c == '/'))
+        {
+            return false;
+        }
+    }
+    return len - padding > 0;
+}
+
+/**
  * Checks if string is alphanumeric, including chars "_-"
  * @param data sds string to check
  * @return true on success else false
  */
 bool vcb_isalnum(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isalnum((unsigned char)data[i]) == 0 &&
             data[i] != '_' &&
@@ -115,6 +154,9 @@ bool vcb_isalnum(sds data) {
  * @return true on success else false
  */
 bool vcb_isdigit(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isdigit((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none numeric character in string");
@@ -130,6 +172,9 @@ bool vcb_isdigit(sds data) {
  * @return true on success else false
  */
 bool vcb_isprint(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     for (size_t i = 0; i < sdslen(data); i++) {
         if (isprint((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none printable character in string");
@@ -145,10 +190,14 @@ bool vcb_isprint(sds data) {
  * @return true on success else false
  */
 bool vcb_ishexcolor(sds data) {
-    if (data[0] != '#') {
+    if (validate_input_utf8(data) == false) {
         return false;
     }
-    for (size_t i = 1; i < sdslen(data); i++) {
+    size_t len = sdslen(data);
+    if ((len != 4 && len != 7) || data[0] != '#') {
+        return false;
+    }
+    for (size_t i = 1; i < len; i++) {
         if (isxdigit((unsigned char)data[i]) == 0) {
             MYMPD_LOG_WARN(NULL, "Found none hex character in string");
             return false;
@@ -164,6 +213,9 @@ bool vcb_ishexcolor(sds data) {
  * @return true on success else false
  */
 bool vcb_isname(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     bool rc = check_for_invalid_chars(data, invalid_name_chars);
     if (rc == false) {
         MYMPD_LOG_WARN(NULL, "Found illegal name character");
@@ -192,6 +244,9 @@ bool vcb_isstickername(sds data) {
  * @return true on success else false
  */
 bool vcb_istext(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     bool rc = check_for_invalid_chars(data, invalid_json_chars);
     if (rc == false) {
         MYMPD_LOG_WARN(NULL, "Found illegal text character");
@@ -205,7 +260,8 @@ bool vcb_istext(sds data) {
  * @return true on success else false
  */
 bool vcb_isuri(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -221,7 +277,8 @@ bool vcb_isuri(sds data) {
  * @return true on success else false
  */
 bool vcb_isstreamuri(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -238,7 +295,8 @@ bool vcb_isstreamuri(sds data) {
  * @return true on success else false
  */
 bool vcb_isfilename_silent(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     return check_for_invalid_chars(data, invalid_filename_chars);
@@ -258,12 +316,14 @@ bool vcb_isfilename(sds data) {
 }
 
 /**
- * Checks if string is a valid filename with path or path only
+ * Checks if string is a valid filename with path or path only.
+ * Checks also for dir traversal.
  * @param data sds string to check
  * @return true on success else false
  */
 bool vcb_isfilepath(sds data) {
-    if (sdslen(data) == 0) {
+    if (validate_input_utf8(data) == false ||
+        sdslen(data) == 0) {
         return false;
     }
     if (strstr(data, "://") != NULL) {
@@ -303,6 +363,9 @@ bool vcb_ispathfilename(sds data) {
  * @return true on success else false
  */
 bool vcb_isfield(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (mpd_tag_name_iparse(data) != MPD_TAG_UNKNOWN ||
         is_mympd_field(data) == true)
     {
@@ -318,6 +381,9 @@ bool vcb_isfield(sds data) {
  * @return true on success else false
  */
 bool vcb_istaglist(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t data_len = sdslen(data);
     if (data_len > (size_t)SSIZE_MAX) {
         MYMPD_LOG_WARN(NULL, "Tag list too long");
@@ -345,6 +411,9 @@ bool vcb_istaglist(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdtag(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum mpd_tag_type tag = mpd_tag_name_iparse(data);
     if (tag == MPD_TAG_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown tag %s", data);
@@ -359,6 +428,9 @@ bool vcb_ismpdtag(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdtag_or_any(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (strcmp(data, "any") == 0 ||
         strcmp(data, "filename") == 0)
     {
@@ -373,7 +445,8 @@ bool vcb_ismpdtag_or_any(sds data) {
  * @return true on success, else false
  */
 bool vcb_ismpdstickertype(sds data) {
-    if (mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
         return false;
     }
     return true;
@@ -385,6 +458,9 @@ bool vcb_ismpdstickertype(sds data) {
  * @return true on success else false
  */
 bool vcb_ismpdsort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum mpd_tag_type tag = mpd_tag_name_iparse(data);
     if (tag == MPD_TAG_UNKNOWN &&
         strcmp(data, "filename") != 0 &&
@@ -406,7 +482,8 @@ bool vcb_ismpdsort(sds data) {
  * @return true on success else false
  */
 bool vcb_isplaylistsort(sds data) {
-    if (playlist_parse_sort(data) == PLSORT_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        playlist_parse_sort(data) == PLSORT_UNKNOWN) {
         return false;
     }
     return true;
@@ -418,6 +495,9 @@ bool vcb_isplaylistsort(sds data) {
  * @return true on success else false
  */
 bool vcb_iswebradiosort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     enum webradio_tag_type tag = webradio_tag_name_parse(data);
     if (tag == WEBRADIO_TAG_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown sort tag \"%s\"", data);
@@ -432,7 +512,8 @@ bool vcb_iswebradiosort(sds data) {
  * @return true on success else false
  */
 bool vcb_isstickersort(sds data) {
-    if (sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
         return false;
     }
@@ -445,6 +526,9 @@ bool vcb_isstickersort(sds data) {
  * @return bool true on success else false
  */
 bool vcb_ismpd_sticker_sort(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     if (sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN &&
         vcb_ismpdsort(data) == false)
     {
@@ -459,7 +543,8 @@ bool vcb_ismpd_sticker_sort(sds data) {
  * @return true on success else false
  */
 bool vcb_isstickerop(sds data) {
-    if (sticker_oper_parse(data) == MPD_STICKER_OP_UNKNOWN) {
+    if (validate_input_utf8(data) == false ||
+        sticker_oper_parse(data) == MPD_STICKER_OP_UNKNOWN) {
         MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
         return false;
     }
@@ -467,24 +552,22 @@ bool vcb_isstickerop(sds data) {
 }
 
 /**
- * Checks if string is a valid song search expression
+ * Checks if string is a valid song search expression for mpd songs
+ * Only some basic checks, we do not support the complete MPD search expression syntax.
  * @param data sds string to check
  * @return true on success else false
  */
 bool vcb_issearchexpression_song(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
     }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
-    }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
     }
-    //only some basic checks, we do not support the complete MPD search expression syntax
     if (len < 2 ||
         data[0] != '(' ||
         data[len - 1] != ')')
@@ -496,19 +579,17 @@ bool vcb_issearchexpression_song(sds data) {
 }
 
 /**
- * Checks if string is a valid song search expression
+ * Checks if string is a valid song search expression for webradios
  * @param data sds string to check
  * @return true on success else false
  */
 bool vcb_issearchexpression_webradio(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
-    }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
-        return false;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -523,19 +604,42 @@ bool vcb_issearchexpression_webradio(sds data) {
 }
 
 /**
- * Checks if string is a valid song search expression supported by myMPD
+ * Checks if string is a valid song search expression for albums
  * @param data sds string to check
  * @return true on success else false
  */
-bool vcb_issearchexpression_mympd(sds data) {
+bool vcb_issearchexpression_album(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
     size_t len = sdslen(data);
     if (len == 0) {
         return true;
     }
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
+    if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
+    }
+
+    struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_ALBUM);
+    if (expr == NULL) {
+        return false;
+    }
+    search_expression_free(expr);
+    return true;
+}
+
+/**
+ * Checks if string is a valid song search expression supported by myMPD
+ * @param data sds string to check
+ * @return true on success else false
+ */
+bool vcb_issearchexpression_song_mympd(sds data) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
+    size_t len = sdslen(data);
+    if (len == 0) {
+        return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
         return false;
@@ -552,6 +656,25 @@ bool vcb_issearchexpression_mympd(sds data) {
 /**
  * Private functions
  */
+
+/**
+ * Checks that input is valid UTF-8 and contains no embedded null bytes.
+ * @param data sds string to check
+ * @return true on success else false
+ */
+static bool validate_input_utf8(sds data) {
+    if (data == NULL) {
+        return false;
+    }
+    size_t len = sdslen(data);
+    if (memchr(data, '\0', len) != NULL ||
+        utf8_wrap_validate(data, len) == false)
+    {
+        MYMPD_LOG_ERROR(NULL, "Input is not valid UTF-8 or contains a null byte");
+        return false;
+    }
+    return true;
+}
 
 /**
  * Helper function to check for invalid chars in a string
@@ -585,12 +708,10 @@ static bool check_for_invalid_chars(sds data, const char *invalid_chars) {
  * @return true on success else false
  */
 static bool validate_json(sds data, char start, char end) {
-    size_t len = sdslen(data);
-    //check if it is valid utf8
-    if (utf8_wrap_validate(data, sdslen(data)) == false) {
-        MYMPD_LOG_ERROR(NULL, "String is not valid utf8");
+    if (validate_input_utf8(data) == false) {
         return false;
     }
+    size_t len = sdslen(data);
     //only some basic checks
     if (len < 2 ||
         data[0] != start ||

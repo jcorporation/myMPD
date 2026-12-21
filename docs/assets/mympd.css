@@ -4,8 +4,16 @@ html[data-theme="dark"] {
     --pst-color-secondary: #007211;
     --pst-color-inline-code: #28a745;
     --pst-color-table-row-hover-bg: rgba(0,0,0,0.1);
+    --pst-color-accent: #007211;
+    --bs-link-color: var(--pst-color-text-muted);
 }
 
 .bd-page-width {
     max-width: unset;
+}
+
+.form-select:focus {
+  border-color: #28a745;
+  box-shadow: 0 0 0 .1875rem var(--pst-color-accent);
+  outline: 0;
 }

@@ -79,8 +79,7 @@
       <a class="dropdown-item py-2 featScripting" data-title-phrase="Shortcut: V" href="#" data-href='{"cmd": "showListVariablesModal", "options": []}'><span class="mi me-2">data_object</span><span data-phrase="Variables"></span></a>
       <a class="dropdown-item py-2 featScripting" data-title-phrase="Shortcut: G" data-bs-toggle="modal" href="#modalTrigger"><span class="mi me-2">bolt</span><span data-phrase="Trigger"></span></a>
       <a class="dropdown-item py-2 featTimer" data-title-phrase="Shortcut: I" data-bs-toggle="modal" href="#modalTimer"><span class="mi me-2">timer</span><span data-phrase="Timer"></span></a>
-      <div class="dropdown-divider"></div>
-      <a class="dropdown-item py-2 featLibrary" href="browse/" target="_blank"><span class="mi me-2">folder_open</span><span data-phrase="Browse directories"></span></a>
+      <div class="dropdown-divider" id="mainMenuDividerFeatures"></div>
       <a class="dropdown-item py-2" data-title-phrase="Shortcut: N" data-bs-toggle="modal" href="#modalNotifications"><span class="mi me-2">chat_bubble_outline</span><span data-phrase="Notifications"></span></a>
       <a class="dropdown-item py-2" data-title-phrase="Shortcut: ?" data-bs-toggle="modal" href="#modalAbout"><span class="mi me-2">help_outline</span><span data-phrase="About"></span></a>
       <div class="dropdown-divider" id="mmLoginLogoutDivider"></div>
@@ -155,6 +154,7 @@
               <div class="d-none row" id="PlaybackListWebradio"></div>
               <div id="PlaybackBooklet"></div>
               <div id="PlaybackInfoTxt" data-href='{"cmd": "showInfoTxt", "options": ["target"]}'></div>
+              <div id="PlaybackScriptOutput" class="mt-3"></div>
             </div>
           </div>
         </div>
@@ -622,6 +622,7 @@
               <div id="BrowsePlaylistDetailSticker" class="featStickerAdv"></div>
             </div>
           </div>
+          <div id="PlaylistDetailScriptOutput" class="mt-3"></div>
           <div id="BrowsePlaylistDetailContainer"></div>
           <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistDetailButtonsBottom"></div>
         </div>
@@ -762,6 +763,7 @@
               </div>
               <div id="viewDatabaseAlbumDetailInfo" class="text-break col-12 col-sm-6 col-xl-8 mb-3">
                 <div id="viewDatabaseAlbumDetailInfoTags" class="row"></div>
+                <div id="AlbumDetailScriptOutput" class="mt-3"></div>
               </div>
             </div>
             <div id="BrowseDatabaseAlbumDetailContainer">
@@ -1043,7 +1045,7 @@
           <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn px-2 mi rounded-2">skip_previous</button>
           <button data-title-phrase="Fast rewind" data-href='{"cmd": "clickFastRewind", "options": []}' id="footerFastRewindBtn" type="button" class="btn px-2 mi rounded-2 d-none">fast_rewind</button>
           <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn px-2 mi rounded-2 d-none">stop</button>
-          <button data-title-phrase="Toggle play" data-href='{"cmd": "clickPlay", "options": []}' id="footerPlayBtn" type="button" class="footerPlayBtn btn btn-lg px-1 mi mi-lg rounded-2">pause</button>
+          <button data-title-phrase="Toggle play" data-href='{"cmd": "togglePlay", "options": []}' id="footerPlayBtn" type="button" class="footerPlayBtn btn btn-lg px-1 mi mi-lg rounded-2">pause</button>
           <button data-title-phrase="Fast forward" data-href='{"cmd": "clickFastForward", "options": []}' id="footerFastForwardBtn" type="button" class="btn px-2 mi rounded-2 d-none">fast_forward</button>
           <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn px-2 mi rounded-2">skip_next</button>
           <button data-title-phrase="Advanced playback controls" data-href='{"cmd": "toggleAdvPlaycontrolsPopover", "options": ["event"]}' id="advPlaybackControlsBtn" type="button" class="btn px-2 mi rounded-2">drag_indicator</button>
@@ -1077,7 +1079,7 @@
             <form id="outputs" class="px-3 py-2 d-grid gap-2 overflow-auto"></form>
             <div class="dropdown-divider featPartitions"></div>
             <a class="dropdown-item featPartitions" data-title-phrase="Manage partitions" data-bs-toggle="modal" href="#modalPartitions"><span data-phrase="Current partition"></span>: <span id="partitionName"></span></a>
-            <a class="dropdown-item featPartitions" data-phrase="Move an output to this partition" data-bs-toggle="modal" href="#modalPartitionOutputs"></a>
+            <a class="dropdown-item featMoveOutput" data-phrase="Move an output to this partition" data-bs-toggle="modal" href="#modalPartitionOutputs"></a>
             <div class="dropdown-divider"></div>
             <div class="dropdown-item">
               <span data-phrase="Volume"></span>: <span id="volumePrct"></span>
@@ -1639,6 +1641,12 @@
                 <h4 data-phrase="Album info"></h4>
                 <div id="modalSettingsAlbumInfoFrm"></div>
               </div>
+              <div class="featScripting">
+                <hr/>
+                <h4 data-phrase="Script widgets"></h4>
+                <small class="help mb-3" data-phrase="helpSettingsScriptWidgets"></small>
+                <div id="modalSettingsScriptWidgetsFrm"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1890,6 +1898,7 @@
                   <tr><td colspan="2" class="pt-3"><h5>MPD</h5></td></tr>
                   <tr><th data-phrase="Connection"></th><td id="modalAboutConnection"></td></tr>
                   <tr><th data-phrase="Protocol version"></th><td id="modalAboutProtocolVersion"></td></tr>
+                  <tr><th data-phrase="Libmpdclient version"></th><td id="modalAboutLibmpdclientVersion"></td></tr>
                   <tr><td colspan="2" class="pt-3"><h5 data-phrase="Webserver"></h5></td></tr>
                   <tr><th data-phrase="IP-Address"></th><td id="modalAboutWebserverIP"></td></tr>
                   <tr><th data-phrase="myMPD uri"></th><td id="modalAboutMympdUri"></td></tr>
@@ -3324,8 +3333,8 @@
 <!-- Modal sticker end -->
 <!-- Modals end -->
 <!--debug-->  <script src="js/album.js"></script>
-<!--debug-->  <script src="js/apidoc.js"></script>
 <!--debug-->  <script src="js/api.js"></script>
+<!--debug-->  <script src="js/apidoc.js"></script>
 <!--debug-->  <script src="js/bootstrap-native.js"></script>
 <!--debug-->  <script src="js/browse.js"></script>
 <!--debug-->  <script src="js/clickActions.js"></script>
@@ -3402,6 +3411,7 @@
 <!--debug-->  <script src="js/smartPlaylist.js"></script>
 <!--debug-->  <script src="js/sort.js"></script>
 <!--debug-->  <script src="js/state.js"></script>
+<!--debug-->  <script src="js/sticker.js"></script>
 <!--debug-->  <script src="js/tags.js"></script>
 <!--debug-->  <script src="js/utility.js"></script>
 <!--debug-->  <script src="js/validate.js"></script>

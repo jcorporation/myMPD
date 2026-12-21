@@ -10,9 +10,9 @@
 
 #include "src/scripts/interface_caches.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk_images.h"
 #include "src/lib/cache/cache_disk_lyrics.h"
-#include "src/lib/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/mimetype.h"
@@ -20,6 +20,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/scripts/interface.h"
 
+#include <errno.h>
 #include <string.h>
 
 /**
@@ -30,7 +31,12 @@
 int lua_caches_tmp_file(lua_State *lua_vm) {
     struct t_config *config = get_lua_global_config(lua_vm);
     char filename[21];
+    errno = 0;
     randstring(filename, 21);
+    if (errno != 0) {
+        lua_pushnil(lua_vm);
+        return 1;
+    }
     sds filepath = sdscatfmt(sdsempty(), "%S/misc/%s.tmp", config->cachedir, filename);
     if (create_tmp_file(filepath) == true) {
         lua_pushstring(lua_vm, filepath);
@@ -105,6 +111,12 @@ int lua_caches_images_write(lua_State *lua_vm) {
     const char *mime_type = lua_isstring(lua_vm, 4) == 1
         ? lua_tostring(lua_vm, 4)
         : get_mime_type_by_magic_file(src);
+    if (mime_type == NULL) {
+        lua_pop(lua_vm, n);
+        lua_pushnumber(lua_vm, 1);
+        lua_pushstring(lua_vm, "Unknown filetype");
+        return 2;
+    }
     const char *ext = get_ext_by_mime_type(mime_type);
     if (ext == NULL) {
         lua_pop(lua_vm, n);

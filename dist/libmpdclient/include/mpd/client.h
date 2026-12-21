@@ -23,14 +23,16 @@
 
 // IWYU pragma: begin_exports
 
-#include "audio_format.h"
 #include "albumart.h"
+#include "async.h"
+#include "audio_format.h"
 #include "binary.h"
 #include "capabilities.h"
 #include "connection.h"
 #include "database.h"
 #include "directory.h"
 #include "entity.h"
+#include "error.h"
 #include "feature.h"
 #include "fingerprint.h"
 #include "idle.h"
@@ -41,6 +43,7 @@
 #include "neighbor.h"
 #include "output.h"
 #include "pair.h"
+#include "parser.h"
 #include "partition.h"
 #include "password.h"
 #include "player.h"
@@ -53,11 +56,13 @@
 #include "search.h"
 #include "send.h"
 #include "settings.h"
+#include "socket.h"
 #include "song.h"
 #include "stats.h"
 #include "status.h"
 #include "sticker.h"
 #include "stringnormalization.h"
+#include "tag.h"
 
 /* this is a generated header and may be installed in a different
    filesystem tree, therefore we can't use just "version.h" */

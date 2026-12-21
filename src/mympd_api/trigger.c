@@ -9,13 +9,12 @@
  */
 
 #include "compile_time.h"
-#include "dist/sds/sds.h"
-#include "src/lib/sds/sds_file.h"
-#include "src/lib/sticker.h"
 #include "src/mympd_api/trigger.h"
 
-#include "src/lib/api.h"
-#include "src/lib/config/state_files.h"
+#include "dist/sds/sds.h"
+#include "src/config/state_files.h"
+#include "src/lib/api/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -23,7 +22,8 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
-
+#include "src/lib/sds/sds_file.h"
+#include "src/lib/sticker.h"
 #include "src/scripts/events.h"
 
 #include <errno.h>
@@ -56,7 +56,7 @@ static const char *const mpd_event_names[] = {
     "mpd_partition",
     "mpd_neighbor",
     "mpd_mount",
-    NULL
+    NULL,
 };
 
 /**
@@ -78,7 +78,7 @@ static const char *const mympd_event_names[] = {
     "mympd_bgimage",
     "mympd_playlistart",
     "mympd_folderart",
-    NULL
+    NULL,
 };
 
 /**
@@ -280,24 +280,21 @@ bool mympd_api_trigger_delete(struct t_list *trigger_list, unsigned idx, sds *er
 
 /**
  * Removes all triggers for specified partition
- * @param trigger_list Timer list
+ * @param trigger_list Trigger list
  * @param partition Partition name
- * @return Number of removed timers or -1 on error
+ * @return Number of removed triggers
  */
 int mympd_api_trigger_delete_partition(struct t_list *trigger_list, sds partition) {
-    int64_t trigger_idx[LIST_TRIGGER_MAX];
     int count = 0;
-    // First get all trigger idx to remove
     struct t_list_node *current = trigger_list->head;
     while (current != NULL) {
+        struct t_list_node *next = current->next;
         if (strcmp(partition, current->value_p) == 0) {
-            trigger_idx[count] = count;
+            struct t_list_node *to_remove = list_node_extract(trigger_list, current);
+            list_node_free_user_data(to_remove, list_free_cb_trigger_data);
             count++;
         }
-        current = current->next;
-    }
-    for (int i = count - 1; i >= 0; i--) {
-        mympd_api_trigger_delete(trigger_list, (unsigned)trigger_idx[i], NULL);
+        current = next;
     }
     return count;
 }
@@ -308,51 +305,62 @@ int mympd_api_trigger_delete_partition(struct t_list *trigger_list, sds partitio
  * @param buffer already allocated sds string to append the response
  * @param request_id jsonrpc request id
  * @param partition mpd partition
+ * @param offset first matching trigger to return
+ * @param limit maximum number of triggers to return
  * @return pointer to buffer
  */
-sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id, const char *partition) {
-    enum mympd_cmd_ids cmd_id = MYMPD_API_TRIGGER_GET;
+sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned request_id,
+        const char *partition, unsigned offset, unsigned limit)
+{
+    enum mympd_cmd_ids cmd_id = MYMPD_API_TRIGGER_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
-    unsigned entities_returned = 0;
+    unsigned total_entities = 0;
+    unsigned returned_entities = 0;
     struct t_list_node *current = trigger_list->head;
     int j = 0;
     while (current != NULL) {
         if (strcmp(partition, current->value_p) == 0 ||
             strcmp(current->value_p, MPD_PARTITION_ALL) == 0)
         {
-            if (entities_returned++) {
-                buffer = sdscatlen(buffer, ",", 1);
-            }
-            struct t_trigger_data *trigger_data = (struct t_trigger_data *)current->user_data;
-            buffer = sdscatlen(buffer, "{", 1);
-            buffer = tojson_int(buffer, "id", j, true);
-            buffer = tojson_sds(buffer, "name", current->key, true);
-            buffer = tojson_int64(buffer, "event", current->value_i, true);
-            buffer = tojson_char(buffer, "eventName", mympd_api_event_name((int)current->value_i), true);
-            buffer = tojson_sds(buffer, "partition", current->value_p, true);
-            buffer = tojson_sds(buffer, "script", trigger_data->script, true);
-            buffer = sdscat(buffer, "\"arguments\": {");
-            struct t_list_node *argument = trigger_data->arguments.head;
-            int i = 0;
-            while (argument != NULL) {
-                if (i++) {
+            if (total_entities >= offset && total_entities - offset < limit) {
+                if (returned_entities++) {
                     buffer = sdscatlen(buffer, ",", 1);
                 }
-                buffer = tojson_sds(buffer, argument->key, argument->value_p, false);
-                argument = argument->next;
+                struct t_trigger_data *trigger_data = (struct t_trigger_data *)current->user_data;
+                buffer = sdscatlen(buffer, "{", 1);
+                buffer = tojson_int(buffer, "id", j, true);
+                buffer = tojson_sds(buffer, "name", current->key, true);
+                buffer = tojson_int64(buffer, "event", current->value_i, true);
+                buffer = tojson_char(buffer, "eventName", mympd_api_event_name((int)current->value_i), true);
+                buffer = tojson_sds(buffer, "partition", current->value_p, true);
+                buffer = tojson_sds(buffer, "script", trigger_data->script, true);
+                buffer = sdscat(buffer, "\"arguments\": {");
+                struct t_list_node *argument = trigger_data->arguments.head;
+                int i = 0;
+                while (argument != NULL) {
+                    if (i++) {
+                        buffer = sdscatlen(buffer, ",", 1);
+                    }
+                    buffer = tojson_sds(buffer, argument->key, argument->value_p, false);
+                    argument = argument->next;
+                }
+                buffer = sdscatlen(buffer, "}}", 2);
             }
-            buffer = sdscatlen(buffer, "}}", 2);
+            total_entities++;
         }
         current = current->next;
         j++;
     }
 
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", entities_returned, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Prints the trigger with given id as jsonrpc response
@@ -414,8 +422,7 @@ bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir) {
     }
     int i = 0;
     sds line = sdsempty();
-    int nread = 0;
-    while ((line = sds_getline(line, fp, LINE_LENGTH_MAX, &nread)) && nread >= 0) {
+    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
         if (i > LIST_TRIGGER_MAX) {
             MYMPD_LOG_WARN(NULL, "Too many triggers defined");
             break;
@@ -600,7 +607,7 @@ static void trigger_execute(sds script, enum script_start_events script_event, s
     #else
         (void) script;
         (void) script_event;
-        (void) arguments;
+        list_free(arguments);
         (void) partition;
         (void) conn_id;
         (void) request_id;

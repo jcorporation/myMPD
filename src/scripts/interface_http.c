@@ -11,8 +11,8 @@
 #include "compile_time.h"
 #include "src/scripts/interface_http.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk.h"
-#include "src/lib/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/http_client/http_client_cache.h"
@@ -25,6 +25,35 @@
 #include "src/lib/validate.h"
 #include "src/scripts/interface.h"
 #include <string.h>
+
+/** Lua metatable used to release HTTP reply data when it is no longer referenced. */
+#define HTTP_REPLY_METATABLE "mympd.http_reply"
+
+/**
+ * Releases an HTTP reply held by Lua userdata.
+ * @param lua_vm Lua state
+ * @return no Lua values
+ */
+static int lua_http_reply_gc(lua_State *lua_vm) {
+    sds *reply = (sds *)lua_touserdata(lua_vm, 1);
+    FREE_SDS(*reply);
+    return 0;
+}
+
+/**
+ * Pushes an owned HTTP reply into Lua as finalizable userdata.
+ * @param lua_vm Lua state
+ * @param reply owned HTTP response data
+ */
+static void lua_push_http_reply(lua_State *lua_vm, sds reply) {
+    sds *reply_userdata = (sds *)lua_newuserdata(lua_vm, sizeof(sds));
+    *reply_userdata = reply;
+    if (luaL_newmetatable(lua_vm, HTTP_REPLY_METATABLE) != 0) {
+        lua_pushcfunction(lua_vm, lua_http_reply_gc);
+        lua_setfield(lua_vm, -2, "__gc");
+    }
+    lua_setmetatable(lua_vm, -2);
+}
 
 /**
  * Simple HTTP client for lua
@@ -81,7 +110,7 @@ int lua_http_client(lua_State *lua_vm) {
             .extra_headers = extra_headers,
             .post_data = post_data,
             .cert_check = config->cert_check,
-            .ca_certs = config->ca_certs
+            .ca_certs = config->ca_certs,
         };
         mg_client_response = malloc_assert(sizeof(struct mg_client_response_t));
         http_client_response_init(mg_client_response);
@@ -164,7 +193,9 @@ int lua_http_download(lua_State *lua_vm) {
             .method = "GET",
             .uri = uri,
             .extra_headers = extra_headers,
-            .post_data = ""
+            .post_data = "",
+            .cert_check = config->cert_check,
+            .ca_certs = config->ca_certs,
         };
         http_client_request(&mg_client_request, mg_client_response);
         rc = 1;
@@ -189,6 +220,7 @@ int lua_http_download(lua_State *lua_vm) {
             rc = 0;
         }
     }
+    sds output_path = sdsnew(out);
     lua_pop(lua_vm, n);
     lua_pushinteger(lua_vm, rc);
     lua_pushinteger(lua_vm, mg_client_response->response_code);
@@ -198,7 +230,7 @@ int lua_http_download(lua_State *lua_vm) {
         populate_lua_table_field_p(lua_vm, current->key, current->value_p);
         current = current->next;
     }
-    if (out[0] == '\0') {
+    if (sdslen(output_path) == 0) {
         sds hash = sds_hash_sha256(uri);
         sds filepath = sdscatfmt(sdsempty(), "%s/%s/%s", config->cachedir, DIR_CACHE_HTTP, hash);
         FREE_SDS(hash);
@@ -206,8 +238,9 @@ int lua_http_download(lua_State *lua_vm) {
         FREE_SDS(filepath);
     }
     else {
-        lua_pushstring(lua_vm, out);
+        lua_pushstring(lua_vm, output_path);
     }
+    FREE_SDS(output_path);
     http_client_response_clear(mg_client_response);
     FREE_PTR(mg_client_response);
     return 4;
@@ -265,7 +298,7 @@ int lua_http_serve_file(lua_State *lua_vm) {
         rm_file(filename);
     }
     lua_pop(lua_vm, n);
-    lua_pushlightuserdata(lua_vm, reply);
+    lua_push_http_reply(lua_vm, reply);
     //return response count
     return 1;
 }
@@ -312,10 +345,11 @@ int lua_http_serve_http_cache_file(lua_State *lua_vm) {
         sdslen(response->body),
         (mime_type == NULL ? "application/octet-stream" : mime_type),
         response->body);
+    FREE_SDS(mime_type);
     http_client_response_clear(response);
     FREE_PTR(response);
     lua_pop(lua_vm, n);
-    lua_pushlightuserdata(lua_vm, reply);
+    lua_push_http_reply(lua_vm, reply);
     //return response count
     return 1;
 }

@@ -9,19 +9,20 @@
 #include "dist/mongoose/mongoose.h"
 #include "dist/sds/sds.h"
 
-#include "src/lib/config/cacertstore.h"
-#include "src/lib/config/cert.h"
-#include "src/lib/config/config.h"
-#include "src/lib/config/config_def.h"
-#include "src/lib/config/handle_options.h"
+#include "src/config/cacertstore.h"
+#include "src/config/cert.h"
+#include "src/config/config.h"
+#include "src/config/config_def.h"
+#include "src/config/handle_options.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
-#include "src/lib/mpdclient.h"
+
 #include "src/lib/msg_queue.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/thread.h"
+#include "src/lib/utility.h"
 #include "src/mympd_api/mympd_api.h"
 #include "src/scripts/scripts.h"
 #include "src/webserver/mg_user_data.h"
@@ -50,19 +51,19 @@
 // Sanitizers
 
 #ifdef MYMPD_ENABLE_ASAN
-const char *__asan_default_options(void) {
+const char *__asan_default_options(void) {  // NOLINT(misc-use-internal-linkage)
     return "abort_on_error=1:fast_unwind_on_malloc=0:detect_stack_use_after_return=1";
 }
 #endif
 
 #ifdef MYMPD_ENABLE_TSAN
-const char *__asan_default_options(void) {
+const char *__asan_default_options(void) {  // NOLINT(misc-use-internal-linkage)
     return "abort_on_error=1";
 }
 #endif
 
 #ifdef MYMPD_ENABLE_UBSAN
-const char *__asan_default_options(void) {
+const char *__asan_default_options(void) {  // NOLINT(misc-use-internal-linkage)
     return "abort_on_error=1:print_stacktrace=1";
 }
 #endif
@@ -91,7 +92,7 @@ static const struct t_subdirs_entry workdir_subdirs[] = {
     {DIR_WORK_STATE,            "State dir"},
     {DIR_WORK_STATE_DEFAULT,    "Default partition dir"},
     {DIR_WORK_TAGS,             "Tags cache dir"},
-    {NULL, NULL}
+    {NULL, NULL},
 };
 
 /**
@@ -103,7 +104,7 @@ static const struct t_subdirs_entry cachedir_subdirs[] = {
     {DIR_CACHE_LYRICS,        "Lyrics cache dir"},
     {DIR_CACHE_MISC,          "Misc cache dir"},
     {DIR_CACHE_THUMBS, "Thumbs cache dir"},
-    {NULL, NULL}
+    {NULL, NULL},
 };
 
 /**
@@ -288,14 +289,6 @@ int main(int argc, char **argv) {
         set_loglevel(config->loglevel);
     #endif
 
-    #ifdef MYMPD_ENABLE_IPV6
-        if (sdslen(config->acl) > 0 &&
-            config->scripts_external == true)
-        {
-            MYMPD_LOG_WARN(NULL, "No acl support for IPv6");
-        }
-    #endif
-
     // Startup notifications
     MYMPD_LOG_NOTICE(NULL, "Starting myMPD %s", MYMPD_VERSION);
     #ifdef MYMPD_DEBUG
@@ -344,6 +337,12 @@ int main(int argc, char **argv) {
         goto cleanup;
     }
 
+    // Initialize signal handling before creating threads so failure cleanup has no workers to join.
+    if (signal_eventfd_init() == false) {
+        MYMPD_LOG_EMERG(NULL, "Could not initialize signal_eventfd for SIGTERM, SIGINT and SIGHUP");
+        goto cleanup;
+    }
+
     // Create working threads
     // mympd api
     MYMPD_LOG_NOTICE(NULL, "Starting mympd api thread");
@@ -351,7 +350,7 @@ int main(int argc, char **argv) {
         MYMPD_LOG_ERROR(NULL, "Can't create mympd api thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         mympd_api_thread = 0;
-        s_signal_received = SIGTERM;
+        signal_eventfd_request_shutdown();
     }
 
     #ifdef MYMPD_ENABLE_LUA
@@ -360,8 +359,8 @@ int main(int argc, char **argv) {
         if ((thread_rc = pthread_create(&script_thread, NULL, scripts_loop, config)) != 0) {
             MYMPD_LOG_ERROR(NULL, "Can't create script thread");
             MYMPD_LOG_ERRNO(NULL, thread_rc);
-            webserver_thread = 0;
-            s_signal_received = SIGTERM;
+            script_thread = 0;
+            signal_eventfd_request_shutdown();
         }
     #endif
 
@@ -371,7 +370,7 @@ int main(int argc, char **argv) {
         MYMPD_LOG_ERROR(NULL, "Can't create webserver thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         webserver_thread = 0;
-        s_signal_received = SIGTERM;
+        signal_eventfd_request_shutdown();
     }
 
     // Outsourced all work to separate threads, do nothing...
@@ -379,10 +378,6 @@ int main(int argc, char **argv) {
     rc = EXIT_SUCCESS;
 
     // Signal handling
-    if (signal_eventfd_init() == false) {
-        MYMPD_LOG_EMERG(NULL, "Could not initialize signal_eventfd for SIGTERM, SIGINT and SIGHUP");
-        goto cleanup;
-    }
     struct pollfd fds[1];
     fds[0].fd = signal_eventfd_get();
     fds[0].events = POLLIN | POLLPRI;
@@ -395,6 +390,7 @@ int main(int argc, char **argv) {
             }
             MYMPD_LOG_EMERG(NULL, "Failure polling fds");
             rc = EXIT_FAILURE;
+            signal_eventfd_request_shutdown();
             break;
         }
         // Handle signal
@@ -437,6 +433,16 @@ int main(int argc, char **argv) {
         }
     #endif
 
+    // Detached workers still use queues and configuration until they return.
+    while (atomic_load(&mympd_worker_threads) > 0) {
+        my_msleep(10);
+    }
+    #ifdef MYMPD_ENABLE_LUA
+        while (atomic_load(&script_worker_threads) > 0) {
+            my_msleep(10);
+        }
+    #endif
+
     // Free queues
     mympd_queue_free(webserver_queue);
     mympd_queue_free(mympd_api_queue);
@@ -454,9 +460,6 @@ int main(int argc, char **argv) {
     if (mg_user_data != NULL) {
         mg_user_data_free(mg_user_data);
     }
-
-    // Close signal eventfd if initialized
-    signal_eventfd_close();
 
     // Exit message
     if (options_rc == OPTIONS_RC_OK) {

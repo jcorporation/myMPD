@@ -6,6 +6,16 @@ export default [
     pluginJs.configs.recommended,
     pluginJsdoc.configs['flat/recommended-typescript-flavor'],
     {
+        rules: {
+            "jsdoc/ts-ban-ts-comment": "off"
+        }
+    },
+    {
+        ignores: [
+            "htdocs/js/bootstrap-native.js"
+        ]
+    },
+    {
         files: [
             "htdocs/sw.js",
             "release/htdocs/js/mympd.js"
@@ -66,7 +76,8 @@ export default [
             }],
             "jsdoc/require-returns": [ "error", {
                 "forceRequireReturn": true
-            }]
+            }],
+            "jsdoc/ts-ban-ts-comment": "off"
         }
     },
     {
@@ -86,7 +97,9 @@ export default [
                 "SharedArrayBuffer": "readonly",
                 "BSN": true,
                 "i18n": true,
-                "MediaMetadata": true
+                "MediaMetadata": true,
+                "openRPCschema": true,
+                "ligatures": true
             },
         },
         rules: {
@@ -121,6 +134,85 @@ export default [
             "jsdoc/require-jsdoc": "off",
             "jsdoc/reject-function-type": "off",
             "jsdoc/reject-any-type": "off"
+        }
+    },
+    {
+        files: [
+            "htdocs/js/**/*.js"
+        ],
+        linterOptions: {
+            reportUnusedDisableDirectives: "off"
+        },
+        languageOptions: {
+            sourceType: "script",
+            globals: {
+                ...globals.browser,
+                "BSN": "readonly",
+                "i18n": "readonly",
+                "LUAfunctions": "readonly",
+                "MediaMetadata": "readonly",
+                "openRPCschema": "writable",
+                "ligatures": "readonly"
+            }
+        },
+        rules: {
+            // Cross-file globals are checked on the generated combined application bundle.
+            "no-undef": "off",
+            "no-unused-vars": [ "error", {
+                vars: "local"
+            }],
+            "no-redeclare": [ "error", {
+                builtinGlobals: false
+            }],
+            "jsdoc/reject-function-type": "off",
+            "jsdoc/reject-any-type": "off",
+            "jsdoc/ts-ban-ts-comment": "off"
+        }
+    },
+    {
+        files: [
+            "htdocs/test/**/*.js"
+        ],
+        languageOptions: {
+            sourceType: "script",
+            globals: {
+                ...globals.browser,
+                "BSN": "readonly",
+                "apiTests": "writable",
+                "blns": "readonly",
+                "checkReturnedEntities": "readonly",
+                "comparePlaylists": "readonly",
+                "createPlaylist": "readonly",
+                "deleteAllPlaylists": "readonly",
+                "elCreateText": "readonly",
+                "escapeHTML": "readonly",
+                "fmtDate": "readonly",
+                "getOpenRPCSchemaExample": "readonly",
+                "getPlaylist": "readonly",
+                "getTimestamp": "readonly",
+                "i18n": "readonly",
+                "loadOpenRPCschema": "readonly",
+                "openRPCschema": "writable",
+                "recordAssertion": "readonly",
+                "results": "readonly",
+                "runApiMethodTests": "readonly",
+                "runApiTest": "readonly",
+                "settings": "readonly",
+                "testConfig": "writable",
+                "testResult": "readonly"
+            }
+        },
+        rules: {
+            "no-redeclare": [ "error", {
+                builtinGlobals: false
+            }],
+            "jsdoc/no-undefined-types": [ "warn", {
+                definedTypes: [
+                    "ApiRequestResult",
+                    "ApiResponseCheck",
+                    "ApiTestCategoryResult"
+                ]
+            }]
         }
     }
 ];

@@ -1,4 +1,3 @@
-=============
 Configuration
 =============
 
@@ -11,7 +10,7 @@ There are some command line options to define basic settings, for example the wo
 
    command-line-options.rst
 
-myMPD populates at first startup the default configuration files. You can configure this files with the `mympd-config` utility.
+myMPD populates at first startup the default configuration files. You can configure these files with the `mympd-config` utility.
 
 .. toctree::
    :titlesonly:
@@ -19,12 +18,11 @@ myMPD populates at first startup the default configuration files. You can config
    configuration-files.rst
    mpd-connection.rst
 
-Other setting that are not configurable in the web-ui:
+Other settings that are not configurable in the web-ui:
 
 .. toctree::
    :titlesonly:
 
-   acl.rst
    logging.rst
    ssl.rst
    pin-protection.rst

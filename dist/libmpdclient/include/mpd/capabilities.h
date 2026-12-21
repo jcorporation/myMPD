@@ -73,7 +73,7 @@ bool
 mpd_send_list_url_schemes(struct mpd_connection *connection);
 
 /**
- * Receives one line of the mpd_send_url_schemes() response.
+ * Receives one line of the mpd_send_list_url_schemes() response.
  *
  * Free the return value with mpd_return_pair().
  *
@@ -89,8 +89,8 @@ mpd_recv_url_scheme_pair(struct mpd_connection *connection)
 }
 
 /**
- * Requests a list of supported tag types.  Use mpd_recv_tag_type_pair()
- * to obtain the list of "tagtype" pairs.
+ * Requests the list of tag types currently enabled for this client.
+ * Use mpd_recv_tag_type_pair() to obtain the list of "tagtype" pairs.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -99,7 +99,7 @@ bool
 mpd_send_list_tag_types(struct mpd_connection *connection);
 
 /**
- * Requests a list of available tag types. This are the tags enabled in
+ * Requests a list of available tag types. These are the tags enabled in
  * the configuration. Use mpd_recv_tag_type_pair() to obtain the list
  * of "tagtype" pairs.
  *
@@ -113,7 +113,7 @@ mpd_send_list_tag_types_available(struct mpd_connection *connection);
 
 /**
  * Receives the next tag type name.  Call this in a loop after
- * mpd_send_list_tag_types().
+ * mpd_send_list_tag_types() or mpd_send_list_tag_types_available().
  *
  * Free the return value with mpd_return_pair().
  *
@@ -246,7 +246,7 @@ mpd_run_reset_tag_types(struct mpd_connection *connection,
 /**
  * Requests a list of enabled protocol features.
  * Use mpd_recv_protocol_feature_pair() to obtain the list of
- * "protocol feature" pairs.
+ * "feature" pairs.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -259,7 +259,7 @@ mpd_send_list_protocol_features(struct mpd_connection *connection);
 /**
  * Requests a list of available protocol features.
  * Use mpd_recv_protocol_feature_pair() to obtain the list of
- * "protocol feature" pairs.
+ * "feature" pairs.
  *
  * @param connection the connection to MPD
  * @return true on success, false on error
@@ -271,12 +271,13 @@ mpd_send_list_protocol_features_available(struct mpd_connection *connection);
 
 /**
  * Receives the next protocol feature name.  Call this in a loop after
- * mpd_send_list_protocol().
+ * mpd_send_list_protocol_features() or
+ * mpd_send_list_protocol_features_available().
  *
  * Free the return value with mpd_return_pair().
  *
  * @param connection a #mpd_connection
- * @returns a "protocol feature" pair, or NULL on error or if the end of the
+ * @returns a "feature" pair, or NULL on error or if the end of the
  * response is reached
  *
  * @since libmpdclient 2.23, MPD 0.24

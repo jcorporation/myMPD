@@ -56,15 +56,14 @@ Removing
 Create distribution specific packages
 -------------------------------------
 
-You can self create packages for your distribution:
+You can create packages for your distribution yourself:
 
 - ``./build.sh pkgalpine`` for Alpine Linux
 - ``./build.sh pkgarch`` for Arch based distributions (e.g. Manjaro)
 - ``./build.sh pkgdebian`` for Debian based distributions (e.g. Ubuntu or Raspbian)
 - ``./build.sh pkgrpm`` for RPM based distributions (e.g. openSUSE, Fedora)
 - ``./build.sh pkgdocker`` to create a Docker image based on Alpine Linux
-- For gentoo you have to create a `local
-  overlay <https://wiki.gentoo.org/wiki/Custom_repository>`__, the ebuild file is in the directory ``contrib/packaging/gentoo``
+- For Gentoo you have to create a `local overlay <https://wiki.gentoo.org/wiki/Custom_repository>`__, the ebuild file is in the directory ``contrib/packaging/gentoo``
 - Build a :doc:`OpenWrt package <openwrt>`
 
 Cross compiling debian packages
@@ -78,4 +77,4 @@ packages, thanks to #264 @tsunulukai.
 3. ``sudo -E ./build.sh sbuild_chroots`` to create chroot environments for build
 4. ``sudo -E ./build.sh sbuild_build`` to build the packages
 
-The successfully build packages can be found in the ``packager/builds`` directory.
+The successfully built packages can be found in the ``packager/builds`` directory.

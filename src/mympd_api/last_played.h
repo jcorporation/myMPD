@@ -11,7 +11,13 @@
 #ifndef MYMPD_API_LAST_PLAYED_H
 #define MYMPD_API_LAST_PLAYED_H
 
-#include "src/lib/config/mympd_state.h"
+#include "dist/sds/sds.h"
+
+#include <stdbool.h>
+
+struct t_partition_state;
+struct t_stickerdb_state;
+struct t_fields;
 
 bool mympd_api_last_played_add_song(struct t_partition_state *partition_state, unsigned last_played_count);
 sds mympd_api_last_played_list(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,

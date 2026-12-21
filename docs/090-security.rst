@@ -14,8 +14,9 @@ Restrict access
 
 myMPD should not be directly accessible from the internet. It is designed to run inside a relatively secure intranet.
 
-- myMPD publishes several :doc:`directories <060-references/published-directories>`
-- The pin setting only secures some :doc:`api calls <060-references/api/methods>`
+- The pin setting only secures some :doc:`api calls <060-references/api/methods>`.
+- The MPD music directory is exposed via the ``/music`` endpoint.
+- The ``/proxy``, ``/proxy-covercache`` endpoints are only limited by an ACL for destination URIs
 
 If you want to access myMPD from the internet, you should add a reverse proxy with authentication and ssl encryption in front of it.
 

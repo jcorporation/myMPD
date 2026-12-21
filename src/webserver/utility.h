@@ -13,7 +13,7 @@
 
 #include "dist/mongoose/mongoose.h"
 #include "dist/sds/sds.h"
-#include "src/lib/list/list.h"
+#include "src/lib/sds/sds_array.h"
 #include "src/webserver/mg_user_data.h"
 
 #include <stdbool.h>
@@ -29,7 +29,6 @@ struct t_frontend_nc_data {
     time_t last_ws_ping;               //!< last websocket ping from client
 };
 
-bool webserver_enforce_acl(struct mg_connection *nc, sds acl);
 bool webserver_enforce_conn_limit(struct mg_connection *nc, int connection_count);
 struct mg_connection *get_nc_by_id(struct mg_mgr *mgr, unsigned long id);
 sds print_ip(sds s, struct mg_addr *addr);
@@ -37,7 +36,7 @@ bool get_partition_from_uri(struct mg_connection *nc, struct mg_http_message *hm
 bool check_imagescache(struct mg_connection *nc, struct mg_http_message *hm,
         struct t_mg_user_data *mg_user_data, const char *type, sds uri_decoded, int offset);
 sds webserver_find_image_file(sds basefilename);
-bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, sds *names, int names_len);
+bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, struct t_sds_array *names);
 void webserver_handle_connection_close(struct mg_connection *nc);
 
 #endif

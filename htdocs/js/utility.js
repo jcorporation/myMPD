@@ -360,19 +360,6 @@ function parseCmd(event, cmd) {
 }
 
 /**
- * Checks for support of the media session api
- * @returns {boolean} true if media session api is supported, else false
- */
-function checkMediaSessionSupport() {
-    if (settings.mediaSession === false ||
-        navigator.mediaSession === undefined)
-    {
-        return false;
-    }
-    return true;
-}
-
-/**
  * Uppercases the first letter of a word
  * @param {string} word word to uppercase first letter
  * @returns {string} changed word
@@ -422,15 +409,19 @@ function setViewport() {
  * @returns {void}
  */
 function setScrollViewHeight(container) {
+    const scrollContainer = container.closest('.scrollContainer');
+    if (scrollContainer === null) {
+        return;
+    }
     if (userAgentData.isMobile === true) {
         //no scrolling container in the mobile view
-        container.parentNode.style.maxHeight = '';
+        scrollContainer.style.maxHeight = '';
         return;
     }
     const footerHeight = domCache.footer.offsetHeight;
-    const tpos = getYpos(container.parentNode);
+    const tpos = getYpos(scrollContainer);
     const maxHeight = window.innerHeight - tpos - footerHeight;
-    container.parentNode.style.maxHeight = maxHeight + 'px';
+    scrollContainer.style.maxHeight = maxHeight + 'px';
 }
 
 /**
@@ -482,10 +473,9 @@ async function httpGet(uri, callback, json) {
             redirect: 'follow'
         });
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + ':\n' + tn('Error accessing %{uri}', {"uri": uri}), 'general', 'error');
-        logError('Error posting to ' + uri);
-        logError(error);
+        logError('Error posting to ' + uri, err);
         callback(null);
         return;
     }
@@ -511,10 +501,9 @@ async function httpGet(uri, callback, json) {
             ? await response.json()
             : await response.text();
     }
-    catch(error) {
+    catch(err) {
         showNotification(tn('API error') + '\n' + tn('Can not parse response from %{uri}', {"uri": uri}), 'general', 'error');
-        logError('Can not parse response from ' + uri);
-        logError(error);
+        logError('Can not parse response from ' + uri, err);
         callback(null);
         return;
     }

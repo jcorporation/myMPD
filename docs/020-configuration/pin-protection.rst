@@ -9,7 +9,7 @@ After restart all settings are protected with the entered pin. A lock
 symbol is displayed for all buttons whose action requires authentication
 if no valid session is established.
 
-You can goto the main menu and login to create a session, press ``L`` or
+You can go to the main menu and login to create a session, press ``L`` or
 simply take an action that is protected (e.g. saving the settings).
 
 The session is valid until restart of myMPD, closing the browser,

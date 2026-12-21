@@ -17,4 +17,5 @@
 
 bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_state, bool force);
 bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_state, const char *playlist);
+
 #endif

@@ -39,33 +39,41 @@
 
 /**
  * Clears the service worker caches
- * @returns {void}
+ * @returns {Promise<void>}
  */
 function clearCache() {
-    if ('serviceWorker' in navigator) {
-        caches.keys().then(function(cacheNames) {
-            cacheNames.forEach(function(cacheName) {
-                caches.delete(cacheName);
-            });
+    const cachePrefix = 'myMPD-cache-' + (subdir === '' ? 'root' : encodeURIComponent(subdir)) + '-';
+    if ('caches' in window) {
+        return caches.keys().then(function(cacheNames) {
+            return Promise.all(cacheNames.filter(function(cacheName) {
+                return cacheName.startsWith(cachePrefix);
+            }).map(function(cacheName) {
+                return caches.delete(cacheName);
+            })).then(function() {});
         });
     }
+    return Promise.resolve();
 }
 
 /**
  * Clears the service worker caches and reloads the app
- * @returns {void}
+ * @returns {Promise<void>}
  */
 function clearAndReload() {
-    clearCache();
-    location.reload();
+    return clearCache().then(function() {
+        location.reload();
+    });
 }
 
 /**
  * Starts the app
- * @returns {void}
+ * @returns {Promise<void>}
  */
-function appInitStart() {
-    getAssets();
+async function appInitStart() {
+    if (await getAssets() === false) {
+        showAppInitAlert('Failure fetching assets');
+        return;
+    }
     //add app routing event handler
     window.addEventListener('hashchange', function() {
         if (app.goto === false) {
@@ -124,28 +132,31 @@ function appInitStart() {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('sw.js', {scope: subdir + '/'}).then(function(registration) {
                     //Registration was successful
-                    logDebug('ServiceWorker registration successful.');
+                    logDebug('ServiceWorker registration successful');
                     registration.update();
                 }, function(err) {
                     //Registration failed
-                    logError('ServiceWorker registration failed: ' + err);
+                    logError('ServiceWorker registration failed', err);
                 });
             });
         }
         //debugMode - delete serviceworker
         if (debugMode === true) {
-            let serviceWorkerExists = false;
+            const myScope = new URL(subdir + '/', window.location.href).href;
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
-                for (const registration of registrations) {
-                    registration.unregister();
-                    serviceWorkerExists = true;
-                }
-                if (serviceWorkerExists === true) {
-                    clearAndReload();
-                }
-                else {
-                    clearCache();
-                }
+                const myRegistrations = registrations.filter(function(registration) {
+                    return registration.scope === myScope;
+                });
+                return Promise.all(myRegistrations.map(function(registration) {
+                    return registration.unregister();
+                })).then(function() {
+                    if (myRegistrations.length > 0) {
+                        clearAndReload();
+                    }
+                    else {
+                        clearCache();
+                    }
+                });
             }).catch(function(err) {
                 logError('Service Worker unregistration failed: ' + err);
             });
@@ -396,16 +407,24 @@ function initNavs() {
 }
 
 /**
- * Gets the initial assets
- * @returns {void}
+ * Loads the assets required to initialize the app.
+ * @returns {Promise<boolean>} true when all assets loaded, otherwise false
  */
-function getAssets() {
-    httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
+async function getAssets() {
+    let assetState = true;
+    await httpGet(subdir + '/assets/i18n/en-US.json', function(obj) {
         phrasesDefault = obj;
+        assetState= assetState && obj !== null;
     }, true);
-    httpGet(subdir + '/assets/ligatures.json', function(obj) {
+    await httpGet(subdir + '/assets/ligatures.json', function(obj) {
         materialIcons = obj;
+        assetState = assetState && obj !== null;
     }, true);
+    await httpGet(subdir + '/assets/openrpc.json', function(obj) {
+        openRPCschema = obj;
+        assetState = assetState && obj !== null && Array.isArray(obj.methods);
+    }, true);
+    return assetState;
 }
 
 /**

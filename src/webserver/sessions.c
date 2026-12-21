@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/webserver/sessions.h"
 
-#include "src/lib/config/pin.h"
+#include "src/config/pin.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
@@ -40,8 +40,8 @@ void webserver_session_api(struct mg_connection *nc, enum mympd_cmd_ids cmd_id, 
         case MYMPD_API_SESSION_LOGIN: {
             sds pin = NULL;
             bool is_valid = false;
-            if (json_get_string(body, "$.params.pin", 1, 20, &pin, vcb_isalnum, NULL) == true) {
-                is_valid = pin_validate(pin, mg_user_data->config->pin_hash);
+            if (json_get_string(body, "$.params.pin", 0, 20, &pin, vcb_isalnum, NULL) == true) {
+                is_valid = sdslen(mg_user_data->config->pin_hash) == 0 || pin_validate(pin, mg_user_data->config->pin_hash);
             }
             FREE_SDS(pin);
             sds response = sdsempty();
@@ -85,12 +85,16 @@ void webserver_session_api(struct mg_connection *nc, enum mympd_cmd_ids cmd_id, 
             break;
         }
         case MYMPD_API_SESSION_VALIDATE: {
-            //session is already validated
-            webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_INFO, "ok");
+            if (webserver_session_validate(&mg_user_data->session_list, session) == true) {
+                webserver_send_jsonrpc_response(nc, MYMPD_API_SESSION_VALIDATE, request_id, JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_INFO, "ok");
+            }
+            else {
+                webserver_send_jsonrpc_response(nc, MYMPD_API_SESSION_VALIDATE, request_id, JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_ERROR, "Invalid session");
+            }
             break;
         }
         default: {
-            webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_ERROR, "Invalid API request");
+            webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, request_id, JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_ERROR, "Invalid API request");
         }
     }
 }
@@ -103,7 +107,12 @@ void webserver_session_api(struct mg_connection *nc, enum mympd_cmd_ids cmd_id, 
 sds webserver_session_new(struct t_list *session_list) {
     // Create random string
     sds session = sdsnewlen(SDS_NOINIT, 20);
+    errno = 0;
     randstring(session, 21);
+    if (errno != 0) {
+        sdsfree(session);
+        return NULL;
+    }
     //timeout old sessions
     webserver_session_validate(session_list, NULL);
     //add new session with 30 min timeout
@@ -119,7 +128,7 @@ sds webserver_session_new(struct t_list *session_list) {
 
 /**
  * Validates a session
- * @param session_list the session list 
+ * @param session_list the session list
  * @param session session hash to validate
  * @return true on success, else false
  */

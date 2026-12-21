@@ -39,6 +39,44 @@ UTEST(timer, test_timer_add_replace_remove) {
     mympd_api_timer_timerlist_clear(&l);
 }
 
+UTEST(timer, test_auto_timer_id_wrap_skips_used_id) {
+    bool repopulate = false;
+    struct t_timer_list l;
+    mympd_api_timer_timerlist_init(&l);
+    l.repopulate_pfds = &repopulate;
+    l.last_id = USER_TIMER_ID_MAX;
+
+    bool rc = mympd_api_timer_add(&l, 10, 0, timer_handler_by_id, USER_TIMER_ID_MIN, NULL);
+    ASSERT_TRUE(rc);
+
+    struct t_partition_state partition_state = {0};
+    partition_state.name = sdsnew(MPD_PARTITION_DEFAULT);
+    sds error = sdsempty();
+    sds params = sdsnew("{\"params\":{\"name\":\"auto timer\",\"enabled\":true,\"startHour\":7,\"startMinute\":0,\"action\":\"player\",\"subaction\":\"startplay\",\"preset\":\"\",\"volume\":50,\"playlist\":\"\",\"arguments\":{},\"weekdays\":[true,true,true,true,true,true,true]}}");
+    struct t_timer_definition *definition = mympd_api_timer_parse(params, MPD_PARTITION_DEFAULT, NULL);
+    ASSERT_TRUE(definition != NULL);
+
+    rc = mympd_api_timer_save(&partition_state, &l, 86400, 0, definition, &error);
+    ASSERT_TRUE(rc);
+    ASSERT_STREQ("", error);
+    ASSERT_EQ(USER_TIMER_ID_MIN + 1U, l.last_id);
+
+    unsigned allocated_count = 0;
+    struct t_list_node *current = l.list.head;
+    while (current != NULL) {
+        if (current->value_i == (int64_t)(USER_TIMER_ID_MIN + 1U)) {
+            allocated_count++;
+        }
+        current = current->next;
+    }
+    ASSERT_EQ(1U, allocated_count);
+
+    sdsfree(params);
+    sdsfree(error);
+    sdsfree(partition_state.name);
+    mympd_api_timer_timerlist_clear(&l);
+}
+
 UTEST(timer, test_timer_parse_definition) {
     bool repopulate = false;
     struct t_timer_list l;

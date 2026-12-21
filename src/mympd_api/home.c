@@ -59,11 +59,11 @@ bool mympd_api_home_icon_delete(struct t_list *home_list, unsigned pos) {
  * @param color color
  * @param image image
  * @param cmd command
- * @param option_list options for the command
+ * @param option_array options for the command
  * @return true on success, else false
  */
 bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned oldpos,
-    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_list *option_list)
+    sds name, sds ligature, sds bgcolor, sds color, sds image, sds cmd, struct t_sds_array *option_array)
 {
     sds key = sdsnewlen("{", 1);
     key = tojson_char(key, "type", home_type_name(HOME_ICON), true);
@@ -74,14 +74,11 @@ bool mympd_api_home_icon_save(struct t_list *home_list, bool replace, unsigned o
     key = tojson_sds(key, "image", image, true);
     key = tojson_sds(key, "cmd", cmd, true);
     key = sdscat(key, "\"options\":[");
-    struct t_list_node *current = option_list->head;
-    int i = 0;
-    while (current != NULL) {
-        if (i++) {
+    for (unsigned i = 0; i < option_array->length; i++) {
+        if (i > 0) {
             key = sdscatlen(key, ",", 1);
         }
-        key = sds_catjson(key, current->key, sdslen(current->key));
-        current = current->next;
+        key = sds_catjson(key, option_array->items[i], sdslen(option_array->items[i]));
     }
     key = sdscatlen(key, "]}", 2);
     bool rc = replace == true
@@ -121,7 +118,7 @@ bool mympd_api_home_widget_save(struct t_list *home_list, bool replace, unsigned
             if (i++) {
                 key = sdscatlen(key, ",", 1);
             }
-            key = tojson_char(key, current->key, current->value_p, false);
+            key = tojson_sds(key, current->key, current->value_p, false);
             current = current->next;
         }
         key = sdscatlen(key, "}", 1);
@@ -159,8 +156,7 @@ bool mympd_api_home_file_read(struct t_list *home_list, sds workdir) {
     }
 
     sds line = sdsempty();
-    int nread = 0;
-    while ((line = sds_getline(line, fp, LINE_LENGTH_MAX, &nread)) && nread >= 0) {
+    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
         if (validate_json_object(line) == false) {
             MYMPD_LOG_ERROR(NULL, "Invalid line");
             break;
@@ -213,26 +209,34 @@ bool mympd_api_home_file_save(struct t_list *home_list, sds workdir) {
  * @param home_list pointer to home list
  * @param buffer buffer to append the response
  * @param request_id jsonrpc request id
+ * @param offset first home icon to return
+ * @param limit maximum number of home icons to return
  * @return pointer to buffer
  */
-sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id) {
+sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id,
+        unsigned offset, unsigned limit)
+{
     enum mympd_cmd_ids cmd_id = MYMPD_API_HOME_ICON_LIST;
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
     unsigned returned_entities = 0;
     struct t_list_node *current = home_list->head;
-    while (current != NULL) {
-        if (returned_entities++) {
-            buffer = sdscatlen(buffer, ",", 1);
+    for (unsigned index = 0; current != NULL; index++, current = current->next) {
+        if (index >= offset && index - offset < limit) {
+            if (returned_entities++) {
+                buffer = sdscatlen(buffer, ",", 1);
+            }
+            buffer = sdscat(buffer, current->key);
         }
-        buffer = sdscat(buffer, current->key);
-        current = current->next;
     }
     buffer = sdscatlen(buffer, "],", 2);
-    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, false);
+    buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
+    buffer = tojson_uint(buffer, "offset", offset, true);
+    buffer = tojson_uint(buffer, "limit", limit, false);
     buffer = jsonrpc_end(buffer);
     return buffer;
 }
+
 
 /**
  * Returns a jsonrpc response with the home icon details

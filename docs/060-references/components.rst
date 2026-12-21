@@ -1,7 +1,7 @@
 Components
 ==========
 
-myMPD is opensource and build on top off other great opensource software.
+myMPD is open source and built on top of other great open-source software.
 
 Frontend
 --------

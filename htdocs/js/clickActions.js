@@ -153,7 +153,7 @@ function clickQueueSong(songid, uri, event) {
                 return;
             }
             if (currentState.currentSongId === songid) {
-                return clickPlay();
+                return togglePlay();
             }
             return sendAPI("MYMPD_API_PLAYER_PLAY_SONG", {
                 "songId": songid
@@ -236,10 +236,12 @@ function clickFolder(uri) {
 
 /**
  * Handler for click on play button
+ * Determines the current playstate and sends the appropriate API call
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function clickPlay() {
+function togglePlay() {
+    logDebug('currentPlayState: ' + currentState.state);
     switch(currentState.state) {
         case 'play':
             if (settings.webuiSettings.footerPlaybackControls === 'stop') {
@@ -252,10 +254,72 @@ function clickPlay() {
         case 'pause':
             sendAPI("MYMPD_API_PLAYER_RESUME", {}, null, false);
             break;
-        default:
-            //fallback if playstate is stop or unknown
+        case 'stop':
             sendAPI("MYMPD_API_PLAYER_PLAY", {}, null, false);
+            break;
+        default:
+            // Get playstate if it is unknown
+            sendAPI("MYMPD_API_PLAYER_STATE", {}, function (obj) {
+                if (obj.result.partition !== localSettings.partition) {
+                    return;
+                }
+                parseState(obj);
+                switch(currentState.state) {
+                    case 'play':
+                    case 'pause':
+                    case 'stop':
+                        togglePlay();
+                        break;
+                    default:
+                        logError('Unknown playstate: ' + currentState.state);
+                }
+            }, false);
     }
+}
+
+/**
+ * Handler for click on play button
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function clickPlay() {
+    switch (currentState.state) {
+        case 'play':
+            // do nothing
+            break;
+        case 'pause':
+            sendAPI("MYMPD_API_PLAYER_RESUME", {}, null, false);
+            break;
+        case 'stop':
+            sendAPI("MYMPD_API_PLAYER_PLAY", {}, null, false);
+            break;
+        default:
+            // Get playstate if it is unknown
+            sendAPI("MYMPD_API_PLAYER_STATE", {}, function (obj) {
+                if (obj.result.partition !== localSettings.partition) {
+                    return;
+                }
+                parseState(obj);
+                switch(currentState.state) {
+                    case 'play':
+                    case 'pause':
+                    case 'stop':
+                        clickPlay();
+                        break;
+                    default:
+                        logError('Unknown playstate: ' + currentState.state);
+                }
+            }, false);
+    }
+}
+
+/**
+ * Handler for click on pause button
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function clickPause() {
+    sendAPI("MYMPD_API_PLAYER_PAUSE", {}, null, false);
 }
 
 /**

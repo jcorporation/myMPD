@@ -11,9 +11,8 @@
 #include "compile_time.h"
 #include "src/webserver/albumart.h"
 
-#include "src/lib/api.h"
+#include "src/lib/api/request.h"
 #include "src/lib/cache/cache_disk.h"
-#include "src/lib/convert.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
@@ -21,6 +20,7 @@
 #include "src/lib/log.h"
 #include "src/lib/mimetype.h"
 #include "src/lib/msg_queue.h"
+#include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/sds/sds_url.h"
@@ -216,8 +216,9 @@ bool request_handler_albumart_by_uri(struct mg_connection *nc, struct mg_http_me
         //create absolute file
         sds mediafile = sdscatfmt(sdsempty(), "%S/%S", mg_user_data->music_directory, uri);
         MYMPD_LOG_DEBUG(NULL, "Absolut media_file: %s", mediafile);
-        //try image in folder under music_directory
-        if (mg_user_data->image_names_md_len > 0 &&
+        //try image in folder in the MPD music_directory
+        if (mg_user_data->image_names_md != NULL &&
+            mg_user_data->image_names_md->length > 0 &&
             offset == 0)
         {
             sds path = sdsdup(uri);
@@ -230,19 +231,19 @@ bool request_handler_albumart_by_uri(struct mg_connection *nc, struct mg_http_me
             sds coverfile = sdsempty();
             switch(size) {
                 case ALBUMART_SM:
-                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm, mg_user_data->image_names_sm_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md, mg_user_data->image_names_md_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg, mg_user_data->image_names_lg_len);
+                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg);
                     break;
                 case ALBUMART_MD:
-                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md, mg_user_data->image_names_md_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg, mg_user_data->image_names_lg_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
+                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm);
                     break;
                 case ALBUMART_LG:
-                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg, mg_user_data->image_names_lg_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md, mg_user_data->image_names_md_len) ||
-                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm, mg_user_data->image_names_sm_len);
+                    found = find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_lg) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_md) ||
+                        find_image_in_folder(&coverfile, mg_user_data->music_directory, path, mg_user_data->image_names_sm);
                     break;
             }
             if (found == true) {

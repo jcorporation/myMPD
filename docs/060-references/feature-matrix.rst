@@ -8,7 +8,7 @@ Certain myMPD features are only available with new MPD versions. To use all myMP
 +------------------------------------------+-------------+------------------------------------------------------+
 | MYMPD FEATURE                            | MPD VERSION | DESCRIPTION                                          |
 +==========================================+=============+======================================================+
-| String normalization and diactrics       | 0.25.0      | String normaliazion for song search.                 |
+| String normalization and diacritics      | 0.25.0      | String normalization for song search.                |
 | stripping                                |             |                                                      |
 +------------------------------------------+-------------+------------------------------------------------------+
 | Ratings for albums, playlists and tags   | 0.24.0      | Stickers for playlists, filters and some tag types.  |

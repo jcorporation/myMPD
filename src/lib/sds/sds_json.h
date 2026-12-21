@@ -18,7 +18,7 @@
 
 sds sds_catjson_plain(sds s, const char *p, size_t len);
 sds sds_catjson(sds s, const char *p, size_t len);
-sds sds_catjsonchar(sds s, const char c);
+sds sds_catjsonchar(sds s, char c);
 bool sds_json_unescape(const char *src, size_t slen, sds *dst);
 
 #endif

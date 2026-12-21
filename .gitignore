@@ -25,6 +25,7 @@
 
 #debug build files
 /htdocs/assets/ligatures.json
+/htdocs/assets/openrpc.json
 /htdocs/assets/MaterialIcons-Regular.woff2
 /htdocs/assets/i18n/
 /htdocs/css/bootstrap.css
@@ -39,6 +40,7 @@
 /docs/doxygen/
 /docs/jsdoc/
 /docs/assets/apidoc.js
+/docs/assets/create-apidoc.js
 /docs/scripting/scripts/index.json
 /docs/luadoc/
 _site/
@@ -46,3 +48,4 @@ _site/
 #private files
 /.vscode/
 .secrets
+/htdocs/test/apitest/apitest-config.js

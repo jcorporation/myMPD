@@ -11,8 +11,8 @@
 #include "compile_time.h"
 #include "src/webserver/utility.h"
 
+#include "src/config/config_def.h"
 #include "src/lib/cache/cache_disk_images.h"
-#include "src/lib/config/config_def.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
@@ -25,40 +25,6 @@
  */
 
 /**
- * Matches the acl against the client ip and
- * sends an error response / drains the connection if acl is not matched
- * @param nc mongoose connection
- * @param acl acl string to check
- * @return true if acl matches, else false
- */
-bool webserver_enforce_acl(struct mg_connection *nc, sds acl) {
-    if (sdslen(acl) == 0) {
-        return true;
-    }
-    if (nc->rem.is_ip6 == true) {
-        //acls for ipv6 is not implemented in mongoose
-        return true;
-    }
-    int acl_result = mg_check_ip_acl(mg_str(acl), &nc->rem);
-    MYMPD_LOG_DEBUG(NULL, "Check against acl \"%s\": %d", acl, acl_result);
-    if (acl_result == 1) {
-        return true;
-    }
-    if (acl_result < 0) {
-        MYMPD_LOG_ERROR(NULL, "Malformed acl \"%s\"", acl);
-        return false;
-    }
-
-    sds ip = print_ip(sdsempty(), &nc->rem);
-    MYMPD_LOG_ERROR(NULL, "Connection from \"%s\" blocked by ACL", ip);
-    webserver_send_error(nc, 403, "Request blocked by ACL");
-    nc->is_draining = 1;
-    FREE_SDS(ip);
-
-    return false;
-}
-
-/**
  * Enforces the connection limit
  * @param nc mongoose connection
  * @param connection_count connection count
@@ -68,8 +34,8 @@ bool webserver_enforce_conn_limit(struct mg_connection *nc, int connection_count
     if (connection_count > HTTP_CONNECTIONS_MAX) {
         MYMPD_LOG_DEBUG(NULL, "Connections: %d", connection_count);
         MYMPD_LOG_ERROR(NULL, "Concurrent connections limit exceeded: %d", connection_count);
+        nc->data[2] = 'C';
         webserver_send_error(nc, 429, "Concurrent connections limit exceeded");
-        nc->is_draining = 1;
         return false;
     }
     return true;
@@ -120,13 +86,18 @@ sds print_ip(sds s, struct mg_addr *addr) {
  */
 bool get_partition_from_uri(struct mg_connection *nc, struct mg_http_message *hm, struct t_frontend_nc_data *frontend_nc_data) {
     sds partition = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
+    if (partition == NULL) {
+        nc->data[2] = 'C';
+        webserver_send_error(nc, 400, "Invalid request URI");
+        return false;
+    }
     sds_basename_uri(partition);
     FREE_SDS(frontend_nc_data->partition);
     frontend_nc_data->partition = partition;
     if (sdslen(partition) == 0) {
         //no partition identifier - close connection
+        nc->data[2] = 'C';
         webserver_send_error(nc, 400, "No partition identifier");
-        nc->is_draining = 1;
         return false;
     }
     return true;
@@ -164,7 +135,8 @@ bool check_imagescache(struct mg_connection *nc, struct mg_http_message *hm,
 static const char *image_file_extensions[] = {
     "webp", "jpg", "jpeg", "png", "svg", "avif", "jxl",
     "WEBP", "JPG", "JPEG", "PNG", "SVG", "AVIF", "JXL",
-    NULL};
+    NULL,
+};
 
 /**
  * Finds the first image with basefilename by trying out extensions
@@ -199,13 +171,15 @@ sds webserver_find_image_file(sds basefilename) {
  * @param music_directory parent directory
  * @param path subdirectory
  * @param names sds array of names
- * @param names_len length of sds array
  * @return true on success, else false
  */
-bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, sds *names, int names_len) {
-    for (int j = 0; j < names_len; j++) {
-        *coverfile = sdscatfmt(*coverfile, "%S/%S/%S", music_directory, path, names[j]);
-        if (strchr(names[j], '.') == NULL) {
+bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, struct t_sds_array *names) {
+    if (names == NULL) {
+        return false;
+    }
+    for (size_t j = 0; j < names->length; j++) {
+        *coverfile = sdscatfmt(*coverfile, "%S/%S/%S", music_directory, path, names->items[j]);
+        if (strchr(names->items[j], '.') == NULL) {
             //basename, try extensions
             *coverfile = webserver_find_image_file(*coverfile);
         }
@@ -224,9 +198,11 @@ bool find_image_in_folder(sds *coverfile, sds music_directory, sds path, sds *na
  * @param nc mongoose connection
  */
 void webserver_handle_connection_close(struct mg_connection *nc) {
+    if (nc->pfn_data == nc) {
+        nc->pfn_data = NULL;  // Response done
+    }
     if (nc->data[2] == 'C') {
         MYMPD_LOG_DEBUG(NULL, "Set connection %lu to is_draining", nc->id);
         nc->is_draining = 1;
     }
-    nc->is_resp = 0;
 }

@@ -42,7 +42,8 @@ mpd_send_readpicture(struct mpd_connection *connection, const char *uri, unsigne
  * @param buffer an already allocated buffer, the size must be the same or greater than
  * the binary chunk size (default 8192, can be set with binarylimit command)
  * @param buffer_size the size of the allocated buffer
- * @return read size on success, -1 on failure
+ * @return read size on success, -1 on failure or if the song has no
+ * picture (with no error set)
  *
  * @since libmpdclient 2.20, MPD 0.22
  */
@@ -59,7 +60,8 @@ mpd_recv_readpicture(struct mpd_connection *connection, void *buffer, size_t buf
  * @param buffer an already allocated buffer, the size must be the same or greater than
  * the binary chunk size (default 8192, can be set with binarylimit command)
  * @param buffer_size the size of the allocated buffer
- * @return read size on success, -1 on failure
+ * @return read size on success, -1 on failure or if the song has no
+ * picture (with no error set)
  *
  * @since libmpdclient 2.20, MPD 0.22
  */

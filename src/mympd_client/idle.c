@@ -11,12 +11,15 @@
 #include "compile_time.h"
 #include "src/mympd_client/idle.h"
 
-#include "src/lib/config/mympd_state.h"
+#include "src/config/mympd_state.h"
+#include "src/config/partition_state.h"
+#include "src/lib/api/notify.h"
+#include "src/lib/api/response.h"
 #include "src/lib/datetime.h"
 #include "src/lib/event.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/msg_queue.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/mympd_api/last_played.h"
@@ -30,9 +33,8 @@
 #include "src/mympd_client/jukebox.h"
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/queue.h"
-#include "src/mympd_client/stickerdb.h"
+#include "src/mympd_client/stickerdb/stickerdb.h"
 
-#include <assert.h>
 #include <string.h>
 
 /**
@@ -41,6 +43,8 @@
 
 static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
         struct t_work_request *request);
+static void mympd_client_idle_transition_failure(struct t_partition_state *partition_state,
+        struct t_work_request *request, const char *message);
 static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, unsigned idle_bitmask);
 
 /**
@@ -113,7 +117,7 @@ void mympd_client_scrobble(struct t_mympd_state *mympd_state, struct t_partition
     mympd_api_last_played_add_song(partition_state, mympd_state->last_played_count);
     // set stickers
     if (partition_state->mpd_state->feat.stickers == true) {
-        stickerdb_inc_play_count(mympd_state->stickerdb, STICKER_TYPE_SONG,
+        stickerdb_inc_play_count(mympd_state->stickerdb,
             mpd_song_get_uri(partition_state->song), partition_state->song_start_time);
     }
     // Scrobble event
@@ -168,6 +172,13 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
         }
     }
 
+    // A previous handler may have disconnected this partition. Requests are handled above,
+    // but pending MPD events no longer apply and must not try to leave idle.
+    if (partition_state->conn_state != MPD_CONNECTED) {
+        partition_state->waiting_events = 0;
+        return;
+    }
+
     // Check if we need to exit the idle mode (but still allow set_conn_options)
     if (partition_state->waiting_events == 0 &&
         partition_state->set_conn_options == false)
@@ -176,10 +187,20 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     }
 
     MYMPD_LOG_DEBUG(partition_state->name, "Leaving mpd idle mode");
-    if (mpd_send_noidle(partition_state->conn) == false) {
-        mympd_check_error_and_recover(partition_state, NULL, "mpd_send_noidle");
+#ifdef MYMPD_DEBUG
+    assert_partition_idle_mode(partition_state);
+    if (partition_state->in_idle == false) {
+        mympd_client_idle_transition_failure(partition_state, request, "MPD idle mode was not active");
         return;
     }
+#endif
+    if (mpd_send_noidle(partition_state->conn) == false) {
+        mympd_client_idle_transition_failure(partition_state, request, "Failure leaving MPD idle mode");
+        return;
+    }
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+#endif
     if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
         // Handle MPD idle events
         MYMPD_LOG_DEBUG(partition_state->name, "Checking for idle events");
@@ -227,9 +248,39 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
     // Re-enter idle mode
     if (partition_state->conn_state == MPD_CONNECTED) {
         MYMPD_LOG_DEBUG(partition_state->name, "Entering mpd idle mode");
+        assert_partition_command_mode(partition_state);
         if (mpd_send_idle_mask(partition_state->conn, partition_state->idle_mask) == false) {
-            mympd_check_error_and_recover(partition_state, NULL, "mpd_send_idle_mask");
+            mympd_client_idle_transition_failure(partition_state, NULL, "Failure entering MPD idle mode");
+            return;
         }
+#ifdef MYMPD_DEBUG
+        partition_state->in_idle = true;
+#endif
+    }
+}
+
+/**
+ * Disconnects a partition after an idle transition failure and responds to a pending API request.
+ * @param partition_state pointer to the partition state
+ * @param request API request that could not be handled, or NULL
+ * @param message error message to log
+ */
+static void mympd_client_idle_transition_failure(struct t_partition_state *partition_state,
+        struct t_work_request *request, const char *message)
+{
+#ifdef MYMPD_DEBUG
+    partition_state->in_idle = false;
+#endif
+    mympd_set_mpd_failure(partition_state, message);
+    if (request != NULL) {
+        if (request->type != REQUEST_TYPE_DISCARD) {
+            struct t_work_response *response = create_response(request);
+            response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
+                JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "MPD idle transition failed; reconnecting");
+            push_response(response);
+        }
+        free_request(request);
+        partition_state->waiting_events &= ~(unsigned)PFD_TYPE_QUEUE;
     }
 }
 
@@ -241,7 +292,8 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
  */
 static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, unsigned idle_bitmask) {
     sds buffer = sdsempty();
-    for (unsigned j = 0;; j++) {
+    // An event handler can disconnect; do not process further MPD events afterward.
+    for (unsigned j = 0; partition_state->conn_state == MPD_CONNECTED; j++) {
         enum mpd_idle idle_event = 1 << j;
         const char *idle_name = mpd_idle_name(idle_event);
         if (idle_name == NULL) {
@@ -278,14 +330,16 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                     //queue has changed - partition specific event
                     buffer = mympd_client_queue_status_print(partition_state, &mympd_state->album_cache, buffer);
                     //jukebox enabled
-                    if (partition_state->jukebox.mode != JUKEBOX_OFF &&
+                    if (partition_state->conn_state == MPD_CONNECTED &&
+                        partition_state->jukebox.mode != JUKEBOX_OFF &&
                         partition_state->queue_length < partition_state->jukebox.queue_length)
                     {
                         MYMPD_LOG_DEBUG(partition_state->name, "Jukebox mode: %s", jukebox_mode_lookup(partition_state->jukebox.mode));
                         jukebox_run(mympd_state, partition_state, &mympd_state->album_cache);
                     }
                     //autoPlay enabled
-                    if (partition_state->auto_play == true &&
+                    if (partition_state->conn_state == MPD_CONNECTED &&
+                        partition_state->auto_play == true &&
                         partition_state->queue_length > 0)
                     {
                         if (partition_state->play_state != MPD_STATE_PLAY) {
@@ -316,7 +370,7 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                         if (elapsed <= 5) {
                             elapsed = 0;
                         }
-                        stickerdb_set_elapsed(mympd_state->stickerdb, STICKER_TYPE_SONG, mpd_song_get_uri(partition_state->song), elapsed);
+                        stickerdb_set_elapsed(mympd_state->stickerdb, mpd_song_get_uri(partition_state->song), elapsed);
                     }
                     //get and put mpd state
                     buffer = mympd_api_status_get(partition_state, &mympd_state->album_cache, buffer, 0, RESPONSE_TYPE_JSONRPC_NOTIFY);
@@ -325,15 +379,16 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                         partition_state->last_skipped_id != partition_state->last_song_id &&
                         partition_state->last_song != NULL)
                     {
-                        //check if last song was skipped
+                        // Check whether the last song was skipped. A song counts as skipped if it was played for less than half of its total duration.
                         time_t last_song_elapsed = partition_state->song_start_time - partition_state->last_song_start_time;
-                        if (partition_state->last_song_start_time + last_song_elapsed < partition_state->last_song_end_time - SCROBBLE_TIME_MIN &&
-                            partition_state->last_song_start_time > 0 &&
-                            partition_state->song != NULL)
+                        time_t last_song_duration = mpd_song_get_duration(partition_state->last_song);
+                        if (last_song_elapsed < last_song_duration / 2 &&
+                            partition_state->last_song_start_time > 0 &&    // We know the last songs start time
+                            partition_state->song != NULL)                  // There is a current playing song
                         {
                             MYMPD_LOG_DEBUG(partition_state->name, "Song \"%s\" skipped", mpd_song_get_uri(partition_state->last_song));
                             if (partition_state->mpd_state->feat.stickers == true) {
-                                stickerdb_inc_skip_count(mympd_state->stickerdb, STICKER_TYPE_SONG, mpd_song_get_uri(partition_state->last_song));
+                                stickerdb_inc_skip_count(mympd_state->stickerdb, mpd_song_get_uri(partition_state->last_song));
                             }
                             partition_state->last_skipped_id = partition_state->last_song_id;
                             mympd_api_trigger_execute(&mympd_state->trigger_list, TRIGGER_MYMPD_SKIPPED, partition_state->name, NULL);
@@ -358,7 +413,7 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                     buffer = jsonrpc_event(buffer, JSONRPC_EVENT_UPDATE_NEIGHBOR);
                     break;
                 case MPD_IDLE_MOUNT:
-                    //the mount list has changed 
+                    //the mount list has changed
                     buffer = jsonrpc_event(buffer, JSONRPC_EVENT_UPDATE_MOUNT);
                     break;
                 default: {
