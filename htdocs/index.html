@@ -6,7 +6,7 @@
     <head>
         <title>myMPD</title>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="theme-color" content="#343a40" />
@@ -140,7 +140,7 @@
                         ></button>
                     </div>
                     <div id="PlaybackSettingsPlayback" class="btn-group">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
                         <button type="button" class="btn-solid theme-secondary" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown2">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
@@ -318,7 +318,7 @@
                         />
                     </div>
                     <div id="QueueCurrentSettingsPlayback" class="btn-group">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid theme-secondary myMPDicon bi bi-sliders" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
                         <button type="button" class="btn-solid theme-secondary" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown1">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
@@ -1356,7 +1356,7 @@
                 </div>
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group d-none" id="footerSettingsPlayback">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-text myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" href="#modalPlayback"></button>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-text myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
                         <button type="button" class="btn-text menu-toggle-split myMPDicon bi bi-chevron-expand" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
                         <div class="menu px-3" id="selectPresetDropdown3">
                             <h2 class="menu-header" data-phrase="Presets"></h2>
@@ -1412,7 +1412,7 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatFooterNotifications" id="footerNotifications">
-                        <button data-title-phrase="Notifications" class="btn-text myMPDicon bi bi-chat-left" data-bs-toggle="dialog" href="#modalNotifications"></button>
+                        <button data-title-phrase="Notifications" class="btn-text myMPDicon bi bi-chat-left" data-bs-toggle="dialog" data-bs-target="#modalNotifications"></button>
                     </div>
                 </div>
             </nav>

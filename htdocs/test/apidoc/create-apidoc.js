@@ -80,7 +80,7 @@ async function init() {
  * @returns {string} Parameter table HTML.
  */
 function paramsToString(params) {
-    let html = '<table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    let html = '<div class="table-responsive"><table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
     let i = 0;
     for (const parameter of params) {
         i++;
@@ -93,7 +93,7 @@ function paramsToString(params) {
             '<td>' + escapeHTML(schemaTypeLabel(schema)) + schemaConstraints(schema) + '</td>' +
             '<td>' + escapeHTML(description) + '<br/><small>Example: ' + escapeHTML(exampleText) + '</small></td></tr>';
     }
-    html += '</tbody></table>';
+    html += '</tbody></table></div>';
     if (i === 0) {
         html = '<p class="text-muted p-3">No parameters.</p>';
     }
@@ -116,14 +116,14 @@ function resultSchemaToString(schema) {
         return '<span>' + escapeHTML(schemaTypeLabel(schema)) + '</span>';
     }
 
-    let html = '<table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+    let html = '<div class="table-responsive"><table class="apiMethodParams table table-striped"><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>';
     for (const name of names) {
         const property = properties[name];
         html += '<tr><th>' + escapeHTML(name) + (required.has(name) ? ' <small>(required)</small>' : '') + '</th>' +
             '<td>' + escapeHTML(schemaTypeLabel(property)) + schemaConstraints(property) + '</td>' +
             '<td>' + escapeHTML(schemaDescription(property)) + '</td></tr>';
     }
-    return html + '</tbody></table>';
+    return html + '</tbody></table></div>';
 }
 
 /**
