@@ -64,5 +64,5 @@ fi
 %license LICENSE.md
 
 %changelog
-* Sun Dec 06 2026 Juergen Mang <mail@jcgames.de> 27.0.0-0
+* Mon Dec 21 2026 Juergen Mang <mail@jcgames.de> 27.0.0-0
 - Version from master

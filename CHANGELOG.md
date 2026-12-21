@@ -4,7 +4,7 @@ https://github.com/jcorporation/myMPD/
 
 ***
 
-## myMPD v27.0.0 (not yet released)
+## myMPD v27.0.0 (2026-12-21)
 
 This release brings major API and webserver changes. The `/browse` endpoint is removed because Mongoose no longer supports HTML directory listings. Use `/pics/` for pictures and `/music/` for files in the MPD music directory.
 
