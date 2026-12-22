@@ -2492,13 +2492,36 @@
                         <div class="mb-5 row">
                             <label class="sm:col-4 col-form-label" data-phrase="Weekdays"></label>
                             <div class="sm:col-8">
-                                <input id="modalTimerMonBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerMonBtn" class="me-3" data-phrase="Mon"></label>
-                                <input id="modalTimerTueBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerTueBtn" class="me-3" data-phrase="Tue"></label>
-                                <input id="modalTimerWedBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerWedBtn" class="me-3" data-phrase="Wed"></label>
-                                <input id="modalTimerThuBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerThuBtn" class="me-3" data-phrase="Thu"></label>
-                                <input id="modalTimerFriBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerFriBtn" class="me-3" data-phrase="Fri"></label>
-                                <input id="modalTimerSatBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerSatBtn" class="me-3" data-phrase="Sat"></label>
-                                <input id="modalTimerSunBtn" type="checkbox" class="check theme-secondary" /><label for="modalTimerSunBtn" class="me-3" data-phrase="Sun"></label>
+                                <div class="d-flex justify-content-between">
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerMonBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerMonBtn" data-phrase="Mon"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerTueBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerTueBtn" data-phrase="Tue"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerWedBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerWedBtn" data-phrase="Wed"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerThuBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerThuBtn" data-phrase="Thu"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerFriBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerFriBtn" data-phrase="Fri"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerSatBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerSatBtn" data-phrase="Sat"></label>
+                                    </div>
+                                    <div class="form-field align-items-center">
+                                        <input id="modalTimerSunBtn" type="checkbox" class="check theme-secondary" />
+                                        <label for="modalTimerSunBtn" data-phrase="Sun"></label>
+                                    </div>
+                                </div>
                                 <div id="invalidTimerWeekdays" class="invalid-feedback" data-phrase="Minimum one weekday must be selected"></div>
                             </div>
                         </div>
@@ -2536,7 +2559,9 @@
                             <div class="mb-5 row">
                                 <label class="sm:col-4 col-form-label" for="modalTimerVolumeInput" data-phrase="Volume"></label>
                                 <div class="sm:col-7 mt-3">
-                                    <input type="range" min="0" max="100" step="1" class="form-range" id="modalTimerVolumeInput" />
+                                    <div class="form-range theme-primary">
+                                        <input type="range" min="0" max="100" step="1" class="form-range-input" id="modalTimerVolumeInput" />
+                                    </div>
                                 </div>
                                 <div class="sm:col-1 mt-3 ps-0 myMPDtextRight" id="textTimerVolume"></div>
                             </div>

@@ -140,9 +140,12 @@ function showTriggerScriptArgs(option, values) {
         values = {};
     }
     const args = getData(option, 'arguments');
+    const scriptArguments = args !== undefined && Array.isArray(args.arguments)
+        ? args.arguments
+        : [];
     const list = elGetById('modalTriggerScriptArgumentsInput');
-    scriptArgsToForm(list, args.arguments, values);
-    if (args.arguments.length === 0) {
+    scriptArgsToForm(list, scriptArguments, values);
+    if (scriptArguments.length === 0) {
         elClear(list);
         list.textContent = tn('No arguments');
     }

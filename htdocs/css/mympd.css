@@ -958,7 +958,6 @@ button.myMPDprotected.bi::before {
 }
 
 body.myMPDlocked button.myMPDprotected.bi::before {
-  display: inline-block;
   float: left;
   font-size: 1.4rem;
   line-height: 1;

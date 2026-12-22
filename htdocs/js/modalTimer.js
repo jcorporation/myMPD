@@ -136,11 +136,7 @@ function saveTimer(target) {
         return;
     }
 
-    const args = {};
-    const argEls = document.querySelectorAll('#modalTimerScriptActionArguments input');
-    for (let i = 0, j = argEls.length; i < j; i++) {
-        args[getData(argEls[i], 'name')] = argEls[i].value;
-    }
+    const args = formToScriptArgs(elGetById('modalTimerScriptActionArguments'));
     let interval = Number(getSelectValueId('modalTimerIntervalInput'));
     if (interval === -2) {
         //repeat
@@ -332,19 +328,12 @@ function showTimerScriptArgs(optionEl, values) {
         values = {};
     }
     const args = getData(optionEl, 'arguments');
+    const scriptArguments = args !== undefined && Array.isArray(args.arguments)
+        ? args.arguments
+        : [];
     const list = elGetById('modalTimerScriptActionArguments');
-    elClear(list);
-    for (let i = 0, j = args.arguments.length; i < j; i++) {
-        const input = elCreateEmpty('input', {"class": ["form-control"], "type": "text", "name": "modalTimerScriptActionArguments" + i,
-            "value": (values[args.arguments[i]] ? values[args.arguments[i]] : '')});
-        setData(input, 'name', args.arguments[i]);
-        const fg = elCreateNodes('div', {"class": ["row", "mb-5"]}, [
-            elCreateText('label', {"class": ["sm:col-4", "col-form-label"], "for": "modalTimerScriptActionArguments" + i}, args.arguments[i]),
-            elCreateNode('div', {"class": ["sm:col-8"]}, input)
-        ]);
-        list.appendChild(fg);
-    }
-    if (args.arguments.length === 0) {
+    scriptArgsToForm(list, scriptArguments, values);
+    if (scriptArguments.length === 0) {
         list.textContent = tn('No arguments');
     }
 }
