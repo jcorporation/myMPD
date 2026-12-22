@@ -75,10 +75,9 @@ function hidePopover(thisEl) {
  * Creates a new Bootstrap popover
  * @param {EventTarget} target triggering element
  * @param {string} title popover title
- * @param {string} [bodyTemplate] the popover body
  * @returns {object} Bootstrap popover instance
  */
-function createPopoverInit(target, title, bodyTemplate) {
+function createPopoverInit(target, title) {
     const options = {
         trigger: 'manual',
         delay: 0,
@@ -88,7 +87,7 @@ function createPopoverInit(target, title, bodyTemplate) {
         content: 'dummy',
     };
 
-    let popoverType = target.getAttribute('data-contextmenu');
+    const popoverType = target.getAttribute('data-contextmenu');
     switch(popoverType) {
         case 'NavbarPlayback':
         case 'NavbarQueue':

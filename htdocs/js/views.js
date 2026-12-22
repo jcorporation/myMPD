@@ -543,7 +543,7 @@ function fieldClick(event, tableName) {
  * @returns {void}
  */
 function setViewOptions(tableName, form, config = settings['view' + tableName]) {
-    form.appendChild(elCreateTextTn('h4', {}, 'Selected fields'));
+    form.appendChild(elCreateTextTn('h4', {"class": ["mt-5", "mb-4"]}, 'Selected fields'));
     const enabledList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsEnabled"]});
     for (const field of config.fields) {
         enabledList.appendChild(createFieldItem(field));
@@ -554,7 +554,7 @@ function setViewOptions(tableName, form, config = settings['view' + tableName]) 
     });
     dragAndDropFieldList(enabledList);
 
-    form.appendChild(elCreateTextTn('h4', {"class": ["mt-5"]}, 'Available fields'));
+    form.appendChild(elCreateTextTn('h4', {"class": ["mt-5", "mb-4"]}, 'Available fields'));
     const availableFields = /** @type {HTMLSelectElement} */ (elCreateEmpty('select', {
         "class": ["form-control", "myMPDfieldsAvailable"],
         "aria-label": tn('Available fields')

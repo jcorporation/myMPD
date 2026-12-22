@@ -174,7 +174,7 @@ function parsePartitionList(obj) {
             tr.classList.add("myMPDnotClickable");
             tr.setAttribute('title', tn('Active partition'));
         }
-        const tdColor = elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'speedometer2');
+        const tdColor = elCreateIcon('span', {"class": ["myMPDicon", "me-3"]}, 'border-all');
         tdColor.style.color = obj.result.data[i].highlightColor;
         const td = elCreateEmpty('td', {});
         td.appendChild(tdColor);

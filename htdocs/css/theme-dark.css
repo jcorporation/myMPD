@@ -22,27 +22,7 @@ html[data-bs-theme="dark"] {
   background-color: rgba(248, 249, 250, 10%);
 }
 
-.myMPDcardGrid:hover {
-  background-color: var(--mympd-bg-hover);
-}
-
-.table {
-  --bs-table-bg: transparent;
-}
-
-tbody > tr:hover {
-  background-color: var(--mympd-bg-hover);
-}
-
 .list-group {
   --bs-list-group-bg: rgba(248, 249, 250, 10%);
   --bs-list-group-hover-bg: var(--mympd-bg-hover);
-}
-
-footer button {
-  color: var(--bs-theme-fg);
-}
-
-footer button:hover {
-  color: var(--bs-theme-fg-emphasis), var(--bs-nav-link-hover-color);
 }

@@ -71,14 +71,39 @@ footer nav {
   --bs-primary-contrast: var(--bs-white);
 }
 
+.myMPDcardGrid:hover {
+  background-color: var(--mympd-bg-hover);
+}
+
+.table {
+  --bs-table-bg: transparent;
+}
+
+tbody > tr:hover {
+  background-color: var(--mympd-bg-hover);
+}
+
+footer button {
+  color: var(--bs-theme-fg);
+}
+
+footer button:hover {
+  color: var(--bs-theme-fg-emphasis), var(--bs-nav-link-hover-color);
+}
+
 .theme-success {
   color: var(--bs-fg-body);
-  background-color: var(--bs-success-bg);
+  background-color: var(--bs-success-bg-muted);
+}
+
+.theme-warning {
+  color: var(--bs-fg-body);
+  background-color: var(--bs-warning-bg-muted);
 }
 
 .theme-danger {
   color: var(--bs-fg-body);
-  background-color: var(--bs-danger-bg);
+  background-color: var(--bs-danger-bg-muted);
 }
 
 .card {
@@ -88,6 +113,8 @@ footer nav {
 .myMPDgrid {
   --bs-gutter-x: 1.5rem;
   --bs-gutter-y: 1.5rem;
+
+  margin-right: 1.5rem;
 }
 
 tr.myMPDselected a:hover {
@@ -143,12 +170,6 @@ button.active,
 
 .btn-solid.theme-success:disabled {
   color: inherit;
-}
-
-.fg-success,
-a.fg-success:hover,
-a.fg-success:focus {
-  color: var(--mympd-highlightcolor) !important;
 }
 
 .form-control:focus {
@@ -639,6 +660,12 @@ div.myMPDcardToolbar > div {
   margin-top: -3px;
 }
 
+#navbar-main .active {
+  background-color: var(--mympd-bg-hover);
+  border-radius: var(--bs-radius-5);
+  color: var(--bs-fg-body);
+}
+
 .bi-volume-up,
 .bi-volume-down,
 .bi-volume-mute {
@@ -707,8 +734,8 @@ div#alertBox {
 }
 
 div.myMPDkey {
-  border: 1px solid var(--gray-200);
-  background-color: var(--gray-600);
+  border: 1px solid var(--bs-gray-200);
+  background-color: var(--bs-gray-600);
   border-radius: 2px;
   width: 2rem;
   height: 2rem;

@@ -34,9 +34,6 @@ function initModalAbout() {
             col.classList.add(keymap[key].feature);
         }
         const k = elCreateText('div', {"class": ["myMPDkey", "float-start", "rounded-4"]}, (keymap[key].key !== undefined ? keymap[key].key : key));
-        if (keymap[key].key && keymap[key].key.length > 1) {
-            k.classList.add("myMPDicon", "myMPDiconSm");
-        }
         col.appendChild(k);
         col.appendChild(
             elCreateTextTn('div', {}, keymap[key].desc)

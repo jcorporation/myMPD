@@ -55,7 +55,7 @@ function loginOrLogout() {
 function createEnterPinFooter(footers, method, params, callback, onerror, isCurrent) {
     const enterBtnId = method + 'EnterBtn';
     const input = elCreateEmpty('input', {"type": "password", "autocomplete": "off", "class": ["form-control", "border-secondary"]});
-    const btn = elCreateTextTn('button', {"class": ["btn-solid", "theme-success"], "id": enterBtnId}, 'Enter');
+    const btn = elCreateTextTn('button', {"class": ["btn-solid", "theme-primary"], "id": enterBtnId}, 'Enter');
     const newFooter = elCreateNode('div', {"class": ["dialog-footer", "myMPDenterPinFooter"]},
         elCreateNodes('div', {"class": ["row", "w-100"]}, [
             elCreateTextTn('label', {"class": ["col-4", "col-form-label", "ps-0"]}, 'Enter pin'),
@@ -140,7 +140,7 @@ function enterPin(method, params, callback, onerror, isCurrent) {
         logDebug('Open pin modal');
         // open modal to enter pin and resend API request
         // replace enter button to inherit the enterPin options
-        const enterBtn = elCreateTextTn('button', {"id": "modalEnterPinEnterBtn", "class": ["btn-solid", "theme-success"]}, 'Enter');
+        const enterBtn = elCreateTextTn('button', {"id": "modalEnterPinEnterBtn", "class": ["btn-solid", "theme-primary"]}, 'Enter');
         enterBtn.addEventListener('click', function(event) {
             //@ts-expect-error
             btnWaiting(event.target, true);

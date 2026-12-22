@@ -147,7 +147,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const profileControl = elCreateNodes('div', {"data-bs-toggle": "combobox"}, [
         elCreateNode('div', {"class": ["input-group"]}, name)
     ]);
-    const nameField = elCreateNodes('div', {"class": ["form-field", "mb-3"]}, [
+    const nameField = elCreateNodes('div', {"class": ["form-field", "mb-5"]}, [
         profileControl,
         profileMenu,
         elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name')
@@ -159,10 +159,9 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
 
     const save = elCreateTextTn('button', {
         "type": "button",
-        "class": ["btn-solid", "theme-success", "me-3"],
-        "data-phrase": "Save and apply",
-        "aria-label": tn('Save and apply')
-    }, "Save and apply");
+        "class": ["btn-solid", "theme-primary", "me-3"],
+        "data-phrase": "Save and apply"
+    }, tn('Save and apply'));
     save.addEventListener('click', function(event) {
         event.preventDefault();
         name.value = name.value.trim();
@@ -180,7 +179,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
         "type": "button",
         "class": ["btn-solid", "theme-secondary", "myMPDicon"],
         "data-title-phrase": "Add view to homescreen",
-        "aria-label": tn('Add view to homescreen')
+        "title": tn('Add view to homescreen')
     }, 'house-add');
     addHome.addEventListener('click', function(event) {
         event.preventDefault();
@@ -194,7 +193,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
         "type": "button",
         "class": ["btn-solid", "theme-secondary", "myMPDicon"],
         "data-title-phrase": "Delete profile",
-        "aria-label": tn('Delete profile')
+        "title": tn('Delete profile')
     }, 'trash'));
     remove.disabled = true;
     remove.addEventListener('click', function(event) {
