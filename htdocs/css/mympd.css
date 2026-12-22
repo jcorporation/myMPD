@@ -439,7 +439,7 @@ div.myMPDfooterCounter {
 [data-col="Action"] {
   width: 3.7rem;
   text-align: right;
-  word-break: keep-all;
+  white-space: nowrap;
   padding: 0.25rem !important;
 }
 

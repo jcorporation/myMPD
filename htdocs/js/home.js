@@ -39,7 +39,7 @@ function addOpenModalToHome() {
  */
 //eslint-disable-next-line no-unused-vars
 function addExternalLinkToHome() {
-    _addHomeIcon('openExternalLink', '', 'link-45deg', '', ['', 'true']);
+    _addHomeIcon('openExternalLink', '', '', '', ['', 'true']);
 }
 
 /**
