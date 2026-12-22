@@ -1,7 +1,7 @@
 Source: mympd
 Section: sound
 Priority: optional
-Maintainer: Juergen Mang <mail@jcgames.de>
+Maintainer: Juergen Mang <mail@juergenmang.de>
 Build-Depends: debhelper (>= 10),
                cmake,
                debhelper-compat (= 13),
