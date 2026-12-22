@@ -78,7 +78,7 @@ function initModalTimer() {
  */
 //eslint-disable-next-line no-unused-vars
 function deleteTimer(el, timerid) {
-    showConfirmInline(el.parentNode.previousSibling, tn('Do you really want to delete the timer?'), tn('Yes, delete it'), function() {
+    showConfirm(tn('Do you really want to delete the timer?'), tn('Yes, delete it'), function() {
         sendAPI("MYMPD_API_TIMER_RM", {
             "timerid": timerid
         }, deleteTimerCheckError, true);

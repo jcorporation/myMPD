@@ -100,7 +100,7 @@ function showListPartitions() {
  * @returns {void}
  */
 function deletePartition(el, partition) {
-    showConfirmInline(el.parentNode.previousSibling, tn('Do you really want to delete the partition?', {"partition": partition}), tn('Yes, delete it'), function() {
+    showConfirm(tn('Do you really want to delete the partition?', {"partition": partition}), tn('Yes, delete it'), function() {
         sendAPIpartition("default", "MYMPD_API_PARTITION_RM", {
             "name": partition
         }, deletePartitionCheckError, true);

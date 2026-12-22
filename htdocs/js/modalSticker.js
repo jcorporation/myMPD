@@ -175,7 +175,7 @@ function showListSticker() {
  */
 function deleteSticker(el, name) {
     cleanupModalId('modalSticker');
-    showConfirmInline(el.parentNode.previousSibling, tn('Do you really want to delete the sticker?'), tn('Yes, delete it'), function() {
+    showConfirm(tn('Do you really want to delete the sticker?'), tn('Yes, delete it'), function() {
         sendAPI("MYMPD_API_STICKER_DELETE", {
             "uri": getDataId('modalSticker', 'uri'),
             "type": getDataId('modalSticker', 'type'),

@@ -20,84 +20,80 @@ function loginOrLogout() {
 }
 
 /**
- * Removes the enter pin dialog from a modal footer and restores the original footer.
- * @param {HTMLElement} footer pin footer to remove
- * @returns {void}
- */
- function removeEnterPinFooter(footer) {
-    const modal = getOpenModal();
-    if (modal === null) {
-        return;
-    }
-    if (footer === undefined) {
-        footer = modal.querySelector('.myMPDenterPinFooter');
-    }
-
-    const prevId = footer.getAttribute('data-footer');
-    const prevFooter = prevId === null
-        ? footer.previousElementSibling
-        : modal.querySelector('#' + prevId);
-
-    elShow(prevFooter);
-    footer.remove();
-}
-
-/**
- * Creates the enter pin footer and sends the original api request after the session is created.
- * @param {NodeList} footers modal footers to hide
- * @param {string|undefined} method jsonrpc method of the original api request
- * @param {object} params json object of the original api request
- * @param {Function|null} callback callback function of the original api request
+ * Creates a non-modal PIN dialog inside an open dialog.
+ * @param {Element} parentDialog parent dialog
+ * @param {string|undefined} method jsonrpc method of the original API request
+ * @param {object} params json object of the original API request
+ * @param {Function|null} callback callback function of the original API request
  * @param {boolean} onerror true = execute callback also on error
  * @param {Function} [isCurrent] returns whether the original request is still relevant
  * @returns {void}
  */
-function createEnterPinFooter(footers, method, params, callback, onerror, isCurrent) {
-    const enterBtnId = method + 'EnterBtn';
-    const input = elCreateEmpty('input', {"type": "password", "autocomplete": "off", "class": ["form-control", "border-secondary"]});
-    const btn = elCreateTextTn('button', {"class": ["btn-solid", "theme-primary"], "id": enterBtnId}, 'Enter');
-    const newFooter = elCreateNode('div', {"class": ["dialog-footer", "myMPDenterPinFooter"]},
-        elCreateNodes('div', {"class": ["row", "w-100"]}, [
-            elCreateTextTn('label', {"class": ["col-4", "col-form-label", "ps-0"]}, 'Enter pin'),
-            elCreateNode('div', {"class": ["col-8", "pe-0"]},
-                elCreateNodes('div', {"class": ["input-group"]}, [
-                    input,
-                    btn
-                ])
-            )
-        ])
-    );
-    for (const footer of footers) {
-        if (footer.classList.contains("d-none") === false) {
-            footer.classList.add("d-none");
-            // remember the id of the now hidden footer
-            const footerId = footer.getAttribute('id');
-            if (footerId !== null) {
-                newFooter.setAttribute('data-footer', footerId);
-            }
-            break;
+function createEnterPinDialog(parentDialog, method, params, callback, onerror, isCurrent) {
+    const input = elCreateEmpty('input', {
+        "type": "password",
+        "autocomplete": "off",
+        "aria-label": tn('Pin'),
+        "class": ["form-control", "border-secondary"]
+    });
+    const message = elCreateEmpty('div', {"class": ["alert", "theme-danger", "p-3", "d-none", "bi", "bi-exclamation-circle"]});
+    const cancelBtn = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-secondary"]}, 'Cancel');
+    const enterBtn = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-primary", "bi", "bi-check-circle"]}, 'Enter');
+    const title = elCreateNodes('h5', {"class": ["dialog-title"]}, [
+        elCreateIcon('span', {"class": ["myMPDicon", "myMPDtitleIcon"]}, 'key'),
+        document.createTextNode(' '),
+        elCreateTextTn('span', {}, 'Enter pin')
+    ]);
+    const pinDialog = elCreateNodes('dialog', {
+        "class": ["dialog"],
+        "aria-label": tn('Enter pin'),
+        "role": "dialog",
+        "tabindex": "-1"
+    }, [
+        elCreateNode('div', {"class": ["dialog-header"]}, title),
+        elCreateNodes('div', {"class": ["dialog-body"]}, [
+            elCreateNodes('div', {"class": ["mb-5", "row"]}, [
+                elCreateTextTn('label', {"class": ["sm:col-4", "col-form-label"]}, 'Pin'),
+                elCreateNode('div', {"class": ["sm:col-8"]}, input)
+            ]),
+            message
+        ]),
+        elCreateNodes('div', {"class": ["dialog-footer", "justify-content-between"]}, [cancelBtn, enterBtn])
+    ]);
+    const pinDialogInstance = new MympdBootstrap.Dialog(pinDialog, {"modal": false});
+    const closeOnParentHide = function(event) {
+        if (event.target === parentDialog) {
+            pinDialog.classList.add("dialog-instant");
+            pinDialogInstance.hide();
         }
-    }
-    footers[0].parentNode.appendChild(newFooter);
-    setFocus(input);
-    btn.addEventListener('click', function(event) {
-        //@ts-expect-error
-        btnWaiting(event.target, true);
-        const alert = newFooter.querySelector('.alert');
-        if (alert !== null) {
-            alert.remove();
-        }
+    };
+    pinDialog.addEventListener('shown.bs.dialog', function() {
+        input.focus();
+    }, {once: true});
+    pinDialog.addEventListener('hidden.bs.dialog', function() {
+        parentDialog.removeEventListener('hide.bs.dialog', closeOnParentHide);
+        pinDialogInstance.dispose();
+        pinDialog.remove();
+    }, {once: true});
+    cancelBtn.addEventListener('click', function(event) {
+        event.stopPropagation();
+        pinDialogInstance.hide();
+    }, false);
+    enterBtn.addEventListener('click', function(event) {
+        event.stopPropagation();
+        btnWaiting(enterBtn, true);
+        message.textContent = '';
+        elHide(message);
         sendAPI('MYMPD_API_SESSION_LOGIN', {"pin": input.value}, function(obj) {
-            btnWaitingId(enterBtnId, false);
+            btnWaiting(enterBtn, false);
             input.value = '';
             if (obj.error) {
-                newFooter.appendChild(
-                    elCreateTextTn('div', {"class": ["alert", "theme-danger", "p-3", "w-100", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
-                );
+                message.textContent = tn(obj.error.message, obj.error.data);
+                elShow(message);
             }
             else if (obj.result.session !== '') {
                 setSession(obj.result.session);
-                removeEnterPinFooter(newFooter);
+                pinDialogInstance.hide();
                 if (method !== undefined) {
                     //call original API
                     if (isCurrent === undefined || isCurrent() === true) {
@@ -109,13 +105,17 @@ function createEnterPinFooter(footers, method, params, callback, onerror, isCurr
     }, false);
     input.addEventListener('keyup', function(event) {
         if (event.key === 'Enter') {
-            btn.click();
+            enterBtn.click();
         }
     }, false);
+
+    parentDialog.appendChild(pinDialog);
+    parentDialog.addEventListener('hide.bs.dialog', closeOnParentHide);
+    pinDialogInstance.show();
 }
 
 /**
- * Shows the enter pin dialog in a new model or if a modal is already opened in the footer of this modal.
+ * Shows the PIN dialog, or a non-modal PIN dialog inside an already-open dialog.
  * @param {string|undefined} method jsonrpc method of the original api request
  * @param {object} params json object of the original api request
  * @param {Function|null} callback callback function of the original api request
@@ -131,10 +131,8 @@ function enterPin(method, params, callback, onerror, isCurrent) {
     setSessionState();
     const modal = getOpenModal();
     if (modal !== null) {
-        logDebug('Show pin dialog in modal');
-        //a modal is already opened, show enter pin dialog in footer
-        const footer = modal.querySelectorAll('.dialog-footer');
-        createEnterPinFooter(footer, method, params, callback, onerror, isCurrent);
+        logDebug('Show PIN dialog in modal');
+        createEnterPinDialog(modal, method, params, callback, onerror, isCurrent);
     }
     else {
         logDebug('Open pin modal');

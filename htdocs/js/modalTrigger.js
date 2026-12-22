@@ -197,7 +197,7 @@ function parseTriggerList(obj) {
  * @returns {void}
  */
 function deleteTrigger(el, id) {
-    showConfirmInline(el.parentNode.previousSibling, tn('Do you really want to delete the trigger?'), tn('Yes, delete it'), function() {
+    showConfirm(tn('Do you really want to delete the trigger?'), tn('Yes, delete it'), function() {
         sendAPI("MYMPD_API_TRIGGER_RM", {
             "id": id
         }, deleteTriggerCheckError, true);

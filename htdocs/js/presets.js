@@ -52,7 +52,7 @@ function applyPreset(name) {
  */
 //eslint-disable-next-line no-unused-vars
 function deletePreset(el, name) {
-    showConfirmInline(el.parentNode.previousSibling, tn('Do you really want to delete the preset?'), tn('Yes, delete it'), function() {
+    showConfirm(tn('Do you really want to delete the preset?'), tn('Yes, delete it'), function() {
         sendAPI("MYMPD_API_PRESET_RM", {
             "name": name
         }, deletePresetCheckError, true);

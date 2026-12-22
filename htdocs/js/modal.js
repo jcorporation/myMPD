@@ -62,7 +62,6 @@ function populateEntities(id, entities) {
     elGetById(id).value = arrayToLines(entities);
 }
 
-
 /**
  * Handles the apply jsonrpc response for a list modal
  * Shows the possible error and leaves the modal open
@@ -139,11 +138,7 @@ function _modalClose(obj, close, isForm) {
 function cleanupModal(el) {
     //remove validation warnings
     removeIsInvalid(el);
-    //remove enter pin footer
-    const enterPinFooter = el.querySelector('.myMPDenterPinFooter');
-    if (enterPinFooter !== null) {
-        removeEnterPinFooter(enterPinFooter);
-    }
+
     //remove error messages
     hideModalAlert(el);
     //remove spinners
@@ -158,55 +153,66 @@ function cleanupModal(el) {
 }
 
 /**
- * Shows a confirmation modal
+ * Shows a non-modal confirmation dialog
  * @param {string} text text to show (already translated)
  * @param {string} btnText text for the yes button (already translated)
  * @param {Function} callback callback function on confirmation
  * @returns {void}
  */
- function showConfirm(text, btnText, callback) {
-    elGetById('modalConfirmText').textContent = text;
-    const yesBtn = elCreateText('button', {"id": "modalConfirmYesBtn", "class": ["btn-solid", "theme-danger"]}, btnText);
-    yesBtn.addEventListener('click', function() {
-        if (isFunction(callback) === true) {
-            callback();
+function showConfirm(text, btnText, callback) {
+    const parentDialog = document.querySelector('dialog.dialog[open]:not(.dialog-nonmodal)');
+    const title = elCreateNodes('h5', {"class": ["dialog-title"]}, [
+        elCreateIcon('span', {"class": ["myMPDicon", "myMPDtitleIcon"]}, 'question-circle'),
+        document.createTextNode(' '),
+        elCreateTextTn('span', {}, 'Are you sure?')
+    ]);
+    const confirmText = elCreateText('p', {"class": ["mb-0"]}, text);
+    const cancelBtn = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-secondary"]}, 'Cancel');
+    const yesBtn = elCreateText('button', {"type": "button", "class": ["btn-solid", "theme-danger"]}, btnText);
+    const confirm = elCreateNodes('dialog', {
+        "class": ["dialog"],
+        "aria-label": tn('Are you sure?'),
+        "role": "alertdialog",
+        "tabindex": "-1"
+    }, [
+        elCreateNode('div', {"class": ["dialog-header"]}, title),
+        elCreateNode('div', {"class": ["dialog-body"]}, confirmText),
+        elCreateNodes('div', {"class": ["dialog-footer", "justify-content-between"]}, [cancelBtn, yesBtn])
+    ]);
+    const confirmInstance = new MympdBootstrap.Dialog(confirm, {"modal": false});
+    const closeOnParentHide = function(event) {
+        if (event.target === parentDialog) {
+            confirm.classList.add("dialog-instant");
+            confirmInstance.hide();
         }
-        uiElements.modalConfirm.hide();
-    }, false);
-    elGetById('modalConfirmYesBtn').replaceWith(yesBtn);
-    uiElements.modalConfirm.show();
-}
-
-/**
- * Shows an inline confirmation (for open modals)
- * @param {Element | ChildNode} el parent element to add the confirmation dialog
- * @param {string} text text to show (already translated)
- * @param {string} btnText text for the yes button (already translated)
- * @param {Function} callback callback function on confirmation
- * @returns {void}
- */
-function showConfirmInline(el, text, btnText, callback) {
-    const confirm = elCreateNode('div', {"class": ["alert", "theme-danger", "mt-3", "myMPDnotClickable", "bi", "bi-exclamation-circle"]},
-        elCreateText('p', {}, text)
-    );
-
-    const cancelBtn = elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"]}, 'Cancel');
+    };
+    confirm.addEventListener('shown.bs.dialog', function() {
+        cancelBtn.focus();
+    }, {once: true});
+    confirm.addEventListener('hidden.bs.dialog', function() {
+        if (parentDialog !== null) {
+            parentDialog.removeEventListener('hide.bs.dialog', closeOnParentHide);
+        }
+        confirmInstance.dispose();
+        confirm.remove();
+    }, {once: true});
     cancelBtn.addEventListener('click', function(event) {
         event.stopPropagation();
-        this.parentNode.remove();
+        confirmInstance.hide();
     }, false);
-    confirm.appendChild(cancelBtn);
-
-    const yesBtn = elCreateText('button', {"class": ["btn-solid", "theme-danger", "float-end"]}, btnText);
     yesBtn.addEventListener('click', function(event) {
         event.stopPropagation();
         if (isFunction(callback) === true) {
             callback();
         }
-        this.parentNode.remove();
+        confirmInstance.hide();
     }, false);
-    confirm.appendChild(yesBtn);
-    el.appendChild(confirm);
+
+    (parentDialog !== null ? parentDialog : document.body).appendChild(confirm);
+    if (parentDialog !== null) {
+        parentDialog.addEventListener('hide.bs.dialog', closeOnParentHide);
+    }
+    confirmInstance.show();
 }
 
 /**
