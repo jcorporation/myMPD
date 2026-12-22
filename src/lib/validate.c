@@ -97,35 +97,43 @@ bool validate_json_array(sds data) {
 }
 
 /**
- * Checks if string is valid base64 encoded
+ * Checks if string is valid base64 encoded; ASCII whitespace is ignored
  * @param data sds string to check
  * @return true on success else false
  */
 bool vcb_isbase64(sds data) {
     assert(data);
-    size_t len = sdslen(data);
-    if (len == 0 || len % 4 != 0) {
-        return false;
-    }
-
+    size_t encoded_len = 0;
     size_t padding = 0;
-    if (data[len - 1] == '=') {
-        padding++;
-        if (len > 1 && data[len - 2] == '=') {
-            padding++;
-        }
-    }
-    for (size_t i = 0; i < len - padding; i++) {
+    bool seen_padding = false;
+    for (size_t i = 0, len = sdslen(data); i < len; i++) {
         unsigned char c = (unsigned char)data[i];
-        if (!((c >= 'A' && c <= 'Z') ||
-              (c >= 'a' && c <= 'z') ||
-              (c >= '0' && c <= '9') ||
-              c == '+' || c == '/'))
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') {
+            continue;
+        }
+        if ((c >= 'A' && c <= 'Z') ||
+            (c >= 'a' && c <= 'z') ||
+            (c >= '0' && c <= '9') ||
+            c == '+' || c == '/')
         {
+            if (seen_padding == true) {
+                return false;
+            }
+            encoded_len++;
+        }
+        else if (c == '=') {
+            seen_padding = true;
+            padding++;
+            encoded_len++;
+            if (padding > 2) {
+                return false;
+            }
+        }
+        else {
             return false;
         }
     }
-    return true;
+    return encoded_len > 0 && encoded_len % 4 == 0;
 }
 
 /**
