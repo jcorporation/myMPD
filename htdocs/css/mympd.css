@@ -77,6 +77,14 @@ footer nav {
   --bs-danger-bg:  #b61e35;
 }
 
+.breadcrumb {
+  --bs-breadcrumb-divider-color: var(--bs-fg-body);
+  --bs-breadcrumb-divider-margin-x: 1rem;
+
+  margin-right: 1.5rem;
+  margin-bottom: 1rem;
+}
+
 .myMPDcardGrid:hover {
   background-color: var(--mympd-bg-hover);
 }
@@ -768,11 +776,6 @@ div.myMPDkey {
     max-width: none;
     min-width: auto;
   }
-}
-
-.breadcrumb {
-  margin-right: 1.5rem;
-  margin-bottom: 1rem;
 }
 
 .myMPDcolCover {

@@ -37,6 +37,9 @@ function handleBrowseFilesystem() {
         const pathArrayLen = pathArray.length;
         let fullPath = '';
         for (let i = 0; i < pathArrayLen; i++) {
+            crumbEl.appendChild(
+                elCreateEmpty('li', {"class": ["breadcrumb-divider"]})
+            );
             if (pathArrayLen - 1 === i) {
                 crumbEl.appendChild(
                     elCreateText('li', {"class": ["breadcrumb-item", "active"]}, pathArray[i])
