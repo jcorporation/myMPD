@@ -4,7 +4,7 @@ https://github.com/jcorporation/myMPD/
 
 ***
 
-## myMPD v27.0.0 (not yet released)
+## myMPD v27.0.1 (not yet released)
 
 This is a bug fix release only.
 
