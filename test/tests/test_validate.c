@@ -57,7 +57,10 @@ UTEST(validate, test_validate_isbase64) {
     data = sdscat(data, "TQ===");
     ASSERT_FALSE(vcb_isbase64(data));
     sdsclear(data);
-    data = sdscat(data, "TWFu\n");
+    data = sdscat(data, "TWFu\nTWFu");
+    ASSERT_TRUE(vcb_isbase64(data));
+    sdsclear(data);
+    data = sdscat(data, "TQ==\nA");
     ASSERT_FALSE(vcb_isbase64(data));
     FREE_SDS(data);
 }
