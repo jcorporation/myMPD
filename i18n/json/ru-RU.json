@@ -684,7 +684,6 @@
     "Monkey Audio": "Monkey Audio",
     "Mono": "Моно",
     "Mood": "",
-    "More actions": "Больше действий",
     "Most played": "Самая популярная",
     "Most stars": "Большинство звезд",
     "Mount point": "Точка монтирования",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "Записать файл для кэша миниатюр.",
     "Write the lyrics entry object to the lyrics cache.": "Записать объект записи текста песни в кэш текстов песен.",
     "Yes, clear it": "Да, очисть",
-    "Yes, delete it": "Да, удалить",
-    "Yes, do it": "Да, сделай это"
+    "Yes, delete it": "Да, удалить"
 }

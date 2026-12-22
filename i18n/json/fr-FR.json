@@ -684,7 +684,6 @@
     "Monkey Audio": "Monkey Audio",
     "Mono": "Mono",
     "Mood": "Ambiance",
-    "More actions": "Plus d'actions",
     "Most played": "Plus joués",
     "Most stars": "Le plus d'étoiles",
     "Mount point": "Point de montage",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "Ecrit un fichier pour le cache des miniatures",
     "Write the lyrics entry object to the lyrics cache.": "Ecrit l'entrée des paroles dans le cache des paroles",
     "Yes, clear it": "Oui, effacer",
-    "Yes, delete it": "Oui, supprimer",
-    "Yes, do it": "Oui, confirmer"
+    "Yes, delete it": "Oui, supprimer"
 }

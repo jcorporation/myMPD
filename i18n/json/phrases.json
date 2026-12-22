@@ -1103,7 +1103,6 @@
 {"term":"Write the lyrics entry object to the lyrics cache."},
 {"term":"Yes, clear it"},
 {"term":"Yes, delete it"},
-{"term":"Yes, do it"},
 {"term":"alert"},
 {"term":"alsa"},
 {"term":"any"},

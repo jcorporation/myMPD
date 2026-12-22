@@ -684,7 +684,6 @@
     "Monkey Audio": "Monkey Audio",
     "Mono": "モノラル",
     "Mood": "",
-    "More actions": "その他の操作",
     "Most played": "最も多く再生",
     "Most stars": "最も星が多い",
     "Mount point": "マウントポイント",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "サムネイルキャッシュのファイルを書き出します。",
     "Write the lyrics entry object to the lyrics cache.": "歌詞エントリーオブジェクトを歌詞キャッシュに書き出します。",
     "Yes, clear it": "はい、消去します",
-    "Yes, delete it": "はい、削除します",
-    "Yes, do it": "はい、実行します"
+    "Yes, delete it": "はい、削除します"
 }

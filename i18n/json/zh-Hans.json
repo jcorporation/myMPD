@@ -684,7 +684,6 @@
     "Monkey Audio": "APE 音频",
     "Mono": "单声道",
     "Mood": "",
-    "More actions": "更多操作",
     "Most played": "最常播放",
     "Most stars": "评级最高",
     "Mount point": "挂载点",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "写入缩略图缓存到一个文件中.",
     "Write the lyrics entry object to the lyrics cache.": "将歌词清单对象写入到歌词缓存中.",
     "Yes, clear it": "确定清除",
-    "Yes, delete it": "确定删除",
-    "Yes, do it": "确定执行"
+    "Yes, delete it": "确定删除"
 }

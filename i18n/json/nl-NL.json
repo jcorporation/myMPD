@@ -684,7 +684,6 @@
     "Monkey Audio": "Monkey Audio",
     "Mono": "Mono",
     "Mood": "Stemming",
-    "More actions": "Verdere acties",
     "Most played": "Meest afgespeeld",
     "Most stars": "Meeste sterren",
     "Mount point": "Aankoppelpunt",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "Schrijft een bestand voor de thumbnail cache.",
     "Write the lyrics entry object to the lyrics cache.": "Schrijf het songtekst invoerobject naar de songtekstcache.",
     "Yes, clear it": "Ja, wissen",
-    "Yes, delete it": "Ja, deleten",
-    "Yes, do it": "Ja, doe het"
+    "Yes, delete it": "Ja, deleten"
 }

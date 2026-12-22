@@ -684,7 +684,6 @@
     "Monkey Audio": "Monkey Audio",
     "Mono": "모노",
     "Mood": "분위기",
-    "More actions": "더 많은 동작",
     "Most played": "자주 연주",
     "Most stars": "대부분의 별",
     "Mount point": "마운트 위치",
@@ -1317,6 +1316,5 @@
     "Write a file for the thumbs cache.": "미리보기 캐시용 파일을 만듭니다.",
     "Write the lyrics entry object to the lyrics cache.": "가사 캐시에 가사 입력 개체를 만듭니다.",
     "Yes, clear it": "예, 지웁니다",
-    "Yes, delete it": "예, 지웁니다",
-    "Yes, do it": "예, 합니다"
+    "Yes, delete it": "예, 지웁니다"
 }
