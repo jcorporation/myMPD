@@ -35,7 +35,8 @@ valid JSON array.
 +-----------------+----------------------------------------------------------+
 | view            | Flat route ID opened when the icon is clicked.           |
 +-----------------+----------------------------------------------------------+
-| profile         | Optional saved profile for the view; ``"Default"`` selects the reserved default layout profile. |
+| profile         | Optional saved profile for the view; ``"Default"``       |
+|                 | selects the reserved default layout profile.             |
 +-----------------+----------------------------------------------------------+
 | contextMenu     | Optional context-menu group: Browse, Queue, Playback.    |
 +-----------------+----------------------------------------------------------+
