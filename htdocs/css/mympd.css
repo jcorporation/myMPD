@@ -69,13 +69,10 @@ footer nav {
   --bs-primary-border: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
   --bs-primary-focus-ring: 1px solid var(--mympd-highlightcolor);
   --bs-primary-contrast: var(--bs-white);
-
   --bs-success-bg-muted: #28a745;
   --bs-success-bg: #28a745;
-
   --bs-warning-bg-muted: #fff3cd;
   --bs-warning-bg: #ffb932;
-
   --bs-danger-bg-muted: #b61e35;
   --bs-danger-bg:  #b61e35;
 }
@@ -105,7 +102,7 @@ footer button:hover {
   --bs-btn-border-color: var(--bs-success-bg-muted);
   --bs-btn-hover-border-color: var(--bs-success-bg-muted);
 
-  color: var(--bs-fg-body);
+  color: #f1f2f3;
   background-color: var(--bs-success-bg-muted);
 }
 
@@ -123,7 +120,7 @@ footer button:hover {
   --bs-btn-border-color: var(--bs-danger-bg-muted);
   --bs-btn-hover-border-color: var(--bs-danger-bg-muted);
 
-  color: var(--bs-fg-body);
+  color: #f1f2f3;
   background-color: var(--bs-danger-bg-muted);
 }
 
