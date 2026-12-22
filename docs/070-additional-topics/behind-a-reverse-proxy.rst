@@ -28,6 +28,8 @@ Nginx
    location /mympd/ {
      proxy_pass http://127.0.0.1:8080/;
      proxy_redirect / /mympd/;
+     proxy_set_header Connection "";
+     proxy_http_version 1.1;
    }
 
 Apache
