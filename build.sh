@@ -1232,14 +1232,17 @@ run_eslint() {
   fi
   echo "Check for forbidden js functions"
   FORBIDDEN_CMDS="innerHTML outerHTML insertAdjacentHTML innerText getElements"
-  for F in $FORBIDDEN_CMDS
-  do
-    if grep -q "$F" release/htdocs/js/mympd.min.js
-    then
-      echo_error "Found $F usage"
-      rc=1
-    fi
-  done
+  if [ -f release/htdocs/js/mympd.min.js ]
+  then
+    for F in $FORBIDDEN_CMDS
+    do
+      if grep -q "$F" release/htdocs/js/mympd.min.js
+      then
+        echo_error "Found $F usage"
+        rc=1
+      fi
+    done
+  fi
   echo "Check for subdir usage"
   if grep -q -P "subdir\s*\+\s*\'[^/]" htdocs/js/*.js
   then
