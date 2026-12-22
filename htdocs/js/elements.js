@@ -143,6 +143,10 @@ function elCreateEmpty(tagName, attributes) {
             case 'is':
                 tag.setAttribute('data-is', attributes[key]);
                 break;
+            case 'data-title-phrase':
+                tag.setAttribute('data-title-phrase', attributes[key]);
+                tag.setAttribute('title', tn(attributes[key]));
+                break;
             default:
                 tag.setAttribute(key, attributes[key]);
         }
@@ -665,7 +669,7 @@ function toggleBtnGroup(btn) {
 
 /**
  * Toggles a button group by triggering element and toggle a collapse
- * @param {HTMLElement} el triggering button 
+ * @param {HTMLElement} el triggering button
  * @param {string} collapseId id of element to collapse
  * @returns {void}
  */
