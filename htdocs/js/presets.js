@@ -10,7 +10,7 @@
  * @returns {void}
  */
 function initPresets() {
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 2; i++) {
         elGetById('selectPresetDropdown' + i).addEventListener('click', function(event) {
             event.preventDefault();
             if (event.target.nodeName === 'BUTTON') {
@@ -77,8 +77,7 @@ function deletePreset(el, name) {
 function populatePresetDropdowns() {
     const presetDropdowns = [
         elGetById('selectPresetDropdown1').lastElementChild,
-        elGetById('selectPresetDropdown2').lastElementChild,
-        elGetById('selectPresetDropdown3').lastElementChild
+        elGetById('selectPresetDropdown2').lastElementChild
     ];
     const selectTimerPreset = elGetById('modalTimerPresetInput');
     for (const d of presetDropdowns) {

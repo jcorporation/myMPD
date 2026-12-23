@@ -2,7 +2,7 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dom/data.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dom/data.js
 var elementMap = /* @__PURE__ */ new Map();
 var data_default = {
   set(element, key, instance) {
@@ -21,7 +21,7 @@ var data_default = {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dom/event-handler.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dom/event-handler.js
 var namespaceRegex = /[^.]*(?=\..*)\.|.*/;
 var stripNameRegex = /\..*/;
 var stripUidRegex = /::\d+$/;
@@ -218,7 +218,7 @@ function hydrateObj(obj, meta = {}) {
   return obj;
 }
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dom/manipulator.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dom/manipulator.js
 function normalizeData(value) {
   if (value === "true") return true;
   if (value === "false") return false;
@@ -257,7 +257,7 @@ var Manipulator = {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/index.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/index.js
 var MAX_UID = 1e6;
 var MILLISECONDS_MULTIPLIER = 1e3;
 var TRANSITION_END = "transitionend";
@@ -361,7 +361,7 @@ var getNextActiveElement = (list, activeElement, shouldGetNext, isCycleAllowed) 
   return list[Math.max(0, Math.min(index, listLength - 1))];
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/config.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/config.js
 var Config = class {
   static get Default() {
     return {};
@@ -399,7 +399,7 @@ var Config = class {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/base-component.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/base-component.js
 var VERSION = "6.0.0-alpha.2";
 var BaseComponent = class extends Config {
   constructor(element, config) {
@@ -451,7 +451,7 @@ var BaseComponent = class extends Config {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dom/selector-engine.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dom/selector-engine.js
 var getSelector = (element) => {
   let selector = element.getAttribute("data-bs-target");
   if (!selector || selector === "#") {
@@ -512,7 +512,7 @@ var SelectorEngine = {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/carousel.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/carousel.js
 var NAME = "carousel";
 var EVENT_KEY = `.bs.carousel`;
 var DATA_API_KEY = ".data-api";
@@ -1000,7 +1000,7 @@ EventHandler.on(window, EVENT_LOAD_DATA_API, () => {
   for (const carousel of carousels) Carousel.getOrCreateInstance(carousel);
 });
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/hash-target.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/hash-target.js
 var decodeFragment = (value) => {
   try {
     return decodeURIComponent(value);
@@ -1034,7 +1034,7 @@ var enableHashTarget = (namespace, handler) => {
   if (document.readyState === "complete") onHash();
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/collapse.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/collapse.js
 var NAME2 = "collapse";
 var EVENT_KEY2 = `.bs.collapse`;
 var DATA_API_KEY2 = ".data-api";
@@ -1158,7 +1158,7 @@ enableHashTarget(`${EVENT_KEY2}${DATA_API_KEY2}`, {
   }
 });
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
 var min = Math.min;
 var max = Math.max;
 var round = Math.round;
@@ -1275,7 +1275,7 @@ function rectToClientRect(rect) {
   };
 }
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/@floating-ui/core/dist/floating-ui.core.mjs
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/@floating-ui/core/dist/floating-ui.core.mjs
 function computeCoordsFromPlacement(_ref, placement, rtl) {
   let {
     reference,
@@ -1792,7 +1792,7 @@ var size = function(options) {
   };
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs
 function hasWindow() {
   return typeof window !== "undefined";
 }
@@ -1958,7 +1958,7 @@ function getFrameElement(win) {
   return win.parent && Object.getPrototypeOf(win.parent) ? win.frameElement : null;
 }
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs
 function getCssDimensions(element) {
   const css = getComputedStyle2(element);
   let width = parseFloat(css.width) || 0;
@@ -2593,7 +2593,7 @@ var computePosition2 = (reference, floating, options) => {
   });
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/floating-ui.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/floating-ui.js
 var BREAKPOINTS = {
   sm: 576,
   md: 768,
@@ -2647,7 +2647,7 @@ var toFloatingOffset = (value) => {
   } : value;
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/menu.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/menu.js
 var NAME3 = "menu";
 var EVENT_KEY3 = `.bs.menu`;
 var DATA_API_KEY3 = ".data-api";
@@ -3431,7 +3431,7 @@ EventHandler.on(document, EVENT_CLICK_DATA_API3, SELECTOR_DATA_TOGGLE2, function
   Menu.getOrCreateInstance(this).toggle();
 });
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/component-functions.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/component-functions.js
 var enableDismissTrigger = (component, method = "hide") => {
   const clickEvent = `click.dismiss${component.EVENT_KEY}`;
   const name = component.NAME;
@@ -3449,7 +3449,7 @@ var onDocumentReady = (eventName, callback) => {
   if (document.readyState !== "loading") callback();
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/combobox.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/combobox.js
 var NAME4 = "combobox";
 var EVENT_KEY4 = `.bs.combobox`;
 var DATA_API_KEY4 = ".data-api";
@@ -4436,7 +4436,7 @@ onDocumentReady("DOMContentLoaded", () => {
   for (const toggle of SelectorEngine.find(SELECTOR_DATA_TOGGLE3)) Combobox.getOrCreateInstance(toggle);
 });
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/scroll-lock.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/scroll-lock.js
 var CLASS_NAME_OPEN = "dialog-open";
 var SELECTOR_FIXED_CONTENT = ".fixed-top, .fixed-bottom, .is-fixed";
 var owners = /* @__PURE__ */ new Map();
@@ -4507,7 +4507,7 @@ var unlockScroll = (owner) => {
   releaseUnusedLock();
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dialog-base.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dialog-base.js
 var DialogBase = class extends BaseComponent {
   constructor(element, config) {
     super(element, config);
@@ -4784,7 +4784,7 @@ var DialogBase = class extends BaseComponent {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/dialog.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/dialog.js
 var NAME5 = "dialog";
 var EVENT_KEY5 = `.bs.dialog`;
 var DATA_API_KEY5 = ".data-api";
@@ -4871,7 +4871,7 @@ var Dialog = (_a2 = class extends DialogBase {
 }), _a2);
 enableDismissTrigger(Dialog);
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/swipe.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/swipe.js
 var NAME6 = "swipe";
 var EVENT_KEY6 = ".bs.swipe";
 var EVENT_TOUCHSTART = `touchstart${EVENT_KEY6}`;
@@ -5001,7 +5001,7 @@ var Swipe = class Swipe2 extends Config {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/drawer.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/drawer.js
 var NAME7 = "drawer";
 var EVENT_KEY7 = `.bs.drawer`;
 var DATA_API_KEY6 = ".data-api";
@@ -5173,7 +5173,7 @@ EventHandler.on(window, EVENT_RESIZE, () => {
 });
 enableDismissTrigger(Drawer);
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/sanitizer.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/sanitizer.js
 var ARIA_ATTRIBUTE_PATTERN = /^aria-[\w-]*$/i;
 var DefaultAllowlist = {
   "*": [
@@ -5267,7 +5267,7 @@ function sanitizeHtml(unsafeHtml, allowList, sanitizeFunction) {
   return createdDocument.body.innerHTML;
 }
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/util/template-factory.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/util/template-factory.js
 var NAME8 = "TemplateFactory";
 var Default8 = {
   allowList: DefaultAllowlist,
@@ -5372,7 +5372,7 @@ var TemplateFactory = class extends Config {
   }
 };
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/tooltip.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/tooltip.js
 var NAME9 = "tooltip";
 var DISALLOWED_ATTRIBUTES = /* @__PURE__ */ new Set([
   "sanitize",
@@ -5913,7 +5913,7 @@ var initTooltip = (event) => {
 EventHandler.on(document, EVENT_FOCUSIN, SELECTOR_DATA_TOGGLE6, initTooltip);
 EventHandler.on(document, EVENT_MOUSEENTER2, SELECTOR_DATA_TOGGLE6, initTooltip);
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/popover.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/popover.js
 var NAME10 = "popover";
 var SELECTOR_TITLE = ".popover-header";
 var SELECTOR_CONTENT = ".popover-body";
@@ -5969,7 +5969,7 @@ EventHandler.on(document, EVENT_CLICK2, SELECTOR_DATA_TOGGLE7, initPopover);
 EventHandler.on(document, EVENT_FOCUSIN2, SELECTOR_DATA_TOGGLE7, initPopover);
 EventHandler.on(document, EVENT_MOUSEENTER3, SELECTOR_DATA_TOGGLE7, initPopover);
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/range.js
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/range.js
 var NAME11 = "range";
 var EVENT_KEY8 = `.bs.range`;
 var DATA_API_KEY7 = ".data-api";
@@ -6152,19 +6152,210 @@ onDocumentReady(EVENT_DOM_CONTENT_LOADED, () => {
   for (const element of SelectorEngine.find(SELECTOR_RANGE)) Range.getOrCreateInstance(element);
 });
 
-// ../../../../../tmp/tmp.ptDMx4JFsH/node_modules/bootstrap/js/dist/toast.js
-var NAME12 = "toast";
-var EVENT_KEY9 = `.bs.toast`;
-var EVENT_MOUSEOVER = `mouseover${EVENT_KEY9}`;
-var EVENT_MOUSEOUT = `mouseout${EVENT_KEY9}`;
-var EVENT_FOCUSIN3 = `focusin${EVENT_KEY9}`;
-var EVENT_FOCUSOUT2 = `focusout${EVENT_KEY9}`;
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/tab.js
+var NAME12 = "tab";
+var EVENT_KEY9 = `.bs.tab`;
 var EVENT_HIDE4 = `hide${EVENT_KEY9}`;
 var EVENT_HIDDEN4 = `hidden${EVENT_KEY9}`;
 var EVENT_SHOW4 = `show${EVENT_KEY9}`;
 var EVENT_SHOWN4 = `shown${EVENT_KEY9}`;
-var CLASS_NAME_INSTANT2 = "toast-instant";
+var EVENT_CLICK_DATA_API7 = `click${EVENT_KEY9}`;
+var EVENT_KEYDOWN3 = `keydown${EVENT_KEY9}`;
+var EVENT_LOAD_DATA_API3 = `load${EVENT_KEY9}`;
+var ARROW_LEFT_KEY3 = "ArrowLeft";
+var ARROW_RIGHT_KEY3 = "ArrowRight";
+var ARROW_UP_KEY3 = "ArrowUp";
+var ARROW_DOWN_KEY3 = "ArrowDown";
+var HOME_KEY3 = "Home";
+var END_KEY3 = "End";
+var CLASS_NAME_ACTIVE2 = "active";
 var CLASS_NAME_SHOW5 = "show";
+var SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]';
+var SELECTOR_MENU3 = ".menu";
+var NOT_SELECTOR_MENU_TOGGLE = `:not(${SELECTOR_MENU_TOGGLE})`;
+var SELECTOR_TAB_PANEL = '.list-group, .nav, [role="tablist"]';
+var SELECTOR_OUTER = ".nav-item, .list-group-item";
+var SELECTOR_INNER2 = `.nav-link${NOT_SELECTOR_MENU_TOGGLE}, .list-group-item${NOT_SELECTOR_MENU_TOGGLE}, [role="tab"]${NOT_SELECTOR_MENU_TOGGLE}`;
+var SELECTOR_DATA_TOGGLE8 = '[data-bs-toggle="tab"]';
+var SELECTOR_INNER_ELEM = `${SELECTOR_INNER2}, ${SELECTOR_DATA_TOGGLE8}`;
+var SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE2}[data-bs-toggle="tab"]`;
+var activationIds = /* @__PURE__ */ new WeakMap();
+var Tab = class Tab2 extends BaseComponent {
+  constructor(element) {
+    super(element);
+    this._parent = this._element.closest(SELECTOR_TAB_PANEL);
+    if (!this._parent) throw new TypeError(`${this._element.outerHTML} has no valid parent ${SELECTOR_TAB_PANEL}`);
+    this._setInitialAttributes(this._parent, this._getChildren());
+    EventHandler.on(this._element, EVENT_KEYDOWN3, (event) => this._keydown(event));
+  }
+  static get NAME() {
+    return NAME12;
+  }
+  async show() {
+    const innerElem = this._element;
+    if (this._elemIsActive(innerElem)) return;
+    const active = this._getActiveElem();
+    const hideEvent = active ? EventHandler.trigger(active, EVENT_HIDE4, { relatedTarget: innerElem }) : null;
+    if (EventHandler.trigger(innerElem, EVENT_SHOW4, { relatedTarget: active }).defaultPrevented || hideEvent && hideEvent.defaultPrevented) return;
+    const activationId = (activationIds.get(this._parent) || 0) + 1;
+    activationIds.set(this._parent, activationId);
+    this._deactivate(active, innerElem);
+    await this._activate(innerElem, active, activationId);
+  }
+  async _activate(element, relatedElem, activationId) {
+    if (!element) return;
+    element.classList.add(CLASS_NAME_ACTIVE2);
+    if (element.getAttribute("role") !== "tab") {
+      element.classList.add(CLASS_NAME_SHOW5);
+      return;
+    }
+    const pane = SelectorEngine.getElementFromSelector(element);
+    this._activate(pane);
+    const complete = () => {
+      if (activationId !== activationIds.get(this._parent) || !this._elemIsActive(element)) return;
+      element.removeAttribute("tabindex");
+      setAriaAttribute(element, "aria-selected", true);
+      this._toggleMenu(element, true);
+      EventHandler.trigger(element, EVENT_SHOWN4, { relatedTarget: relatedElem });
+    };
+    await this._queueCallback(complete, pane ?? element, getTransitionDurationFromElement(pane) > 0);
+  }
+  async _deactivate(element, relatedElem) {
+    if (!element) return;
+    element.classList.remove(CLASS_NAME_ACTIVE2);
+    element.blur();
+    if (element.getAttribute("role") !== "tab") {
+      element.classList.remove(CLASS_NAME_SHOW5);
+      return;
+    }
+    this._deactivate(SelectorEngine.getElementFromSelector(element));
+    const complete = () => {
+      setAriaAttribute(element, "aria-selected", false);
+      element.setAttribute("tabindex", "-1");
+      this._toggleMenu(element, false);
+      EventHandler.trigger(element, EVENT_HIDDEN4, { relatedTarget: relatedElem });
+    };
+    await this._queueCallback(complete, element, false);
+  }
+  _keydown(event) {
+    if (![
+      ARROW_LEFT_KEY3,
+      ARROW_RIGHT_KEY3,
+      ARROW_UP_KEY3,
+      ARROW_DOWN_KEY3,
+      HOME_KEY3,
+      END_KEY3
+    ].includes(event.key)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const children = this._getChildren().filter((element) => !isDisabled(element));
+    let nextActiveElement;
+    if ([HOME_KEY3, END_KEY3].includes(event.key)) nextActiveElement = event.key === HOME_KEY3 ? children[0] : children.at(-1);
+    else {
+      const isNext = [ARROW_RIGHT_KEY3, ARROW_DOWN_KEY3].includes(event.key);
+      nextActiveElement = getNextActiveElement(children, event.target, isNext, true);
+    }
+    if (nextActiveElement) {
+      nextActiveElement.focus({ preventScroll: true });
+      Tab2.getOrCreateInstance(nextActiveElement).show();
+    }
+  }
+  _getChildren() {
+    return SelectorEngine.find(SELECTOR_INNER_ELEM, this._parent);
+  }
+  _getActiveElem() {
+    return this._getChildren().find((child) => this._elemIsActive(child)) || null;
+  }
+  _setInitialAttributes(parent, children) {
+    this._setAttributeIfNotExists(parent, "role", "tablist");
+    for (const child of children) this._setInitialAttributesOnChild(child);
+  }
+  _setInitialAttributesOnChild(child) {
+    child = this._getInnerElement(child);
+    const isActive = this._elemIsActive(child);
+    const outerElem = this._getOuterElement(child);
+    setAriaAttribute(child, "aria-selected", isActive);
+    if (outerElem !== child) this._setAttributeIfNotExists(outerElem, "role", "presentation");
+    if (!isActive) child.setAttribute("tabindex", "-1");
+    this._setAttributeIfNotExists(child, "role", "tab");
+    this._setInitialAttributesOnTargetPanel(child);
+  }
+  _setInitialAttributesOnTargetPanel(child) {
+    const target = SelectorEngine.getElementFromSelector(child);
+    if (!target) return;
+    this._setAttributeIfNotExists(target, "role", "tabpanel");
+    if (child.id) this._setAttributeIfNotExists(target, "aria-labelledby", `${child.id}`);
+  }
+  _toggleMenu(element, open) {
+    const outerElem = this._getOuterElement(element);
+    const menuToggle = SelectorEngine.findOne(SELECTOR_MENU_TOGGLE, outerElem);
+    if (!menuToggle) return;
+    const menu = SelectorEngine.findOne(SELECTOR_MENU3, outerElem);
+    menuToggle.classList.toggle(CLASS_NAME_ACTIVE2, open);
+    if (menu) menu.classList.toggle(CLASS_NAME_SHOW5, open);
+    setAriaAttribute(menuToggle, "aria-expanded", open);
+  }
+  _setAttributeIfNotExists(element, attribute, value) {
+    if (!element.hasAttribute(attribute)) element.setAttribute(attribute, value);
+  }
+  _elemIsActive(elem) {
+    return elem.classList.contains(CLASS_NAME_ACTIVE2);
+  }
+  _getInnerElement(elem) {
+    return elem.matches(SELECTOR_INNER_ELEM) ? elem : SelectorEngine.findOne(SELECTOR_INNER_ELEM, elem);
+  }
+  _getOuterElement(elem) {
+    return elem.closest(SELECTOR_OUTER) || elem;
+  }
+};
+EventHandler.on(document, EVENT_CLICK_DATA_API7, SELECTOR_DATA_TOGGLE8, function(event) {
+  if (["A", "AREA"].includes(this.tagName)) event.preventDefault();
+  if (isDisabled(this)) return;
+  Tab.getOrCreateInstance(this).show();
+});
+EventHandler.on(window, EVENT_LOAD_DATA_API3, () => {
+  for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE_ACTIVE)) Tab.getOrCreateInstance(element);
+});
+var getTabTriggerFromPane = (pane) => {
+  const labelledBy = pane.getAttribute("aria-labelledby");
+  if (labelledBy) {
+    const byLabel = document.getElementById(labelledBy);
+    if (byLabel?.matches(SELECTOR_DATA_TOGGLE8)) return byLabel;
+  }
+  const { id } = pane;
+  if (!id) return null;
+  const escapedId = CSS.escape(id);
+  return SelectorEngine.findOne(`${SELECTOR_DATA_TOGGLE8}[data-bs-target="#${escapedId}"], ${SELECTOR_DATA_TOGGLE8}[href="#${escapedId}"]`);
+};
+enableHashTarget(`${EVENT_KEY9}.data-api`, {
+  matches: (element) => Boolean(getTabTriggerFromPane(element)),
+  getAnchor: getTabTriggerFromPane,
+  async open(element, done) {
+    const trigger2 = getTabTriggerFromPane(element);
+    if (!trigger2) return;
+    if (trigger2.classList.contains(CLASS_NAME_ACTIVE2)) {
+      done();
+      return;
+    }
+    await Tab.getOrCreateInstance(trigger2).show();
+    if (trigger2.classList.contains(CLASS_NAME_ACTIVE2)) done();
+  }
+});
+
+// ../../../../../tmp/tmp.vZcqrg7UQ6/node_modules/bootstrap/js/dist/toast.js
+var NAME13 = "toast";
+var EVENT_KEY10 = `.bs.toast`;
+var EVENT_MOUSEOVER = `mouseover${EVENT_KEY10}`;
+var EVENT_MOUSEOUT = `mouseout${EVENT_KEY10}`;
+var EVENT_FOCUSIN3 = `focusin${EVENT_KEY10}`;
+var EVENT_FOCUSOUT2 = `focusout${EVENT_KEY10}`;
+var EVENT_HIDE5 = `hide${EVENT_KEY10}`;
+var EVENT_HIDDEN5 = `hidden${EVENT_KEY10}`;
+var EVENT_SHOW5 = `show${EVENT_KEY10}`;
+var EVENT_SHOWN5 = `shown${EVENT_KEY10}`;
+var CLASS_NAME_INSTANT2 = "toast-instant";
+var CLASS_NAME_SHOW6 = "show";
 var DefaultType12 = {
   autohide: "boolean",
   delay: "number"
@@ -6188,34 +6379,34 @@ var Toast = class extends BaseComponent {
     return DefaultType12;
   }
   static get NAME() {
-    return NAME12;
+    return NAME13;
   }
   async show() {
-    if (EventHandler.trigger(this._element, EVENT_SHOW4).defaultPrevented) return;
+    if (EventHandler.trigger(this._element, EVENT_SHOW5).defaultPrevented) return;
     this._clearTimeout();
     const complete = () => {
-      EventHandler.trigger(this._element, EVENT_SHOWN4);
+      EventHandler.trigger(this._element, EVENT_SHOWN5);
       this._maybeScheduleHide();
     };
-    this._element.classList.add(CLASS_NAME_SHOW5);
+    this._element.classList.add(CLASS_NAME_SHOW6);
     await this._queueCallback(complete, this._element, this._isAnimated());
   }
   async hide() {
     if (!this.isShown()) return;
-    if (EventHandler.trigger(this._element, EVENT_HIDE4).defaultPrevented) return;
+    if (EventHandler.trigger(this._element, EVENT_HIDE5).defaultPrevented) return;
     const complete = () => {
-      EventHandler.trigger(this._element, EVENT_HIDDEN4);
+      EventHandler.trigger(this._element, EVENT_HIDDEN5);
     };
-    this._element.classList.remove(CLASS_NAME_SHOW5);
+    this._element.classList.remove(CLASS_NAME_SHOW6);
     await this._queueCallback(complete, this._element, this._isAnimated());
   }
   dispose() {
     this._clearTimeout();
-    if (this.isShown()) this._element.classList.remove(CLASS_NAME_SHOW5);
+    if (this.isShown()) this._element.classList.remove(CLASS_NAME_SHOW6);
     super.dispose();
   }
   isShown() {
-    return this._element.classList.contains(CLASS_NAME_SHOW5);
+    return this._element.classList.contains(CLASS_NAME_SHOW6);
   }
   _isAnimated() {
     return !this._element.classList.contains(CLASS_NAME_INSTANT2);
@@ -6269,6 +6460,7 @@ export {
   Menu,
   Popover,
   Range,
+  Tab,
   Toast
 };
 /*! Bundled license information:
@@ -6437,6 +6629,13 @@ bootstrap/js/dist/popover.js:
 bootstrap/js/dist/range.js:
   (*!
   * Bootstrap range.js v6.0.0-alpha.2 (https://getbootstrap.com/)
+  * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
+  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+  *)
+
+bootstrap/js/dist/tab.js:
+  (*!
+  * Bootstrap tab.js v6.0.0-alpha.2 (https://getbootstrap.com/)
   * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
   *)

@@ -165,12 +165,12 @@ function parseSongDetails(obj) {
         {
             if (typeof obj.result[settings.tagList[i]] === 'string') {
                 td.appendChild(
-                    elCreateText('a', {"class": ["fg-success"], "href": "#"}, obj.result[settings.tagList[i]])
+                    elCreateText('a', {"class": ["myMPDhighlight"], "href": "#"}, obj.result[settings.tagList[i]])
                 );
             }
             else {
                 td.appendChild(
-                    elCreateText('a', {"class": ["fg-success"], "href": "#"}, obj.result[settings.tagList[i]].join(', '))
+                    elCreateText('a', {"class": ["myMPDhighlight"], "href": "#"}, obj.result[settings.tagList[i]].join(', '))
                 );
             }
         }
@@ -219,7 +219,7 @@ function parseSongDetails(obj) {
     if (features.featFingerprint === true &&
         isCuesheet === false)
     {
-        const a = elCreateTextTn('a', {"class": ["fg-success"], "id": "calcFingerprint", "href": "#"}, 'Calculate');
+        const a = elCreateTextTn('a', {"class": ["myMPDhighlight"], "id": "calcFingerprint", "href": "#"}, 'Calculate');
         setData(a, 'uri', obj.result.uri);
         tbody.appendChild(songDetailsRow('Fingerprint', a));
         tbody.lastChild.lastChild.setAttribute('id', 'fingerprint');
@@ -227,13 +227,13 @@ function parseSongDetails(obj) {
     if (obj.result.bookletPath !== '') {
         tbody.appendChild(
             songDetailsRow('Booklet',
-                elCreateTextTn('a', {"class": ["fg-success"],
+                elCreateTextTn('a', {"class": ["myMPDhighlight"],
                     "href": myEncodeURI(subdir + obj.result.bookletPath), "target": "_blank"}, 'Download')
             )
         );
     }
     if (obj.result.infoTxtPath !== '') {
-        const infoTxtEl = elCreateTextTn('span', {"class": ["fg-success", "myMPDclickable"]}, 'Show');
+        const infoTxtEl = elCreateTextTn('span', {"class": ["myMPDhighlight", "myMPDclickable"]}, 'Show');
         setData(infoTxtEl, 'uri', obj.result.infoTxtPath);
         infoTxtEl.addEventListener('click', function(event) {
             showInfoTxt(event.target);

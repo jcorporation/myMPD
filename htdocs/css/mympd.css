@@ -4,6 +4,36 @@
  https://github.com/jcorporation/mympd
 */
 
+:root {
+  --mympd-grid-thumbnail-size: 175px;
+  --mympd-highlightcolor: #28a745;
+  --mympd-highlightcolor-contrast: var(--bs-white);
+  --mympd-backgroundcolor: var(--bs-black);
+  --mympd-card-footer-white-space: nowrap;
+  --mympd-show-help: block;
+  --mympd-show-help-btn: unset;
+  --mympd-quickaction-size: 1.4rem;
+
+  --bs-nav-link-padding-y: 0.5rem;
+  --bs-nav-link-padding-x: 1rem;
+  --bs-menu-divider-bg: var(--bs-fg-body);
+  --bs-menu-item-hover-bg: var(--mympd-bg-hover);
+  --bs-menu-item-padding-x: 1.25rem;
+  --bs-menu-item-padding-y: .5rem;
+  --bs-menu-divider-margin-y: 0.5rem;
+  --bs-menu-divider-margin-x: 0;
+  --bs-z-menu: 1080;
+  --bs-focus-ring-width: 1px;
+
+  --bs-primary-base: var(--mympd-highlightcolor);
+  --bs-primary-fg: var(--mympd-highlightcolor-contrast);
+}
+
+.btn-solid {
+  --bs-btn-active-bg: var(--mympd-highlightcolor);
+  --bs-btn-active: var(--mympd-highlightcolor-contrast);
+}
+
 /* sticky toolbar for desktop devices */
 body.myMPDnotMobile {
   overflow: hidden;
@@ -42,43 +72,6 @@ footer nav {
   padding-right: 1rem;
 }
 
-:root {
-  --mympd-grid-thumbnail-size: 175px;
-  --mympd-highlightcolor: var(--success-base);
-  --mympd-highlightcolor-contrast: var(--white);
-  --mympd-backgroundcolor: var(--black);
-  --mympd-card-footer-white-space: nowrap;
-  --mympd-show-help: block;
-  --mympd-show-help-btn: unset;
-  --mympd-quickaction-size: 1.4rem;
-  --bs-nav-link-padding-y: 0.5rem;
-  --bs-nav-link-padding-x: 1rem;
-  --bs-menu-divider-bg: var(--bs-fg-body);
-  --bs-menu-item-hover-bg: var(--mympd-bg-hover);
-  --bs-menu-item-padding-x: 1.25rem;
-  --bs-menu-item-padding-y: .5rem;
-  --bs-menu-divider-margin-y: 0.5rem;
-  --bs-menu-divider-margin-x: 0;
-  --bs-link-hover-color: var(--mympd-highlightcolor);
-  --bs-primary-base: var(--mympd-highlightcolor);
-  --bs-primary-fg: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
-  --bs-primary-fg-emphasis: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
-  --bs-primary-bg: var(--mympd-highlightcolor);
-  --bs-primary-bg-subtle: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
-  --bs-primary-bg-muted: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
-  --bs-primary-border: light-dark(var(--mympd-highlightcolor), var(--mympd-highlightcolor));
-  --bs-primary-focus-ring: 1px solid var(--mympd-highlightcolor);
-  --bs-primary-contrast: var(--bs-white);
-  --bs-secondary-fg: var(--bs-fg-body);
-  --bs-success-bg-muted: #28a745;
-  --bs-success-bg: #28a745;
-  --bs-warning-bg-muted: #fff3cd;
-  --bs-warning-bg: #ffb932;
-  --bs-danger-bg-muted: #b61e35;
-  --bs-danger-bg:  #b61e35;
-  --bs-z-menu: 1080;
-}
-
 .breadcrumb {
   --bs-breadcrumb-divider-color: var(--bs-fg-body);
   --bs-breadcrumb-divider-margin-x: 1rem;
@@ -87,55 +80,23 @@ footer nav {
   margin-bottom: 1rem;
 }
 
-.myMPDcardGrid:hover {
-  background-color: var(--mympd-bg-hover);
-}
-
 .table {
-  --bs-table-bg: transparent;
+  --bs-table-bg: color-mix(in srgb, var(--bs-bg-body) 50%, transparent);
 }
 
-tbody > tr:hover {
-  background-color: var(--mympd-bg-hover);
-}
-
-footer button {
-  color: var(--bs-theme-fg);
-}
-
-footer button:hover {
-  color: var(--bs-theme-fg-emphasis), var(--bs-nav-link-hover-color);
-}
-
-.theme-success {
-  --bs-theme-border: var(--bs-success-bg-muted);
-  --bs-btn-border-color: var(--bs-success-bg-muted);
-  --bs-btn-hover-border-color: var(--bs-success-bg-muted);
-
-  color: #f1f2f3;
-  background-color: var(--bs-success-bg-muted);
-}
-
-.theme-warning {
-  --bs-theme-border: var(--bs-warning-bg-muted);
-  --bs-btn-border-color: var(--bs-warning-bg-muted);
-  --bs-btn-hover-border-color: var(--bs-warning-bg-muted);
-
-  color: #664d03;
-  background-color: var(--bs-warning-bg-muted);
-}
-
-.theme-danger {
-  --bs-theme-border: var(--bs-danger-bg-muted);
-  --bs-btn-border-color: var(--bs-danger-bg-muted);
-  --bs-btn-hover-border-color: var(--bs-danger-bg-muted);
-
-  color: #f1f2f3;
-  background-color: var(--bs-danger-bg-muted);
+.list-group {
+  --bs-list-group-bg: color-mix(in srgb, var(--bs-bg-body) 50%, transparent);
 }
 
 .card {
+  --bs-card-bg: color-mix(in srgb, var(--bs-bg-body) 50%, transparent);
+  --bs-card-cap-bg: color-mix(in srgb, var(--bs-bg-body) 50%, transparent);
   --bs-card-body-gap: calc(var(--bs-card-spacer-y) * 0.1);
+}
+
+footer > nav > div > div > .btn-solid {
+  --bs-btn-bg: transparent;
+  --bs-btn-disabled-bg: transparent;
 }
 
 .myMPDgrid {
@@ -143,18 +104,6 @@ footer button:hover {
   --bs-gutter-y: 1.5rem;
 
   margin-right: 1.5rem;
-}
-
-tr.myMPDselected a:hover {
-  color: var(--mympd-highlightcolor-contrast);
-}
-
-.navbar {
-    --navbar-color: var(--bs-fg-body);
-}
-
-.myMPDappView {
-  padding: var(--spacer-6) var(--spacer-6);
 }
 
 .myMPDviewTitle {
@@ -168,7 +117,7 @@ tr.myMPDselected a:hover {
 
 .toast-header {
   border-block-end: none;
-  color: var(--fg-body)
+  color: var(--bs-fg-body)
 }
 
 .myMPDhighlight {
@@ -177,31 +126,6 @@ tr.myMPDselected a:hover {
 
 .myMPDhighlightBg {
   background-color: var(--mympd-highlightcolor) !important;
-}
-
-.btn-solid:first-child:active,
-.btn-solid.active, .btn-solid.show {
-  border-color: var(--mympd-highlightcolor) !important;
-  background-color: var(--mympd-highlightcolor) !important;
-  color: var(--mympd-highlightcolor-contrast) !important;
-}
-
-li.active button,
-button.active,
-.btn-solid.theme-success,
-.btn-solid.theme-success:focus,
-.btn-solid.theme-success:hover {
-  color: var(--mympd-highlightcolor-contrast) !important;
-  background-color: var(--mympd-highlightcolor) !important;
-  border-color: var(--mympd-highlightcolor) !important;
-}
-
-.btn-solid.theme-success:disabled {
-  color: inherit;
-}
-
-.form-control:focus {
-  border-color: var(--mympd-highlightcolor);
 }
 
 .myMPDsplashScreen {
@@ -270,8 +194,8 @@ main {
 }
 
 #header {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
 #headerLeft {
@@ -433,10 +357,6 @@ div.myMPDfooterCounter {
   cursor: default !important;
 }
 
-.myMPDqueuePlaying [data-col="Action"] {
-  color: inherit;
-}
-
 .myMPDqueuePlaying {
   border: 2px solid var(--mympd-highlightcolor) !important;
 }
@@ -492,7 +412,7 @@ table.myMPDsmallWidth [data-col="Action"] {
   width: 100%;
   height: 0;
   padding-bottom: 100%;
-  background-color: var(--bg-2);
+  background-color: var(--bs-bg-2);
   position: relative;
   z-index: 1;
 }
@@ -591,6 +511,7 @@ div#homeActions {
 
 .myMPDhomeIcons .card-footer {
   background-color: transparent;
+  border-top: none;
 }
 
 .myMPDcardGrid {
@@ -649,19 +570,6 @@ div#homeActions {
   height: 2rem;
   border-radius: 0.2rem;
 }
-
-/*
-@media only screen and (300px <= width <= 400px) {
-  .myMPDcardGrid {
-    width: calc((100vw - 4rem) / 2);
-  }
-
-  .myMPDcoverGrid {
-    width: calc((100vw - 4rem) / 2);
-    height: calc((100vw - 4rem) / 2);
-  }
-}
-*/
 
 .myMPDcoverLoading {
   background-image: url("../assets/coverimage-mympd");
@@ -784,11 +692,6 @@ div.myMPDkey {
     max-width: 27rem;
 }
 
-.form-control:focus,
-.check:focus {
-  border-color: var(--mympd-highlightcolor) !important;
-}
-
 .check:checked {
   background-color: var(--mympd-highlightcolor);
   border-color: var(--mympd-highlightcolor);
@@ -797,10 +700,6 @@ div.myMPDkey {
 input.check[type="checkbox"] {
   width: 2rem;
   height: 2rem;
-}
-
-button.active > a {
-  color: var(--mympd-highlightcolor-contrast);
 }
 
 .myMPDhomeIconLigatureList {
@@ -884,7 +783,7 @@ div#footerProgressPos {
   bottom: 6rem;
   left: 0;
   border-radius: 0.25rem;
-  background-color: var(--secondary-bg);
+  background-color: var(--bs-secondary-bg);
 }
 
 body.myMPDmobile div#footerProgressPos {
@@ -1022,7 +921,6 @@ input.myMPDinnerButton {
   overflow-y: auto;
 }
 
-
 @keyframes flash-border {
   0% {
     border-color: var(--mympd-highlightcolor);
@@ -1088,12 +986,6 @@ tr.myMPDselected td button {
 
 tr.myMPDselected td button {
   background-color: transparent;
-}
-
-button.myMPDselectBtn {
-  font-size: var(--mympd-quickaction-size);
-  border:0;
-  line-height: 1;
 }
 
 body[data-uiState="disabled"] a:not(.myMPDalwaysEnabled),

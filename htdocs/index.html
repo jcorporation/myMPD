@@ -1303,7 +1303,7 @@
             <div id="footerProgress" class="progress myMPDclickable align-items-center">
                 <div id="footerProgressBar" class="progress-bar myMPDhighlightBg"></div>
             </div>
-            <nav class="navbar navbar-expand justify-content-between">
+            <nav class="navbar navbar-expand justify-content-between gap-8">
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group">
                         <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-start"></button>
@@ -1338,12 +1338,12 @@
                             class="btn-solid px-3 myMPDicon rounded-4 bi bi-grip-vertical"
                         ></button>
                     </div>
-                    <div class="myMPDfooterCounter text-center">
-                        <div id="counter" class="fs-lg"></div>
-                        <div id="footerAudioFormat" class="myMPDfeatFooterAudioFormat"></div>
-                    </div>
                 </div>
-                <div class="d-flex flex-fill navbar-nav mx-5 text-truncate" id="footerInfo">
+                <div class="myMPDfooterCounter text-center">
+                    <div id="counter" class="fs-lg"></div>
+                    <div id="footerAudioFormat" class="myMPDfeatFooterAudioFormat"></div>
+                </div>
+                <div class="d-flex flex-fill navbar-nav text-truncate" id="footerInfo">
                     <div data-title-phrase="Show cover" id="footerCover" class="myMPDcoverLoading rounded me-5 myMPDclickable carousel" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
                     <div id="footerPlaying">
                         <span id="footerTitle" class="d-block" data-href='{"cmd": "clickTitle", "options": []}'>Title</span>
@@ -1353,12 +1353,7 @@
                 </div>
                 <div class="btn-toolbar nav-item flex-nowrap">
                     <div class="btn-group d-none" id="footerSettingsPlayback">
-                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDicon pe-0 bi bi-sliders" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
-                        <button type="button" class="btn-solid menu-toggle-split myMPDicon bi bi-chevron-expand rounded-start" data-bs-toggle="menu" data-title-phrase="Select preset"></button>
-                        <div class="menu p-3" id="selectPresetDropdown3">
-                            <h2 class="menu-header" data-phrase="Presets"></h2>
-                            <div class="d-grid gap-3"></div>
-                        </div>
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDicon pe-1 bi bi-sliders rounded-end" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Outputs" id="volumeMenu" class="btn-solid" type="button" data-bs-toggle="menu">
@@ -2246,18 +2241,18 @@
                             <li><span data-phrase="Version"></span>: <span id="modalAboutMympdVersion"></span></li>
                             <li>
                                 <span data-phrase="License"></span>:
-                                <a class="fg-success myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/myMPD/blob/master/LICENSE.md">GPLv3</a>
+                                <a class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/myMPD/blob/master/LICENSE.md">GPLv3</a>
                             </li>
                             <li>
                                 <span data-phrase="Homepage"></span>:
-                                <a class="fg-success myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/mympd">https://github.com/jcorporation/mympd</a>
+                                <a class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right" target="_blank" rel="noreferrer" href="https://github.com/jcorporation/mympd">https://github.com/jcorporation/mympd</a>
                             </li>
                             <li>
                                 <a
                                     target="_blank"
                                     rel="noreferrer"
                                     href="https://github.com/jcorporation/myMPD/discussions/167"
-                                    class="fg-success myMPDexternal bi bi-box-arrow-up-right"
+                                    class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right"
                                     data-phrase="Help to improve myMPD"
                                 ></a>
                             </li>
@@ -2266,11 +2261,11 @@
                                     target="_blank"
                                     rel="noreferrer"
                                     href="https://github.com/jcorporation/myMPD/issues/new?template=bug_report.md"
-                                    class="fg-success myMPDexternal bi bi-box-arrow-up-right"
+                                    class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right"
                                     data-phrase="Report a bug"
                                 ></a>
                             </li>
-                            <li><a target="_blank" rel="noreferrer" href="doc/" class="fg-success myMPDexternal bi bi-box-arrow-up-right" data-phrase="Documentation"></a></li>
+                            <li><a target="_blank" rel="noreferrer" href="doc/" class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right" data-phrase="Documentation"></a></li>
                         </ul>
                         <!--debug-->
                         <div class="alert theme-secondary bi bi-info-circle">Running in debug mode</div>
@@ -2343,7 +2338,7 @@
                                     </tr>
                                     <tr class="myMPDfeatCacert">
                                         <th data-phrase="myMPD CA"></th>
-                                        <td><a class="fg-success myMPDdownload myMPDalwaysEnabled bi bi-download" href="ca.crt" target="_blank" data-phrase="Download"></a></td>
+                                        <td><a class="myMPDhighlight myMPDdownload myMPDalwaysEnabled bi bi-download" href="ca.crt" target="_blank" data-phrase="Download"></a></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -2821,7 +2816,7 @@
                                 <div id="modalScriptsEditDescRow" class="mb-5 row">
                                     <label class="sm:col-4 col-form-label"></label>
                                     <div class="sm:col-8">
-                                        <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal fg-success bi bi-box-arrow-up-right" data-phrase="Documentation"></a>
+                                        <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal myMPDhighlight bi bi-box-arrow-up-right" data-phrase="Documentation"></a>
                                     </div>
                                 </div>
                                 <div class="mb-5 row">
@@ -2866,7 +2861,7 @@
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 href="https://jcorporation.github.io/myMPD/060-references/api/methods.html"
-                                                class="fg-success myMPDexternal bi bi-box-arrow-up-right"
+                                                class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right"
                                                 data-phrase="Open documentation"
                                             ></a>
                                         </div>

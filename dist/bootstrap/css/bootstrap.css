@@ -7345,6 +7345,127 @@
   }
 }
 @layer components {
+  .chip {
+    --bs-chip-height: 1.75rem;
+    --bs-chip-padding-x: 0.625rem;
+    --bs-chip-gap: 0.3125rem;
+    --bs-chip-border-radius: var(--bs-radius-pill);
+    --bs-chip-img-size: 1.25rem;
+    --bs-chip-icon-size: 1rem;
+    --bs-chip-dismiss-size: 1rem;
+    --bs-chip-dismiss-opacity: 0.65;
+    --bs-chip-dismiss-hover-opacity: 1;
+    --bs-chip-color: var(--bs-theme-fg, var(--bs-fg-body));
+    --bs-chip-bg: var(--bs-theme-bg-subtle, var(--bs-bg-2));
+    --bs-chip-border-color: transparent;
+    --bs-chip-selected-color: var(--bs-theme-contrast, var(--bs-primary-contrast));
+    --bs-chip-selected-bg: var(--bs-theme-bg, var(--bs-primary-bg));
+    --bs-chip-selected-border-color: var(--bs-theme-bg, var(--bs-primary-bg));
+    display: inline-flex;
+    gap: var(--bs-chip-gap);
+    align-items: center;
+    height: var(--bs-chip-height);
+    padding-inline: var(--bs-chip-padding-x);
+    font-size: var(--bs-chip-font-size, var(--bs-font-size-sm));
+    font-weight: var(--bs-chip-font-weight, var(--bs-font-weight-normal));
+    line-height: var(--bs-chip-line-height, 1.25rem);
+    color: var(--bs-chip-color);
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--bs-chip-bg);
+    border: var(--bs-border-width) solid var(--bs-chip-border-color);
+    border-radius: var(--bs-chip-border-radius);
+  }
+  .chip:focus-visible {
+    outline: var(--bs-focus-ring-width) solid var(--bs-theme-focus-ring, var(--bs-focus-ring-color));
+  }
+  .chip.active {
+    --bs-chip-color: var(--bs-chip-selected-color);
+    --bs-chip-bg: var(--bs-chip-selected-bg);
+    --bs-chip-border-color: var(--bs-chip-selected-border-color);
+  }
+  .chip:is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]), :is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip {
+    cursor: pointer;
+  }
+  .chip:is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]), :is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip, .combobox-control > .chip {
+    cursor: pointer;
+  }
+  .chip:is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]):hover, :is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip:hover {
+    --bs-chip-bg: var(--bs-theme-bg-muted, var(--bs-bg-3));
+  }
+  .chip:is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]):hover, :is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip:hover, .combobox-control > .chip:hover {
+    --bs-chip-bg: var(--bs-theme-bg-muted, var(--bs-bg-3));
+  }
+  .chip:is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]).active:hover, :is(:-moz-any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip.active:hover {
+    --bs-chip-bg: var(--bs-chip-selected-bg);
+    opacity: 0.9;
+  }
+  .chip:is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]).active:hover, :is(:any-link, button, [role=button], [role=link]):not(:disabled, .disabled, [aria-disabled=true]) .chip.active:hover, .combobox-control > .chip.active:hover {
+    --bs-chip-bg: var(--bs-chip-selected-bg);
+    opacity: 0.9;
+  }
+  .chip.disabled, .chip:disabled {
+    pointer-events: none;
+    opacity: var(--bs-control-disabled-opacity);
+  }
+  .chip-img {
+    width: var(--bs-chip-img-size);
+    height: var(--bs-chip-img-size);
+    border-radius: 50%;
+  }
+  .chip-img:first-child {
+    margin-inline-start: -0.375rem;
+  }
+  .chip-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: calc(var(--bs-chip-gap) * -0.25);
+  }
+  .chip-icon > svg {
+    display: block;
+    width: var(--bs-chip-icon-size);
+    height: var(--bs-chip-icon-size);
+  }
+  .chip-icon > img {
+    width: var(--bs-chip-icon-size);
+    height: var(--bs-chip-icon-size);
+    -o-object-fit: cover;
+       object-fit: cover;
+    border-radius: 50%;
+  }
+  .chip-dismiss {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--bs-chip-dismiss-size);
+    height: var(--bs-chip-dismiss-size);
+    padding: 0;
+    margin-inline-end: calc(var(--bs-chip-padding-x) * -0.25);
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    opacity: var(--bs-chip-dismiss-opacity);
+  }
+  .chip-dismiss:hover {
+    opacity: var(--bs-chip-dismiss-hover-opacity);
+  }
+  .chip-dismiss:focus-visible {
+    outline: 0;
+    opacity: 1;
+    outline: var(--bs-focus-ring-width) solid var(--bs-theme-focus-ring, var(--bs-focus-ring-color));
+  }
+  .chip-dismiss > svg {
+    display: block;
+    width: var(--bs-chip-dismiss-size);
+    height: var(--bs-chip-dismiss-size);
+  }
+}
+@layer components {
   :root.dialog-open {
     overflow: hidden;
   }
@@ -13022,15 +13143,6 @@
   }
   .bg-gradient {
     background-image: var(--bs-gradient);
-  }
-  .color-scheme-light {
-    color-scheme: light;
-  }
-  .color-scheme-dark {
-    color-scheme: dark;
-  }
-  .color-scheme-auto {
-    color-scheme: light dark;
   }
   .user-select-all {
     -webkit-user-select: all;

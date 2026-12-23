@@ -810,7 +810,7 @@ function populateScriptImportList(text) {
                 "title": tn("Import"), "data-title-phrase": "Import"}, [
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [
                     elCreateText('h5', {}, script.name),
-                    elCreateIcon('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["myMPDicon", "fg-success"],
+                    elCreateIcon('a', {"href": settings.scriptsUri + dirname(key), "target": "_blank", "class": ["myMPDicon", "myMPDhighlight"],
                         "data-title": tn("Open"), "data-title-phrase": "Open"}, 'box-arrow-up-right')
                 ]),
                 elCreateNodes('div', {"class": ["d-flex", "w-100", "justify-content-between"]}, [

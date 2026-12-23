@@ -5,24 +5,11 @@
 */
 
 html[data-bs-theme="light"] {
-  color-scheme: light;
-
+/*
   --bs-bg-body: #e2e5e7;
   --bs-fg-body: #2d3136;
   --bs-theme-fg: var(--bs-fg-body);
   --bs-theme-bg: var(--bs-bg-body);
   --mympd-bg-hover: #e2e5e7;
-}
-
-.myMPDcardFooterGrid {
-  background-color: rgba(248, 249, 250, 20%);
-}
-
-.myMPDcardGrid {
-  background-color: rgba(248, 249, 250, 10%);
-}
-
-.list-group {
-  --bs-list-group-bg: rgba(248, 249, 250, 10%);
-  --bs-list-group-hover-bg: var(--mympd-bg-hover);
+*/
 }

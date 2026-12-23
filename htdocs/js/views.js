@@ -875,7 +875,7 @@ function updateScriptWidget(card, data) {
                 const href = el.getAttribute('href');
                 if (href !== null && href.indexOf('http') === 0) {
                     el.setAttribute('target', '_blank');
-                    el.classList.add("myMPDexternal", "fg-success", "bi", "bi-box-arrow-up-right");
+                    el.classList.add("myMPDexternal", "myMPDhighlight", "bi", "bi-box-arrow-up-right");
                 }
             });
             body.appendChild(... html.body.childNodes);

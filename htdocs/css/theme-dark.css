@@ -5,24 +5,10 @@
 */
 
 html[data-bs-theme="dark"] {
-  color-scheme: dark;
-
+  --mympd-bg-hover: #212529;
   --bs-bg-body: #2d3136;
-  --bs-fg-body: #f1f2f3;
-  --bs-theme-fg: var(--bs-fg-body);
-  --bs-theme-bg: var(--bs-bg-body);
-  --mympd-bg-hover: #1e1e1f;
-}
-
-.myMPDcardFooterGrid {
-  background-color: rgba(248, 249, 250, 20%);
-}
-
-.myMPDcardGrid {
-  background-color: rgba(248, 249, 250, 10%);
-}
-
-.list-group {
-  --bs-list-group-bg: rgba(248, 249, 250, 10%);
-  --bs-list-group-hover-bg: var(--mympd-bg-hover);
+  --bs-bg-1: #3e454d;
+  --bs-bg-2: #474f58;
+  --bs-bg-3: #515a64;
+  --bs-bg-4: #5c6671;
 }

@@ -471,7 +471,7 @@ function printValue(key, value, userData) {
             if (value === '') {
                 return document.createTextNode(value);
             }
-            return elCreateText('a', {"class": ["fg-success", "myMPDexternal", "bi", "bi-box-arrow-up-right"],
+            return elCreateText('a', {"class": ["myMPDhighlight", "myMPDexternal", "bi", "bi-box-arrow-up-right"],
                 "href": value, "rel": "noreferrer", "target": "_blank"}, value);
         case 'Languages':
             return document.createTextNode(
@@ -548,7 +548,7 @@ function getMBtagLink(tag, value) {
     }
     else {
         return elCreateText('a', {"data-title-phrase": "Lookup at musicbrainz",
-            "class": ["fg-success", "myMPDexternal", "bi", "bi-box-arrow-up-right"], "target": "_musicbrainz",
+            "class": ["myMPDhighlight", "myMPDexternal", "bi", "bi-box-arrow-up-right"], "target": "_musicbrainz",
             "href": "https://musicbrainz.org/" + MBentity + "/" + myEncodeURI(value)}, value);
     }
 }

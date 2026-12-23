@@ -1,3 +1,9 @@
+@use "bootstrap/scss/config" with (
+  $utilities: (
+    "color-scheme": null,
+  ),
+);
+
 @use "bootstrap/scss/root";
 @use "bootstrap/scss/content";
 @use "bootstrap/scss/layout";
@@ -9,6 +15,7 @@
 @use "bootstrap/scss/breadcrumb";
 @use "bootstrap/scss/card";
 @use "bootstrap/scss/carousel";
+@use "bootstrap/scss/chip";
 @use "bootstrap/scss/dialog";
 @use "bootstrap/scss/list-group";
 @use "bootstrap/scss/menu";
