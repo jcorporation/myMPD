@@ -48,7 +48,7 @@ function handleSearchExpression(appid) {
     const searchStrEl = elGetById(appid + 'SearchStr');
     const searchCrumbEl = elGetById(appid + 'SearchCrumb');
     setFocus(searchStrEl);
-    createSearchCrumbs(app.current.search, searchStrEl, searchCrumbEl);
+    createSearchChips(app.current.search, searchStrEl, searchCrumbEl);
     if (app.current.search === '') {
         searchStrEl.value = '';
     }
@@ -123,7 +123,7 @@ function initSearchExpression(appid) {
         if (value !== '') {
             const op = getSelectValueId(appid + 'SearchMatch');
             const crumbEl = elGetById(appid + 'SearchCrumb');
-            crumbEl.appendChild(createSearchCrumb(app.current.filter, op, value));
+            crumbEl.appendChild(createSearchChip(app.current.filter, op, value));
             elShow(crumbEl);
             event.target.value = '';
         }
@@ -152,7 +152,7 @@ function initSearchExpression(appid) {
     }
 
     elGetById(appid + 'SearchCrumb').addEventListener('click', function(event) {
-        if (event.target.classList.contains("badge")) {
+        if (event.target.classList.contains("chip-dismiss")) {
             //remove search expression
             event.preventDefault();
             event.stopPropagation();
@@ -160,7 +160,7 @@ function initSearchExpression(appid) {
             execSearchExpression('', 0);
             elGetById(appid + 'SearchStr').updateBtn();
         }
-        else if (event.target.classList.contains("btn-solid")) {
+        else if (event.target.classList.contains("chip")) {
             //edit search expression
             event.preventDefault();
             event.stopPropagation();
@@ -236,14 +236,14 @@ function parseExpression(expression) {
  * @param {HTMLElement} crumbEl element to add the crumbs
  * @returns {void}
  */
-function createSearchCrumbs(searchStr, searchEl, crumbEl) {
+function createSearchChips(searchStr, searchEl, crumbEl) {
     elClear(crumbEl);
     const elements = searchStr.substring(1, searchStr.length - 1).split(' AND ');
     //add all but last element to crumbs
     for (let i = 0, j = elements.length - 1; i < j; i++) {
         const fields = parseExpression(elements[i]);
         if (fields !== null) {
-            crumbEl.appendChild(createSearchCrumb(fields.tag, fields.op, fields.value));
+            crumbEl.appendChild(createSearchChip(fields.tag, fields.op, fields.value));
         }
     }
     //check if we should add the last element to the crumbs
@@ -252,7 +252,7 @@ function createSearchCrumbs(searchStr, searchEl, crumbEl) {
     {
         const fields = parseExpression(elements[elements.length - 1]);
         if (fields !== null) {
-            crumbEl.appendChild(createSearchCrumb(fields.tag, fields.op, fields.value));
+            crumbEl.appendChild(createSearchChip(fields.tag, fields.op, fields.value));
         }
     }
     crumbEl.childElementCount > 0
@@ -267,18 +267,18 @@ function createSearchCrumbs(searchStr, searchEl, crumbEl) {
  * @param {string} value filter value
  * @returns {HTMLElement} search crumb element
  */
-function createSearchCrumb(filter, op, value) {
+function createSearchChip(filter, op, value) {
     if (op === undefined) {
         op = '';
     }
-    const btn = elCreateNodes('div', {"class": ["btn-solid", "me-3"]}, [
+    const chip = elCreateNodes('button', {"type": "button", "class": ["chip", "theme-secondary"]}, [
         document.createTextNode(tn(filter) + ' ' + tn(op) + ' \'' + value + '\''),
-        elCreateText('div', {"class": ["ms-2", "badge", "bg-secondary", "myMPDclickable"]}, '×')
+        elCreateText('button', {"class": ["chip-dismiss"]}, '×')
     ]);
-    setData(btn, 'filter-tag', filter);
-    setData(btn, 'filter-op', op);
-    setData(btn, 'filter-value', value);
-    return btn;
+    setData(chip, 'filter-tag', filter);
+    setData(chip, 'filter-op', op);
+    setData(chip, 'filter-value', value);
+    return chip;
 }
 
 /**

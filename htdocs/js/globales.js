@@ -1468,11 +1468,11 @@ const features = {
 //keyboard shortcuts
 const keymap = {
     "playback": {"order": 0, "desc": "Playback"},
-        " ": {"order": 1, "cmd": "togglePlay", "options": [], "desc": "Toggle play / pause", "key": "space_bar"},
+        " ": {"order": 1, "cmd": "togglePlay", "options": [], "desc": "Toggle play / pause", "key": "␣"},
         "s": {"order": 2, "cmd": "clickStop", "options": [], "desc": "Stop playing"},
-        "ArrowLeft": {"order": 3, "cmd": "clickPrev", "options": [], "desc": "Previous song", "key": "bi-arrow-left"},
-        "ArrowRight": {"order": 4, "cmd": "clickNext", "options": [], "desc": "Next song", "key": "bi-arrow-right"},
-        "-": {"order": 5, "cmd": "volumeStep", "options": ["down"], "desc": "Volume down"},
+        "ArrowLeft": {"order": 3, "cmd": "clickPrev", "options": [], "desc": "Previous song", "key": "←"},
+        "ArrowRight": {"order": 4, "cmd": "clickNext", "options": [], "desc": "Next song", "key": "→"},
+        "−": {"order": 5, "cmd": "volumeStep", "options": ["down"], "desc": "Volume down"},
         "+": {"order": 6, "cmd": "volumeStep", "options": ["up"], "desc": "Volume up"},
         "r": {"order": 7, "cmd": "togglePlaymode", "options": ["random"], "desc": "Toggle random"},
         "c": {"order": 8, "cmd": "togglePlaymode", "options": ["consume"], "desc": "Toggle consume"},

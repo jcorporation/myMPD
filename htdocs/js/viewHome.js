@@ -193,7 +193,7 @@ function createHomeWidget(data, pos) {
                 document.createTextNode(data.name),
                 elCreateIcon('a', {'href':'#', 'data-title-phrase': 'Reload', 'title': tn('Reload'), 'data-action': 'refreshWidget', 'class': ["myMPDicon", "float-end"]}, 'arrow-clockwise')
             ]),
-            elCreateEmpty('div', {'class': ["card-body", "overflow-auto", "myMPDwidgetIframeContent", "p-3", "p-0", "rounded-bottom"]})
+            elCreateEmpty('div', {'class': ["card-body", "overflow-auto", "myMPDwidgetIframeContent", "p-0", "rounded-bottom"]})
         ]
     );
     setData(card, 'type', 'widget');
