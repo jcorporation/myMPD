@@ -271,7 +271,7 @@ function createSearchChip(filter, op, value) {
     if (op === undefined) {
         op = '';
     }
-    const chip = elCreateNodes('button', {"type": "button", "class": ["chip", "theme-secondary"]}, [
+    const chip = elCreateNodes('button', {"type": "button", "class": ["chip"]}, [
         document.createTextNode(tn(filter) + ' ' + tn(op) + ' \'' + value + '\''),
         elCreateText('button', {"class": ["chip-dismiss"]}, '×')
     ]);

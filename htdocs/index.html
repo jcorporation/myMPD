@@ -740,7 +740,7 @@
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatSmartpls">
-                        <button data-title-phrase="Add smart playlist" class="btn-solid theme-secondary myMPDicon bi bi-music-note-list" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Add smart playlist" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" type="button" data-bs-toggle="menu"></button>
                         <div class="menu p-3">
                             <h2 class="menu-header" data-phrase="Add smart playlist"></h2>
                             <div class="d-grid gap-3">
@@ -853,7 +853,7 @@
                         </div>
                     </div>
                     <div class="d-none" id="BrowsePlaylistDetailSmartPlaylistContentBtns">
-                        <div class="btn-group">
+                        <div class="btn-group me-1">
                             <button data-title-phrase="Edit smart playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-pencil" data-href='{"cmd": "editSmartPlaylistClick", "options": []}'></button>
                         </div>
                         <div class="btn-group">
@@ -941,14 +941,15 @@
                     <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
                 </div>
                 <h1 id="BrowsePlaylistDetailTitle" class="myMPDviewTitle"></h1>
-                <div class="row mt-7">
+                <small id="BrowsePlaylistDetailType"></small>
+                <div class="row my-5">
                     <div id="BrowsePlaylistDetailImage" class="col"></div>
                     <div id="BrowsePlaylistDetailInfoCol" class="col">
                         <div id="BrowsePlaylistDetailInfo"></div>
                         <div id="BrowsePlaylistDetailSticker" class="myMPDfeatStickerAdv"></div>
                     </div>
                 </div>
-                <div id="PlaylistDetailScriptOutput" class="mt-5"></div>
+                <div id="PlaylistDetailScriptOutput" class="my-5"></div>
                 <div id="BrowsePlaylistDetailContainer"></div>
                 <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistDetailButtonsBottom"></div>
             </div>
@@ -1711,7 +1712,7 @@
             </div>
             <div class="dialog-footer justify-content-between">
                 <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-                <button type="button" class="btn-solid theme-primary bi bi-check-circle" data-href='{"cmd": "saveSmartPlaylist", "options": ["target"]}' data-phrase="Save"></button>
+                <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "saveSmartPlaylist", "options": ["target"]}' data-phrase="Save"></button>
             </div>
         </dialog>
         <!-- Modal save smart playlist end -->

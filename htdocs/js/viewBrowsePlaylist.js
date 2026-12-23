@@ -249,8 +249,9 @@ function parsePlaylistDetail(obj) {
     setData(table, 'playlistlength', obj.result.totalEntities);
     setData(table, 'uri', obj.result.plist);
     setData(table, 'type', obj.result.smartpls === true ? 'smartpls' : 'plist');
-    elGetById('BrowsePlaylistDetailTitle').textContent =
-        (obj.result.smartpls === true ? tn('Smart playlist') : tn('Playlist')) + ': ' + obj.result.plist;
+    elGetById('BrowsePlaylistDetailTitle').textContent = obj.result.plist;
+    elGetById('BrowsePlaylistDetailType').textContent = obj.result.smartpls === true ? tn('Smart playlist') : tn('Playlist');
+
     if (features.featStickers === true) {
         const feedbackGrp = elGetById('BrowsePlaylistDetailFeedback').firstElementChild;
         setData(feedbackGrp, 'uri', obj.result.plist);
@@ -411,7 +412,7 @@ function currentPlaylistValidate(remove) {
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistDedup(remove) {
     setUpdateViewId('BrowsePlaylistDetailList');
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri'); 
+    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
     playlistDedup(plist, remove);
 }
 
@@ -423,7 +424,7 @@ function currentPlaylistDedup(remove) {
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistValidateDedup(remove) {
     setUpdateViewId('BrowsePlaylistDetailList');
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri'); 
+    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
     playlistValidateDedup(plist, remove);
 }
 
