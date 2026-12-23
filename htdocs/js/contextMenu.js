@@ -171,7 +171,8 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
             return;
         }
         name.classList.remove('is-invalid');
-        saveView(viewName, name.value || activeProfile);
+        const selectedProfile = profileCombobox.getValues()[0];
+        saveView(viewName, (selectedProfile ?? name.value) || activeProfile);
     });
     toolbarLeft.appendChild(save);
 
