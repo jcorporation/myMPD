@@ -177,7 +177,7 @@ minify() {
 
 adaptbootstrap() {
   printf '(function() {\n' > "$2"
-  if ! perl -pe 's/export\s*\{([^}]+)\};/globalThis.MympdBootstrap = {$1};/' "$1" >> "$2"
+  if ! perl -0777 -pe 's/export\s*\{([^}]+)\};/globalThis.MympdBootstrap = {$1};/' "$1" >> "$2"
   then
     echo_error "Adapting Bootstrap bundle failed"
     return 1
@@ -189,6 +189,81 @@ adaptbootstrap() {
     return 1
   fi
 }
+
+updatebootstrap() (
+  check_cmd npm
+  [ -z "${BOOTSTRAP_VERSION+x}" ] && BOOTSTRAP_VERSION="6.0.0-alpha.2"
+  [ -z "${SASS_VERSION+x}" ] && SASS_VERSION="2.3.0"
+  [ -z "${ESBUILD_VERSION+x}" ] && ESBUILD_VERSION="0.25.5"
+  [ -z "${AUTOPREFIXER_VERSION+x}" ] && AUTOPREFIXER_VERSION="10.4.21"
+  [ -z "${POSTCSS_VERSION+x}" ] && POSTCSS_VERSION="8.5.3"
+  [ -z "${POSTCSS_CLI_VERSION+x}" ] && POSTCSS_CLI_VERSION="11.0.1"
+
+  TMPDIR=$(mktemp -d)
+  trap 'rm -rf "$TMPDIR"' EXIT
+  echo "Installing Bootstrap ${BOOTSTRAP_VERSION} and asset build tools"
+  npm install --prefix "$TMPDIR" --no-save --no-package-lock --no-audit --no-fund \
+    "bootstrap@${BOOTSTRAP_VERSION}" "sass@${SASS_VERSION}" "esbuild@${ESBUILD_VERSION}" \
+    "autoprefixer@${AUTOPREFIXER_VERSION}" "postcss@${POSTCSS_VERSION}" "postcss-cli@${POSTCSS_CLI_VERSION}"
+
+  install -d "$STARTPATH/dist/bootstrap/css" "$STARTPATH/dist/bootstrap/js"
+  echo "Compiling selected Bootstrap Sass components"
+  "$TMPDIR/node_modules/.bin/sass" --no-source-map --style expanded \
+    --load-path="$TMPDIR/node_modules" "$STARTPATH/dist/bootstrap/bootstrap.scss" \
+    "$TMPDIR/bootstrap.css"
+  "$TMPDIR/node_modules/.bin/sass" --no-source-map --style compressed \
+    --load-path="$TMPDIR/node_modules" "$STARTPATH/dist/bootstrap/bootstrap.scss" \
+    "$TMPDIR/bootstrap.min.css"
+  cat > "$TMPDIR/postcss.config.cjs" <<'EOF'
+const prefixVariable = (value) => value.replace(/^--(?!bs-)/, '--bs-');
+const prefixBootstrapVariables = {
+  postcssPlugin: 'mympd-bootstrap-variable-prefix',
+  Declaration(decl) {
+    decl.prop = prefixVariable(decl.prop);
+    decl.value = decl.value.replace(/var\(\s*--(?!bs-)([\w-]+)/g, 'var(--bs-$1');
+  },
+  AtRule(rule) {
+    if (rule.name === 'property') {
+      rule.params = prefixVariable(rule.params.trim());
+    }
+    rule.params = rule.params.replace(/var\(\s*--(?!bs-)([\w-]+)/g, 'var(--bs-$1');
+  }
+};
+
+module.exports = { plugins: [prefixBootstrapVariables, require('autoprefixer')] };
+EOF
+  "$TMPDIR/node_modules/.bin/postcss" --config "$TMPDIR/postcss.config.cjs" --replace \
+    "$TMPDIR/bootstrap.css" \
+    "$TMPDIR/bootstrap.min.css"
+  cp "$TMPDIR/bootstrap.css" "$STARTPATH/dist/bootstrap/css/bootstrap.css"
+  cp "$TMPDIR/bootstrap.min.css" "$STARTPATH/dist/bootstrap/css/bootstrap.min.css"
+
+  echo "Bundling selected Bootstrap JavaScript components"
+  cp "$STARTPATH/dist/bootstrap/bootstrap.js" "$TMPDIR/bootstrap-entry.js"
+  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=esm \
+    --platform=browser --target=es2020 --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js"
+  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=esm \
+    --platform=browser --target=es2020 --minify-syntax --minify-whitespace \
+    --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.min.js"
+  cp "$TMPDIR/node_modules/bootstrap/LICENSE" "$STARTPATH/dist/bootstrap/LICENSE.txt"
+)
+
+updatebootstrapicons() (
+  check_cmd npm tar
+  [ -z "${BOOTSTRAP_ICONS_VERSION+x}" ] && BOOTSTRAP_ICONS_VERSION="1.13.2"
+
+  TMPDIR=$(mktemp -d)
+  trap 'rm -rf "$TMPDIR"' EXIT HUP INT TERM
+  echo "Downloading Bootstrap Icons ${BOOTSTRAP_ICONS_VERSION}"
+  npm pack --silent "bootstrap-icons@${BOOTSTRAP_ICONS_VERSION}" --pack-destination "$TMPDIR" > /dev/null
+  tar -xzf "$TMPDIR"/bootstrap-icons-*.tgz -C "$TMPDIR"
+
+  install -d "$STARTPATH/dist/bootstrap-icons"
+  sed -E 's|url\("fonts/bootstrap-icons\.woff2[^"]*"\) format\("woff2"\),url\("fonts/bootstrap-icons\.woff[^"]*"\) format\("woff"\)|url("../assets/bootstrap-icons.woff2") format("woff2")|g' \
+    "$TMPDIR/package/font/bootstrap-icons.min.css" > "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css"
+  cp "$TMPDIR/package/font/fonts/bootstrap-icons.woff2" "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.woff2"
+  cp "$TMPDIR/package/LICENSE" "$STARTPATH/dist/bootstrap-icons/LICENSE.txt"
+)
 
 createassets() {
   check_cmd jq
@@ -306,7 +381,7 @@ createassets() {
     $ZIPCAT "$ASSET" > "$MYMPD_BUILDDIR/${ASSET}.gz"
   done
 
-  echo "Copy images and licenses"
+  echo "Copy images"
   cp -v htdocs/assets/*.png "$MYMPD_BUILDDIR/htdocs/assets/"
 
   echo "Copy Bootstrap Icons webfont"
@@ -504,7 +579,7 @@ cleanup() {
   rm -f htdocs/js/bootstrap.js
   rm -f htdocs/js/i18n.js
   rm -f htdocs/css/bootstrap.css htdocs/css/bootstrap-icons.min.css htdocs/assets/bootstrap-icons.woff2
-  rm -f htdocs/assets/bootstrap-icons.LICENSE.txt
+  rm -f htdocs/assets/bootstrap.LICENSE.txt htdocs/assets/bootstrap-icons.LICENSE.txt
   rm -rf htdocs/assets/i18n
 
   #generated documentation
@@ -1534,6 +1609,13 @@ case "$ACTION" in
   libmpdclient)
     updatelibmpdclient
   ;;
+  bootstrap)
+    updatebootstrap
+    updatebootstrapicons
+  ;;
+  bootstrapicons)
+    updatebootstrapicons
+  ;;
   uninstall)
     uninstall
   ;;
@@ -1691,6 +1773,15 @@ case "$ACTION" in
     echo "                    for debug builds without embedded assets"
     echo "                    following environment variables are respected"
     echo "                      - MYMPD_BUILDDIR=\"debug\""
+    echo "  bootstrap:        compiles used Bootstrap CSS and JavaScript components"
+    echo "                      - BOOTSTRAP_VERSION=\"6.0.0-alpha.2\""
+    echo "                      - SASS_VERSION=\"2.3.0\""
+    echo "                      - ESBUILD_VERSION=\"0.25.5\""
+    echo "                      - AUTOPREFIXER_VERSION=\"10.4.21\""
+    echo "                      - POSTCSS_VERSION=\"8.5.3\""
+    echo "                      - POSTCSS_CLI_VERSION=\"11.0.1\""
+    echo "  bootstrapicons:   downloads Bootstrap Icons assets"
+    echo "                      - BOOTSTRAP_ICONS_VERSION=\"1.13.2\""
     echo ""
     echo "Translation options:"
     echo "  translate:        builds the translation file for debug builds"
