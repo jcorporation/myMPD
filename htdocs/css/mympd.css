@@ -7,13 +7,12 @@
 :root {
   --mympd-grid-thumbnail-size: 175px;
   --mympd-highlightcolor: #28a745;
-  --mympd-highlightcolor-contrast: var(--bs-white);
+  --mympd-highlightcolor-contrast: #eeeff0;
   --mympd-backgroundcolor: var(--bs-black);
   --mympd-card-footer-white-space: nowrap;
   --mympd-show-help: block;
   --mympd-show-help-btn: unset;
   --mympd-quickaction-size: 1.4rem;
-
   --bs-nav-link-padding-y: 0.5rem;
   --bs-nav-link-padding-x: 1rem;
   --bs-menu-divider-bg: var(--bs-fg-body);
@@ -24,7 +23,6 @@
   --bs-menu-divider-margin-x: 0;
   --bs-z-menu: 1080;
   --bs-focus-ring-width: 1px;
-
   --bs-primary-base: var(--mympd-highlightcolor);
   --bs-primary-fg: var(--mympd-highlightcolor-contrast);
 }

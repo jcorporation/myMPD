@@ -233,20 +233,8 @@ function createImgCarousel(imgEl, name, uri, images, embeddedImageCount, large) 
  */
 function _createImgCarousel(imgEl, name, images) {
     const nrImages = images.length;
-    const carousel = elCreateEmpty('div', {"id": name, "class": ["carousel", "slide"], "data-bs-ride": "carousel"});
-    if (nrImages > 1) {
-        const carouselIndicators = elCreateEmpty('div', {"class": ["carousel-indicators"]});
-        for (let i = 0; i < nrImages; i++) {
-            carouselIndicators.appendChild(
-                elCreateEmpty('button', {"type": "button", "data-bs-target": "#" + name, "data-bs-slide-to": i})
-            );
-            if (i === 0) {
-                carouselIndicators.lastChild.classList.add("active");
-            }
-        }
-        carousel.appendChild(carouselIndicators);
-    }
-    const carouselInner = elCreateEmpty('div', {"class": ["carousel-inner"]});
+    const carousel = elCreateEmpty('div', {"id": name, "class": ["carousel", "carousel-overlay","slide"], "data-bs-ride": "carousel"});
+    const carouselInner = elCreateEmpty('div', {"class": ["carousel-inner", "rounded-5"]});
     for (let i = 0; i < nrImages; i++) {
         const carouselItem = elCreateNode('div', {"class": ["carousel-item"]},
             elCreateEmpty('div', {})
@@ -259,23 +247,32 @@ function _createImgCarousel(imgEl, name, images) {
         }
     }
     carousel.appendChild(carouselInner);
+    const carouselControls = elCreateEmpty('div', { "class": ["carousel-overlay-controls"] });
     if (nrImages > 1) {
-        carousel.appendChild(
-            elCreateNode('a', {"href": "#" + name, "data-bs-slide": "prev", "class": ["carousel-control-prev"]},
-                elCreateEmpty('span', {"class": ["carousel-control-prev-icon"]})
+        carouselControls.appendChild(elCreateNodes('div', {}, [
+            elCreateNode('button', {"type": "button", "data-bs-target": "#" + name, "data-bs-slide": "prev", "class": ["btn-icon", "btn-sm", "btn-subtle", "theme-secondary", "me-3"]},
+                elCreateEmpty('span', {"class": ["carousel-icon-prev"]})
+            ),
+            elCreateNode('button', {"type": "button", "data-bs-target": "#" + name, "data-bs-slide": "next", "class": ["btn-icon", "btn-sm", "btn-subtle", "theme-secondary"]},
+                elCreateEmpty('span', {"class": ["carousel-icon-next"]})
             )
-        );
-        carousel.appendChild(
-            elCreateNode('a', {"href": "#" + name, "data-bs-slide": "next", "class": ["carousel-control-next"]},
-                elCreateEmpty('span', {"class": ["carousel-control-next-icon"]})
-            )
-        );
+        ]));
+        const carouselIndicators = elCreateEmpty('div', {"class": ["carousel-indicators"]});
+        for (let i = 0; i < nrImages; i++) {
+            carouselIndicators.appendChild(
+                elCreateEmpty('button', {"type": "button", "data-bs-target": "#" + name, "data-bs-slide-to": i})
+            );
+            if (i === 0) {
+                carouselIndicators.lastChild.classList.add("active");
+            }
+        }
+        carouselControls.appendChild(carouselIndicators);
     }
+    carousel.appendChild(carouselControls);
 
     elClear(imgEl);
     imgEl.appendChild(carousel);
     uiElements.albumartCarousel = new MympdBootstrap.Carousel(carousel, {
-        interval: false,
-        pause: false
+        autoplay: false
     });
 }

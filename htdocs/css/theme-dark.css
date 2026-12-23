@@ -11,4 +11,5 @@ html[data-bs-theme="dark"] {
   --bs-bg-2: #474f58;
   --bs-bg-3: #515a64;
   --bs-bg-4: #5c6671;
+  --bs-theme-fg: #eeeff0;
 }

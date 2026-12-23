@@ -138,7 +138,7 @@ function parseSongDetails(obj) {
         return;
     }
     setData(modal, 'uri', obj.result.uri);
-    modal.querySelector('.album-cover').style.backgroundImage = getCssImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(obj.result.uri));
+    modal.querySelector('.myMPDalbumCover').style.backgroundImage = getCssImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(obj.result.uri));
 
     const elH1s = modal.querySelectorAll('h1');
     for (let i = 0, j = elH1s.length; i < j; i++) {
