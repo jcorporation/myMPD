@@ -25,6 +25,7 @@
   --bs-focus-ring-width: 1px;
   --bs-primary-base: var(--mympd-highlightcolor);
   --bs-primary-fg: var(--mympd-highlightcolor-contrast);
+  --bs-link-decoration: none;
 }
 
 .btn-solid {
@@ -47,6 +48,8 @@ body.myMPDnotMobile .myMPDscrollContainer {
 
 div.myMPDcardsContainer {
   overflow-x: hidden;
+  padding-right: 0;
+  padding-left: 0;
 }
 
 body.myMPDnotMobile .myMPDcoverGrid > div {
@@ -333,11 +336,6 @@ div.myMPDfooterCounter {
   width: 0;
   margin-bottom: -0.6rem;
   transition: none;
-}
-
-.form-field,
-.myMPDnowrap {
-  white-space: nowrap;
 }
 
 @media only screen and (width <= 440px) {
@@ -712,10 +710,6 @@ input.check[type="checkbox"] {
   height: 1.8rem;
 }
 
-.form-field {
-  padding-left: 0;
-}
-
 .carousel-item {
   background-position: center center;
   background-size: cover;
@@ -786,11 +780,6 @@ div#footerProgressPos {
 
 body.myMPDmobile div#footerProgressPos {
   bottom: 7rem;
-}
-
-div.myMPDcardsContainer {
-  padding-right: 0;
-  padding-left: 0;
 }
 
 div#HomeList {

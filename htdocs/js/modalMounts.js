@@ -40,7 +40,7 @@ function initModalMounts() {
         }
         else {
             elReplaceChildId('modalMountsNeighborsList',
-                elCreateTextTn('div', {"class": ["list-group-item", "myMPDnowrap"]}, 'Neighbors are disabled')
+                elCreateTextTn('div', {"class": ["list-group-item", "text-nowrap"]}, 'Neighbors are disabled')
             );
         }
     }, false);
