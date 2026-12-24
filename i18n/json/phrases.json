@@ -1167,7 +1167,6 @@
 {"term":"helpScriptOrder"},
 {"term":"helpSetSongPriority"},
 {"term":"helpSettingsAlbumListSort"},
-{"term":"helpSettingsBackButton"},
 {"term":"helpSettingsBookletName"},
 {"term":"helpSettingsBrowseTags"},
 {"term":"helpSettingsCompactGrids"},

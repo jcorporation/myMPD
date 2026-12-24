@@ -179,11 +179,6 @@
 #define MYMPD_LYRICS_SYLT_EXT "lrc"
 #define MYMPD_LYRICS_VORBIS_USLT "LYRICS"
 #define MYMPD_LYRICS_VORBIS_SYLT "SYNCEDLYRICS"
-#define MYMPD_NAVBAR_ICONS "[{\"id\":\"Home\",\"icon\":\"house\",\"title\":\"Home\",\"view\":\"Home\"},"\
-    "{\"id\":\"Playback\",\"icon\":\"soundwave\",\"title\":\"Playback\",\"contextMenu\":\"Playback\",\"view\":\"Playback\"},"\
-    "{\"id\":\"Queue\",\"icon\":\"music-note-list\",\"title\":\"Queue\",\"contextMenu\":\"Queue\",\"badgeQueueItems\":true,\"view\":\"QueueCurrent\"},"\
-    "{\"id\":\"Browse\",\"icon\":\"collection\",\"title\":\"Browse\",\"contextMenu\":\"Browse\",\"view\":\"BrowseDatabaseAlbumList\"},"\
-    "{\"id\":\"Search\",\"icon\":\"search\",\"title\":\"Search\",\"view\":\"Search\"}]"
 #define MYMPD_TAG_DISC_EMPTY_IS_FIRST true
 
 //http headers

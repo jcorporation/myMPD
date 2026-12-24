@@ -8,6 +8,10 @@ https://github.com/jcorporation/myMPD/
 
 This release introduces major breaking changes.
 
+## Breaking changes
+
+- Removed Navbar icons customization.
+
 ### Changelog
 
 - Feat: Reworked and simplified app routing.

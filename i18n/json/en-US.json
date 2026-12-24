@@ -71,7 +71,6 @@
     "helpSettingsMaxElementsPerPage": "Maximum Elements to display on one page.",
     "helpSettingsHelp": "Shows this style of help messages.",
     "helpSettingsDynamicBackground": "Type of context sensitive background.",
-    "helpSettingsBackButton": "Shows a history back button in the navigation bar.",
     "helpSettingsEnableScripting": "Enables the myMPD scripting feature.",
     "helpSettingsEnableTimer": "Enables the myMPD timer feature. Timers can start or stop playback and can execute scripts.",
     "helpSettingsEnableMounts": "Enables the MPD mounts and neighbors features.",

@@ -100,7 +100,6 @@ void mympd_state_default(struct t_mympd_state *mympd_state, struct t_config *con
     mympd_state->lyrics.sylt_ext = sdsnew(MYMPD_LYRICS_SYLT_EXT);
     mympd_state->lyrics.vorbis_uslt = sdsnew(MYMPD_LYRICS_VORBIS_USLT);
     mympd_state->lyrics.vorbis_sylt = sdsnew(MYMPD_LYRICS_VORBIS_SYLT);
-    mympd_state->navbar_icons = sdsnew(MYMPD_NAVBAR_ICONS);
     mympd_mpd_tags_reset(&mympd_state->smartpls_generate_tag_types);
     mympd_state->tag_disc_empty_is_first = MYMPD_TAG_DISC_EMPTY_IS_FIRST;
     mympd_state->booklet_name = sdsnew(MYMPD_BOOKLET_NAME);
@@ -197,7 +196,6 @@ void mympd_state_free(struct t_mympd_state *mympd_state) {
     FREE_SDS(mympd_state->music_directory);
     FREE_SDS(mympd_state->smartpls_sort);
     FREE_SDS(mympd_state->smartpls_prefix);
-    FREE_SDS(mympd_state->navbar_icons);
     FREE_SDS(mympd_state->webui_settings);
     FREE_SDS(mympd_state->playlist_directory);
     FREE_SDS(mympd_state->lyrics.sylt_ext);

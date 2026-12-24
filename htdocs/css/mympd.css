@@ -233,6 +233,11 @@ div > .myMPDalbumArtBg {
   }
 }
 
+body.myMPDnavCollapsed #badgeQueueItems,
+nav.fixed-top #badgeQueueItems {
+  display: none;
+}
+
 #navbar-main {
   align-items: stretch;
 }
@@ -350,10 +355,6 @@ div > .myMPDalbumArtBg {
     display: none;
   }
 
-  #badgeQueueItems {
-    margin-left: auto !important;
-  }
-
   body.myMPDnavCollapsed #header {
     width: 4.5rem;
   }
@@ -385,10 +386,6 @@ div > .myMPDalbumArtBg {
 
   body.myMPDnavCollapsed #navQueue > a {
     position: relative;
-  }
-
-  body.myMPDnavCollapsed #badgeQueueItems {
-    display: none;
   }
 }
 

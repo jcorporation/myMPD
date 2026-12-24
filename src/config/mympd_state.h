@@ -64,7 +64,6 @@ struct t_mympd_state {
     sds view_browse_radio_favorites;                //!< view settings for the radio favorites view
     sds music_directory;                            //!< mpd music directory setting (real value is in mpd_state)
     sds playlist_directory;                         //!< mpd playlist directory (real value is in mpd_state)
-    sds navbar_icons;                               //!< json string of navigation bar icons
     sds image_names_sm;                             //!< comma separated string of small coverimage names
     sds image_names_md;                             //!< comma separated string of medium coverimage names
     sds image_names_lg;                             //!< comma separated string of large coverimage names
