@@ -175,21 +175,6 @@ minify() {
   return 0
 }
 
-adaptbootstrap() {
-  printf '(function() {\n' > "$2"
-  if ! perl -0777 -pe 's/export\s*\{([^}]+)\};/globalThis.MympdBootstrap = {$1};/' "$1" >> "$2"
-  then
-    echo_error "Adapting Bootstrap bundle failed"
-    return 1
-  fi
-  printf '\n})();\n' >> "$2"
-  if ! grep -q 'globalThis.MympdBootstrap' "$2"
-  then
-    echo_error "Bootstrap exports not found in bundle"
-    return 1
-  fi
-}
-
 updatebootstrap() (
   check_cmd npm
   [ -z "${BOOTSTRAP_VERSION+x}" ] && BOOTSTRAP_VERSION="6.0.0-alpha.2"
@@ -214,7 +199,8 @@ updatebootstrap() (
   "$TMPDIR/node_modules/.bin/sass" --no-source-map --style compressed \
     --load-path="$TMPDIR/node_modules" "$STARTPATH/dist/bootstrap/bootstrap.scss" \
     "$TMPDIR/bootstrap.min.css"
-  "$TMPDIR/node_modules/.bin/postcss" --config "$STARTPATH/dist/bootstrap/postcss.config.cjs" --replace \
+  NODE_PATH="$TMPDIR/node_modules" "$TMPDIR/node_modules/.bin/postcss" \
+    --config "$STARTPATH/dist/bootstrap/postcss.config.cjs" --replace \
     "$TMPDIR/bootstrap.css" \
     "$TMPDIR/bootstrap.min.css"
   cp "$TMPDIR/bootstrap.css" "$STARTPATH/dist/bootstrap/css/bootstrap.css"
@@ -222,11 +208,12 @@ updatebootstrap() (
 
   echo "Bundling selected Bootstrap JavaScript components"
   cp "$STARTPATH/dist/bootstrap/bootstrap.js" "$TMPDIR/bootstrap-entry.js"
-  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=esm \
-    --platform=browser --target=es2020 --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js"
-  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=esm \
-    --platform=browser --target=es2020 --minify-syntax --minify-whitespace \
-    --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.min.js"
+  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=iife \
+    --global-name=MympdBootstrap --platform=browser --target=es2020 \
+    --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js"
+  "$TMPDIR/node_modules/.bin/esbuild" "$TMPDIR/bootstrap-entry.js" --bundle --format=iife \
+    --global-name=MympdBootstrap --platform=browser --target=es2020 \
+    --minify-syntax --minify-whitespace --outfile="$STARTPATH/dist/bootstrap/js/bootstrap.bundle.min.js"
   cp "$TMPDIR/node_modules/bootstrap/LICENSE" "$STARTPATH/dist/bootstrap/LICENSE.txt"
 )
 
@@ -309,7 +296,7 @@ createassets() {
   else
     BOOTSTRAP_BUNDLE="dist/bootstrap/js/bootstrap.bundle.min.js"
   fi
-  adaptbootstrap "$BOOTSTRAP_BUNDLE" "$MYMPD_BUILDDIR/htdocs/js/bootstrap.js" || exit 1
+  cp "$BOOTSTRAP_BUNDLE" "$MYMPD_BUILDDIR/htdocs/js/bootstrap.js"
   JSFILES="$MYMPD_BUILDDIR/htdocs/js/bootstrap.js $MYMPD_BUILDDIR/htdocs/js/*.min.js"
   for F in $JSFILES
   do
@@ -481,7 +468,7 @@ copyassets() {
   cp -v "$STARTPATH/dist/bootstrap/css/bootstrap.css" "$STARTPATH/htdocs/css/bootstrap.css"
   cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" "$STARTPATH/htdocs/css/bootstrap-icons.min.css"
   cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.woff2" "$STARTPATH/htdocs/assets/bootstrap-icons.woff2"
-  adaptbootstrap "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$STARTPATH/htdocs/js/bootstrap.js" || exit 1
+  cp "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$STARTPATH/htdocs/js/bootstrap.js"
 
   lualibs
 
