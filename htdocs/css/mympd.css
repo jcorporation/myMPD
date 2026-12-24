@@ -13,8 +13,6 @@
   --mympd-show-help: block;
   --mympd-show-help-btn: unset;
   --mympd-quickaction-size: 1.4rem;
-  --bs-nav-link-padding-y: 0.5rem;
-  --bs-nav-link-padding-x: 1rem;
   --bs-menu-divider-bg: var(--bs-fg-body);
   --bs-menu-item-hover-bg: var(--mympd-bg-hover);
   --bs-menu-item-padding-x: 1.25rem;
@@ -30,7 +28,7 @@
 
 .btn-solid {
   --bs-btn-active-bg: var(--mympd-highlightcolor);
-  --bs-btn-active: var(--mympd-highlightcolor-contrast);
+  --bs-btn-active-color: var(--mympd-highlightcolor-contrast);
 }
 
 /* sticky toolbar for desktop devices */
@@ -246,8 +244,11 @@ div > .myMPDalbumArtBg {
   gap: 0.8rem;
 }
 
+.myMPDmainMenuBody .menu-item:hover,
+.myMPDcontextMenuBody .menu-item:hover,
 #navbar-main .menu-item:hover {
   background-color: var(--bs-menu-item-hover-bg);
+  border-radius: var(--bs-radius-5);
   color: var(--bs-theme-fg);
 }
 

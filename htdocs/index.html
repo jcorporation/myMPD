@@ -69,7 +69,7 @@
         <!-- Header end -->
         <!-- Main menu start -->
         <dialog class="drawer drawer-start" tabindex="-1" id="offcanvasMenu">
-            <div class="drawer-header px-5">
+            <div class="drawer-header">
                 <h4 class="drawer-title">
                     <svg class="me-3" version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                         <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745" />
@@ -81,7 +81,7 @@
                 </h4>
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
             </div>
-            <div class="drawer-body px-0 myMPDmainMenuBody">
+            <div class="drawer-body myMPDmainMenuBody">
                 <a class="menu-item" data-title-phrase="Shortcut: A" href="#" data-href='{"cmd": "showAddToPlaylist", "options": ["stream", []]}'><span class="myMPDicon me-4 bi bi-broadcast"></span><span data-phrase="Add stream"></span></a>
                 <hr class="menu-divider"/>
                 <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDicon me-4 bi bi-music-player"></span><span data-phrase="MPD connection"></span></a>
@@ -105,18 +105,18 @@
             </div>
         </dialog>
         <dialog class="drawer drawer-start" tabindex="-1" id="offcanvasNavigation">
-            <div class="drawer-header px-5">
+            <div class="drawer-header">
                 <h4 class="drawer-title" data-phrase="Navigation"></h4>
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
             </div>
-            <nav id="navigationMenuItems" class="drawer-body px-0 myMPDmainMenuBody" aria-label="Navigation"></nav>
+            <nav id="navigationMenuItems" class="drawer-body myMPDmainMenuBody" aria-label="Navigation"></nav>
         </dialog>
         <!-- Main menu end -->
         <!-- Context menu start -->
         <dialog class="drawer drawer-end" tabindex="-1" id="offcanvasContext">
-            <div class="drawer-header px-0 pb-0"></div>
-            <div class="drawer-body px-0 myMPDcontextMenuBody"></div>
-            <div class="drawer-footer pt-0 pb-3 d-none"></div>
+            <div class="drawer-header"></div>
+            <div class="drawer-body myMPDcontextMenuBody"></div>
+            <div class="drawer-footer d-none"></div>
         </dialog>
         <!-- Context menu end -->
         <!-- Alerts start -->

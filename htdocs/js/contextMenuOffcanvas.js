@@ -77,19 +77,19 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
     elClear(contextMenuFooter);
     //title
     if (type !== '') {
-        const title = elCreateTextTn('h3', {"class": ["drawer-title", "ms-5"]}, typeFriendly[type]);
+        const title = elCreateTextTn('h3', {"class": ["drawer-title"]}, typeFriendly[type]);
         setIconClass(title, contextMenuIconNames[type] ?? 'question-circle');
         title.textContent = tn(typeFriendly[type]);
         contextMenuHeader.appendChild(title);
     }
     else {
         contextMenuHeader.appendChild(
-            elCreateTextTn('h3', {"class": ["drawer-title", "ms-5"]}, '')
+            elCreateTextTn('h3', {"class": ["drawer-title"]}, '')
         );
     }
     contextMenuHeader.style.borderBottom = '';
     //close button
-    const closeBtn = elCreateEmpty('button', {"class": ["btn-close", "me-5"]});
+    const closeBtn = elCreateEmpty('button', {"class": ["btn-close"]});
     closeBtn.addEventListener('click', function() {
         MympdBootstrap.Drawer.getOrCreateInstance(contextMenuEl).hide();
     }, false);
@@ -115,7 +115,7 @@ function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback
         contextMenuBody.appendChild(
             elCreateEmpty('hr', {"class": ["menu-divider"]})
         );
-        const contextMenuSubtitle = elCreateEmpty('h3', {"class": ["drawer-title", "ms-5", "mt-7", "mb-3"]});
+        const contextMenuSubtitle = elCreateEmpty('h3', {"class": ["drawer-title", "mt-7", "mb-3"]});
         contextMenuBody.appendChild(contextMenuSubtitle);
         contentCallback2(target, contextMenuSubtitle, contextMenuBody, contextMenuFooter);
         //remove empty secondary menu
