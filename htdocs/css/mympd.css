@@ -647,7 +647,7 @@ div#alertBox {
   opacity: 0.5;
 }
 
-.myMPDdropdownHomeIconLigature {
+.myMPDdropdownHomeIconIcon {
   width: 60vw;
 }
 
@@ -698,7 +698,7 @@ input.check[type="checkbox"] {
   height: 2rem;
 }
 
-.myMPDhomeIconLigatureList {
+.myMPDhomeIconIconList {
   max-height: 60vh;
   overflow-y: scroll;
 }

@@ -38,7 +38,7 @@ async function testHomeIcons() {
         "item": {
             "type": "icon",
             "name": "Test-Icon",
-            "ligature": "preview",
+            "icon": "preview",
             "bgcolor": "#28a745",
             "color": "#f8f9fa",
             "image": "",

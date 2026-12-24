@@ -132,10 +132,10 @@ function addSearchDirToHome() {
  */
 //eslint-disable-next-line no-unused-vars
 function addSongToHome(uri, type, name) {
-    const ligature = type === 'song'
+    const icon = type === 'song'
         ? 'music-note'
         : 'broadcast';
-    _addHomeIcon('replaceQueue', name, ligature, '', [type, uri]);
+    _addHomeIcon('replaceQueue', name, icon, '', [type, uri]);
 }
 
 /**

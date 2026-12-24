@@ -993,7 +993,7 @@ const settingsWebuiFields = {
         "form": "modalSettingsTagsFrm",
         "help": "helpSettingsMusicBrainzLinks"
     },
-    "outputLigatures": {
+    "outputIcons": {
         "defaultValue": {
             "default": "speaker-fill",
             "fifo": "book",
@@ -1538,7 +1538,7 @@ for (const dialog of document.querySelectorAll('dialog.dialog')) {
     }, false);
 }
 //other directly accessed Bootstrap objects
-uiElements.modalHomeIconLigatureMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalHomeIconLigatureBtn'));
+uiElements.modalHomeIconIconMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalHomeIconIconBtn'));
 uiElements.modalMountsNeighborsMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalMountsNeighborsBtn'));
 
 const LUAfunctions = {

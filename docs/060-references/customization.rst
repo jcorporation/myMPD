@@ -29,7 +29,7 @@ valid JSON array.
 +=================+==========================================================+
 | id              | Stable navbar ID used for active-view highlighting.      |
 +-----------------+----------------------------------------------------------+
-| ligature        | A `Bootstrap Icons`_ name, for example ``house``.        |
+| icon            | A `Bootstrap Icons`_ name, for example ``house``.        |
 +-----------------+----------------------------------------------------------+
 | title           | Title of the icon (will be translated).                  |
 +-----------------+----------------------------------------------------------+
@@ -52,20 +52,20 @@ Default navbar definition:
    [
      {
        "id": "Home",
-       "ligature": "house",
+       "icon": "house",
        "title": "Home",
        "view": "Home"
      },
      {
        "id": "Playback",
-       "ligature": "sliders",
+       "icon": "soundwave",
        "title": "Playback",
        "contextMenu": "Playback",
        "view": "Playback"
      },
      {
        "id": "Queue",
-       "ligature": "music-note-list",
+       "icon": "music-note-list",
        "title":"Queue",
        "contextMenu": "Queue",
        "badgeQueueItems": true,
@@ -73,14 +73,14 @@ Default navbar definition:
      },
      {
        "id": "Browse",
-       "ligature": "music-note-list",
+       "icon": "collection",
        "title":"Browse",
        "contextMenu": "Browse",
        "view": "BrowseDatabaseAlbumList"
      },
      {
        "id": "Search",
-       "ligature": "search",
+       "icon": "search",
        "title": "Search",
        "view": "Search"
      }
@@ -90,20 +90,20 @@ Available flat view IDs
 -----------------------
 
 - Home
-- Playback
-- Search
-- QueueCurrent
-- QueueLastPlayed
-- QueueJukeboxSong
-- QueueJukeboxAlbum
+- BrowseDatabaseAlbumDetail
+- BrowseDatabaseAlbumList
+- BrowseDatabaseTagList
 - BrowseFilesystem
 - BrowsePlaylistList
 - BrowsePlaylistDetail
-- BrowseDatabaseTagList
-- BrowseDatabaseAlbumList
-- BrowseDatabaseAlbumDetail
 - BrowseRadioFavorites
 - BrowseRadioWebradiodb
+- Playback
+- QueueCurrent
+- QueueJukeboxAlbum
+- QueueJukeboxSong
+- QueueLastPlayed
+- Search
 
 Some examples
 ~~~~~~~~~~~~~
@@ -113,7 +113,7 @@ Some examples
    [
      {
        "id": "BrowseFilesystem",
-       "ligature": "music-note-list",
+       "icon": "music-note-list",
        "title": "Browse",
        "contextMenu": "Browse",
        "view": "BrowseFilesystem",
@@ -121,7 +121,7 @@ Some examples
      },
      {
        "id": "BrowseRadio",
-       "ligature": "broadcast",
+       "icon": "broadcast",
        "title": "Radio Favorites",
        "contextMenu": "Browse",
        "view": "BrowseRadioFavorites"

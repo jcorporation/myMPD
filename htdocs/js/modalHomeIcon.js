@@ -27,44 +27,44 @@ function initModalHomeIcon() {
         const value = getData(event.target, 'value');
         if (value !== '') {
             elGetById('modalHomeIconPreview').style.backgroundImage = getCssImageUri(value);
-            elHideId('divHomeIconLigature');
+            elHideId('divHomeIconIcon');
             elClearId('modalHomeIconPreview');
         }
         else {
             elGetById('modalHomeIconPreview').style.backgroundImage = '';
-            elShowId('divHomeIconLigature');
+            elShowId('divHomeIconIcon');
             setIconClass(elGetById('modalHomeIconPreview'),
-                elGetById('modalHomeIconLigatureInput').value);
+                elGetById('modalHomeIconIconInput').value);
         }
     }, false);
 
     setDataId('modalHomeIconImageInput', 'cb-filter', 'filterImageSelect');
     setDataId('modalHomeIconImageInput', 'cb-filter-options', ['modalHomeIconImageInput']);
 
-    elGetById('modalHomeIconLigatureBtn').parentNode.addEventListener('show.bs.menu', function () {
-        populateHomeIconLigatures();
-        const selLig = elGetById('modalHomeIconLigatureInput').value;
+    elGetById('modalHomeIconIconBtn').parentNode.addEventListener('show.bs.menu', function () {
+        populateHomeIconIcons();
+        const selLig = elGetById('modalHomeIconIconInput').value;
         if (selLig !== '') {
-            elGetById('modalHomeIconLigatureSearch').value = selLig;
+            elGetById('modalHomeIconIconSearch').value = selLig;
             if (selLig !== '') {
-                elShow(elGetById('modalHomeIconLigatureSearch').nextElementSibling);
+                elShow(elGetById('modalHomeIconIconSearch').nextElementSibling);
             }
             else {
-                elHide(elGetById('modalHomeIconLigatureSearch').nextElementSibling);
+                elHide(elGetById('modalHomeIconIconSearch').nextElementSibling);
             }
-            filterHomeIconLigatures();
+            filterHomeIconIcons();
         }
     }, false);
 
-    elGetById('modalHomeIconLigatureList').addEventListener('click', function(event) {
+    elGetById('modalHomeIconIconList').addEventListener('click', function(event) {
         if (event.target.nodeName === 'BUTTON') {
             event.preventDefault();
-            selectHomeIconLigature(event.target);
-            uiElements.modalHomeIconLigatureMenu.hide();
+            selectHomeIconIcon(event.target);
+            uiElements.modalHomeIconIconMenu.hide();
         }
     });
 
-    elGetById('modalHomeIconLigatureSearch').addEventListener('click', function(event) {
+    elGetById('modalHomeIconIconSearch').addEventListener('click', function(event) {
         event.stopPropagation();
     }, false);
 
@@ -74,12 +74,12 @@ function initModalHomeIcon() {
     }, false);
 
     modalHomeIconSearchCat.addEventListener('change', function() {
-        filterHomeIconLigatures();
+        filterHomeIconIcons();
     }, false);
 
-    const modalHomeIconLigatureSearch = elGetById('modalHomeIconLigatureSearch');
-    modalHomeIconLigatureSearch.addEventListener('keyup', function() {
-        filterHomeIconLigatures();
+    const modalHomeIconIconSearch = elGetById('modalHomeIconIconSearch');
+    modalHomeIconIconSearch.addEventListener('keyup', function() {
+        filterHomeIconIcons();
     }, false);
 }
 
@@ -87,12 +87,12 @@ function initModalHomeIcon() {
  * Opens the add to homescreen modal, this function is called by the add*ToHome functions above.
  * @param {string} cmd action
  * @param {string} name name for the home icon
- * @param {string} ligature ligature for the home icon
+ * @param {string} icon icon for the home icon
  * @param {string} image picture for the home icon
  * @param {object} options options array
  * @returns {void}
  */
-function _addHomeIcon(cmd, name, ligature, image, options) {
+function _addHomeIcon(cmd, name, icon, image, options) {
     const modal = elGetById('modalHomeIcon');
     elGetById('modalHomeIconTitle').textContent = tn('Add to homescreen');
     setData(modal, 'replace', false);
@@ -111,19 +111,19 @@ function _addHomeIcon(cmd, name, ligature, image, options) {
     if (image !== '') {
         homeIconImageInput.value = image;
         setData(homeIconImageInput, 'value', image);
-        elGetById('modalHomeIconLigatureInput').value = '';
+        elGetById('modalHomeIconIconInput').value = '';
         elClear(modalHomeIconPreviewEl);
         modalHomeIconPreviewEl.style.backgroundImage = getCssImageUri(image);
-        elHideId('divHomeIconLigature');
+        elHideId('divHomeIconIcon');
     }
     else {
-        //use ligature
-        homeIconImageInput.value = tn('Use ligature');
+        //use icon
+        homeIconImageInput.value = tn('Use icon');
         setData(homeIconImageInput, 'value', '');
-        elGetById('modalHomeIconLigatureInput').value = ligature;
-        setIconClass(modalHomeIconPreviewEl, ligature);
+        elGetById('modalHomeIconIconInput').value = icon;
+        setIconClass(modalHomeIconPreviewEl, icon);
         modalHomeIconPreviewEl.style.backgroundImage = '';
-        elShowId('divHomeIconLigature');
+        elShowId('divHomeIconIcon');
     }
 
     modalHomeIconPreviewEl.style.backgroundColor = defaults.PARTITION_HIGHLIGHT_COLOR;
@@ -145,7 +145,7 @@ function _editHomeIcon(pos, replace, title) {
         setData(modal, 'replace', replace);
         setData(modal, 'oldpos', pos);
         elGetById('modalHomeIconNameInput').value = obj.result.data.name;
-        elGetById('modalHomeIconLigatureInput').value = obj.result.data.ligature;
+        elGetById('modalHomeIconIconInput').value = obj.result.data.icon;
         elGetById('modalHomeIconBgcolorInput').value = obj.result.data.bgcolor;
         elGetById('modalHomeIconColorInput').value = obj.result.data.color;
 
@@ -156,26 +156,26 @@ function _editHomeIcon(pos, replace, title) {
             : obj.result.data.options);
         getHomeIconPictureList();
         elGetById('modalHomeIconImageInput').value = obj.result.data.image === ''
-            ? tn('Use ligature')
+            ? tn('Use icon')
             : obj.result.data.image;
         setData(elGetById('modalHomeIconImageInput'),'value', obj.result.data.image);
 
-        setIconClass(elGetById('modalHomeIconPreview'), obj.result.data.ligature);
+        setIconClass(elGetById('modalHomeIconPreview'), obj.result.data.icon);
         elGetById('modalHomeIconPreview').style.backgroundColor = obj.result.data.bgcolor;
         elGetById('modalHomeIconPreview').style.color = obj.result.data.color;
 
         if (obj.result.data.image === '') {
-            elShowId('divHomeIconLigature');
+            elShowId('divHomeIconIcon');
             elGetById('modalHomeIconPreview').style.backgroundImage = '';
         }
         else {
-            elHideId('divHomeIconLigature');
+            elHideId('divHomeIconIcon');
             elGetById('modalHomeIconPreview').style.backgroundImage = getCssImageUri(obj.result.data.image);
         }
-        //reset ligature selection
-        elGetById('modalHomeIconLigatureSearch').value = '';
+        //reset icon selection
+        elGetById('modalHomeIconIconSearch').value = '';
         elGetById('modalHomeIconSearchCat').value = 'all';
-        filterHomeIconLigatures();
+        filterHomeIconIcons();
         //show modal
         cleanupModalId('modalHomeIcon');
         uiElements.modalHomeIcon.show();
@@ -225,7 +225,7 @@ function saveHomeIcon(target) {
     const item = {
         "type": "icon",
         "name": elGetById('modalHomeIconNameInput').value,
-        "ligature": (image === '' ? elGetById('modalHomeIconLigatureInput').value : ''),
+        "icon": (image === '' ? elGetById('modalHomeIconIconInput').value : ''),
         "bgcolor": elGetById('modalHomeIconBgcolorInput').value,
         "color": elGetById('modalHomeIconColorInput').value,
         "image": image,
@@ -246,45 +246,45 @@ function saveHomeIcon(target) {
  * Populates the icon picker
  * @returns {void}
  */
-function populateHomeIconLigatures() {
-    const modalHomeIconLigatureList = elGetById('modalHomeIconLigatureList');
+function populateHomeIconIcons() {
+    const modalHomeIconIconList = elGetById('modalHomeIconIconList');
     const modalHomeIconSearchCat = elGetById('modalHomeIconSearchCat');
     if (modalHomeIconSearchCat.firstChild !== null) {
         return;
     }
-    elClear(modalHomeIconLigatureList);
+    elClear(modalHomeIconIconList);
     elClear(modalHomeIconSearchCat);
     modalHomeIconSearchCat.appendChild(
         elCreateTextTn('option', {"value": "all"}, 'icon-all')
     );
     for (const icon of bootstrapIconNames) {
-        modalHomeIconLigatureList.appendChild(
+        modalHomeIconIconList.appendChild(
             elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "btn-sm", "myMPDicon", "m-1"], "title": icon, "data-cat": "all"}, icon)
         );
     }
 }
 
 /**
- * Event handler for selecting a ligature
+ * Event handler for selecting a icon
  * @param {EventTarget} el selected element
  * @returns {void}
  */
-function selectHomeIconLigature(el) {
-    elGetById('modalHomeIconLigatureInput').value = el.getAttribute('title');
+function selectHomeIconIcon(el) {
+    elGetById('modalHomeIconIconInput').value = el.getAttribute('title');
     setIconClass(elGetById('modalHomeIconPreview'), el.getAttribute('title'));
     elGetById('modalHomeIconPreview').style.backgroundImage = '';
-    elGetById('modalHomeIconImageInput').value = tn('Use ligature');
+    elGetById('modalHomeIconImageInput').value = tn('Use icon');
     setData(elGetById('modalHomeIconImageInput'), 'value', '');
 }
 
 /**
- * Event handler for ligature search
+ * Event handler for icon search
  * @returns {void}
  */
-function filterHomeIconLigatures() {
-    const str = elGetById('modalHomeIconLigatureSearch').value.toLowerCase();
+function filterHomeIconIcons() {
+    const str = elGetById('modalHomeIconIconSearch').value.toLowerCase();
     const cat = getSelectValueId('modalHomeIconSearchCat');
-    const els = document.querySelectorAll('#modalHomeIconLigatureList button');
+    const els = document.querySelectorAll('#modalHomeIconIconList button');
     for (let i = 0, j = els.length; i < j; i++) {
         if ((str === '' || els[i].getAttribute('title').indexOf(str) > -1) &&
             (cat === 'all' || els[i].getAttribute('data-cat') === cat))
@@ -539,5 +539,5 @@ function createHomeIconCmdOptionEl(name, value) {
  */
 function getHomeIconPictureList() {
     const selectHomeIconImage = elGetById('modalHomeIconImageInput');
-    getImageList(selectHomeIconImage, [{"value": "", "text": tn('Use ligature')}], 'thumbs');
+    getImageList(selectHomeIconImage, [{"value": "", "text": tn('Use icon')}], 'thumbs');
 }

@@ -235,7 +235,7 @@ function createHomeIcon(data, pos) {
     setData(card, 'href', {"cmd": data.cmd, "options": data.cmd === 'appGoto' ? [data.route] : data.options});
     setData(card, 'pos', pos);
     const cardBody = elCreateEmpty('div', {"class": ["card-body", "myMPDclickable"]});
-    const cardIcon = elCreateIcon('div', {"class": ["myMPDicon", "rounded", "myMPDclickable", "myMPDcardIcon"]}, data.ligature);
+    const cardIcon = elCreateIcon('div', {"class": ["myMPDicon", "rounded", "myMPDclickable", "myMPDcardIcon"]}, data.icon);
     if (data.image !== '') {
         cardIcon.style.backgroundImage = getCssImageUri(data.image);
     }

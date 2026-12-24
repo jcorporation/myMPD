@@ -650,7 +650,7 @@ function setNavbarIcons() {
             btn.classList.add("active");
         }
         const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
-            elCreateIcon('span', {"class": ["myMPDicon"]}, icon.ligature)
+            elCreateIcon('span', {"class": ["myMPDicon"]}, icon.icon)
         );
         if (icon.contextMenu !== undefined) {
             a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);

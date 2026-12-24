@@ -214,25 +214,7 @@ updatebootstrap() (
   "$TMPDIR/node_modules/.bin/sass" --no-source-map --style compressed \
     --load-path="$TMPDIR/node_modules" "$STARTPATH/dist/bootstrap/bootstrap.scss" \
     "$TMPDIR/bootstrap.min.css"
-  cat > "$TMPDIR/postcss.config.cjs" <<'EOF'
-const prefixVariable = (value) => value.replace(/^--(?!bs-)/, '--bs-');
-const prefixBootstrapVariables = {
-  postcssPlugin: 'mympd-bootstrap-variable-prefix',
-  Declaration(decl) {
-    decl.prop = prefixVariable(decl.prop);
-    decl.value = decl.value.replace(/var\(\s*--(?!bs-)([\w-]+)/g, 'var(--bs-$1');
-  },
-  AtRule(rule) {
-    if (rule.name === 'property') {
-      rule.params = prefixVariable(rule.params.trim());
-    }
-    rule.params = rule.params.replace(/var\(\s*--(?!bs-)([\w-]+)/g, 'var(--bs-$1');
-  }
-};
-
-module.exports = { plugins: [prefixBootstrapVariables, require('autoprefixer')] };
-EOF
-  "$TMPDIR/node_modules/.bin/postcss" --config "$TMPDIR/postcss.config.cjs" --replace \
+  "$TMPDIR/node_modules/.bin/postcss" --config "$STARTPATH/dist/bootstrap/postcss.config.cjs" --replace \
     "$TMPDIR/bootstrap.css" \
     "$TMPDIR/bootstrap.min.css"
   cp "$TMPDIR/bootstrap.css" "$STARTPATH/dist/bootstrap/css/bootstrap.css"
@@ -579,7 +561,7 @@ cleanup() {
   rm -f htdocs/js/bootstrap.js
   rm -f htdocs/js/i18n.js
   rm -f htdocs/css/bootstrap.css htdocs/css/bootstrap-icons.min.css htdocs/assets/bootstrap-icons.woff2
-  rm -f htdocs/assets/bootstrap.LICENSE.txt htdocs/assets/bootstrap-icons.LICENSE.txt
+  rm -f htdocs/assets/openrpc.json
   rm -rf htdocs/assets/i18n
 
   #generated documentation

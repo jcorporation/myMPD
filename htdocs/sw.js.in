@@ -23,7 +23,8 @@ const urlsToCache = [
     __I18NASSETS__
     subdir + '/assets/bootstrap-icons.woff2',
     subdir + '/assets/mympd-background-dark.svg',
-    subdir + '/assets/mympd-background-light.svg'
+    subdir + '/assets/mympd-background-light.svg',
+    subdir + '/assets/openrpc.json'
 ];
 
 const ignoreRequests = new RegExp(subdir + '/(' + [

@@ -65,9 +65,9 @@ function parseOutputs(obj) {
             continue;
         }
         const titlePhrase = 'Show attributes';
-        const icon = settings.webuiSettings.outputLigatures[obj.result.data[i].plugin] !== undefined
-            ? settings.webuiSettings.outputLigatures[obj.result.data[i].plugin]
-            : settings.webuiSettings.outputLigatures.default;
+        const icon = settings.webuiSettings.outputIcons[obj.result.data[i].plugin] !== undefined
+            ? settings.webuiSettings.outputIcons[obj.result.data[i].plugin]
+            : settings.webuiSettings.outputIcons.default;
         const buttonTitle = tn('Plugin') + ': ' + tn(obj.result.data[i].plugin);
         const btn = elCreateNodes('button', {"class": ["btn-solid", "theme-secondary", "d-flex", "justify-content-between"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
             elCreateIcon('span', {"class": ["myMPDicon", "align-self-center"]}, icon),
