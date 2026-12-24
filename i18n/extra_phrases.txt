@@ -32,9 +32,12 @@ Composer
 ComposerSort
 Conductor
 Context menu
+Current queue
 country
 crit
 CSS filter
+Database albums
+Database tags
 Dark
 Date
 debug
@@ -229,6 +232,7 @@ Pos
 pulse
 Quick play button
 Quick remove button
+Radio favorites
 rating
 Rating
 recorder
@@ -306,6 +310,7 @@ warn
 Warning
 wasapi
 Web notifications
+Webradio directory
 Work
 Too many script worker threads already running.
 Script not found.

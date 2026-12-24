@@ -342,11 +342,50 @@ function initNavs() {
             return;
         }
         const target = event.target.nodeName === 'A' ? event.target : event.target.parentNode;
+        if (target.id === 'navMore') {
+            MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasNavigation')).show();
+            return;
+        }
         const href = getData(target, 'href');
         if (href === undefined) {
             return;
         }
         parseCmd(event, href);
+    }, false);
+
+    elGetById('navigationMenuItems').addEventListener('click', function(event) {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+        const link = event.target.closest('a[data-nav-state-id]');
+        if (link === null) {
+            return;
+        }
+        const href = getData(link, 'href');
+        if (href !== undefined) {
+            parseCmd(event, href);
+            MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasNavigation')).hide();
+        }
+        event.preventDefault();
+    }, false);
+
+    const navHistoryBackBtn = elGetById('navHistoryBackBtn');
+    navHistoryBackBtn.addEventListener('click', function(event) {
+        event.preventDefault();
+        const href = getData(navHistoryBackBtn, 'href');
+        if (href !== undefined) {
+            parseCmd(event, href);
+        }
+    }, false);
+
+    elGetById('navCollapseBtn').addEventListener('click', function() {
+        const collapsed = domCache.body.classList.toggle('myMPDnavCollapsed');
+        const label = collapsed ? tn('Expand navigation') : tn('Collapse navigation');
+        const button = elGetById('navCollapseBtn');
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-expanded', (!collapsed).toString());
+        setIconClass(button.firstElementChild, collapsed ? 'layout-sidebar-inset' : 'layout-sidebar-inset-reverse');
     }, false);
 
     navbarMain.addEventListener('contextmenu', function(event) {

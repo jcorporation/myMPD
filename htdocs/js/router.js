@@ -11,21 +11,11 @@
  */
 function appPrepare() {
     if (app.current.view !== app.last.view) {
-        for (let i = 0; i < domCache.navbarBtnsLen; i++) {
-            domCache.navbarBtns[i].classList.remove("active");
-        }
         for (const viewId of Object.keys(app.views)) {
             elHideId(viewId);
         }
-        const view = app.views[app.current.view];
         elShowId(app.current.view);
-        for (const navId of view.navIds) {
-            const nav = elGetById(navId);
-            if (nav) {
-                nav.classList.add("active");
-                break;
-            }
-        }
+        updateNavigationState();
     }
     const list = elGetById(app.current.view + 'List');
     if (list) {
@@ -34,6 +24,55 @@ function appPrepare() {
 }
 
 
+/**
+ * Updates active and expanded navigation states for the current view.
+ * @returns {void}
+ */
+function updateNavigationState() {
+    const view = app.views[app.current.view];
+    if (view === undefined) {
+        return;
+    }
+    for (let i = 0; i < domCache.navbarBtnsLen; i++) {
+        domCache.navbarBtns[i].classList.remove('active');
+        domCache.navbarBtns[i].removeAttribute('aria-current');
+    }
+    document.querySelectorAll('#navigationMenuItems [data-nav-state-id]').forEach(link => {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+    });
+    for (let i = 0; i < view.navIds.length; i++) {
+        const navId = view.navIds[i];
+        const nav = elGetById(navId);
+        if (nav) {
+            nav.classList.add('active');
+            if (i === 0) {
+                const link = nav.matches('a') ? nav : nav.querySelector('a');
+                if (link) {
+                    link.setAttribute('aria-current', 'page');
+                }
+            }
+        }
+        document.querySelectorAll('[data-nav-state-id="' + navId + '"]').forEach(link => {
+            link.classList.add('active');
+            if (i === 0) {
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+    }
+    const isBrowse = view.navIds.includes('navBrowse');
+    const isQueue = view.navIds.includes('navQueue');
+    for (const [group, expanded] of [['Browse', isBrowse], ['Queue', isQueue]]) {
+        const subnav = elGetById('nav' + group + 'Subnav');
+        if (subnav) {
+            subnav.hidden = !expanded;
+        }
+        const toggle = elGetById('nav' + group)?.querySelector('a');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', expanded.toString());
+        }
+    }
+}
 
 /**
  * Fills route defaults and rejects unknown view IDs.

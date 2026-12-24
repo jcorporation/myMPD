@@ -45,7 +45,7 @@
         <header>
             <nav id="header" class="navbar navbar-expand fixed-top d-flex justify-content-between">
                 <div id="headerLeft">
-                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
+                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu" aria-label="myMPD menu">
                         <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                             <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#6c757d" />
                             <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
@@ -54,6 +54,14 @@
                             <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" />
                         </svg>
                     </a>
+                    <div id="headerControls">
+                        <button id="navHistoryBackBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton d-none" type="button" data-title-phrase="History back" aria-label="History back">
+                            <span class="myMPDicon bi bi-chevron-left" aria-hidden="true"></span>
+                        </button>
+                        <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-label="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
+                            <span class="myMPDicon bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></span>
+                        </button>
+                    </div>
                 </div>
                 <div id="navbar-main" class="d-flex overflow-auto myMPDnoInitChilds"></div>
             </nav>
@@ -95,6 +103,13 @@
                 <div class="menu-divider myMPDfeatScripting"></div>
                 <div id="scripts" class="myMPDfeatScripting myMPDnoInitChilds"></div>
             </div>
+        </dialog>
+        <dialog class="drawer drawer-start" tabindex="-1" id="offcanvasNavigation">
+            <div class="drawer-header px-5">
+                <h4 class="drawer-title" data-phrase="Navigation"></h4>
+                <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
+            </div>
+            <nav id="navigationMenuItems" class="drawer-body px-0 myMPDmainMenuBody" aria-label="Navigation"></nav>
         </dialog>
         <!-- Main menu end -->
         <!-- Context menu start -->

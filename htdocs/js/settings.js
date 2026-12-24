@@ -624,54 +624,162 @@ function toggleHelp(mode) {
  */
 function setNavbarIcons() {
     const oldBadgeQueueItems = elGetById('badgeQueueItems');
-    let oldQueueLength = 0;
-    if (oldBadgeQueueItems) {
-        oldQueueLength = Number(oldBadgeQueueItems.textContent);
-    }
-
+    const oldQueueLength = oldBadgeQueueItems ? Number(oldBadgeQueueItems.textContent) : 0;
     const container = elGetById('navbar-main');
+    const navigationMenu = elGetById('navigationMenuItems');
     elClear(container);
+    navigationMenu.querySelectorAll('.myMPDnavGenerated').forEach(el => el.remove());
 
-    if (settings.webuiSettings.showBackButton === true) {
-        container.appendChild(
-            elCreateNode('div', {"class": ["nav-item", "flex-fill", "text-center"]},
-                elCreateNode('a', {"data-title-phrase": "History back", "title": tn("History back"), "href": "#", "class": ["nav-link"]},
-                    elCreateIcon('span', {"class": ["myMPDicon"]}, 'chevron-left')
-                )
-            )
+    const browseLinks = [
+        {id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'collection'},
+        ...(features.featTags ? [{id: 'BrowseDatabaseTags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}] : []),
+        {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
+        ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'music-note-list'}] : []),
+        {id: 'BrowseRadioFavorites', title: 'Radio favorites', view: 'BrowseRadioFavorites', icon: 'broadcast'},
+        {id: 'BrowseRadioWebradiodb', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
+    ];
+    const queueLinks = [
+        {id: 'QueueCurrent', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
+        {id: 'QueueLastPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
+        {id: 'QueueJukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
+    ];
+    const groups = [
+        {id: 'Browse', title: 'Browse', links: browseLinks},
+        {id: 'Queue', title: 'Queue', links: queueLinks}
+    ];
+
+    const createRouteLink = (link, id, className) => {
+        const a = elCreateEmpty('a', {
+            'id': id,
+            'href': '#',
+            'class': className,
+            'data-title-phrase': link.title,
+            'title': tn(link.title),
+            'data-nav-state-id': 'navSubview' + link.id
+        });
+        a.appendChild(elCreateIcon('span', {'class': ['myMPDicon'], 'aria-hidden': 'true'}, link.icon));
+        a.appendChild(elCreateTextTn('span', {'class': ['myMPDnavLabel']}, link.title));
+        setData(a, 'href', link.cmd === undefined
+            ? {'cmd': 'appGoto', 'options': [{'view': link.view}]}
+            : {'cmd': link.cmd, 'options': []}
         );
-        setData(container.firstElementChild.firstElementChild, 'href', {"cmd": "historyBack", "options": []});
+        return a;
+    };
+
+    const historyBackButton = elGetById('navHistoryBackBtn');
+    historyBackButton.classList.toggle('d-none', settings.webuiSettings.showBackButton !== true);
+    historyBackButton.title = tn('History back');
+    historyBackButton.setAttribute('aria-label', tn('History back'));
+    if (settings.webuiSettings.showBackButton === true) {
+        setData(historyBackButton, 'href', {'cmd': 'historyBack', 'options': []});
+        const moreHistoryLink = elCreateEmpty('a', {
+            'id': 'moreNavHistoryBack',
+            'href': '#',
+            'class': ['menu-item', 'myMPDnavGenerated'],
+            'data-nav-state-id': 'navHistoryBack'
+        });
+        moreHistoryLink.appendChild(elCreateIcon('span', {'class': ['myMPDicon'], 'aria-hidden': 'true'}, 'chevron-left'));
+        moreHistoryLink.appendChild(elCreateTextTn('span', {}, 'History back'));
+        setData(moreHistoryLink, 'href', {'cmd': 'historyBack', 'options': []});
+        navigationMenu.appendChild(moreHistoryLink);
     }
 
     for (const icon of settings.navbarIcons) {
-        const id = "nav" + icon.id;
-        const btn = elCreateEmpty('div', {"id": id, "class": ["nav-item", "flex-fill", "text-center"]});
-        if (app.views[app.current.view].navIds.includes(id)) {
-            btn.classList.add("active");
-        }
-        const a = elCreateNode('a', {"data-title-phrase": icon.title, "title": tn(icon.title), "href": "#", "class": ["nav-link"]},
-            elCreateIcon('span', {"class": ["myMPDicon"]}, icon.icon)
-        );
+        const id = 'nav' + icon.id;
+        const item = elCreateEmpty('div', {
+            'id': id,
+            'class': ['nav-item', 'myMPDnavItem'],
+            'data-nav-mobile': ['Home', 'Browse', 'Queue', 'Search'].indexOf(icon.id) !== -1 ? 'true' : 'false'
+        });
+        const a = elCreateEmpty('a', {
+            'href': '#',
+            'class': ['nav-link', 'menu-item'],
+            'data-title-phrase': icon.title,
+            'title': tn(icon.title),
+            'aria-label': tn(icon.title)
+        });
+        a.appendChild(elCreateIcon('span', {'class': ['myMPDicon'], 'aria-hidden': 'true'}, icon.icon));
+        a.appendChild(elCreateText('span', {'class': ['myMPDnavLabel']}, tn(icon.title)));
         if (icon.contextMenu !== undefined) {
             a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);
         }
         if (icon.badgeQueueItems === true) {
-            a.appendChild(
-                elCreateText('span', {"id": "badgeQueueItems", "class": ["badge", "bg-secondary"]}, oldQueueLength.toString())
-            );
+            a.appendChild(elCreateText('span', {'id': 'badgeQueueItems', 'class': ['badge', 'bg-secondary']}, oldQueueLength.toString()));
         }
-        btn.appendChild(a);
-        container.appendChild(btn);
-        const route = {"view": icon.view};
+        const route = {'view': icon.view};
         if (typeof icon.profile === 'string') {
             route.profile = icon.profile;
         }
-        setData(a, 'href', {"cmd": "appGoto", "options": [route]});
+        setData(a, 'href', {'cmd': 'appGoto', 'options': [route]});
+        item.appendChild(a);
+        container.appendChild(item);
+
+        const group = groups.find(candidate => candidate.id === icon.id);
+        if (group) {
+            const subnav = elCreateEmpty('div', {
+                'id': 'nav' + icon.id + 'Subnav',
+                'class': ['myMPDnavSubmenu'],
+                'aria-label': tn(group.title),
+                'hidden': true
+            });
+            for (const link of group.links) {
+                const subitem = elCreateEmpty('div', {'class': ['myMPDnavSubview']});
+                subitem.appendChild(createRouteLink(link, 'navSubview' + link.id, ['nav-link', 'menu-item']));
+                subnav.appendChild(subitem);
+            }
+            container.appendChild(subnav);
+        }
     }
 
-    //cache elements, reused in appPrepare
-    domCache.navbarBtns = container.querySelectorAll('div');
+    const moreLink = elCreateNodes('a', {
+        'id': 'navMore',
+        'href': '#offcanvasNavigation',
+        'class': ['nav-link', 'myMPDnavMore', 'menu-item'],
+        'data-bs-toggle': 'drawer',
+        'aria-haspopup': 'dialog',
+        'aria-controls': 'offcanvasNavigation',
+        'data-title-phrase': 'More',
+        'title': tn('More'),
+        'aria-label': tn('More')
+    }, [
+        elCreateIcon('span', {'class': ['myMPDicon'], 'aria-hidden': 'true'}, 'three-dots'),
+        elCreateTextTn('span', {'class': ['myMPDnavLabel']}, 'More')
+    ]);
+    container.appendChild(moreLink);
+
+    const appendMoreGroup = (group) => {
+        const heading = elCreateTextTn('h6', {'class': ['px-5', 'myMPDnavGroupTitle', 'myMPDnavGenerated']}, group.title);
+        navigationMenu.appendChild(heading);
+        for (const link of group.links) {
+            const a = createRouteLink(link, 'moreNavSubview' + link.id, ['menu-item', 'myMPDnavGenerated']);
+            a.setAttribute('data-nav-state-id', 'navSubview' + link.id);
+            navigationMenu.appendChild(a);
+        }
+    };
+    for (const icon of settings.navbarIcons) {
+        if (['Home', 'Browse', 'Queue', 'Search'].indexOf(icon.id) !== -1) {
+            continue;
+        }
+        const link = {'id': icon.id, 'title': icon.title, 'view': icon.view, 'icon': icon.icon};
+        const a = createRouteLink(link, 'moreNav' + icon.id, ['menu-item', 'myMPDnavGenerated']);
+        a.setAttribute('data-nav-state-id', 'nav' + icon.id);
+        navigationMenu.appendChild(a);
+    }
+    for (const group of groups) {
+        appendMoreGroup(group);
+    }
+
+    navigationMenu.setAttribute('aria-label', tn('Navigation'));
+    elGetById('mainMenu').setAttribute('aria-label', tn('myMPD menu'));
+    const collapseButton = elGetById('navCollapseBtn');
+    collapseButton.title = tn('Collapse navigation');
+    collapseButton.setAttribute('aria-label', tn('Collapse navigation'));
+
+    domCache.navbarBtns = container.querySelectorAll('.myMPDnavItem, .myMPDnavSubview, .myMPDnavSubmenu .nav-link');
     domCache.navbarBtnsLen = domCache.navbarBtns.length;
+    if (app.current.view !== '') {
+        updateNavigationState();
+    }
 }
 
 /**

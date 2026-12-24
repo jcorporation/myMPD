@@ -5,6 +5,7 @@
 */
 
 html[data-bs-theme="light"] {
+  --mympd-bg-hover: #e2e5e7;
 /*
   --bs-bg-body: #e2e5e7;
   --bs-fg-body: #2d3136;
