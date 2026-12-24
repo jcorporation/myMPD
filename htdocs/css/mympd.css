@@ -109,11 +109,6 @@ footer > nav > div > div > .btn-solid {
   margin-bottom: 1rem;
 }
 
-.myMPDmainMenuBody,
-.myMPDcontextMenuBody {
-  gap: 0;
-}
-
 .toast-header {
   border-block-end: none;
   color: var(--bs-fg-body)
@@ -223,30 +218,12 @@ div > .myMPDalbumArtBg {
   position: absolute;
 }
 
-@media only screen and (orientation: portrait) {
-  #navQueue > a {
-    padding-bottom: 0;
-  }
-
-  #badgeQueueItems {
-    margin-top: 0.6rem;
-  }
-}
-
-body.myMPDnavCollapsed #badgeQueueItems,
-nav.fixed-top #badgeQueueItems {
+body.myMPDnavCollapsed #badgeQueueItems {
   display: none;
 }
 
 #navbar-main {
   align-items: stretch;
-}
-
-#navbar-main .nav-link,
-#navbar-main .myMPDnavMore {
-  align-items: center;
-  display: flex;
-  gap: 0.8rem;
 }
 
 .myMPDmainMenuBody .menu-item:hover,
@@ -257,20 +234,10 @@ nav.fixed-top #badgeQueueItems {
   color: var(--bs-theme-fg);
 }
 
-#navbar-main .myMPDnavSubmenu {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0.25rem 0 0.75rem 1.2rem;
-}
-
-#navbar-main .myMPDnavSubmenu[hidden] {
-  display: none;
-}
-
-#navbar-main .myMPDnavSubview .nav-link {
-  font-size: 0.95rem;
-  padding-left: 0.75rem;
+#navigationMenuItems .active {
+  background-color: var(--mympd-selected-dark);
+  border-radius: var(--bs-radius-5);
+  color: var(--bs-fg-body);
 }
 
 #headerControls {
@@ -279,7 +246,6 @@ nav.fixed-top #badgeQueueItems {
   gap: 0.25rem;
   margin-left: auto;
 }
-
 
 #headerControls > .myMPDnavHeaderButton {
   --bs-btn-bg: transparent;
@@ -329,6 +295,10 @@ nav.fixed-top #badgeQueueItems {
     display: inline-flex;
   }
 
+  #navHistoryBack {
+    display: none;
+  }
+
   #navbar-main {
     flex-direction: column !important;
     overflow: visible !important;
@@ -343,7 +313,6 @@ nav.fixed-top #badgeQueueItems {
   #navbar-main .nav-link {
     border-radius: var(--bs-radius-5);
     min-height: 2.75rem;
-    padding: 0.55rem 0.75rem;
     text-align: left;
   }
 
@@ -390,6 +359,10 @@ nav.fixed-top #badgeQueueItems {
 }
 
 @media only screen and (width <= 800px) {
+  nav.fixed-top #badgeQueueItems {
+    display: none;
+  }
+
   #header {
     height: 4rem;
   }
@@ -417,6 +390,10 @@ nav.fixed-top #badgeQueueItems {
     display: block;
   }
 
+  #moreNavHistoryBack {
+    display: none;
+  }
+
   #navbar-main > .myMPDnavItem .nav-link {
     flex-direction: column;
     gap: 0;
@@ -436,9 +413,7 @@ nav.fixed-top #badgeQueueItems {
   #navbar-main > .myMPDnavMore {
     display: flex;
     flex: 0 0 3.5rem;
-    flex-direction: column;
     font-size: 0.75rem;
-    gap: 0.2rem;
     justify-content: center;
     padding: 0.35rem 0.25rem;
   }

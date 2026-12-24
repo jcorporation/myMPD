@@ -63,13 +63,15 @@ function updateNavigationState() {
     const isBrowse = view.navIds.includes('navBrowse');
     const isQueue = view.navIds.includes('navQueue');
     for (const [group, expanded] of [['Browse', isBrowse], ['Queue', isQueue]]) {
-        const subnav = elGetById('nav' + group + 'Subnav');
-        if (subnav) {
-            subnav.hidden = !expanded;
-        }
-        const toggle = elGetById('nav' + group)?.querySelector('a');
-        if (toggle) {
-            toggle.setAttribute('aria-expanded', expanded.toString());
+        for (const navId of ['nav' + group, 'moreNav' + group]) {
+            const subnav = elGetById(navId + 'Subnav');
+            if (subnav) {
+                subnav.classList.toggle('d-none', !expanded);
+            }
+            const toggle = elGetById(navId)?.querySelector('a');
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', expanded.toString());
+            }
         }
     }
 }

@@ -648,6 +648,7 @@ function setNavbarIcons() {
         {id: 'Queue', title: 'Queue', links: queueLinks}
     ];
     const navbarIcons = [
+        {id: 'HistoryBack', icon: 'chevron-left', title: 'History back', cmd: 'historyBack'},
         {id: 'Home', icon: 'house', title: 'Home', view: 'Home'},
         {id: 'Playback', icon: 'soundwave', title: 'Playback', contextMenu: 'Playback', view: 'Playback'},
         {id: 'Queue', icon: 'music-note-list', title: 'Queue', contextMenu: 'Queue', badgeQueueItems: true, view: 'QueueCurrent'},
@@ -658,7 +659,7 @@ function setNavbarIcons() {
     const createRouteLink = (link, id, className, navStateId) => {
         const attributes = {
             'href': '#',
-            'class': className,
+            'class': [...className, 'd-flex', 'align-items-center', 'gap-3', 'px-4', 'py-4'],
             'data-title-phrase': link.title,
             'title': tn(link.title),
             'aria-label': tn(link.title)
@@ -685,54 +686,66 @@ function setNavbarIcons() {
     historyBackButton.setAttribute('aria-label', tn('History back'));
 
     setData(historyBackButton, 'href', {'cmd': 'historyBack', 'options': []});
-    navigationMenu.appendChild(createRouteLink(
-        {id: 'HistoryBack', title: 'History back', icon: 'chevron-left', cmd: 'historyBack'},
-        'moreNavHistoryBack',
-        ['menu-item', 'myMPDnavGenerated'],
-        'navHistoryBack'
-    ));
 
     for (const icon of navbarIcons) {
         const id = 'nav' + icon.id;
         const item = elCreateEmpty('div', {
             'id': id,
             'class': ['nav-item', 'myMPDnavItem'],
-            'data-nav-mobile': ['Home', 'Browse', 'Queue', 'Search'].indexOf(icon.id) !== -1 ? 'true' : 'false'
+            'data-nav-mobile': ['HistoryBack', 'Home', 'Playback', 'Browse', 'Queue', 'Search'].indexOf(icon.id) !== -1 ? 'true' : 'false'
         });
         const a = createRouteLink(icon, undefined, ['nav-link', 'menu-item']);
         if (icon.contextMenu !== undefined) {
             a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);
         }
         if (icon.badgeQueueItems === true) {
-            a.appendChild(elCreateText('span', {'id': 'badgeQueueItems', 'class': ['badge', 'bg-secondary']}, oldQueueLength.toString()));
+            a.appendChild(elCreateText('span', {'id': 'badgeQueueItems', 'class': ['badge', 'bg-secondary', 'ms-auto']}, oldQueueLength.toString()));
         }
         item.appendChild(a);
         container.appendChild(item);
 
+        const drawerItem = elCreateEmpty('div', {
+            'id': 'moreNav' + icon.id,
+            'class': ['nav-item', 'myMPDnavItem', 'myMPDnavGenerated']
+        });
+        const drawerLink = createRouteLink(icon, undefined, ['menu-item'], id);
+        if (icon.badgeQueueItems === true) {
+            drawerLink.appendChild(elCreateText('span', {'id': 'moreBadgeQueueItems', 'class': ['badge', 'bg-secondary', 'ms-auto']}, oldQueueLength.toString()));
+        }
+        drawerItem.appendChild(drawerLink);
+        navigationMenu.appendChild(drawerItem);
+
         const group = groups.find(candidate => candidate.id === icon.id);
         if (group) {
+            const subnavClasses = ['myMPDnavSubmenu', 'd-flex', 'flex-column', 'gap-1', 'mt-1', 'mb-2', 'ms-8', 'd-none'];
             const subnav = elCreateEmpty('div', {
                 'id': 'nav' + icon.id + 'Subnav',
-                'class': ['myMPDnavSubmenu'],
-                'aria-label': tn(group.title),
-                'hidden': true
+                'class': subnavClasses,
+                'aria-label': tn(group.title)
+            });
+            const drawerSubnav = elCreateEmpty('div', {
+                'id': 'moreNav' + icon.id + 'Subnav',
+                'class': ['myMPDnavGenerated', ...subnavClasses],
+                'aria-label': tn(group.title)
             });
             for (const link of group.links) {
                 const subitem = elCreateEmpty('div', {'class': ['myMPDnavSubview']});
                 subitem.appendChild(createRouteLink(link, 'navSubview' + link.id, ['nav-link', 'menu-item'], 'navSubview' + link.id));
                 subnav.appendChild(subitem);
+
+                const drawerSubitem = elCreateEmpty('div', {'class': ['myMPDnavSubview']});
+                drawerSubitem.appendChild(createRouteLink(link, 'moreNavSubview' + link.id, ['menu-item'], 'navSubview' + link.id));
+                drawerSubnav.appendChild(drawerSubitem);
             }
             container.appendChild(subnav);
-        }
-        if (icon.id === 'Playback') {
-            navigationMenu.appendChild(createRouteLink(icon, 'moreNavPlayback', ['menu-item', 'myMPDnavGenerated'], 'navPlayback'));
+            navigationMenu.appendChild(drawerSubnav);
         }
     }
 
     const moreLink = elCreateNodes('a', {
         'id': 'navMore',
         'href': '#offcanvasNavigation',
-        'class': ['nav-link', 'myMPDnavMore', 'menu-item'],
+        'class': ['nav-link', 'myMPDnavMore', 'menu-item', 'flex-column', 'align-items-center', 'gap-1'],
         'data-bs-toggle': 'drawer',
         'aria-haspopup': 'dialog',
         'aria-controls': 'offcanvasNavigation',
@@ -745,17 +758,6 @@ function setNavbarIcons() {
     ]);
     container.appendChild(moreLink);
 
-    for (const group of groups) {
-        navigationMenu.appendChild(elCreateTextTn('h6', {'class': ['px-5', 'myMPDnavGroupTitle', 'myMPDnavGenerated']}, group.title));
-        for (const link of group.links) {
-            navigationMenu.appendChild(createRouteLink(
-                link,
-                'moreNavSubview' + link.id,
-                ['menu-item', 'myMPDnavGenerated'],
-                'navSubview' + link.id
-            ));
-        }
-    }
 
     navigationMenu.setAttribute('aria-label', tn('Navigation'));
     elGetById('mainMenu').setAttribute('aria-label', tn('myMPD menu'));

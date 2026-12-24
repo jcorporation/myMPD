@@ -171,11 +171,10 @@ function parseState(obj) {
     mediaSessionSetState(obj.result.totalTime, obj.result.elapsedTime);
     //local playback
     controlLocalPlayback(currentState.state);
-    //queue badge in navbar
-    const badgeQueueItemsEl = elGetById('badgeQueueItems');
-    if (badgeQueueItemsEl) {
-        badgeQueueItemsEl.textContent = obj.result.queueLength;
-    }
+    //queue badges in navigation
+    document.querySelectorAll('#badgeQueueItems, #moreBadgeQueueItems').forEach(badge => {
+        badge.textContent = obj.result.queueLength;
+    });
     //Set volume
     parseVolume(obj);
     //Set play counters
