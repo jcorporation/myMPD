@@ -209,18 +209,8 @@ function saveHomeIcon(target) {
     const cmd = elGetById('modalHomeIconCmdInput').value;
     let route;
     if (cmd === 'appGoto') {
-        try {
-            route = JSON.parse(options[0]);
-            if (route === null || typeof route !== 'object' || Array.isArray(route)) {
-                throw new Error('Invalid view route');
-            }
-            route.profile = options[1] ?? '';
-        }
-        catch {
-            btnWaiting(target, false);
-            showNotification(tn('Invalid view route'), 'general', 'error');
-            return;
-        }
+        const viewSelect = /** @type {HTMLSelectElement} */ (elGetById('modalHomeIconCmdOptions').querySelector('[name="View"]'));
+        route = {...getData(viewSelect, 'route'), "view": viewSelect.value, "profile": options[1] ?? ''};
     }
     const item = {
         "type": "icon",
@@ -402,13 +392,16 @@ function populateHomeIconCmdSelect(cmd, type) {
  */
 function showHomeIconCmdOptions(values) {
     const oldOptions = [];
-    const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input');
+    const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input, #modalHomeIconCmdOptions select');
     for (const optionEl of optionEls) {
         oldOptions.push(optionEl.value);
     }
     const modalHomeIconCmdOptions = elGetById('modalHomeIconCmdOptions');
     elClear(modalHomeIconCmdOptions);
     const options = getSelectedOptionDataId('modalHomeIconCmdInput', 'options');
+    const route = options?.options.includes('View')
+        ? getHomeIconRoute(values?.[0] ?? oldOptions[0])
+        : undefined;
     if (options !== undefined) {
         for (let i = 0, j = options.options.length; i < j; i++) {
             let value = values !== undefined
@@ -416,87 +409,88 @@ function showHomeIconCmdOptions(values) {
                     ? values[i]
                     : ''
                 : '';
-            if (value === '' &&
-                oldOptions[i] !== undefined) {
-                value = oldOptions[i];
+            if (options.options[i] === 'View') {
+                value = route.view;
             }
-            if (options.options[i] === 'Profile' && value === '') {
-                const routeInput = modalHomeIconCmdOptions.querySelector('[name="View"]');
-                if (routeInput !== null) {
-                    try {
-                        value = JSON.parse(routeInput.value).profile ?? '';
-                    }
-                    catch {
-                        value = '';
-                    }
-                }
+            else if (options.options[i] === 'Profile') {
+                value = route.profile || 'Default';
+            }
+            else if (value === '' && oldOptions[i] !== undefined) {
+                value = oldOptions[i];
             }
             if (typeof value === 'object') {
                 value = JSON.stringify(value);
             }
+            const option = createHomeIconCmdOptionEl(options.options[i], value);
+            if (options.options[i] === 'View') {
+                setData(option, 'route', route);
+            }
             const row = elCreateNodes('div', {"class": ["mb-5", "row"]}, [
                 elCreateTextTn('label', {"class": ["sm:col-4"]}, options.options[i] === 'Profile' ? 'Layout profile' : options.options[i]),
-                elCreateNode('div', {"class": ["sm:col-8"]},
-                    createHomeIconCmdOptionEl(options.options[i], value)
-                )
+                elCreateNode('div', {"class": ["sm:col-8"]}, option)
             ]);
             modalHomeIconCmdOptions.appendChild(row);
         }
     }
 
-    const routeInput = modalHomeIconCmdOptions.querySelector('[name="View"]');
+    const viewSelect = modalHomeIconCmdOptions.querySelector('[name="View"]');
     const profileSelect = modalHomeIconCmdOptions.querySelector('[name="Profile"]');
-    if (routeInput !== null && profileSelect !== null) {
-        updateHomeIconProfileSelect(routeInput, profileSelect);
-        routeInput.addEventListener('change', function() {
-            updateHomeIconProfileSelect(routeInput, profileSelect);
-        });
-        profileSelect.addEventListener('change', function() {
-            try {
-                const route = JSON.parse(routeInput.value);
-                route.profile = profileSelect.value;
-                routeInput.value = JSON.stringify(route);
-            }
-            catch {
-                // The route input validation reports malformed JSON when saving.
-            }
+    if (viewSelect !== null && profileSelect !== null) {
+        updateHomeIconProfileSelect(viewSelect, profileSelect);
+        viewSelect.addEventListener('change', function() {
+            setData(viewSelect, 'route', {"view": viewSelect.value});
+            updateHomeIconProfileSelect(viewSelect, profileSelect, 'Default');
         });
     }
 }
 
 /**
- * Updates the home icon profile choices for the route in the editor.
- * @param {HTMLInputElement} routeInput route JSON input
+ * Gets the home icon route from its editor value.
+ * @param {object|string|undefined} value route object or serialized route
+ * @returns {object} route object
+ */
+function getHomeIconRoute(value) {
+    let route = value;
+    if (typeof route === 'string') {
+        try {
+            route = JSON.parse(route);
+        }
+        catch {
+            route = Object.prototype.hasOwnProperty.call(app.views, route)
+                ? {"view": route}
+                : undefined;
+        }
+    }
+    if (route === null || typeof route !== 'object' || Array.isArray(route) ||
+        typeof route.view !== 'string' || Object.prototype.hasOwnProperty.call(app.views, route.view) === false)
+    {
+        return {"view": app.current.view};
+    }
+    return {...route};
+}
+
+/**
+ * Updates the home icon profile choices for the selected view.
+ * @param {HTMLSelectElement} viewSelect view selector
  * @param {HTMLSelectElement} profileSelect profile selector
+ * @param {string} [selectedProfile] profile to select, if provided
  * @returns {void}
  */
-function updateHomeIconProfileSelect(routeInput, profileSelect) {
-    let route;
-    try {
-        route = JSON.parse(routeInput.value);
-        if (route === null || typeof route !== 'object' || Array.isArray(route)) {
-            route = {};
-        }
-    }
-    catch {
-        route = {};
-    }
+function updateHomeIconProfileSelect(viewSelect, profileSelect, selectedProfile) {
+    const route = getData(viewSelect, 'route');
     elClear(profileSelect);
     profileSelect.appendChild(elCreateTextTn('option', {"value": "Default"}, 'Default layout'));
-    if (typeof route.view === 'string') {
-        for (const profile of settings.viewProfiles.filter(item =>
-            item.view === 'view' + route.view && item.name !== 'Default'
-        )) {
-            profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
-        }
+    for (const profile of settings.viewProfiles.filter(item =>
+        item.view === 'view' + viewSelect.value && item.name !== 'Default'
+    )) {
+        profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
     }
-    const profile = typeof route.profile === 'string' && route.profile !== ''
+    const profile = selectedProfile ?? (typeof route.profile === 'string' && route.profile !== ''
         ? route.profile
-        : 'Default';
+        : 'Default');
     profileSelect.value = profile;
-    if (profileSelect.value !== profile || route.profile !== profileSelect.value) {
-        route.profile = profileSelect.value || 'Default';
-        routeInput.value = JSON.stringify(route);
+    if (profileSelect.value !== profile) {
+        profileSelect.value = 'Default';
     }
 }
 
@@ -508,6 +502,33 @@ function updateHomeIconProfileSelect(routeInput, profileSelect) {
  */
 function createHomeIconCmdOptionEl(name, value) {
     switch(name) {
+        case 'View': {
+            const viewLabels = {
+                "Home": 'Home',
+                "Playback": 'Playback',
+                "Search": 'Search',
+                "QueueCurrent": 'Queue',
+                "QueueLastPlayed": 'Last played',
+                "QueueJukeboxSong": 'Jukebox Queue (songs)',
+                "QueueJukeboxAlbum": 'Jukebox Queue (albums)',
+                "BrowseFilesystem": 'Filesystem',
+                "BrowsePlaylistList": 'Playlists',
+                "BrowsePlaylistDetail": 'Playlist',
+                "BrowseDatabaseTagList": 'Tags',
+                "BrowseDatabaseAlbumList": 'Albums',
+                "BrowseDatabaseAlbumDetail": 'Album details',
+                "BrowseRadioFavorites": 'Webradio favorites',
+                "BrowseRadioWebradiodb": 'Webradio'
+            };
+            const select = elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
+            for (const view of Object.keys(viewLabels)) {
+                if (Object.prototype.hasOwnProperty.call(app.views, view)) {
+                    select.appendChild(elCreateTextTn('option', {"value": view}, viewLabels[view]));
+                }
+            }
+            select.value = value;
+            return select;
+        }
         case 'Profile':
             return elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
         case 'Modal': {
