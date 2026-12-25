@@ -31,6 +31,7 @@ function handleBrowseDatabaseAlbumList() {
  */
 function handleBrowseDatabaseTagList() {
     handleSearchSimple('BrowseDatabaseTag');
+    elGetById('btnBrowseDatabaseTagListTag').textContent = tn(app.current.tag);
     selectTag('BrowseDatabaseTagListTagDropdown', 'btnBrowseDatabaseTagListTagDesc', app.current.tag);
     mirrorBtnId('BrowseDatabaseTagListSortDesc', app.current.sort.desc);
     sendAPIview("MYMPD_API_DATABASE_TAG_LIST", {

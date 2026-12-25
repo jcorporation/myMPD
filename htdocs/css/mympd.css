@@ -26,6 +26,10 @@
   --bs-link-decoration: none;
 }
 
+.input-group {
+  --bs-input-group-addon-border-color: var(--bs-secondary-bg);
+}
+
 .btn-solid {
   --bs-btn-active-bg: var(--mympd-highlightcolor);
   --bs-btn-active-color: var(--mympd-highlightcolor-contrast);

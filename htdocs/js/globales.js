@@ -1419,7 +1419,7 @@ app.views = {
     "BrowseFilesystem": {...createViewState("/", "", "dir"), "navIds": ["navSubviewBrowseFilesystem", "navBrowse"]},
     "BrowsePlaylistList": {...createViewState("", "Name", ""), "navIds": ["navSubviewBrowsePlaylists", "navBrowse"]},
     "BrowsePlaylistDetail": {...createViewState("any", "", ""), "navIds": ["navSubviewBrowsePlaylists", "navBrowse"]},
-    "BrowseDatabaseTagList": {...createViewState("any", "", "Album"), "navIds": ["navSubviewBrowseDatabaseTags", "navBrowse"]},
+    "BrowseDatabaseTagList": {...createViewState("any", "", "Artist"), "navIds": ["navSubviewBrowseDatabaseTags", "navBrowse"]},
     "BrowseDatabaseAlbumList": {...createViewState("any", "", "Album"), "navIds": ["navSubviewBrowseDatabaseAlbums", "navBrowse"]},
     "BrowseDatabaseAlbumDetail": {...createViewState("", "Track", ""), "navIds": ["navSubviewBrowseDatabaseAlbums", "navBrowse"]},
     "BrowseRadioFavorites": {...createViewState("any", "Name", ""), "navIds": ["navSubviewBrowseRadioFavorites", "navBrowse"]},

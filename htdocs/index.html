@@ -713,7 +713,7 @@
                     <div class="btn-group myMPDfeatSmartpls">
                         <button data-title-phrase="Add smart playlist" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" type="button" data-bs-toggle="menu"></button>
                         <div class="menu p-3">
-                            <h2 class="menu-header" data-phrase="Add smart playlist"></h2>
+                            <h2 class="menu-header text-nowrap" data-phrase="Add smart playlist"></h2>
                             <div class="d-grid gap-3">
                                 <button data-phrase="Best rated" data-href='{"cmd": "addSmartpls", "options": ["bestRated"]}' type="button" class="btn-solid theme-secondary myMPDfeatLike"></button>
                                 <button data-phrase="Most stars" data-href='{"cmd": "addSmartpls", "options": ["mostStars"]}' type="button" class="btn-solid theme-secondary myMPDfeatRating"></button>
@@ -927,11 +927,11 @@
             <div class="myMPDappView d-none" id="BrowseDatabaseTagList">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowseDatabaseTagListTagDropdown"></div>
-                        </div>
                         <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
+
+                            <button data-title-phrase="Select tag" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" data-phrase="Artist"></button>
+                            <div class="menu p-3" id="BrowseDatabaseTagListTagDropdown"></div>
+
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseTagSearchStr" />
                     </div>
                     <div class="btn-group">

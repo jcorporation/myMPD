@@ -626,10 +626,10 @@ function setNavbarIcons() {
     navigationMenu.querySelectorAll('.myMPDnavGenerated').forEach(el => el.remove());
 
     const browseLinks = [
-        {id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'collection'},
+        ...(features.featTags ? [{id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'}] : []),
         ...(features.featTags ? [{id: 'BrowseDatabaseTags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}] : []),
         {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
-        ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'music-note-list'}] : []),
+        ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : []),
         {id: 'BrowseRadioFavorites', title: 'Radio favorites', view: 'BrowseRadioFavorites', icon: 'broadcast'},
         {id: 'BrowseRadioWebradiodb', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
     ];

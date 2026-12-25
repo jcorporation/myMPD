@@ -314,8 +314,8 @@ function printValue(key, value, userData) {
         case 'Type':
             switch(value) {
                 case 'song':     return elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note');
-                case 'smartpls': return elCreateIcon('span', {"class": ["myMPDicon"]}, 'music-note-list');
-                case 'plist':    return elCreateIcon('span', {"class": ["myMPDicon"]}, 'list');
+                case 'smartpls': return elCreateIcon('span', {"class": ["myMPDicon"]}, 'magic');
+                case 'plist':    return elCreateIcon('span', {"class": ["myMPDicon"]}, 'card-list');
                 case 'dir':      return elCreateIcon('span', {"class": ["myMPDicon"]}, 'folder2-open');
                 case 'stream':   return elCreateIcon('span', {"class": ["myMPDicon"]}, 'broadcast');
                 case 'webradio': return elCreateIcon('span', {"class": ["myMPDicon"]}, 'broadcast');

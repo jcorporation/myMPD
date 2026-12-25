@@ -341,48 +341,6 @@ function addMenuItem(contextMenuBody, cmd, text) {
 }
 
 /**
- * Callback function to create the navbar context menu body
- * @param {EventTarget} target triggering element
- * @param {HTMLElement} popoverBody element to append the menu items
- * @returns {void}
- */
-function addMenuItemsNavbarActions(target, popoverBody) {
-    const type = target.getAttribute('data-contextmenu');
-    switch(type) {
-        case 'NavbarPlayback':
-            addMenuItem(popoverBody, {"cmd": "openModal", "options": ["modalPlayback"]}, 'Playback settings');
-            addDivider(popoverBody);
-            addMenuItemsSingleActions(popoverBody);
-            addMenuItemsConsumeActions(popoverBody);
-            addDivider(popoverBody);
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "Playback"}]}, 'Show playback');
-            break;
-        case 'NavbarQueue':
-            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}, 'Clear');
-            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}, 'Crop');
-            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}, 'Shuffle');
-            addDivider(popoverBody);
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}, 'Show queue');
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}, 'Show last played');
-            addMenuItem(popoverBody, {"cmd": "gotoJukebox", "options": []}, 'Show jukebox queue');
-            break;
-        case 'NavbarBrowse':
-            addMenuItem(popoverBody, {"cmd": "updateDB", "options": ["", false]}, 'Update database');
-            addMenuItem(popoverBody, {"cmd": "updateDB", "options": ["", true]}, 'Rescan database');
-            addDivider(popoverBody);
-            if (features.featTags === true) {
-                addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseDatabaseAlbumList"}]}, 'Show browse database');
-            }
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseFilesystem"}]}, 'Show browse filesystem');
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}]}, 'Show browse playlists');
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}]}, 'Show browse webradio');
-            break;
-        default:
-            logError('Invalid type: ' + type);
-    }
-}
-
-/**
  * Callback function to create the disc context menu body
  * @param {EventTarget} target triggering element
  * @param {HTMLElement} contextMenuTitle element to set the menu header
@@ -492,9 +450,18 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
         addMenuItem(contextMenuBody, {"cmd": "replaceQueue", "options": ["album", [albumId]]}, 'Replace queue');
         addMenuItem(contextMenuBody, {"cmd": "replacePlayQueue", "options": ["album", [albumId]]}, 'Replace queue and play');
     }
+    addDivider(contextMenuBody);
     if (features.featPlaylists === true) {
-        addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "showAddToPlaylist", "options": ["album", [albumId], albumNames]}, 'Add to playlist');
+    }
+    if (app.current.view !== 'Home') {
+        const name = dataNode !== null
+            ? getData(dataNode, 'name')
+            : '';
+        const image = dataNode !== null
+            ? getData(dataNode, 'imageUrl')
+            : '';
+        addMenuItem(contextMenuBody, {"cmd": "addAlbumToHome", "options": [albumId, name, image]}, 'Add to homescreen');
     }
     addDivider(contextMenuBody);
     if (app.current.view !== 'BrowseDatabaseAlbumDetail') {
@@ -514,16 +481,6 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
                 addMenuItem(contextMenuBody, {"cmd": "gotoAlbumList", "options": [tag, value]}, 'Show all albums from ' + tag);
             }
         }
-    }
-    if (app.current.view !== 'Home') {
-        const name = dataNode !== null
-            ? getData(dataNode, 'name')
-            : '';
-        const image = dataNode !== null
-            ? getData(dataNode, 'imageUrl')
-            : '';
-        addDivider(contextMenuBody);
-        addMenuItem(contextMenuBody, {"cmd": "addAlbumToHome", "options": [albumId, name, image]}, 'Add to homescreen');
     }
 }
 
@@ -546,8 +503,8 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
         addMenuItem(contextMenuBody, {"cmd": "replaceQueue", "options": [type, [uri]]}, 'Replace queue');
         addMenuItem(contextMenuBody, {"cmd": "replacePlayQueue", "options": [type, [uri]]}, 'Replace queue and play');
     }
+    addDivider(contextMenuBody);
     if (features.featPlaylists === true) {
-        addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "showAddToPlaylist", "options": [type, [uri]]}, 'Add to playlist');
         if (app.current.view === 'BrowsePlaylistDetail' &&
             getData(dataNode.parentNode.parentNode, 'type') === 'plist')
@@ -557,6 +514,15 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
             addMenuItem(contextMenuBody, {"cmd": "showMoveToPlaylist", "options": [plist, [pos]]}, 'Move to playlist');
         }
     }
+    if (app.current.view !== 'Home') {
+        if (app.current.view === 'BrowseRadioWebradiodb') {
+            const image = getData(dataNode, 'image');
+            addMenuItem(contextMenuBody, {"cmd": "addWebRadiodbToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
+        }
+        else {
+            addMenuItem(contextMenuBody, {"cmd": "addSongToHome", "options": [uri, type, name]}, 'Add to homescreen');
+        }
+    }
     if (type === 'song') {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "songDetails", "options": [uri]}, 'Song details');
@@ -564,16 +530,6 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
             addMenuItem(contextMenuBody, {"cmd": "showStickerModal", "options": [uri, type]}, 'Sticker');
             addMenuItem(contextMenuBody, {"cmd": "setStickerPlayed", "options": [uri]}, 'Mark as played');
             addMenuItem(contextMenuBody, {"cmd": "resetStickerPlayed", "options": [uri]}, 'Reset playback stickers');
-        }
-    }
-    if (app.current.view !== 'Home') {
-        addDivider(contextMenuBody);
-        if (app.current.view === 'BrowseRadioWebradiodb') {
-            const image = getData(dataNode, 'image');
-            addMenuItem(contextMenuBody, {"cmd": "addWebRadiodbToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
-        }
-        else {
-            addMenuItem(contextMenuBody, {"cmd": "addSongToHome", "options": [uri, type, name]}, 'Add to homescreen');
         }
     }
     if (app.current.view === 'BrowseRadioWebradiodb') {
@@ -918,7 +874,7 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
             if (albumid !== undefined &&
                 features.featTags === true)
             {
-                setIconClass(contextMenuTitle, 'disc');
+                setIconClass(contextMenuTitle, 'journal-album');
                 contextMenuTitle.textContent = tn('Album');
                 addMenuItemsAlbumActions(dataNode, null, contextMenuBody);
             }
