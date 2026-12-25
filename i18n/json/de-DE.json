@@ -444,6 +444,7 @@
     "helpSetSongPriority": "Die neue Lied-Priorität zwischen 0 und 255.",
     "helpSettingsAlbumListSort": "Standardsortierreihenfolge der Album Liste.",
     "helpSettingsBookletName": "Dateiname für Booklets, die im gleichen Verzeichnis wie das Lied oder Album gespeichert sein muss.",
+    "helpSettingsBackButton": "Zeigt einen Browser-Verlauf-Zurück-Button in der Navigationsleiste an.",
     "helpSettingsBrowseTags": "Diese Tags sind in der Browse Tags Anzeige auswählbar. Voreinstellung: Artist, Album, Albumartist, Genre",
     "helpSettingsCompactGrids": "Deaktiviert Zeilenumbrüche in Beschreibungen.",
     "helpSettingsDynamicBackground": "Typ des dynamischen Hintergrunds.",

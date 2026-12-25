@@ -11,6 +11,7 @@ html[data-bs-theme="dark"] {
   --bs-bg-3: #515a64;
   --bs-bg-4: #5c6671;
   --bs-theme-fg: #eeeff0;
+  --mympd-navbar-bg: #23262a;
   --mympd-selected-dark: #212529;
   --mympd-bg-hover: var(--bs-bg-3);
 }

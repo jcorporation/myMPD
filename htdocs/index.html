@@ -55,7 +55,7 @@
                         </svg>
                     </a>
                     <div id="headerControls">
-                        <button id="navHistoryBackBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton d-none" type="button" data-title-phrase="History back" aria-label="History back">
+                        <button id="navHistoryBackBtn" data-href='{"cmd": "historyBack", "options": []}' class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton myMPDfeatBackButton d-none" type="button" data-title-phrase="History back" aria-label="History back">
                             <span class="myMPDicon bi bi-chevron-left" aria-hidden="true"></span>
                         </button>
                         <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-label="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
@@ -68,7 +68,7 @@
         </header>
         <!-- Header end -->
         <!-- Main menu start -->
-        <dialog class="drawer drawer-start" tabindex="-1" id="offcanvasMenu">
+        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasMenu">
             <div class="drawer-header">
                 <h4 class="drawer-title">
                     <svg class="me-3" version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
@@ -104,7 +104,7 @@
                 <div id="scripts" class="myMPDfeatScripting myMPDnoInitChilds"></div>
             </div>
         </dialog>
-        <dialog class="drawer drawer-start" tabindex="-1" id="offcanvasNavigation">
+        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasNavigation">
             <div class="drawer-header">
                 <h4 class="drawer-title" data-phrase="Navigation"></h4>
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
@@ -113,10 +113,10 @@
         </dialog>
         <!-- Main menu end -->
         <!-- Context menu start -->
-        <dialog class="drawer drawer-end" tabindex="-1" id="offcanvasContext">
+        <dialog class="drawer drawer-end pb-5" tabindex="-1" id="offcanvasContext">
             <div class="drawer-header"></div>
             <div class="drawer-body myMPDcontextMenuBody gap-0"></div>
-            <div class="drawer-footer d-none"></div>
+            <div class="drawer-footer pb-0 d-none"></div>
         </dialog>
         <!-- Context menu end -->
         <!-- Alerts start -->
@@ -333,22 +333,8 @@
                         </div>
                     </div>
                     <div class="btn-group">
-                        <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-href='{"cmd": "clearQueue", "options": []}'></button>
-                        <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-                        <div class="menu gap-3">
-                            <button
-                                data-phrase="Clear queue"
-                                type="button"
-                                class="btn-solid theme-secondary btn-sm"
-                                data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}'
-                            ></button>
-                            <button
-                                data-phrase="Crop queue"
-                                type="button"
-                                class="btn-solid theme-secondary btn-sm"
-                                data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}'
-                            ></button>
-                        </div>
+                        <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}'></button>
+                        <button data-title-phrase="Clear queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-x-lg" data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}'></button>
                     </div>
                     <div class="btn-group">
                         <button
@@ -372,6 +358,14 @@
                     </div>
                     <div class="btn-group">
                         <button
+                            data-title-phrase="Shuffle queue"
+                            type="button"
+                            class="btn-solid theme-secondary myMPDicon bi bi-shuffle"
+                            data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}'
+                        ></button>
+                    </div>
+                    <div class="btn-group">
+                        <button
                             data-title-phrase="Select"
                             id="QueueCurrentSelectModeBtn"
                             data-href='{"cmd": "switchListMode", "options": ["target"]}'
@@ -388,14 +382,6 @@
                     </div>
                     <div class="btn-group myMPDfeatPlaylists">
                         <button data-title-phrase="Save queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-floppy" data-href='{"cmd": "showQueueSave", "options": []}'></button>
-                    </div>
-                    <div class="btn-group">
-                        <button
-                            data-title-phrase="Shuffle queue"
-                            type="button"
-                            class="btn-solid theme-secondary myMPDicon bi bi-shuffle"
-                            data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}'
-                        ></button>
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Add to queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "showAddRandomToQueue", "options": []}'></button>

@@ -194,6 +194,7 @@ main {
 #header {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
+  background-color: var(--mympd-navbar-bg);
 }
 
 #headerLeft {
@@ -472,7 +473,7 @@ div.myMPDfooterCounter {
 }
 
 #footerProgress:hover {
-  background-image: linear-gradient(transparent 0, transparent 0.45rem, var(--secondary-bg) 0.45rem, var(--secondary-bg) 1.8rem);
+  background-image: linear-gradient(transparent 0, transparent 0.45rem, var(--bs-secondary-bg) 0.45rem, var(--bs-secondary-bg) 1.8rem);
 }
 
 #footerProgressBar {

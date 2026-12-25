@@ -50,6 +50,7 @@
     "helpQueueRepeat": "Repeats the queue.",
     "helpQueueReplaygain": "Normalize the playback loudness.",
     "helpQueueSingle": "Playback is stopped after current song, or song is repeated if the 'repeat' mode is enabled.",
+    "helpSettingsBackButton": "Shows a history back button in the navigation bar.",
     "helpSettingsEnableLocalPlayback": "Enables the local playback of a MPD stream through the browser.",
     "helpSettingsLocalPlaybackAutoplay": "Enables automatic playback of the MPD stream.",
     "helpSettingsStreamPort": "Port of the MPD HTTP output.",

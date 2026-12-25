@@ -25,6 +25,7 @@ function setFeatures() {
     features.viewTitle = settings.webuiSettings.viewTitles;
     //stickers config value
     features.featStickersEnabled = settings.features.featStickersEnabled;
+    features.featBackButton = settings.webuiSettings.showBackButton;
 
     features.featPagination = settings.webuiSettings.endlessScroll === false
         ? true

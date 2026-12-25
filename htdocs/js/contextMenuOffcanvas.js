@@ -112,9 +112,11 @@ function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback
     const contextMenuFooter = contextMenuEl.querySelector('.drawer-footer');
     contentCallback1(target, contextMenuTitle, contextMenuBody, contextMenuFooter);
     if (isFunction(contentCallback2) === true) {
+        /*
         contextMenuBody.appendChild(
             elCreateEmpty('hr', {"class": ["menu-divider"]})
         );
+         */
         const contextMenuSubtitle = elCreateEmpty('h3', {"class": ["drawer-title", "mt-7", "mb-3"]});
         contextMenuBody.appendChild(contextMenuSubtitle);
         contentCallback2(target, contextMenuSubtitle, contextMenuBody, contextMenuFooter);

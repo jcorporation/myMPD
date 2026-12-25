@@ -840,6 +840,13 @@ const settingsWebuiFields = {
         },
         "unit": "REM"
     },
+    "showBackButton": {
+        "defaultValue": false,
+        "inputType": "checkbox",
+        "title": "History back button",
+        "form": "modalSettingsNavigationBarFrm",
+        "help": "helpSettingsBackButton"
+    },
     "enableScripting": {
         "defaultValue": true,
         "inputType": "checkbox",

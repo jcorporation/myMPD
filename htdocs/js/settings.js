@@ -626,7 +626,9 @@ function setNavbarIcons() {
     navigationMenu.querySelectorAll('.myMPDnavGenerated').forEach(el => el.remove());
 
     const navbarIcons = [
-        {id: 'HistoryBack', icon: 'chevron-left', title: 'History back', cmd: 'historyBack'},
+        ...(features.featBackButton === true
+            ? [{id: 'HistoryBack', icon: 'chevron-left', title: 'History back', cmd: 'historyBack'}]
+            : []),
         {id: 'Home', icon: 'house', title: 'Home', view: 'Home'},
         {id: 'Playback', icon: 'soundwave', title: 'Playback', contextMenu: 'Playback', view: 'Playback'},
         {
@@ -676,13 +678,8 @@ function setNavbarIcons() {
         );
         return a;
     };
-
     const historyBackButton = elGetById('navHistoryBackBtn');
-    historyBackButton.classList.toggle('d-none', settings.webuiSettings.showBackButton !== true);
-    historyBackButton.title = tn('History back');
-    historyBackButton.setAttribute('aria-label', tn('History back'));
-
-    setData(historyBackButton, 'href', {'cmd': 'historyBack', 'options': []});
+    historyBackButton.classList.toggle('d-none', features.featBackButton !== true);
 
     for (const icon of navbarIcons) {
         const id = 'nav' + icon.id;
