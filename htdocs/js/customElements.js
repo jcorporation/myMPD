@@ -19,7 +19,7 @@ function createPreGeneratedElements() {
     pEl.playBtn = elCreateIcon('a', {"data-action": "quickPlay", "href": "#", "class": ["myMPDicon", "myMPDaction"], "data-title-phrase": "Quick play"}, 'play-fill');
     pEl.showSongsBtn = elCreateIcon('a', {"data-action": "showSongsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show songs"}, 'music-note');
     pEl.showAlbumsBtn = elCreateIcon('a', {"data-action": "showAlbumsByTag", "class": ["myMPDicon", "myMPDaction"], "href": "#", "data-title-phrase": "Show albums"}, 'disc');
-    pEl.showStickersBtn = elCreateIcon('a', {"data-action": "showStickersByTag", "class": ["myMPDicon", "myMPDfeatStickerAdv", "myMPDaction"], "href": "#", "data-title-phrase": "Sticker"}, 'tag');
+    pEl.showStickersBtn = elCreateIcon('a', {"data-action": "showStickersByTag", "class": ["myMPDicon", "myMPDfeatStickerAdv", "myMPDaction"], "href": "#", "data-title-phrase": "Sticker"}, 'pin-angle');
 
     pEl.actionMenu = [
         pEl.actionsBtn,

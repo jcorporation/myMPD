@@ -12,7 +12,6 @@
 function handleBrowseDatabaseAlbumList() {
     handleSearchExpression('BrowseDatabaseAlbumList');
 
-    selectTag('BrowseDatabaseAlbumListTagDropdown', 'btnBrowseDatabaseAlbumListTagDesc', app.current.tag);
     setCheckboxValueId('BrowseDatabaseAlbumListSortDesc', app.current.sort.desc);
     selectTag('BrowseDatabaseAlbumListSortTags', undefined, app.current.sort.tag);
 

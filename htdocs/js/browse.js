@@ -10,53 +10,11 @@
  * @returns {void}
  */
 function initBrowse() {
-    for (const nav of ['BrowseDatabaseTagListTagDropdown', 'BrowseDatabaseAlbumListTagDropdown',
-        'BrowsePlaylistListNavDropdown', 'BrowseFilesystemNavDropdown',
-        'BrowseRadioWebradiodbNavDropdown', 'BrowseRadioFavoritesNavDropdown'])
-    {
-        elGetById(nav).addEventListener('click', function(event) {
-            navBrowseHandler(event);
-        }, false);
-    }
-}
-
-/**
- * Event handler for the navigation dropdown in the browse views
- * @param {event} event triggering event
- * @returns {void}
- */
-function navBrowseHandler(event) {
-    if (event.target.nodeName === 'BUTTON') {
+    elGetById('BrowseDatabaseTagListTagDropdown').addEventListener('click', function (event) {
         const tag = getData(event.target, 'tag');
-        if (tag === 'Playlist' ||
-            tag === 'Filesystem')
-        {
-            appGoto({view: tag === 'Filesystem' ? 'BrowseFilesystem' : 'BrowsePlaylistList'});
-            return;
-        }
-
-        if (tag === 'RadioFavorites') {
-            appGoto({view: 'BrowseRadioFavorites'});
-            return;
-        }
-        if (tag === 'RadioWebradiodb') {
-            appGoto({view: 'BrowseRadioWebradiodb'});
-            return;
-        }
-
-        if (app.current.view.indexOf('BrowseDatabase') !== 0) {
-            appGoto({view: app.lastBrowseDatabaseView});
-            return;
-        }
-        if (tag === 'Album') {
-            elGetById('BrowseDatabaseAlbumListSearchMatch').value = 'contains';
-            appGoto({view: 'BrowseDatabaseAlbumList', offset: 0, search: ''});
-            return;
-        }
-        // other tags
         appGoto({view: 'BrowseDatabaseTagList', offset: 0,
             filter: tag, sort: {'tag': tag, 'desc': false}, tag: tag, search: ''});
-    }
+    }, false);
 }
 
 /**

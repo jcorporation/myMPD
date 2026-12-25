@@ -146,7 +146,7 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div id="PlaybackSongFeedback" class="btn-group myMPDnotClickable myMPDfeatStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div id="PlaybackSongSticker" class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'></button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'></button>
                     </div>
                     <div class="btn-group myMPDfeatPlaylists">
                         <button
@@ -301,16 +301,6 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3">
-                                <div class="d-grid gap-3">
-                                    <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                    <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                    <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueCurrentSearchTagsDesc" class="me-3"></span>
@@ -430,16 +420,6 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu">
-                                <div class="d-grid gap-3">
-                                    <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                    <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                    <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueLastPlayedSearchTagsDesc" class="me-3"></span>
@@ -492,14 +472,6 @@
             <div class="myMPDappView d-none" id="QueueJukeboxSong">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu gap-3">
-                                <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                            </div>
-                        </div>
                         <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
@@ -567,14 +539,6 @@
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
                         <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu gap-3">
-                                <button data-phrase="Queue" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></button>
-                                <button data-phrase="LastPlayed" class="btn-solid btn-sm theme-secondary" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></button>
-                                <button data-phrase="Jukebox" class="btn-solid btn-sm theme-secondary active" data-href='{"cmd": "gotoJukebox", "options": []}'></button>
-                            </div>
-                        </div>
-                        <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                                 <span data-phrase="Any Tag" id="QueueJukeboxAlbumSearchTagsDesc" class="me-3"></span>
@@ -640,10 +604,6 @@
             <div class="myMPDappView d-none" id="BrowseFilesystem">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowseFilesystemNavDropdown"></div>
-                        </div>
                         <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseFilesystemSearchStr" />
                     </div>
@@ -733,10 +693,6 @@
             <div class="myMPDappView d-none" id="BrowsePlaylistList">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon me-3 bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowsePlaylistListNavDropdown"></div>
-                        </div>
                         <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
                         <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowsePlaylistListSearchStr" />
                     </div>
@@ -946,7 +902,7 @@
                     </div>
                     <div id="BrowsePlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
                     </div>
                     <div id="BrowsePlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
                 </div>
@@ -999,10 +955,6 @@
             <div class="myMPDappView d-none" id="BrowseDatabaseAlbumList">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" id="btnBrowseDatabaseAlbumListTag" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowseDatabaseAlbumListTagDropdown"></div>
-                        </div>
                         <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
@@ -1141,7 +1093,7 @@
                     </div>
                     <div id="BrowseDatabaseAlbumDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
                     <div class="input-group myMPDfeatStickerAdv">
-                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
+                        <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
                     </div>
                 </div>
                 <div class="myMPDscrollContainer table-responsive">
@@ -1172,10 +1124,6 @@
             <div class="myMPDappView d-none" id="BrowseRadioFavorites">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowseRadioFavoritesNavDropdown"></div>
-                        </div>
                         <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
@@ -1244,10 +1192,6 @@
             <div class="myMPDappView d-none" id="BrowseRadioWebradiodb">
                 <div class="btn-toolbar myMPDcardToolbar">
                     <div class="input-group flex-grow-1">
-                        <div class="btn-group me-3">
-                            <button data-title-phrase="Select view" class="btn-solid theme-secondary myMPDicon bi bi-layers" type="button" data-bs-toggle="menu"></button>
-                            <div class="menu p-3" id="BrowseRadioWebradiodbNavDropdown"></div>
-                        </div>
                         <div class="btn-group">
                             <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                             <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
@@ -2437,7 +2381,7 @@
                                         </div>
                                     </div>
                                     <div class="btn-group myMPDfeatStickers">
-                                        <button class="btn-solid theme-secondary myMPDicon bi bi-tag" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'></button>
+                                        <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'></button>
                                     </div>
                                 </div>
                             </div>
@@ -3809,7 +3753,7 @@
         <!-- Modal sticker start -->
         <dialog class="dialog dialog-lg" id="modalSticker" tabindex="-1">
             <div class="dialog-header">
-                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-tag"></span> <span data-phrase="Sticker"></span></h5>
+                <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-pin-angle"></span> <span data-phrase="Sticker"></span></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
             </div>
             <div class="dialog-body">

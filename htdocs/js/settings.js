@@ -571,12 +571,7 @@ function parseMPDSettings() {
         }
     }
 
-    addTagList('BrowseDatabaseAlbumListTagDropdown', 'tagListBrowse');
     addTagList('BrowseDatabaseTagListTagDropdown', 'tagListBrowse');
-    addTagList('BrowsePlaylistListNavDropdown', 'tagListBrowse');
-    addTagList('BrowseFilesystemNavDropdown', 'tagListBrowse');
-    addTagList('BrowseRadioFavoritesNavDropdown', 'tagListBrowse');
-    addTagList('BrowseRadioWebradiodbNavDropdown', 'tagListBrowse');
 
     addTagList('QueueCurrentSearchTags', 'tagListSearch');
     addTagList('QueueCurrentSortTagsList', 'tagList');

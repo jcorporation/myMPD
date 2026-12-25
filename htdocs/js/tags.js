@@ -55,6 +55,11 @@ function addTagList(elId, list) {
     }
     if (settings[list] !== undefined) {
         for (let i = 0, j = settings[list].length; i < j; i++) {
+            if (elId === 'BrowseDatabaseTagListTagDropdown') {
+                if (settings[list][i] === 'Album') {
+                    continue;
+                }
+            }
             stack.appendChild(
                 elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": settings[list][i]}, settings[list][i])
             );
@@ -92,48 +97,7 @@ function addTagList(elId, list) {
             elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Database"}, 'Database')
         );
     }
-    if (elId === 'BrowseDatabaseAlbumListTagDropdown' ||
-        elId === 'BrowseDatabaseTagListTagDropdown' ||
-        elId === 'BrowseFilesystemNavDropdown' ||
-        elId === 'BrowsePlaylistListNavDropdown' ||
-        elId === 'BrowseRadioFavoritesNavDropdown' ||
-        elId === 'BrowseRadioWebradiodbNavDropdown')
-    {
-        if (elId === 'BrowseDatabaseAlbumListTagDropdown' ||
-            elId === 'BrowseDatabaseTagListTagDropdown')
-        {
-            stack.appendChild(
-                elCreateEmpty('div', {"class": ["menu-divider"]})
-            );
-        }
-        stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Filesystem"}, 'Filesystem')
-        );
-        if (elId === 'BrowseFilesystemNavDropdown') {
-            stack.lastChild.classList.add("active");
-        }
-        if (features.featPlaylists === true) {
-            stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Playlist"}, 'Playlists')
-            );
-            if (elId === 'BrowsePlaylistListNavDropdown') {
-                stack.lastChild.classList.add("active");
-            }
-        }
-        stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "RadioFavorites"}, 'Webradio favorites')
-        );
-        if (elId === 'BrowseRadioFavoritesNavDropdown') {
-            stack.lastChild.classList.add("active");
-        }
-        stack.appendChild(
-            elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "RadioWebradiodb"}, 'WebradioDB')
-        );
-        if (elId === 'BrowseRadioWebradiodbNavDropdown') {
-            stack.lastChild.classList.add("active");
-        }
-    }
-    else if (elId === 'BrowseDatabaseAlbumListSortTagsList') {
+    if (elId === 'BrowseDatabaseAlbumListSortTagsList') {
         const tags = setBrowseDatabaseAlbumListSortTags(list);
         for (let i = 0, j = tags.length; i < j; i++) {
             stack.appendChild(
