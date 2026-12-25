@@ -1817,7 +1817,7 @@ const contextMenuIconNames = {
     'search': 'search',
     'smartpls': 'music-note-list',
     'song': 'music-note',
-    'stream': 'broadcast',
+    'stream': 'broadcast-pin',
     'view': 'eye',
     'appGoto': 'eye',
     'webradio': 'broadcast',
