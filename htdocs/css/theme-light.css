@@ -5,5 +5,9 @@
 */
 
 html[data-bs-theme="light"] {
-  --mympd-bg-hover: #e2e5e7;
+  --bs-bg-body: #fff;
+  --bs-theme-fg: #171a1d;
+  --mympd-navbar-bg: #e2e5e7;
+  --mympd-selected-dark: #f5f5f5;
+  --mympd-bg-hover: #c6cbcf;
 }
