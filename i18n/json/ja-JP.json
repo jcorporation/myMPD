@@ -272,7 +272,7 @@
     "Download": "ダウンロード",
     "Download booklet": "ブックレットをダウンロード",
     "Do you really want to clear the playlist?": "本当にプレイリスト %{playlist} を消去してよろしいですか？",
-    "Do you really want to clear the queue?": "本当に再生待ちを消去してよろしいですか？",
+
     "Do you really want to delete the partition?": "本当にパーティション %{partition} を削除してよろしいですか？",
     "Do you really want to delete the playlist?": "本当にプレイリスト %{playlist} を削除してよろしいですか？",
     "Do you really want to delete the preset?": "本当にプリセットを削除してよろしいですか？",
