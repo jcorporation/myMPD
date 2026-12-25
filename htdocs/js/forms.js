@@ -77,11 +77,13 @@ function createForm(defaultFields, prefix, forms) {
             elClear(forms[form]);
         }
         // create the form field
-        const col = elCreateNode('div', {"class": ["sm:col-8", "position-relative", "form-field"]},
-            elCreateNode('div', {"class": ["input-group"]},
-                elCreateEmpty('div', {"class": ["flex-grow-1", "position-relative"]})
-            )
-        );
+        const col = elCreateEmpty('div', { "class": ["sm:col-8", "position-relative", "form-field", "align-items-center"] });
+        const inputGroup = defaultFields[key].unit !== undefined
+            ? elCreateEmpty('div', {"class": ["input-group"]})
+            : col;
+        const inputContainer = inputGroup === col
+            ? col
+            : elCreateEmpty('div', {"class": ["flex-grow-1", "position-relative"]});
         if (defaultFields[key].inputType === 'select') {
             // simple select
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
@@ -100,7 +102,7 @@ function createForm(defaultFields, prefix, forms) {
                     );
                 }
             }
-            col.firstChild.firstChild.appendChild(select);
+            inputContainer.appendChild(select);
         }
         else if (defaultFields[key].inputType === 'mympd-select-search') {
             // searchable select
@@ -112,7 +114,7 @@ function createForm(defaultFields, prefix, forms) {
             if (defaultFields[key].readOnly === true) {
                 input.setAttribute('readonly', 'readonly');
             }
-            col.firstChild.firstChild.appendChild(
+            inputContainer.appendChild(
                 elCreateNode('div', {"class": ["btn-group", "d-flex"]}, input)
             );
         }
@@ -129,20 +131,20 @@ function createForm(defaultFields, prefix, forms) {
                     window[defaultFields[key].onChange](event);
                 }, false);
             }
-            col.firstChild.firstChild.appendChild(checkbox);
+            inputContainer.appendChild(checkbox);
         }
         else if (defaultFields[key].inputType === 'password') {
             // password field
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
-            col.firstChild.firstChild.appendChild(
-                elCreateEmpty('input', {"is": "mympd-input-password", "id": id,
+            inputContainer.appendChild(
+                elCreateEmpty('input', {"id": id,
                     "value": settingsFields[key], "class": cssClass, "type": "password"})
             );
         }
         else if (defaultFields[key].inputType === 'color') {
             // color input with reset to default button
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
-            col.firstChild.firstChild.appendChild(
+            inputContainer.appendChild(
                 elCreateEmpty('input', {"is": "mympd-input-reset", "id": id, "data-default": defaultFields[key].defaultValue,
                     "value": defaultFields[key].defaultValue, "class": cssClass, "type": defaultFields[key].inputType})
             );
@@ -153,16 +155,18 @@ function createForm(defaultFields, prefix, forms) {
             const placeholder = defaultFields[key].placeholder !== undefined
                 ? defaultFields[key].placeholder
                 : defaultFields[key].defaultValue;
-            col.firstChild.firstChild.appendChild(
+            inputContainer.appendChild(
                 elCreateEmpty('input', {"is": "mympd-input-reset", "id": id, "data-default": defaultFields[key].defaultValue,
                     "placeholder": placeholder, "value": "", "class": cssClass, "type": defaultFields[key].inputType})
             );
         }
         // unit
         if (defaultFields[key].unit !== undefined) {
-            col.firstChild.appendChild(
+            inputGroup.appendChild(inputContainer);
+            inputGroup.appendChild(
                 elCreateTextTn('span', {"class": ["myMPDinputGroupTextNobg"]}, defaultFields[key].unit)
             );
+            col.appendChild(inputGroup);
         }
         // invalid feedback element for local validation
         if (defaultFields[key].invalid !== undefined) {
@@ -170,16 +174,16 @@ function createForm(defaultFields, prefix, forms) {
                 elCreateTextTn('div', {"class": ["invalid-feedback"]}, defaultFields[key].invalid)
             );
         }
-        // warning element
-        if (defaultFields[key].warn !== undefined) {
-            col.appendChild(
-                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-3", "mb-1", "alert", "theme-warning", "d-none", "bi", "bi-exclamation-triangle"]}, defaultFields[key].warn)
-            );
-        }
         // help text
         if (defaultFields[key].help !== undefined) {
             col.appendChild(
                 elCreateTextTn('small', {"class": ["myMPDhelp"]}, defaultFields[key].help)
+            );
+        }
+        // warning element
+        if (defaultFields[key].warn !== undefined) {
+            col.appendChild(
+                elCreateTextTn('div', {"id": id + 'Warn', "class": ["mt-3", "mb-1", "alert", "theme-warning", "d-none", "bi", "bi-exclamation-triangle"]}, defaultFields[key].warn)
             );
         }
         // create the label

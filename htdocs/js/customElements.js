@@ -133,9 +133,6 @@ function initElement(el, elType) {
         case 'mympd-input-reset':
             setInputReset(el);
             break;
-        case 'mympd-input-password':
-            setInputPassword(el);
-            break;
         case 'mympd-select-search':
             setSelectSearch(el);
             break;
@@ -217,42 +214,6 @@ function setInputReset(el) {
         const input = event.target.previousElementSibling;
         input.value = getData(input, 'default') !== undefined ? getData(input, 'default') :
             (input.getAttribute('placeholder') !== null ? input.getAttribute('placeholder') : '');
-    }, false);
-}
-
-/**
- * Creates an password input element with show button
- * @param {Element} el element
- * @returns {void}
- */
-function setInputPassword(el) {
-    const button = elCreateIcon('button', {"data-title-phrase": "Show or hide", "class": ["myMPDicon", "myMPDiconSm", "myMPDinputInnerButton"]}, 'eye');
-    el.button = button;
-    el.classList.add("myMPDinnerButton");
-    if (el.classList.contains("myMPDalwaysEnabled")) {
-        el.button.classList.add("myMPDalwaysEnabled");
-    }
-    if (el.parentNode.classList.contains("sm:col-8")) {
-        el.button.style.right = '1rem';
-    }
-    if (el.nextElementSibling) {
-        el.parentNode.insertBefore(el.button, el.nextElementSibling);
-    }
-    else {
-        el.parentNode.appendChild(el.button);
-    }
-    el.button.addEventListener('click', function(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        const input = event.target.previousElementSibling;
-        if (input.type === 'password') {
-            input.type = 'text';
-            setIconClass(/** @type {HTMLElement} */ (event.target), 'eye-slash');
-        }
-        else {
-            input.type = 'password';
-            setIconClass(/** @type {HTMLElement} */ (event.target), 'eye');
-        }
     }, false);
 }
 

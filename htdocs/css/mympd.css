@@ -1157,6 +1157,7 @@ h3.drawer-title.bi::before {
 .myMPDhelp {
   display: var(--mympd-show-help);
   margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
   color: var(--secondary-fg-emphasis);
 }
 
