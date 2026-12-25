@@ -160,7 +160,7 @@ h4 svg,
 .myMPDsplashScreenAlert {
   min-height: 25vh;
   width: 100vw;
-  color: var(--white);
+  color: var(--bs-white);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -384,14 +384,10 @@ body.myMPDnavCollapsed #badgeQueueItems {
   }
 
   #navbar-main > .myMPDnavItem {
-    display: none;
+    display: block;
     flex: 1 1 0;
     min-width: 0;
     text-align: center;
-  }
-
-  #navbar-main > .myMPDnavItem[data-nav-mobile="true"] {
-    display: block;
   }
 
   #moreNavHistoryBack {

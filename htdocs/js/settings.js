@@ -625,29 +625,31 @@ function setNavbarIcons() {
     elClear(container);
     navigationMenu.querySelectorAll('.myMPDnavGenerated').forEach(el => el.remove());
 
-    const browseLinks = [
-        ...(features.featTags ? [{id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'}] : []),
-        ...(features.featTags ? [{id: 'BrowseDatabaseTags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}] : []),
-        {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
-        ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : []),
-        {id: 'BrowseRadioFavorites', title: 'Radio favorites', view: 'BrowseRadioFavorites', icon: 'broadcast'},
-        {id: 'BrowseRadioWebradiodb', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
-    ];
-    const queueLinks = [
-        {id: 'QueueCurrent', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
-        {id: 'QueueLastPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
-        {id: 'QueueJukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
-    ];
-    const groups = [
-        {id: 'Browse', title: 'Browse', links: browseLinks},
-        {id: 'Queue', title: 'Queue', links: queueLinks}
-    ];
     const navbarIcons = [
         {id: 'HistoryBack', icon: 'chevron-left', title: 'History back', cmd: 'historyBack'},
         {id: 'Home', icon: 'house', title: 'Home', view: 'Home'},
         {id: 'Playback', icon: 'soundwave', title: 'Playback', contextMenu: 'Playback', view: 'Playback'},
-        {id: 'Queue', icon: 'music-note-list', title: 'Queue', contextMenu: 'Queue', badgeQueueItems: true, view: 'QueueCurrent'},
-        {id: 'Browse', icon: 'collection', title: 'Browse', contextMenu: 'Browse', view: 'BrowseDatabaseAlbumList'},
+        {
+            id: 'Queue', icon: 'music-note-list', title: 'Queue', contextMenu: 'Queue', badgeQueueItems: true, view: 'QueueCurrent',
+            links: [
+                {id: 'QueueCurrent', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
+                {id: 'QueueLastPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
+                {id: 'QueueJukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
+            ]
+        },
+        {
+            id: 'Browse', icon: 'collection', title: 'Browse', contextMenu: 'Browse', view: 'BrowseDatabaseAlbumList',
+            links: [
+                ...(features.featTags ? [
+                    {id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'},
+                    {id: 'BrowseDatabaseTags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}
+                ] : []),
+                {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
+                ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : []),
+                {id: 'BrowseRadioFavorites', title: 'Radio favorites', view: 'BrowseRadioFavorites', icon: 'broadcast'},
+                {id: 'BrowseRadioWebradiodb', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
+            ]
+        },
         {id: 'Search', icon: 'search', title: 'Search', view: 'Search'}
     ];
 
@@ -686,8 +688,7 @@ function setNavbarIcons() {
         const id = 'nav' + icon.id;
         const item = elCreateEmpty('div', {
             'id': id,
-            'class': ['nav-item', 'myMPDnavItem'],
-            'data-nav-mobile': ['HistoryBack', 'Home', 'Playback', 'Browse', 'Queue', 'Search'].indexOf(icon.id) !== -1 ? 'true' : 'false'
+            'class': ['nav-item', 'myMPDnavItem']
         });
         const a = createRouteLink(icon, undefined, ['nav-link', 'menu-item']);
         if (icon.contextMenu !== undefined) {
@@ -710,20 +711,19 @@ function setNavbarIcons() {
         drawerItem.appendChild(drawerLink);
         navigationMenu.appendChild(drawerItem);
 
-        const group = groups.find(candidate => candidate.id === icon.id);
-        if (group) {
+        if (icon.links !== undefined) {
             const subnavClasses = ['myMPDnavSubmenu', 'd-flex', 'flex-column', 'gap-1', 'mt-1', 'mb-2', 'ms-8', 'd-none'];
             const subnav = elCreateEmpty('div', {
                 'id': 'nav' + icon.id + 'Subnav',
                 'class': subnavClasses,
-                'aria-label': tn(group.title)
+                'aria-label': tn(icon.title)
             });
             const drawerSubnav = elCreateEmpty('div', {
                 'id': 'moreNav' + icon.id + 'Subnav',
                 'class': ['myMPDnavGenerated', ...subnavClasses],
-                'aria-label': tn(group.title)
+                'aria-label': tn(icon.title)
             });
-            for (const link of group.links) {
+            for (const link of icon.links) {
                 const subitem = elCreateEmpty('div', {'class': ['myMPDnavSubview']});
                 subitem.appendChild(createRouteLink(link, 'navSubview' + link.id, ['nav-link', 'menu-item'], 'navSubview' + link.id));
                 subnav.appendChild(subitem);
