@@ -828,14 +828,17 @@ div.myMPDkey {
     max-width: 27rem;
 }
 
-.check:checked {
-  background-color: var(--mympd-highlightcolor);
-  border-color: var(--mympd-highlightcolor);
-}
-
 input.check[type="checkbox"] {
   width: 2rem;
   height: 2rem;
+  cursor: pointer;
+  background-color: transparent;
+  border: 2px solid var(--bs-secondary-bg);
+}
+
+input.check[type="checkbox"]:checked {
+  background-color: var(--mympd-highlightcolor);
+  border-color: var(--mympd-highlightcolor);
 }
 
 .myMPDhomeIconIconList {
