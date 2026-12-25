@@ -205,21 +205,21 @@ function addActionsPopoverFooter(target, popoverBody) {
         elCreateNodes('form', {"class": ["px-5"]}, [
             elCreateNodes('div', {"class": ["btn-group-vertical", "myMPDplaybackPopoverBtns"]}, [
                 elCreateNodes('div', {"class": ["btn-group"]}, [
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-start"], "id": "popoverFooterPrevBtn", "data-href": '{"cmd": "clickPrev", "options": []}'}, 'skip-start'),
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon"], "id": "popoverFooterPlayBtn", "data-href": '{"cmd": "togglePlay", "options": []}'}, 'play-fill'),
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon"], "id": "popoverFooterStopBtn", "data-href": '{"cmd": "clickStop", "options": []}'}, 'stop'),
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterNextBtn", "data-href": '{"cmd": "clickNext", "options": []}'}, 'skip-end')
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-start"], "id": "popoverFooterPrevBtn", "data-title-phrase": "Previous", "data-href": '{"cmd": "clickPrev", "options": []}'}, 'skip-start'),
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon"], "id": "popoverFooterPlayBtn", "data-title-phrase": "Play", "data-href": '{"cmd": "togglePlay", "options": []}'}, 'play-fill'),
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon"], "id": "popoverFooterStopBtn", "data-title-phrase": "Stop", "data-href": '{"cmd": "clickStop", "options": []}'}, 'stop'),
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterNextBtn", "data-title-phrase": "Next", "data-href": '{"cmd": "clickNext", "options": []}'}, 'skip-end')
                 ]),
                 elCreateTextTn('div', {"class": ["w-100", "text-center", "p-3"]}, 'Seek seconds'),
                 elCreateNodes('div', {"class": ["btn-group"]}, [
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-start"], "id": "popoverFooterFastRewindBtn", "data-href": '{"cmd": "clickFastRewindValue", "options": []}'}, 'rewind'),
-                    elCreateEmpty('input', {"class": ["form-control", "rounded-0", "text-center"], "id": "popoverFooterSeekInput", "value": lastSeekStep.toString()}),
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterFastForwardBtn", "data-href": '{"cmd": "clickFastForwardValue", "options": []}'}, 'fast-forward')
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-start"], "id": "popoverFooterFastRewindBtn", "data-title-phrase": "Fast rewind", "data-href": '{"cmd": "clickFastRewindValue", "options": []}'}, 'rewind'),
+                    elCreateEmpty('input', {"class": ["form-control", "rounded-0", "text-center"], "id": "popoverFooterSeekInput", "aria-label": tn('Seek seconds'), "value": lastSeekStep.toString()}),
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterFastForwardBtn", "data-title-phrase": "Fast forward", "data-href": '{"cmd": "clickFastForwardValue", "options": []}'}, 'fast-forward')
                 ]),
                 elCreateTextTn('div', {"class": ["w-100", "text-center", "p-3"]}, 'Goto position'),
                 elCreateNodes('div', {"class": ["btn-group"]}, [
-                    elCreateEmpty('input', {"class": ["form-control", "rounded-start", "rounded-end-0"], "id": "popoverFooterGotoInput", "value": elapsed}),
-                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterGotoBtn", "data-href": '{"cmd": "clickGotoPos", "options": []}'}, 'file-play')
+                    elCreateEmpty('input', {"class": ["form-control", "rounded-start", "rounded-end-0"], "id": "popoverFooterGotoInput", "aria-label": tn('Goto position'), "value": elapsed}),
+                    elCreateIcon('button', {"class": ["btn-solid", "theme-secondary", "myMPDicon", "rounded-end"], "id": "popoverFooterGotoBtn", "data-title-phrase": "Goto position", "data-href": '{"cmd": "clickGotoPos", "options": []}'}, 'file-play')
                 ])
             ])
         ])

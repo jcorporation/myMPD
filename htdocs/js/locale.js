@@ -199,8 +199,27 @@ function i18nHtml(root) {
                 dataObj.smartCount = Number(smartCount);
             }
             //translate
-            els[k][attributes[i][1]] = tn(els[k].getAttribute(attributes[i][0]), dataObj);
+            const translated = tn(els[k].getAttribute(attributes[i][0]), dataObj);
+            els[k][attributes[i][1]] = translated;
+            const controlText = els[k].textContent.trim();
+            if (attributes[i][0] === 'data-title-phrase' &&
+                (els[k].nodeName === 'SELECT' ||
+                    ((els[k].nodeName === 'BUTTON' ||
+                        els[k].nodeName === 'A' ||
+                        (els[k].nodeName === 'INPUT' && els[k].getAttribute('type') === 'range')) &&
+                    (controlText === '' || controlText === '+' || controlText === '−'))))
+            {
+                els[k].setAttribute('aria-label', translated);
+            }
+            if (attributes[i][0] === 'data-placeholder-phrase' &&
+                els[k].getAttribute('data-is') === 'mympd-input-clear')
+            {
+                els[k].setAttribute('aria-label', translated);
+            }
         }
+    }
+    for (const closeButton of root.querySelectorAll('button.btn-close')) {
+        closeButton.setAttribute('aria-label', tn('Close'));
     }
 }
 
@@ -209,14 +228,24 @@ function i18nHtml(root) {
  * @returns {void}
  */
 function i18nPregenerated() {
+    const setTitleAndAccessibleName = (el) => {
+        const phrase = el.getAttribute('data-title-phrase');
+        const translated = tn(phrase);
+        el.setAttribute('title', translated);
+        if ((el.nodeName === 'BUTTON' || el.nodeName === 'A') &&
+            el.textContent.trim() === '')
+        {
+            el.setAttribute('aria-label', translated);
+        }
+    };
     for (const el in pEl) {
         if (pEl[el].nodeName !== undefined) {
             const titles = pEl[el].querySelectorAll('[data-title-phrase]');
             for (const tit of titles) {
-                tit.setAttribute('title', tn(tit.getAttribute('data-title-phrase')));
+                setTitleAndAccessibleName(tit);
             }
             if (pEl[el].getAttribute('data-title-phrase') !== null) {
-                pEl[el].setAttribute('title', tn(pEl[el].getAttribute('data-title-phrase')));
+                setTitleAndAccessibleName(pEl[el]);
             }
             const tcs =  pEl[el].querySelectorAll('[data-phrase]');
             for (const tc of tcs) {

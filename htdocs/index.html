@@ -45,7 +45,7 @@
         <header>
             <nav id="header" class="navbar navbar-expand fixed-top d-flex justify-content-between">
                 <div id="headerLeft">
-                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu" aria-label="myMPD menu">
+                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
                         <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                             <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#6c757d" />
                             <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
@@ -55,10 +55,10 @@
                         </svg>
                     </a>
                     <div id="headerControls">
-                        <button id="navHistoryBackBtn" data-href='{"cmd": "historyBack", "options": []}' class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton myMPDfeatBackButton d-none" type="button" data-title-phrase="History back" aria-label="History back">
+                        <button id="navHistoryBackBtn" data-href='{"cmd": "historyBack", "options": []}' class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton myMPDfeatBackButton d-none" type="button" data-title-phrase="History back">
                             <span class="myMPDicon bi bi-chevron-left" aria-hidden="true"></span>
                         </button>
-                        <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-label="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
+                        <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
                             <span class="myMPDicon bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></span>
                         </button>
                     </div>
@@ -212,7 +212,7 @@
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
-                        <button id="SearchAddAllSongsDropdownBtn" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <button id="SearchAddAllSongsDropdownBtn" data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu p-3 gap-3">
                             <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
                             <button
@@ -600,7 +600,7 @@
                             id="BrowseFilesystemAddAllSongs"
                             class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
                         ></button>
-                        <button id="BrowseFilesystemAddAllSongsBtn" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <button id="BrowseFilesystemAddAllSongsBtn" data-title-phrase="Actions" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu" id="BrowseFilesystemAddAllSongsDropdown">
                             <div class="d-grid gap-3">
                                 <button
@@ -819,7 +819,7 @@
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'></button>
-                        <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu p-3">
                             <div class="d-grid gap-3">
                                 <button
@@ -1009,7 +1009,7 @@
                     </div>
                     <div class="btn-group">
                         <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'></button>
-                        <button class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                        <button data-title-phrase="Actions" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                         <div class="menu p-3">
                             <div class="d-grid gap-3">
                                 <button
@@ -1316,11 +1316,11 @@
                             <div class="menu-item"><span data-phrase="Volume"></span>: <span id="volumePrct"></span></div>
                             <div id="volumeControl" class="px-5 pt-0 pb-5">
                                 <form class="btn-group w-100">
-                                    <button id="btnChVolumeDown" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <button id="btnChVolumeDown" data-title-phrase="Volume down" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
                                     <div class="bg-secondary form-range theme-primary pt-3">
-                                        <input type="range" min="0" max="100" step="1" class="form-range-input" id="volumeBar" />
+                                        <input type="range" min="0" max="100" step="1" class="form-range-input" id="volumeBar" data-title-phrase="Volume" />
                                     </div>
-                                    <button id="btnChVolumeUp" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                    <button id="btnChVolumeUp" data-title-phrase="Volume up" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </form>
                             </div>
                         </div>
@@ -1334,17 +1334,17 @@
                             <audio id="localPlayer" preload="none"></audio>
                             <form class="d-grid mx-5 mb-5">
                                 <div class="mb-5"><span data-phrase="Duration"></span>: <span id="localPlayerProgress"></span></div>
-                                <button id="localPlaybackBtn" class="btn-solid theme-primary myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
-                                <select id="localPlayerDeviceSelect" class="form-control mb-5 myMPDfeatLocalPlaybackOutput">
+                                <button id="localPlaybackBtn" data-title-phrase="Local playback" class="btn-solid theme-primary myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
+                                <select id="localPlayerDeviceSelect" data-title-phrase="Default output device" class="form-control mb-5 myMPDfeatLocalPlaybackOutput">
                                     <option value="" data-phrase="Default output device"></option>
                                 </select>
                                 <div class="mb-5 myMPDfeatLocalPlaybackVolume"><span data-phrase="Volume"></span>: <span id="localPlaybackVolume"></span></div>
                                 <div class="btn-group myMPDfeatLocalPlaybackVolume">
-                                    <button data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <button data-title-phrase="Volume down" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
                                     <div class="bg-secondary form-range theme-primary pt-3">
-                                        <input type="range" min="0" max="1" step="0.01" class="form-range-input" id="localPlaybackVolumeBar" />
+                                        <input type="range" min="0" max="1" step="0.01" class="form-range-input" id="localPlaybackVolumeBar" data-title-phrase="Volume" />
                                     </div>
-                                    <button data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                    <button data-title-phrase="Volume up" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </div>
                             </form>
                         </div>

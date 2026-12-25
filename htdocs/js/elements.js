@@ -65,7 +65,14 @@ function setIconClass(el, iconName) {
  * @returns {HTMLElement} created icon element
  */
 function elCreateIcon(tagName, attributes, iconName) {
-    const tag = elCreateEmpty(tagName, attributes);
+    const iconAttributes = {...attributes};
+    if ((tagName === 'button' || tagName === 'a') &&
+        iconAttributes['data-title-phrase'] !== undefined &&
+        iconAttributes['aria-label'] === undefined)
+    {
+        iconAttributes['aria-label'] = tn(iconAttributes['data-title-phrase']);
+    }
+    const tag = elCreateEmpty(tagName, iconAttributes);
     setIconClass(tag, iconName);
     return tag;
 }
@@ -150,6 +157,12 @@ function elCreateEmpty(tagName, attributes) {
             default:
                 tag.setAttribute(key, attributes[key]);
         }
+    }
+    if (tagName === 'button' &&
+        tag.classList.contains('btn-close') &&
+        tag.hasAttribute('aria-label') === false)
+    {
+        tag.setAttribute('aria-label', tn('Close'));
     }
     return tag;
 }

@@ -659,9 +659,7 @@ function setNavbarIcons() {
         const attributes = {
             'href': '#',
             'class': [...className, 'd-flex', 'align-items-center', 'gap-3', 'px-4', 'py-4'],
-            'data-title-phrase': link.title,
-            'title': tn(link.title),
-            'aria-label': tn(link.title)
+            'data-title-phrase': link.title
         };
         if (id !== undefined) {
             attributes.id = id;
