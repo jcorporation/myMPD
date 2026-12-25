@@ -96,8 +96,7 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
     contextMenuBody.classList.add("px-5");
     if (viewName === 'BrowseDatabaseAlbumDetail') {
         createMenuColumnsAppid('BrowseDatabaseAlbumDetailInfo', contextMenuBody);
-        contextMenuBody.appendChild(elCreateEmpty('hr', {"class": ["menu-divider"]}));
-        contextMenuBody.appendChild(elCreateTextTn('h3', {"class": ["drawer-title", "mb-3"]}, 'Song list'));
+        contextMenuBody.appendChild(elCreateTextTn('h3', {"class": ["drawer-title", "mt-9", "mb-3"]}, 'Song list'));
         createViewSortControls(contextMenuBody, app.viewProfileDraft['view' + viewName].sort);
     }
     createMenuColumnsAppid(viewName, contextMenuBody);
