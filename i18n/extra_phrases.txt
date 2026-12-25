@@ -310,7 +310,6 @@ warn
 Warning
 wasapi
 Web notifications
-Webradio directory
 Work
 Too many script worker threads already running.
 Script not found.
