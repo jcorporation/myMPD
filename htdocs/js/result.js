@@ -22,23 +22,6 @@ function emptyMsgEl(colspan, mode) {
     );
 }
 
-/**
- * Creates a loading list hint
- * @param {number} colspan column count
- * @param {string} mode table or grid
- * @returns {HTMLElement} created row
- */
-//eslint-disable-next-line no-unused-vars
-function loadingMsgEl(colspan, mode) {
-    if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Loading...');
-    }
-    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
-        elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Loading...')
-        )
-    );
-}
 
 /**
  * Creates an element with the error message
@@ -58,24 +41,6 @@ function errorMsgEl(obj, colspan, mode) {
     );
 }
 
-/**
- * Creates an element with the warning message
- * @param {string} message phrase to display
- * @param {number} colspan column count
- * @param {string} mode table or grid
- * @returns {HTMLElement} created row
- */
-//eslint-disable-next-line no-unused-vars
-function warningMsgEl(message, colspan, mode) {
-    if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-warning", "bi", "bi-exclamation-triangle"]}, message);
-    }
-    return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
-        elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "theme-warning", "bi", "bi-exclamation-triangle"]}, message)
-        )
-    );
-}
 
 /**
  * Wrapper for checkResult with id selector

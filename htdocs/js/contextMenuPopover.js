@@ -165,8 +165,8 @@ function addMenuItemsNavbarActions(target, popoverBody) {
             addMenuItemsConsumeActions(popoverBody);
             break;
         case 'NavbarQueue':
-            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CLEAR"}]}, 'Clear');
-            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_CROP"}]}, 'Crop');
+            addMenuItem(popoverBody, {"cmd": "clearQueue", "options": []}, 'Clear');
+            addMenuItem(popoverBody, {"cmd": "cropQueue", "options": []}, 'Crop');
             addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}, 'Shuffle');
             addDivider(popoverBody);
             addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}, 'Current queue');

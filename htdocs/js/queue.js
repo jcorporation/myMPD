@@ -6,6 +6,28 @@
 /** @module queue_js */
 
 /**
+ * Clears the queue after confirmation
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function clearQueue() {
+    showConfirm(tn('Do you really want to clear the queue?'), tn('Clear'), function() {
+        sendAPI("MYMPD_API_QUEUE_CLEAR", {}, null, false);
+    });
+}
+
+/**
+ * Crops the queue after confirmation
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function cropQueue() {
+    showConfirm(tn('Do you really want to crop the queue?'), tn('Crop'), function() {
+        sendAPI("MYMPD_API_QUEUE_CROP", {}, null, false);
+    });
+}
+
+/**
  * Removes a song range from the queue
  * @param {number} start start of the range (including)
  * @param {number} [end] end of the range (excluding), -1 for open end
@@ -68,16 +90,6 @@ function playAfterCurrent(songIds) {
     }
 }
 
-/**
- * Clears or crops the queue after confirmation
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function clearQueue() {
-    showConfirm(tn('Do you really want to clear the queue?'), tn('Yes, clear it'), function() {
-        sendAPI("MYMPD_API_QUEUE_CROP_OR_CLEAR", {}, null, false);
-    });
-}
 
 /**
  * Appends an element to the queue

@@ -18,6 +18,39 @@ function initBrowse() {
 }
 
 /**
+ * Handles the shared search controls and API request for radio browse views.
+ * @param {string} viewName view name
+ * @param {string} method API method
+ * @param {Function} callback response handler
+ * @returns {void}
+ */
+function handleRadioBrowseSearch(viewName, method, callback) {
+    handleSearchExpression(viewName);
+    setCheckboxValueId(viewName + 'SortDesc', app.current.sort.desc);
+    selectTag(viewName + 'SortTagsList', undefined, app.current.sort.tag);
+
+    sendAPIview(method, {
+        "offset": app.current.offset,
+        "limit": app.current.limit,
+        "expression": app.current.search,
+        "sort": app.current.sort.tag,
+        "sortdesc": app.current.sort.desc
+    }, callback, true);
+
+    const searchMatch = elGetById(viewName + 'SearchMatch');
+    if (app.current.filter === 'Bitrate') {
+        elShowId(viewName + 'SearchBitrateMatch');
+        searchMatch.value = '>=';
+    }
+    else {
+        if (getSelectValue(searchMatch) === '>=') {
+            searchMatch.value = 'contains';
+        }
+        elHideId(viewName + 'SearchBitrateMatch');
+    }
+}
+
+/**
  * Event handler for links to browse views
  * @param {event} event triggering event
  * @returns {void}

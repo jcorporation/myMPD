@@ -10,29 +10,8 @@
  * @returns {void}
  */
 function handleBrowseRadioFavorites() {
-    handleSearchExpression('BrowseRadioFavorites');
-    setCheckboxValueId('BrowseRadioFavoritesSortDesc', app.current.sort.desc);
-    selectTag('BrowseRadioFavoritesSortTagsList', undefined, app.current.sort.tag);
-    const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
-
-    sendAPIview("MYMPD_API_WEBRADIO_FAVORITE_SEARCH", {
-        "offset": app.current.offset,
-        "limit": app.current.limit,
-        "expression": app.current.search,
-        "sort": app.current.sort.tag,
-        "sortdesc": app.current.sort.desc
-    }, parseRadioFavoritesList, true);
-
-    if (app.current.filter === 'Bitrate') {
-        elShowId(app.current.view + 'SearchBitrateMatch');
-        searchMatchEl.value = '>=';
-    }
-    else {
-        if (getSelectValue(searchMatchEl) === '>=') {
-            searchMatchEl.value = 'contains';
-        }
-        elHideId(app.current.view + 'SearchBitrateMatch');
-    }
+    handleRadioBrowseSearch('BrowseRadioFavorites',
+        'MYMPD_API_WEBRADIO_FAVORITE_SEARCH', parseRadioFavoritesList);
 }
 
 /**
@@ -66,21 +45,7 @@ function parseRadioFavoritesList(obj) {
         return;
     }
 
-    if (settings['view' + app.current.view].mode === 'table') {
-        updateTable(obj, app.current.view, function(row, data) {
-            parseRadioFavoritesListUpdate(row, data);
-        });
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parseRadioFavoritesListUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parseRadioFavoritesListUpdate(card, data);
-    });
+    updateViewItems(obj, app.current.view, parseRadioFavoritesListUpdate);
 }
 
 /**

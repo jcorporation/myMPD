@@ -268,18 +268,6 @@ function checkAPIresponse(obj, callback, onerror, isCurrent) {
     }
 }
 
-/**
- * Gets the callback for an jsonrpc method.
- * Used for async jsonrpc responses.
- * @param {string} method jsonrpc method
- * @returns {Function|null} the function that can parse the response, or null
- */
-function getResponseCallback(method) {
-    switch(method) {
-        default:
-            return null;
-    }
-}
 
 /**
  * Generates a uniq jsonrpcid, keeping the clientId the same.

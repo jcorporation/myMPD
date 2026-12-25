@@ -10,29 +10,8 @@
  * @returns {void}
  */
 function handleBrowseRadioWebradiodb() {
-    handleSearchExpression('BrowseRadioWebradiodb');
-    setCheckboxValueId('BrowseRadioWebradiodbSortDesc', app.current.sort.desc);
-    selectTag('BrowseRadioWebradiodbSortTagsList', undefined, app.current.sort.tag);
-    const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
-
-    sendAPIview("MYMPD_API_WEBRADIODB_SEARCH", {
-        "offset": app.current.offset,
-        "limit": app.current.limit,
-        "expression": app.current.search,
-        "sort": app.current.sort.tag,
-        "sortdesc": app.current.sort.desc
-    }, parseSearchWebradiodb, true);
-
-    if (app.current.filter === 'Bitrate') {
-        elShowId(app.current.view + 'SearchBitrateMatch');
-        searchMatchEl.value = '>=';
-    }
-    else {
-        if (getSelectValue(searchMatchEl) === '>=') {
-            searchMatchEl.value = 'contains';
-        }
-        elHideId(app.current.view + 'SearchBitrateMatch');
-    }
+    handleRadioBrowseSearch('BrowseRadioWebradiodb',
+        'MYMPD_API_WEBRADIODB_SEARCH', parseSearchWebradiodb);
 }
 
 /**
@@ -81,9 +60,7 @@ function parseSearchWebradiodb(obj) {
     if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data) {
-            parseSearchWebradiodbUpdate(row, data);
-        });
+        updateViewItems(obj, app.current.view, parseSearchWebradiodbUpdate);
 
         if (obj.result.totalEntities > 0) {
             addTblFooter(tfoot,
@@ -92,15 +69,7 @@ function parseSearchWebradiodb(obj) {
         }
         return;
     }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parseSearchWebradiodbUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parseSearchWebradiodbUpdate(card, data);
-    });
+    updateViewItems(obj, app.current.view, parseSearchWebradiodbUpdate);
 }
 
 /**

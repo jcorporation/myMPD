@@ -96,10 +96,7 @@ function webSocketConnect() {
         if (obj.result ||
             obj.error)
         {
-            const callback = obj.result
-                ? getResponseCallback(obj.result.method)
-                : getResponseCallback(obj.error.method);
-            checkAPIresponse(obj, callback, true);
+            checkAPIresponse(obj, null, true);
             return;
         }
 

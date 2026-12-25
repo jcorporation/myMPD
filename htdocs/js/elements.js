@@ -357,16 +357,6 @@ function setData(el, attribute, value) {
     el['myMPD-' + attribute] = value;
 }
 
-/**
- * Removes an attribute on the element given by id.
- * @param {string} id element id
- * @param {string} attribute attribute name
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function rmDataId(id, attribute) {
-    elGetById(id)['myMPD-' + attribute] = undefined;
-}
 
 /**
  * Removes an attribute on the given element.
@@ -408,17 +398,6 @@ function getData(el, attribute) {
     return value;
 }
 
-/**
- * Gets the attributes value from the element or it's parent elements
- * @param {string} id element id
- * @param {string} attribute Attribute name
- * @param {number} depth Search depth
- * @returns {object} Attribute value or undefined
- */
-//eslint-disable-next-line no-unused-vars
-function findDataId(id, attribute, depth) {
-    return findData(elGetById(id), attribute, depth);
-}
 
 /**
  * Gets the attributes value from the element or it's parent elements
@@ -652,15 +631,6 @@ function toggleBtnGroupValueCollapse(btngrp, collapseId, value) {
     }
 }
 
-/**
- * Toggles a button group by triggering element
- * @param {string} id id of triggered button
- * @returns {HTMLElement | EventTarget} active button
- */
-//eslint-disable-next-line no-unused-vars
-function toggleBtnGroupId(id) {
-    return toggleBtnGroup(elGetById(id));
-}
 
 /**
  * Toggles a button group by triggering element
@@ -713,16 +683,6 @@ function getBtnGroupValueId(id) {
     return getData(activeBtn, 'value');
 }
 
-/**
- * Toggles the active state of a button
- * @param {string} id id of button to toggle
- * @param {boolean | number} state true, 1 = active; false, 0 = inactive
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function toggleBtnId(id, state) {
-    toggleBtn(elGetById(id), state);
-}
 
 /**
  * Toggles the active state of a button

@@ -27,17 +27,6 @@ function getCssImageUri(uri) {
     return 'url("' + getImageUri(uri) + '")';
 }
 
-/**
- * Gets the list of images and populates the select element
- * @param {string} selectId id of select to populate
- * @param {object} addOptions additional options to add
- * @param {string} type one of thumbs, backgrounds
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function getImageListId(selectId, addOptions, type) {
-    getImageList(elGetById(selectId), addOptions, type);
-}
 
 /**
  * Gets the list of images and populates the select element
