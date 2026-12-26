@@ -49,6 +49,44 @@ function sendAPIview(method, params, callback, onerror) {
 }
 
 /**
+ * Fetch options for a JSON-RPC API request.
+ * @typedef {object} ApiRequestOptions
+ * @property {"POST"} method HTTP method.
+ * @property {"same-origin"} mode Fetch mode.
+ * @property {"same-origin"} credentials Fetch credentials policy.
+ * @property {"no-store"} cache Fetch cache policy.
+ * @property {"follow"} redirect Fetch redirect policy.
+ * @property {Record<string, string>} headers Request headers.
+ * @property {string} body Serialized JSON-RPC request.
+ */
+
+/**
+ * Builds fetch options for a JSON-RPC API request.
+ * @param {string} sessionToken Session token, if authenticated.
+ * @param {number} id JSON-RPC request ID.
+ * @param {string} method API method name.
+ * @param {object} params API method parameters.
+ * @returns {ApiRequestOptions} Fetch options containing the serialized request.
+ */
+function createApiRequestOptions(sessionToken, id, method, params) {
+    const headers = {'Content-Type': 'application/json'};
+    if (sessionToken !== '') {
+        headers['X-myMPD-Session'] = sessionToken;
+    }
+    return {
+        method: 'POST',
+        mode: 'same-origin',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'follow',
+        headers: headers,
+        body: JSON.stringify(
+            {"jsonrpc": "2.0", "id": id, "method": method, "params": params}
+        )
+    };
+}
+
+/**
  * Updates the jsonrpc error object
  * @param {number} id jsonrpc id
  * @param {string} method myMPD api method
@@ -99,26 +137,13 @@ async function sendAPIpartition(partition, method, params, callback, onerror, is
 
     logDebug('Send API request: ' + method);
     const uri = subdir + '/api/' + partition;
-    const headers = {'Content-Type': 'application/json'};
-    if (session.token !== '') {
-        headers['X-myMPD-Session'] = session.token;
-    }
-    // generate uniq id for this request
+    // generate unique id for this request
     const id = generateJsonrpcId();
+    const requestOptions = createApiRequestOptions(session.token, id, method, params);
     // fetch response
     let response;
     try {
-        response = await fetch(uri, {
-            method: 'POST',
-            mode: 'same-origin',
-            credentials: 'same-origin',
-            cache: 'no-store',
-            redirect: 'follow',
-            headers: headers,
-            body: JSON.stringify(
-                {"jsonrpc": "2.0", "id": id, "method": method, "params": params}
-            )
-        });
+        response = await fetch(uri, requestOptions);
     }
     catch(err) {
         if (responseIsCurrent() === false) {

@@ -11,7 +11,8 @@ const vm = require('node:vm');
 
 /**
  * @typedef {object} LocaleTestApi
- * @property {(timestamp: number) => string} fmtDate Formats a timestamp for the active locale.
+ * @property {(timestamp: number, locale: string, timezone: string) => string} formatDateForLocale Formats for an explicit locale and timezone.
+ * @property {(timestamp: number) => string} fmtDate Formats using the active application locale and timezone.
  * @property {string[]} locales Locale identifiers configured by the application.
  */
 
@@ -30,16 +31,34 @@ for (const filename of ['htdocs/js/locale.js', 'htdocs/js/i18n.js']) {
 }
 /** @type {LocaleTestApi} */
 const localeApi = vm.runInContext(`({
+    formatDateForLocale,
     fmtDate,
     locales: Object.keys(i18n).filter((locale) => locale !== 'default')
 })`, context);
 
-test('fmtDate returns a formatted date for every configured locale', () => {
+test('formatDateForLocale returns a date for every configured locale', () => {
     assert.ok(localeApi.locales.length > 0, 'Expected at least one configured locale');
     for (const locale of localeApi.locales) {
-        context.locale = locale;
-        const formatted = localeApi.fmtDate(1709164800);
+        const formatted = localeApi.formatDateForLocale(1709164800, locale, 'UTC');
         assert.equal(typeof formatted, 'string', 'Expected formatted text for ' + locale);
         assert.notEqual(formatted, '', 'Expected non-empty formatted text for ' + locale);
     }
+});
+
+test('formatDateForLocale honors the supplied timezone', () => {
+    const timestamp = 1709164800;
+    const utc = localeApi.formatDateForLocale(timestamp, 'en-US', 'UTC');
+    const pacific = localeApi.formatDateForLocale(timestamp, 'en-US', 'America/Los_Angeles');
+
+    assert.notEqual(utc, pacific);
+});
+
+test('fmtDate delegates using the active application locale and timezone', () => {
+    context.locale = 'en-US';
+    context.settings.webuiSettings.timezone = 'UTC';
+
+    assert.equal(
+        localeApi.fmtDate(1709164800),
+        localeApi.formatDateForLocale(1709164800, 'en-US', 'UTC')
+    );
 });

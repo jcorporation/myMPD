@@ -6,7 +6,7 @@
 /** @module searchExpression_js */
 
 //list of search tags that need no operator
-/** @type {Array} */
+/** @type {string[]} */
 const searchTagsNoOp = [
     'base',
     'modified-since',
@@ -14,11 +14,19 @@ const searchTagsNoOp = [
 ];
 
 //list of search tags that compare against an unix timestamp
-/** @type {Array} */
+/** @type {string[]} */
 const searchTagsTimestamp = [
     'modified-since',
     'added-since'
 ];
+
+/**
+ * One parsed MPD search expression component.
+ * @typedef {object} SearchExpressionPart
+ * @property {string} tag Tag to search.
+ * @property {string} op Search operator, or an empty string for operator-free tags.
+ * @property {string} value Search value.
+ */
 
 /**
  * Toggles the advanced search bar
@@ -63,8 +71,7 @@ function handleSearchExpression(appid) {
  */
 function selectSearchMatch(appid) {
     const searchMatchEl = elGetById(appid + 'SearchMatch');
-    //@ts-expect-error
-    if (searchTagsNoOp.includes(app.current.filter)) {
+    if (searchTagsNoOp.indexOf(app.current.filter) !== -1) {
         elDisable(searchMatchEl);
         searchMatchEl.value = '';
     }
@@ -137,8 +144,7 @@ function initSearchExpression(appid) {
                 return;
             }
             const value = event.target.value.trim();
-            //@ts-expect-error
-            if (searchTagsTimestamp.includes(app.current.filter) &&
+            if (searchTagsTimestamp.indexOf(app.current.filter) !== -1 &&
                 isNaN(parseDateFromText(value)) === true)
             {
                 // disable search on type for timestamps
@@ -196,11 +202,11 @@ function execSearchExpression(value, offset) {
 }
 
 /**
- * Parses a mpd filter expression
- * @param {string} expression mpd filter
- * @returns {object} parsed expression elements or null on error
+ * Parses one MPD search expression component without logging or touching UI state.
+ * @param {string} expression MPD filter component.
+ * @returns {SearchExpressionPart | null} Parsed fields, or null for empty or invalid input.
  */
-function parseExpression(expression) {
+function parseSearchExpressionComponent(expression) {
     if (expression.length === 0) {
         return null;
     }
@@ -211,10 +217,10 @@ function parseExpression(expression) {
         return {
             'tag': fields[1],
             'op': fields[2],
-            'value': unescapeMPD(fields[3])
+            'value': String(unescapeMPD(fields[3]))
         };
     }
-    // support expressions without operator, e.g. base
+    // Support expressions without an operator, e.g. base.
     fields = expression.match(/^\(([\w-]+)\s+'(.*)'\)$/);
     if (fields !== null &&
         fields.length === 3)
@@ -222,11 +228,23 @@ function parseExpression(expression) {
         return {
             'tag': fields[1],
             'op': '',
-            'value': unescapeMPD(fields[2])
+            'value': String(unescapeMPD(fields[2]))
         };
     }
-    logError('Failure parsing expression: ' + expression);
     return null;
+}
+
+/**
+ * Parses a component and reports malformed non-empty input.
+ * @param {string} expression MPD filter component.
+ * @returns {SearchExpressionPart | null} Parsed fields, or null when invalid.
+ */
+function parseExpression(expression) {
+    const fields = parseSearchExpressionComponent(expression);
+    if (fields === null && expression.length > 0) {
+        logError('Failure parsing expression: ' + expression);
+    }
+    return fields;
 }
 
 /**
@@ -282,32 +300,32 @@ function createSearchChip(filter, op, value) {
 }
 
 /**
- * Creates a MPD search expression component
- * @param {string} tag tag to search
- * @param {string} op search operator
- * @param {string} value value to search
- * @returns {string} the search expression in parenthesis
+ * Formats one search expression component for the given MPD capabilities.
+ * @param {string} tag Tag to search.
+ * @param {string} op Search operator.
+ * @param {string} value Value to search.
+ * @param {string} view Current view name.
+ * @param {boolean} supportsStartsWith Whether MPD supports starts_with.
+ * @param {boolean} supportsRegex Whether MPD supports regular expressions.
+ * @returns {string} Formatted search expression component.
  */
-function createSearchExpressionComponent(tag, op, value) {
+function formatSearchExpressionComponent(tag, op, value, view, supportsStartsWith, supportsRegex) {
     if (op === 'starts_with' &&
-        app.current.view !== 'BrowseDatabaseList' &&
-        features.featStartsWith === false)
+        view !== 'BrowseDatabaseList' &&
+        supportsStartsWith === false)
     {
-        //mpd does not support starts_with, convert it to regex
-        if (features.featPcre === true) {
-            //regex is supported
+        // MPD does not support starts_with, convert it to regex
+        if (supportsRegex === true) {
             op = '=~';
             value = '^' + value;
         }
         else {
-            //best option without starts_with and regex is contains
             op = 'contains';
         }
     }
-    //@ts-expect-error
-    if (searchTagsNoOp.includes(tag)) {
-        //this tags needs no operator
-        return '(' + tag + ' \'' + escapeMPD(value) + '\')';
+    if (searchTagsNoOp.indexOf(tag) !== -1) {
+        // These tags need no operator.
+        return "(" + tag + " '" + escapeMPD(value) + "')";
     }
     return '(' + tag + ' ' + op + ' ' +
         (op === '>='
@@ -317,37 +335,58 @@ function createSearchExpressionComponent(tag, op, value) {
 }
 
 /**
- * Creates the MPD search expression from crumbs and parameters
- * @param {HTMLElement} crumbsEl crumbs container element
- * @param {string} tag tag to search
- * @param {string} op search operator
- * @param {string} value value to search
- * @returns {string} the search expression in parenthesis
+ * Creates the MPD search expression component using current application state.
+ * @param {string} tag Tag to search.
+ * @param {string} op Search operator.
+ * @param {string} value Value to search.
+ * @returns {string} The search expression component.
+ */
+function createSearchExpressionComponent(tag, op, value) {
+    return formatSearchExpressionComponent(tag, op, value, app.current.view,
+        features.featStartsWith, features.featPcre);
+}
+
+/**
+ * Formats search components and an optional current input value.
+ * @param {SearchExpressionPart[]} components Existing crumb components.
+ * @param {string} tag Tag selected for the current input.
+ * @param {string} op Operator selected for the current input.
+ * @param {string} value Current input value.
+ * @param {string} view Current view name.
+ * @param {boolean} supportsStartsWith Whether MPD supports starts_with.
+ * @param {boolean} supportsRegex Whether MPD supports regular expressions.
+ * @returns {string} Combined MPD expression, or an empty string when there are no components.
+ */
+function formatSearchExpression(components, tag, op, value, view, supportsStartsWith, supportsRegex) {
+    const expressions = components.map((component) =>
+        formatSearchExpressionComponent(component.tag, component.op, component.value,
+            view, supportsStartsWith, supportsRegex)
+    );
+    if (value !== '') {
+        expressions.push(formatSearchExpressionComponent(tag, op, value,
+            view, supportsStartsWith, supportsRegex));
+    }
+    return expressions.length > 0
+        ? '(' + expressions.join(' AND ') + ')'
+        : '';
+}
+
+/**
+ * Creates the MPD search expression from DOM crumbs and current input.
+ * @param {HTMLElement} crumbsEl Crumbs container element.
+ * @param {string} tag Tag selected for the current input.
+ * @param {string} op Operator selected for the current input.
+ * @param {string} value Current input value.
+ * @returns {string} Combined MPD search expression.
  */
 function createSearchExpression(crumbsEl, tag, op, value) {
-    let expression = '(';
-    const crumbs = crumbsEl.children;
-    for (let i = 0, j = crumbs.length; i < j; i++) {
-        if (i > 0) {
-            expression += ' AND ';
-        }
-        expression += createSearchExpressionComponent(
-            getData(crumbs[i], 'filter-tag'),
-            getData(crumbs[i], 'filter-op'),
-            getData(crumbs[i], 'filter-value')
-        );
-    }
-    if (value !== '') {
-        if (expression.length > 1) {
-            expression += ' AND ';
-        }
-        expression += createSearchExpressionComponent(tag, op, value);
-    }
-    expression += ')';
-    if (expression.length <= 2) {
-        expression = '';
-    }
-    return expression;
+    const components = Array.from(crumbsEl.children, (crumb) => ({
+        tag: getData(crumb, 'filter-tag'),
+        op: getData(crumb, 'filter-op'),
+        value: getData(crumb, 'filter-value')
+    }));
+    return formatSearchExpression(components, tag, op, value, app.current.view,
+        features.featStartsWith, features.featPcre);
 }
 
 /**

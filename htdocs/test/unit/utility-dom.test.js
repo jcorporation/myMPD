@@ -122,7 +122,7 @@ const context = vm.createContext({
 });
 context.app = { current: { view: 'Test' } };
 context.userAgentData = { isMobile: false };
-for (const filename of ['utility.js', 'elements.js']) {
+for (const filename of ['utility.js', 'elements.js', 'validate.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
@@ -152,7 +152,11 @@ const helpers = vm.runInContext(`({
     elCreateNode,
     elCreateNodes,
     setIconClass,
-    elCreateCheckbox
+    elCreateCheckbox,
+    isValidUri,
+    isStreamUri,
+    isHttpUri,
+    validatePlist
 })`, context);
 
 test('URI helpers retain their delimiter and escaping behavior', () => {
@@ -235,6 +239,31 @@ test('parseDateFromText handles epoch, leap day, and invalid dates', () => {
 test('boolToStr handles both boolean values', () => {
     assert.equal(helpers.boolToStr(true), 'true');
     assert.equal(helpers.boolToStr(false), 'false');
+});
+
+test('URI validators distinguish empty, local, stream, and HTTP URIs', () => {
+    assert.equal(helpers.isValidUri('music/song.flac'), true);
+    assert.equal(helpers.isValidUri('  '), false);
+    assert.equal(helpers.isValidUri(''), false);
+    assert.equal(helpers.isValidUri(undefined), false);
+    assert.equal(helpers.isValidUri(null), false);
+
+    assert.equal(helpers.isStreamUri('https://radio.example'), true);
+    assert.equal(helpers.isStreamUri('custom://source'), true);
+    assert.equal(helpers.isStreamUri('music/song.flac'), false);
+    assert.equal(helpers.isStreamUri(undefined), false);
+
+    assert.equal(helpers.isHttpUri('http://example.test/image.png'), true);
+    assert.equal(helpers.isHttpUri('https://example.test/image.png'), true);
+    assert.equal(helpers.isHttpUri('ftp://example.test/image.png'), false);
+});
+
+test('playlist name validation rejects empty names and MPD delimiters', () => {
+    assert.equal(helpers.validatePlist('Favorites'), true);
+    assert.equal(helpers.validatePlist('Favorites 2026'), true);
+    for (const invalidName of ['', 'folder/list', 'line\nbreak', 'line\rbreak', '"quoted"', "'quoted'"]) {
+        assert.equal(helpers.validatePlist(invalidName), false, 'Unexpectedly accepted ' + JSON.stringify(invalidName));
+    }
 });
 
 test('getFunctionByName handles global, namespaced, and missing functions', () => {

@@ -74,14 +74,25 @@ function tn(phrase, data) {
 }
 
 /**
+ * Formats a unix timestamp for a locale and timezone.
+ * @param {number} secs Unix timestamp.
+ * @param {string} targetLocale Locale identifier.
+ * @param {string} timezone IANA timezone identifier.
+ * @returns {string} Formatted date.
+ */
+function formatDateForLocale(secs, targetLocale, timezone) {
+    return new Date(secs * 1000).toLocaleString(targetLocale, {
+        timeZone: timezone
+    });
+}
+
+/**
  * Returns timestamp as formatted date string
  * @param {number} secs unix timestamp
  * @returns {string} formatted date
  */
 function fmtDate(secs) {
-    return new Date(secs * 1000).toLocaleString(locale, {
-        timeZone: settings.webuiSettings.timezone
-    });
+    return formatDateForLocale(secs, locale, settings.webuiSettings.timezone);
 }
 
 /**
