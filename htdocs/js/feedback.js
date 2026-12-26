@@ -180,6 +180,19 @@ function voteRating(el) {
 }
 
 /**
+ * Determines which of the five rating stars are filled.
+ * @param {number} rating Rating from zero to ten.
+ * @returns {boolean[]} Filled state for each star, from lowest to highest.
+ */
+function getRatingStarStates(rating) {
+    const starStates = [];
+    for (let i = 1; i < 6; i++) {
+        starStates.push(rating >= i * 2);
+    }
+    return starStates;
+}
+
+/**
  * Sets the star rating element
  * @param {HTMLElement | Element} el container for the stars
  * @param {number} rating the rating (0-10)
@@ -187,8 +200,9 @@ function voteRating(el) {
  */
 function setRating(el, rating) {
     const starEls = el.querySelectorAll('button');
+    const starStates = getRatingStarStates(rating);
     for (let i = 1; i < 6; i++) {
-        setIconClass(starEls[i], rating >= i * 2
+        setIconClass(starEls[i], starStates[i - 1]
             ? iconNames.stared
             : iconNames.star);
     }
@@ -213,9 +227,10 @@ function createStarRating(rating, stickerType) {
         clearEl.setAttribute('disabled', 'disabled');
     }
     div.appendChild(clearEl);
+    const starStates = getRatingStarStates(rating);
     for (let i = 1; i < 6; i++) {
         const vote = i * 2;
-        const icon = rating >= vote
+        const icon = starStates[i - 1]
             ? iconNames.stared
             : iconNames.star;
         const padding = i === 5
@@ -235,9 +250,10 @@ function createStarRating(rating, stickerType) {
  */
 function showStarRating(rating) {
     const div = elCreateEmpty('div', {});
+    const starStates = getRatingStarStates(rating);
     for (let i = 1; i < 6; i++) {
         const vote = i * 2;
-        const icon = rating >= vote
+        const icon = starStates[i - 1]
             ? iconNames.stared
             : iconNames.star;
         div.appendChild(
