@@ -10,6 +10,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
+const settingsElements = Object.create(null);
 const context = vm.createContext({
     bgImageValues: [
         { value: '', text: 'None' },
@@ -18,11 +19,56 @@ const context = vm.createContext({
     ],
     tn(value) {
         return `translated:${value}`;
+    },
+    getSelectValue(element) {
+        return element.value;
+    },
+    elGetById(id) {
+        return settingsElements[id];
+    },
+    getData(element, attribute) {
+        return element['myMPD-' + attribute];
+    },
+    setData(element, attribute, value) {
+        element['myMPD-' + attribute] = value;
     }
 });
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/modalSettings.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'modalSettings.js' });
 const getBgImageText = vm.runInContext('getBgImageText', context);
+const eventChangeTheme = vm.runInContext('eventChangeTheme', context);
+
+function createClassList() {
+    const classes = new Set();
+    return {
+        add(name) {
+            classes.add(name);
+        },
+        remove(name) {
+            classes.delete(name);
+        },
+        contains(name) {
+            return classes.has(name);
+        }
+    };
+}
+
+function createThemeInput() {
+    return {
+        parentNode: {
+            parentNode: { classList: createClassList() }
+        }
+    };
+}
+
+function prepareThemeInputs(bgImage) {
+    const bgImageInput = createThemeInput();
+    bgImageInput.value = bgImage;
+    bgImageInput['myMPD-value'] = bgImage;
+    settingsElements.modalSettingsBgImageInput = bgImageInput;
+    settingsElements.modalSettingsBgColorInput = createThemeInput();
+    return { bgImageInput: bgImageInput, bgColorInput: settingsElements.modalSettingsBgColorInput };
+}
 
 test('getBgImageText translates the empty background selection', () => {
     assert.equal(getBgImageText(''), 'translated:None');
@@ -32,4 +78,36 @@ test('getBgImageText resolves configured backgrounds and preserves custom values
     assert.equal(getBgImageText('/assets/mympd-background-dark.svg'), 'Default image dark');
     assert.equal(getBgImageText('/assets/mympd-background-light.svg'), 'Default image light');
     assert.equal(getBgImageText('covers/custom-background.jpg'), 'covers/custom-background.jpg');
+});
+
+test('theme changes select matching default images and colors', () => {
+    const { bgImageInput, bgColorInput } = prepareThemeInputs('/assets/mympd-background-dark.svg');
+
+    eventChangeTheme({ target: { value: 'light' } });
+
+    assert.equal(bgColorInput.value, '#ffffff');
+    assert.equal(bgImageInput.value, 'Default image light');
+    assert.equal(bgImageInput['myMPD-value'], '/assets/mympd-background-light.svg');
+    assert.equal(bgImageInput.parentNode.parentNode.classList.contains('d-none'), false);
+
+    eventChangeTheme({ target: { value: 'dark' } });
+
+    assert.equal(bgColorInput.value, '#060708');
+    assert.equal(bgImageInput.value, 'Default image dark');
+    assert.equal(bgImageInput['myMPD-value'], '/assets/mympd-background-dark.svg');
+});
+
+test('theme changes preserve custom backgrounds and hide inputs for auto theme', () => {
+    const { bgImageInput, bgColorInput } = prepareThemeInputs('covers/custom-background.jpg');
+
+    eventChangeTheme({ target: { value: 'light' } });
+    assert.equal(bgColorInput.value, '#ffffff');
+    assert.equal(bgImageInput.value, 'covers/custom-background.jpg');
+    assert.equal(bgImageInput['myMPD-value'], 'covers/custom-background.jpg');
+
+    eventChangeTheme({ target: { value: 'auto' } });
+    assert.equal(bgColorInput.value, '#060708');
+    assert.equal(bgImageInput['myMPD-value'], 'covers/custom-background.jpg');
+    assert.equal(bgColorInput.parentNode.parentNode.classList.contains('d-none'), true);
+    assert.equal(bgImageInput.parentNode.parentNode.classList.contains('d-none'), true);
 });
