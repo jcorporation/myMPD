@@ -18,6 +18,21 @@ function initBrowse() {
 }
 
 /**
+ * Builds the API parameters for a radio browse request.
+ * @param {object} current Current view state.
+ * @returns {object} API request parameters.
+ */
+function createRadioBrowseParams(current) {
+    return {
+        "offset": current.offset,
+        "limit": current.limit,
+        "expression": current.search,
+        "sort": current.sort.tag,
+        "sortdesc": current.sort.desc
+    };
+}
+
+/**
  * Handles the shared search controls and API request for radio browse views.
  * @param {string} viewName view name
  * @param {string} method API method
@@ -29,13 +44,7 @@ function handleRadioBrowseSearch(viewName, method, callback) {
     setCheckboxValueId(viewName + 'SortDesc', app.current.sort.desc);
     selectTag(viewName + 'SortTagsList', undefined, app.current.sort.tag);
 
-    sendAPIview(method, {
-        "offset": app.current.offset,
-        "limit": app.current.limit,
-        "expression": app.current.search,
-        "sort": app.current.sort.tag,
-        "sortdesc": app.current.sort.desc
-    }, callback, true);
+    sendAPIview(method, createRadioBrowseParams(app.current), callback, true);
 
     const searchMatch = elGetById(viewName + 'SearchMatch');
     if (app.current.filter === 'Bitrate') {
