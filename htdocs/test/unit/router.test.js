@@ -53,9 +53,9 @@ test('encodes persistent route fields and omits transient navigation state', () 
         append: true
     };
     const encoded = encodeRouteState(route);
-    const decoded = JSON.parse(decodeURIComponent(encoded));
+    const decoded = decodeRouteState('#' + encoded);
 
-    assert.deepEqual(decoded, {
+    assert.deepEqual(JSON.parse(JSON.stringify(decoded)), {
         view: 'BrowseDatabaseAlbumList',
         profile: 'Jazz Picks',
         offset: 25,

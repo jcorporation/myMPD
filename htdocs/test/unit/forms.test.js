@@ -139,6 +139,28 @@ test('formToJson stops and reports the first missing input', () => {
     assert.deepEqual(Array.from(loggedErrors), ['Element not found: modalMissingInput']);
 });
 
+test('formToJson commits values after successful validation', () => {
+    resetFormFixtures();
+    const element = { value: 'Favorites' };
+    elements.set('modalNameInput', element);
+    let validatedElement;
+    validators.set('validateName', (input, required) => {
+        validatedElement = input;
+        return required === 'required';
+    });
+    const params = {};
+
+    assert.equal(formToJson('modal', params, {
+        name: {
+            inputType: 'text',
+            validate: { cmd: 'validateName', options: ['required'] }
+        }
+    }), true);
+    assert.strictEqual(validatedElement, element);
+    assert.deepEqual({ ...params }, { name: 'Favorites' });
+    assert.deepEqual(Array.from(loggedErrors), []);
+});
+
 test('formToJson invokes validators and leaves invalid values uncommitted', () => {
     resetFormFixtures();
     const element = { value: '' };

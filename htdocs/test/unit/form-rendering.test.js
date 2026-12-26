@@ -138,21 +138,28 @@ test('createForm orders fields, builds select options, and skips non-form contro
             defaultValue: 'Enter a name',
             help: 'Name shown to users'
         },
+        quality: {
+            form: 'general',
+            inputType: 'select',
+            sort: 3,
+            title: 'Quality',
+            validValues: { lossless: 'Lossless', lossy: 'Lossy' }
+        },
         ignored: {
             form: 'general',
             inputType: 'none',
-            sort: 3,
+            sort: 4,
             title: 'Ignored'
         },
         unbound: {
             inputType: 'text',
-            sort: 4,
+            sort: 5,
             title: 'Not rendered'
         }
     }, 'test', forms);
 
     assert.strictEqual(forms.general, container);
-    assert.equal(container.children.length, 2);
+    assert.equal(container.children.length, 3);
     const select = findById(container, 'testModeInput');
     assert.equal(select.tagName, 'select');
     assert.deepEqual(select.children.map(option => [option.value, option.textContent]), [
@@ -161,7 +168,14 @@ test('createForm orders fields, builds select options, and skips non-form contro
     ]);
     assert.equal(findById(container, 'testNameInput').tagName, 'input');
     assert.equal(findById(container, 'testNameInput').placeholder, 'Enter a name');
+    assert.deepEqual(findById(container, 'testQualityInput').children.map(option => [option.value, option.textContent]), [
+        ['lossless', 'Lossless'],
+        ['lossy', 'Lossy']
+    ]);
     assert.equal(findById(container, 'testIgnoredInput'), undefined);
-    assert.equal(container.children[0].children[0].textContent, 'Name');
-    assert.equal(container.children[1].children[0].textContent, 'Playback mode');
+    assert.deepEqual(container.children.map(row => row.children[0].textContent), [
+        'Name',
+        'Playback mode',
+        'Quality'
+    ]);
 });

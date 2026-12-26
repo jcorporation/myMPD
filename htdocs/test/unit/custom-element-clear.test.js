@@ -74,6 +74,7 @@ function createClearInput(value, clearEvent) {
         },
         dispatchEvent(event) {
             dispatchedEvents.push(event);
+            this.listeners[event.type]?.(event);
         }
     };
     setInputClear(input);
@@ -103,17 +104,18 @@ test('clear button tracks input visibility and clears the value on mouseup', () 
 
     clearButton.listeners.mouseup({ target: { previousElementSibling: input } });
     assert.equal(input.value, '');
-    assert.equal(clearButton.hidden, false);
+    assert.equal(clearButton.hidden, true);
     assert.equal(dispatchedEvents.length, 1);
     assert.equal(dispatchedEvents[0].type, 'keyup');
     assert.equal(dispatchedEvents[0].key, 'Enter');
 });
 
-test('clear button does not dispatch an event when no clear event is configured', () => {
+test('clear button hides after clearing without dispatching an event when none is configured', () => {
     const { input, dispatchedEvents } = createClearInput('value', null);
 
     clearButton.listeners.mouseup({ target: { previousElementSibling: input } });
 
     assert.equal(input.value, '');
+    assert.equal(clearButton.hidden, true);
     assert.deepEqual(dispatchedEvents, []);
 });

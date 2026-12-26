@@ -100,7 +100,7 @@ test('song menu includes eligible playback, playlist, home, and song-detail acti
         'setStickerPlayed',
         'resetStickerPlayed'
     ]);
-    assert.equal(body.children.filter(element => element.nodeName === 'DIV').length, 2);
+    assert.equal(body.children.filter(element => element.attributes.class?.includes('menu-divider')).length, 2);
     assert.deepEqual(JSON.parse(JSON.stringify(body.children.find(element => element.data.href?.cmd === 'appendQueue').data.href)), {
         cmd: 'appendQueue',
         options: ['song', ['music/song.flac']]
@@ -124,5 +124,5 @@ test('queue song menu omits queue mutations and offers favorite radio actions', 
         'editRadioFavorite'
     ]);
     assert.equal(body.children.some(element => element.data.href?.cmd === 'insertAfterCurrentQueue'), false);
-    assert.equal(body.children.filter(element => element.nodeName === 'DIV').length, 1);
+    assert.equal(body.children.filter(element => element.attributes.class?.includes('menu-divider')).length, 1);
 });

@@ -11,7 +11,8 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const timers = [];
-let clearTimerCount = 0;
+const clearedTimers = [];
+let nextTimerId = 0;
 const context = vm.createContext({
     userAgentData: { isAndroid: false },
     searchTimer: null,
@@ -19,16 +20,19 @@ const context = vm.createContext({
     ignoreKeys(event) {
         return event.ignore === true;
     },
-    clearSearchTimer() {
-        clearTimerCount++;
+    clearTimeout(timerId) {
+        clearedTimers.push(timerId);
     },
     setTimeout(callback, delay) {
-        timers.push({ callback: callback, delay: delay });
-        return timers.length;
+        const timerId = ++nextTimerId;
+        timers.push({ id: timerId, callback: callback, delay: delay });
+        return timerId;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/searchSimple.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'searchSimple.js' });
+for (const filename of ['searchExpression.js', 'searchSimple.js']) {
+    const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
+    vm.runInContext(source, context, { filename: filename });
+}
 const initSearchSimpleInput = vm.runInContext('initSearchSimpleInput', context);
 
 /**
@@ -45,40 +49,49 @@ function createInput() {
     };
 }
 
-test('Enter submits a trimmed query immediately after clearing the timer', () => {
-    clearTimerCount = 0;
+test('Enter submits a trimmed query immediately after clearing any timer', () => {
+    context.searchTimer = null;
+    timers.length = 0;
+    clearedTimers.length = 0;
     const input = createInput();
     const submitted = [];
     initSearchSimpleInput(input, (value) => submitted.push(value));
 
     input.listeners.keydown({ key: 'Enter', target: { value: '  Bowie  ' } });
 
-    assert.equal(clearTimerCount, 1);
+    assert.deepEqual(clearedTimers, []);
     assert.deepEqual(Array.from(submitted), ['Bowie']);
 });
 
-test('keyup ignores configured keys and debounces trimmed queries', () => {
-    clearTimerCount = 0;
+test('keyup ignores configured keys and only submits the latest trimmed query', () => {
+    context.searchTimer = null;
     timers.length = 0;
+    clearedTimers.length = 0;
     const input = createInput();
     const submitted = [];
     initSearchSimpleInput(input, (value) => submitted.push(value));
 
     input.listeners.keyup({ ignore: true, target: { value: 'ignored' } });
-    assert.equal(clearTimerCount, 0);
+    assert.deepEqual(clearedTimers, []);
     assert.equal(timers.length, 0);
 
     input.listeners.keyup({ ignore: false, target: { value: '  Florence  ' } });
-    assert.equal(clearTimerCount, 1);
-    assert.equal(timers.length, 1);
-    assert.equal(timers[0].delay, 300);
+    input.listeners.keyup({ ignore: false, target: { value: '  Florence Welch  ' } });
+    assert.deepEqual(clearedTimers, [timers[0].id]);
+    assert.equal(timers.length, 2);
+    assert.deepEqual(timers.map(timer => timer.delay), [300, 300]);
     assert.deepEqual(Array.from(submitted), []);
 
-    timers[0].callback();
-    assert.deepEqual(Array.from(submitted), ['Florence']);
+    for (const timer of timers) {
+        if (clearedTimers.includes(timer.id) === false) {
+            timer.callback();
+        }
+    }
+    assert.deepEqual(Array.from(submitted), ['Florence Welch']);
 });
 
 test('Android omits the unsupported keyup search listener', () => {
+    context.searchTimer = null;
     context.userAgentData.isAndroid = true;
     const input = createInput();
 

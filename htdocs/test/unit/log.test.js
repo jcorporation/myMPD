@@ -41,6 +41,7 @@ vm.runInContext(source, context, { filename: 'log.js' });
 const logger = vm.runInContext('({ logLog, logSeverity, logError, logWarn, logInfo, logDebug })', context);
 
 test('severity logging selects console methods and stores timestamped records', () => {
+    timestamp = 100;
     consoleCalls.length = 0;
     logs.length = 0;
     const cases = [
@@ -69,6 +70,7 @@ test('severity logging selects console methods and stores timestamped records', 
 });
 
 test('severity threshold suppresses console and buffer output', () => {
+    timestamp = 100;
     consoleCalls.length = 0;
     logs.length = 0;
     context.settings.loglevel = 4;
@@ -79,7 +81,7 @@ test('severity threshold suppresses console and buffer output', () => {
 
     assert.deepEqual(consoleCalls, [['warn', 'warn: visible warning']]);
     assert.deepEqual(logs.map((entry) => ({ ...entry })), [{
-        timestamp: 108,
+        timestamp: 100,
         severity: 4,
         message: 'visible warning'
     }]);
@@ -87,6 +89,7 @@ test('severity threshold suppresses console and buffer output', () => {
 });
 
 test('logLog formats Error values and keeps the configured buffer size', () => {
+    timestamp = 100;
     consoleCalls.length = 0;
     logs.length = 0;
     context.logsMax = 2;
@@ -94,13 +97,18 @@ test('logLog formats Error values and keeps the configured buffer size', () => {
     const detail = vm.runInContext('new Error("underlying cause")', context);
 
     logger.logError(message, detail);
+    assert.deepEqual({ ...logs[0] }, {
+        timestamp: 100,
+        severity: 3,
+        message: 'primary failure: underlying cause'
+    });
     logger.logInfo('second');
     logger.logInfo('third');
 
     assert.equal(consoleCalls[0][1], 'error: primary failure: underlying cause');
     assert.deepEqual(logs.map((entry) => ({ ...entry })), [
-        { timestamp: 110, severity: 6, message: 'second' },
-        { timestamp: 111, severity: 6, message: 'third' }
+        { timestamp: 101, severity: 6, message: 'second' },
+        { timestamp: 102, severity: 6, message: 'third' }
     ]);
     context.logsMax = 20;
 });

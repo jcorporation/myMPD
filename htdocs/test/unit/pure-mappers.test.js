@@ -11,20 +11,38 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const context = vm.createContext({
+    localSettings: {},
+    localStorage: {
+        getItem() {
+            return null;
+        }
+    },
+    navigator: { userAgent: '' },
+    document: {
+        querySelector() {
+            return {};
+        },
+        querySelectorAll() {
+            return [];
+        }
+    },
+    elGetById() {
+        return { parentElement: {} };
+    },
+    MympdBootstrap: {
+        Range: { getOrCreateInstance: () => ({}) },
+        Menu: { getOrCreateInstance: () => ({}) }
+    },
     smallSpace: ' ',
     nDash: '–',
     tn(phrase) {
         return phrase;
     }
 });
-for (const filename of ['utility.js', 'validate.js', 'playlists.js']) {
+for (const filename of ['globalesState.js', 'utility.js', 'validate.js', 'playlists.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
-const globalStateSource = fs.readFileSync(path.join(projectRoot, 'htdocs/js/globalesState.js'), 'utf8');
-const parseStringSource = globalStateSource.match(/^function parseString\(str\) \{[\s\S]*?^\}/m);
-assert.ok(parseStringSource, 'parseString declaration should be present in globalesState.js');
-vm.runInContext(parseStringSource[0], context, { filename: 'globalesState.js:parseString' });
 const helpers = vm.runInContext(`({
     parseString,
     filetype,

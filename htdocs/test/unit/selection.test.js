@@ -22,15 +22,18 @@ const button = {
     }
 };
 const list = {
-    querySelectorAll() {
+    querySelectorAll(selector) {
+        assert.equal(selector, 'tbody > tr.myMPDselected');
         return selectedEntries;
     }
 };
 const dropdown = {
-    querySelector() {
+    querySelector(selector) {
+        assert.equal(selector, 'small');
         return status;
     },
-    querySelectorAll() {
+    querySelectorAll(selector) {
+        assert.equal(selector, 'button');
         return [button];
     }
 };

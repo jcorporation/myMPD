@@ -11,15 +11,11 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const requests = [];
-const querySelectors = [];
+const translatedRoots = [];
+let pregeneratedTranslationCount = 0;
 const errors = [];
 const debugMessages = [];
-const body = {
-    querySelectorAll(selector) {
-        querySelectors.push(selector);
-        return [];
-    }
-};
+const body = {};
 const context = vm.createContext({
     locale: 'en-US',
     localeMap: { de: 'de-DE' },
@@ -49,6 +45,8 @@ const context = vm.createContext({
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/locale.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'locale.js' });
 const setLocale = vm.runInContext('setLocale', context);
+context.i18nHtml = (root) => translatedRoots.push(root);
+context.i18nPregenerated = () => pregeneratedTranslationCount++;
 
 /**
  * Resets mutable state used by the locale-setting tests.
@@ -60,7 +58,8 @@ function resetLocaleFixture() {
     context.phrases = null;
     body['myMPD-locale'] = 'en-US';
     requests.length = 0;
-    querySelectors.length = 0;
+    translatedRoots.length = 0;
+    pregeneratedTranslationCount = 0;
     errors.length = 0;
     debugMessages.length = 0;
 }
@@ -80,13 +79,8 @@ test('setLocale fetches an explicit locale and applies its translations', () => 
 
     assert.strictEqual(context.phrases, phrases);
     assert.equal(body['myMPD-locale'], 'de-DE');
-    assert.deepEqual(querySelectors, [
-        '[data-phrase]',
-        '[data-title-phrase]',
-        '[data-label-phrase]',
-        '[data-placeholder-phrase]',
-        'button.btn-close'
-    ]);
+    assert.deepEqual(translatedRoots, [body]);
+    assert.equal(pregeneratedTranslationCount, 1);
 });
 
 test('setLocale maps the browser language to an available short locale', () => {

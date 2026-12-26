@@ -61,16 +61,33 @@ function createElement(tagName, attributes) {
             child.parentNode = this;
             return child;
         },
-        cloneNode() {
-            return createElement(this.tagName, this.attributes);
+        cloneNode(deep) {
+            const clone = createElement(this.tagName, this.attributes);
+            if (deep === true) {
+                for (const child of this.children) {
+                    clone.appendChild({ ...child });
+                }
+            }
+            return clone;
         }
     };
 }
 
+/**
+ * Creates an action cell with a child so deep cloning is observable.
+ * @returns {object} Action cell fixture.
+ */
+function createActionCell() {
+    const actionCell = createElement('td', { 'data-col': 'Action' });
+    actionCell.appendChild({ tagName: 'a', textContent: 'Edit' });
+    return actionCell;
+}
+
 test('tableRow renders configured columns in regular table layout and appends actions', () => {
     printCalls.length = 0;
+    context.settings.viewSongs.fields = ['Title', 'Artist'];
     const row = createElement('tr', {});
-    const actionCell = createElement('td', { 'data-col': 'Action' });
+    const actionCell = createActionCell();
     const data = { Title: 'Blue Train', Artist: 'John Coltrane' };
 
     tableRow(row, data, 'Songs', 3, false, actionCell);
@@ -78,9 +95,11 @@ test('tableRow renders configured columns in regular table layout and appends ac
     assert.deepEqual(row.children.map(cell => [cell.tagName, cell.attributes['data-col'], cell.children[0]?.textContent ?? '']), [
         ['td', 'Title', 'printed:Blue Train'],
         ['td', 'Artist', 'printed:John Coltrane'],
-        ['td', 'Action', '']
+        ['td', 'Action', 'Edit']
     ]);
     assert.notStrictEqual(row.children[2], actionCell);
+    assert.notStrictEqual(row.children[2].children[0], actionCell.children[0]);
+    assert.equal(row.children[2].children[0].textContent, 'Edit');
     assert.deepEqual(printCalls.map(call => [call.field, call.value]), [
         ['Title', 'Blue Train'],
         ['Artist', 'John Coltrane']
@@ -88,8 +107,9 @@ test('tableRow renders configured columns in regular table layout and appends ac
 });
 
 test('tableRow renders small-width fields as labeled rows within the configured colspan', () => {
+    context.settings.viewSongs.fields = ['Title', 'Artist'];
     const row = createElement('tr', {});
-    const actionCell = createElement('td', { 'data-col': 'Action' });
+    const actionCell = createActionCell();
     const data = { Title: 'Blue Train', Artist: 'John Coltrane' };
 
     tableRow(row, data, 'Songs', 3, true, actionCell);
@@ -107,4 +127,22 @@ test('tableRow renders small-width fields as labeled rows within the configured 
         { label: 'Artist', field: 'Artist', value: 'printed:John Coltrane' }
     ]);
     assert.notStrictEqual(copiedActionCell, actionCell);
+    assert.equal(copiedActionCell.children[0].textContent, 'Edit');
+});
+
+test('tableRow renders a single field without a redundant label at small widths', () => {
+    context.settings.viewSongs.fields = ['Title'];
+    const row = createElement('tr', {});
+    const actionCell = createActionCell();
+
+    tableRow(row, { Title: 'Blue Train' }, 'Songs', 2, true, actionCell);
+
+    const value = row.children[0].children[0].children[0];
+    assert.equal(row.children[0].attributes.colspan, 2);
+    assert.equal(value.tagName, 'span');
+    assert.deepEqual(Array.from(value.attributes.class), ['col-12']);
+    assert.equal(value.attributes['data-col'], 'Title');
+    assert.equal(value.children[0].textContent, 'printed:Blue Train');
+    assert.equal(row.children[1].children[0].textContent, 'Edit');
+    context.settings.viewSongs.fields = ['Title', 'Artist'];
 });

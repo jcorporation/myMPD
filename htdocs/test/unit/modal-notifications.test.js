@@ -115,9 +115,15 @@ test('showMessages filters by severity and renders an empty state when none matc
 
     showMessages();
 
-    assert.deepEqual(messagesBody.rows.map((row) => row.children[3].children[0].textContent), [
-        'Warning',
-        'Queue error'
+    assert.deepEqual(messagesBody.rows.map((row) => [
+        row.children[0].textContent,
+        row.children[1].children[0].severity,
+        row.children[1].children[1].textContent,
+        row.children[2].textContent,
+        row.children[3].children[0].textContent
+    ]), [
+        ['time-11', 4, 'translated:General', '2', 'Warning'],
+        ['time-10', 3, 'translated:Queue', '1', 'Queue error']
     ]);
 
     loglevel = 0;

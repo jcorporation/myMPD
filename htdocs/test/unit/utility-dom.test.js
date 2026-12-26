@@ -306,8 +306,8 @@ test('findData searches parent elements only up to the requested depth', () => {
         parentNode: null
     };
     const parent = {
-        getAttribute(name) {
-            return name === 'data-scope' ? 'parent' : null;
+        getAttribute() {
+            return null;
         },
         parentNode: grandparent
     };
@@ -319,8 +319,8 @@ test('findData searches parent elements only up to the requested depth', () => {
     };
 
     assert.equal(helpers.findData(child, 'scope', 0), undefined);
-    assert.equal(helpers.findData(child, 'scope', 1), 'parent');
-    assert.equal(helpers.findData(child, 'scope', 2), 'parent');
+    assert.equal(helpers.findData(child, 'scope', 1), undefined);
+    assert.equal(helpers.findData(child, 'scope', 2), 'grandparent');
     assert.equal(helpers.findData(child, 'missing', 3), undefined);
 });
 

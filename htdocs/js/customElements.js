@@ -181,11 +181,13 @@ function setInputClear(el) {
     }, false);
 
     el.button.addEventListener('mouseup', function(event) {
-        event.target.previousElementSibling.value = '';
-        const dataClearEvent = event.target.previousElementSibling.getAttribute('data-clear-event');
+        const input = event.target.previousElementSibling;
+        input.value = '';
+        input.updateBtn();
+        const dataClearEvent = input.getAttribute('data-clear-event');
         if (dataClearEvent !== null) {
             const clearEvent = new KeyboardEvent(dataClearEvent, {key: 'Enter'});
-            event.target.previousElementSibling.dispatchEvent(clearEvent);
+            input.dispatchEvent(clearEvent);
         }
     }, false);
 }

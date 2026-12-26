@@ -49,6 +49,15 @@ test('local playback output requires secure context and all device APIs', () => 
 
     context.window.isSecureContext = true;
     assert.equal(featureDetectors.detectFeatureLocalPlaybackOutput(), true);
+
+    delete context.navigator.mediaDevices.getUserMedia;
+    assert.equal(featureDetectors.detectFeatureLocalPlaybackOutput(), false);
+    context.navigator.mediaDevices.getUserMedia = function() {};
+
+    delete context.navigator.mediaDevices.enumerateDevices;
+    assert.equal(featureDetectors.detectFeatureLocalPlaybackOutput(), false);
+    context.navigator.mediaDevices.enumerateDevices = function() {};
+
     delete context.HTMLAudioElement.prototype.setSinkId;
     assert.equal(featureDetectors.detectFeatureLocalPlaybackOutput(), false);
 });

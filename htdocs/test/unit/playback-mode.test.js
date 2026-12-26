@@ -84,7 +84,12 @@ test('togglePlaymode follows consume and single mode transitions', () => {
 
         togglePlaymode(option);
 
-        assert.deepEqual(apiCalls[0].params, { [option]: next });
+        assert.deepEqual(apiCalls, [{
+            method: 'MYMPD_API_PLAYER_OPTIONS_SET',
+            params: { [option]: next },
+            callback: null,
+            isCurrent: false
+        }]);
         assert.deepEqual(notifications, [['translated:' + title, 'queue', 'info']]);
     }
     assert.deepEqual(errors, []);

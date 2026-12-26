@@ -152,12 +152,13 @@ test('retries the action for recognized playback states in the current partition
 
 test('does not retry when the refreshed state belongs to another partition', () => {
     errors.length = 0;
+    context.currentState.state = 'unchanged';
     let actionCalls = 0;
     retryPlaybackAction(() => actionCalls++);
     triggerStateCallback({ result: { partition: 'other', state: 'play' } });
 
     assert.equal(actionCalls, 0);
-    assert.equal(context.currentState.state, 'stop');
+    assert.equal(context.currentState.state, 'unchanged');
     assert.deepEqual(errors, []);
 });
 
