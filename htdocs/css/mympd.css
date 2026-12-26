@@ -506,8 +506,7 @@ div.myMPDfooterCounter {
   transition: none;
 }
 
-@media only screen and (width <= 440px) {
-  #footerSettingsPlayback > button:nth-child(2),
+@media only screen and (width <= 600px) {
   #footerInfo {
     display: none !important;
   }
