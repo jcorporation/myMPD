@@ -231,6 +231,35 @@ async function sendAPIpartition(partition, method, params, callback, onerror, is
 }
 
 /**
+ * Result category from the fields inspected in a JSON-RPC response.
+ * @typedef {"error" | "message" | "result" | "invalid"} ApiResponseKind
+ */
+
+/**
+ * Classifies the API response shape without triggering UI or callback effects.
+ * @param {object} obj Parsed JSON-RPC response object.
+ * @returns {ApiResponseKind} The response category.
+ */
+function getApiResponseKind(obj) {
+    if (obj.error &&
+        typeof obj.error.message === 'string')
+    {
+        return 'error';
+    }
+    if (obj.result &&
+        typeof obj.result.message === 'string')
+    {
+        return 'message';
+    }
+    if (obj.result &&
+        typeof obj.result.method === 'string')
+    {
+        return 'result';
+    }
+    return 'invalid';
+}
+
+/**
  * Validates the JSON-RPC API response and calls the callback function
  * @param {object} obj parsed json rpc response object
  * @param {Function|null} callback callback function
@@ -247,9 +276,8 @@ function checkAPIresponse(obj, callback, onerror, isCurrent) {
     }
     myMPDready = true;
 
-    if (obj.error &&
-        typeof obj.error.message === 'string')
-    {
+    const responseKind = getApiResponseKind(obj);
+    if (responseKind === 'error') {
         if (obj.error.method === 'GENERAL_API_NOT_READY') {
             myMPDready = false;
             toggleUI();
@@ -260,17 +288,13 @@ function checkAPIresponse(obj, callback, onerror, isCurrent) {
             logSeverity(obj.error.severity, JSON.stringify(obj));
         }
     }
-    else if (obj.result &&
-             typeof obj.result.message === 'string')
-    {
+    else if (responseKind === 'message') {
         //show message
         if (ignoreMessages.includes(obj.result.message) === false) {
             showNotification(tn(obj.result.message, obj.result.data), obj.result.facility, obj.result.severity);
         }
     }
-    else if (obj.result &&
-             typeof obj.result.method === 'string')
-    {
+    else if (responseKind === 'result') {
         //result is used in callback
     }
     else {

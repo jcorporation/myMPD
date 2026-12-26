@@ -114,6 +114,10 @@ Progress
   ``createApiRequestOptions`` and used it in the existing fetch adapter. Added
   tests for transport defaults, serialized request fields, and optional session
   headers.
+- **Completed:** Extracted ``getApiResponseKind`` as a pure response-shape
+  classifier and used it in ``checkAPIresponse``; notification, readiness,
+  logging, and callback effects remain in the adapter. Tests cover recognized
+  shapes, invalid shapes, and classification precedence.
 - **Completed:** Removed the manually maintained ``TestedHelpers`` type contract
   and its ``jstypecheck`` command because the VM-loaded functions were cast to
   that contract rather than checked against their source annotations.
@@ -125,7 +129,7 @@ Progress
 Next recommended work
 ---------------------
 
-Continue auditing API boundaries, with response handling as a separate feature
-group. Identify pure response classification separately from notification,
-logging, callback, and global-state effects; only extract a helper where that
-boundary reduces coupling without adding a redundant layer.
+Next, review API effect boundaries such as stale view-request suppression and
+response callback behavior. Use focused adapter tests only where they verify
+observable guarantees; avoid another abstraction if existing seams are already
+clear.

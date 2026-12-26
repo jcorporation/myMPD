@@ -14,6 +14,7 @@ const context = vm.createContext({});
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'api.js' });
 const createApiRequestOptions = vm.runInContext('createApiRequestOptions', context);
+const getApiResponseKind = vm.runInContext('getApiResponseKind', context);
 
 test('creates same-origin POST options and a JSON-RPC request body', () => {
     const params = { uri: 'music/album/song.flac', options: [1, 2] };
@@ -46,4 +47,19 @@ test('adds the session header only when a token is present', () => {
         method: 'MYMPD_API_SESSION_VALIDATE',
         params: {}
     });
+});
+
+test('classifies API responses by the first recognized response field', () => {
+    const cases = [
+        [{ error: { message: 'failed' }, result: { message: 'ok' } }, 'error'],
+        [{ result: { message: 'done', method: 'MYMPD_API_DONE' } }, 'message'],
+        [{ result: { method: 'MYMPD_API_DONE' } }, 'result'],
+        [{ error: { message: 42 }, result: { method: 'MYMPD_API_DONE' } }, 'result'],
+        [{ error: { message: 42 } }, 'invalid'],
+        [{}, 'invalid']
+    ];
+
+    for (const [response, expectedKind] of cases) {
+        assert.equal(getApiResponseKind(response), expectedKind);
+    }
 });
