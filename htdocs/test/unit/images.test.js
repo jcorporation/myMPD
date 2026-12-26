@@ -10,8 +10,15 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
+const imageRequests = [];
 const context = vm.createContext({
     subdir: '/mympd',
+    sendAPI(...args) {
+        imageRequests.push(args);
+    },
+    elClear(elements) {
+        elements.length = 0;
+    },
     imageExtensions: ['webp', 'png', 'jpg', 'jxl', 'jpeg', 'svg', 'avif'],
     settings: {
         imageNamesSm: 'front,folder.jpg',
@@ -23,7 +30,7 @@ for (const filename of ['utility.js', 'validate.js', 'images.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
-const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile })', context);
+const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile, getImageList })', context);
 
 test('getImageUri selects proxy, absolute, and thumbnail paths', () => {
     assert.equal(
@@ -56,4 +63,32 @@ test('cover and thumbnail recognition use their configured image-name sets', () 
     assert.equal(imageHelpers.isThumbnailfile('album/front-large.svg'), true);
     assert.equal(imageHelpers.isThumbnailfile('album/cover.png'), false);
     assert.equal(imageHelpers.isThumbnailfile('album/random.gif'), false);
+});
+
+test('getImageList requests thumbnails and adapts results into select options', () => {
+    imageRequests.length = 0;
+    const options = [{ text: 'stale', value: 'stale' }];
+    const select = {
+        filterResult: options,
+        addFilterResult(text, value) {
+            options.push({ text: text, value: value });
+        }
+    };
+    const extraOptions = [{ text: 'Default', value: '' }];
+
+    imageHelpers.getImageList(select, extraOptions, 'thumbs');
+
+    assert.equal(imageRequests.length, 1);
+    assert.equal(imageRequests[0][0], 'MYMPD_API_PICTURE_LIST');
+    assert.deepEqual({ ...imageRequests[0][1] }, { type: 'thumbs', offset: 0, limit: 50 });
+    assert.equal(imageRequests[0][3], false);
+    imageRequests[0][2]({
+        result: { returnedEntities: 2, data: ['cover.png', 'folder.jpg'] }
+    });
+
+    assert.deepEqual(options, [
+        { text: 'Default', value: '' },
+        { text: 'cover.png', value: 'cover.png' },
+        { text: 'folder.jpg', value: 'folder.jpg' }
+    ]);
 });
