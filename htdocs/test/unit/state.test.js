@@ -12,6 +12,8 @@ const vm = require('node:vm');
 const projectRoot = path.resolve(__dirname, '../../..');
 const positionStates = [];
 const createdMetadata = [];
+const stateRequests = [];
+const parsedStates = [];
 const mediaSession = {
     playbackState: 'none',
     setPositionState(state) {
@@ -23,6 +25,9 @@ const context = vm.createContext({
     currentState: { state: 'play' },
     navigator: { mediaSession: mediaSession },
     window: { location: { protocol: 'https:', hostname: 'test.local', port: '' } },
+    sendAPI(...args) {
+        stateRequests.push(args);
+    },
     subdir: '/mympd',
     MediaMetadata: function(options) {
         createdMetadata.push(options);
@@ -34,8 +39,10 @@ for (const filename of ['utility.js', 'state.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
+context.parseState = (response) => parsedStates.push(response);
 const mediaSessionSetState = vm.runInContext('mediaSessionSetState', context);
 const mediaSessionSetMetadata = vm.runInContext('mediaSessionSetMetadata', context);
+const getState = vm.runInContext('getState', context);
 
 test('media session state updates playback and valid track position', () => {
     positionStates.length = 0;
@@ -101,4 +108,39 @@ test('media session metadata is not created when the feature is disabled', () =>
     mediaSessionSetMetadata('Song', ['Artist'], 'Album', 'music/song.flac');
 
     assert.equal(createdMetadata.length, 0);
+});
+
+test('getState parses only the latest response when no callback is supplied', () => {
+    stateRequests.length = 0;
+    parsedStates.length = 0;
+    const staleResponse = { result: { state: 'stale' } };
+    const currentResponse = { result: { state: 'current' } };
+
+    getState();
+    getState();
+    stateRequests[0][2](staleResponse);
+    assert.equal(parsedStates.length, 0);
+    stateRequests[1][2](currentResponse);
+
+    assert.deepEqual(Array.from(parsedStates), [currentResponse]);
+});
+
+test('stale getState callbacks receive current state after a revision change', () => {
+    stateRequests.length = 0;
+    context.currentState = { state: 'playing', queueVersion: 12 };
+    const oldCallbackResponses = [];
+    const currentCallbackResponses = [];
+    const oldResponse = { result: { state: 'old' } };
+    const currentResponse = { result: { state: 'latest' } };
+
+    getState((response) => oldCallbackResponses.push(response));
+    getState((response) => currentCallbackResponses.push(response));
+    vm.runInContext('playerStateRevision++', context);
+    stateRequests[0][2](oldResponse);
+    stateRequests[1][2](currentResponse);
+
+    assert.deepEqual(JSON.parse(JSON.stringify(oldCallbackResponses[0])), {
+        result: { state: 'playing', queueVersion: 12 }
+    });
+    assert.strictEqual(currentCallbackResponses[0], currentResponse);
 });
