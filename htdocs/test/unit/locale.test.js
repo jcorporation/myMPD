@@ -13,6 +13,7 @@ const vm = require('node:vm');
  * @typedef {object} LocaleTestApi
  * @property {(timestamp: number, locale: string, timezone: string) => string} formatDateForLocale Formats for an explicit locale and timezone.
  * @property {(timestamp: number) => string} fmtDate Formats using the active application locale and timezone.
+ * @property {(seconds: number) => string} fmtSongDuration Formats a duration as hours, minutes, and seconds.
  * @property {string[]} locales Locale identifiers configured by the application.
  */
 
@@ -33,6 +34,7 @@ for (const filename of ['htdocs/js/locale.js', 'htdocs/js/i18n.js']) {
 const localeApi = vm.runInContext(`({
     formatDateForLocale,
     fmtDate,
+    fmtSongDuration,
     locales: Object.keys(i18n).filter((locale) => locale !== 'default')
 })`, context);
 
@@ -61,4 +63,20 @@ test('fmtDate delegates using the active application locale and timezone', () =>
         localeApi.fmtDate(1709164800),
         localeApi.formatDateForLocale(1709164800, 'en-US', 'UTC')
     );
+});
+
+test('fmtSongDuration handles minute and hour boundaries', () => {
+    const cases = [
+        [0, '0:00'],
+        [59, '0:59'],
+        [60, '1:00'],
+        [3599, '59:59'],
+        [3600, '1:00:00'],
+        [3661, '1:01:01'],
+        [86400, '24:00:00']
+    ];
+
+    for (const [seconds, expected] of cases) {
+        assert.equal(localeApi.fmtSongDuration(seconds), expected);
+    }
 });
