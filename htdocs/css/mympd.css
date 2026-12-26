@@ -851,9 +851,51 @@ div#alertBox {
   border-top: 2px solid var(--mympd-highlightcolor) !important;
 }
 
-.myMPDdragoverLeft {
-  border-left: 1px solid var(--mympd-highlightcolor) !important;
-  padding-left: 1rem !important;
+.myMPDdragoverAfter,
+.myMPDdragoverAfter > td {
+  border-bottom: 2px solid var(--mympd-highlightcolor) !important;
+}
+
+.myMPDgridDropBefore,
+.myMPDgridDropAfter {
+  position: relative;
+}
+
+.myMPDgridDropBefore::before,
+.myMPDgridDropAfter::after {
+  background-color: var(--mympd-highlightcolor);
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.myMPDgridDropBefore::before {
+  left: 0;
+}
+
+.myMPDgridDropAfter::after {
+  right: 0;
+}
+
+.myMPDgridDropBefore.myMPDgridDropVertical::before,
+.myMPDgridDropAfter.myMPDgridDropVertical::after {
+  height: 2px;
+  width: auto;
+  left: 0;
+  right: 0;
+}
+
+.myMPDgridDropBefore.myMPDgridDropVertical::before {
+  bottom: auto;
+}
+
+.myMPDgridDropAfter.myMPDgridDropVertical::after {
+  top: auto;
+  bottom: 0;
 }
 
 [draggable] {

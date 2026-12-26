@@ -6,6 +6,74 @@
 /** @module viewsGrid_js */
 
 /**
+ * Returns the home or grid card wrapper under the pointer
+ * @param {HTMLElement} gridBody Grid container
+ * @param {DragEvent} event Drag event
+ * @returns {HTMLElement | null} Target grid item
+ */
+function getGridDropTarget(gridBody, event) {
+    if (event.target instanceof Element === false) {
+        return null;
+    }
+    const target = event.target.closest('.col');
+    return target instanceof HTMLElement && target.parentElement === gridBody
+        ? target
+        : null;
+}
+
+/**
+ * Returns whether the pointer is on the after side of a grid item
+ * @param {HTMLElement} target Target item
+ * @param {HTMLElement} gridBody Grid container
+ * @param {DragEvent} event Drag event
+ * @returns {{after: boolean, vertical: boolean}} Drop side and marker orientation
+ */
+function getGridDropSide(target, gridBody, event) {
+    const rect = target.getBoundingClientRect();
+    const vertical = rect.width >= gridBody.getBoundingClientRect().width * 0.8;
+    if (vertical === true) {
+        return {after: event.clientY >= rect.top + rect.height / 2, vertical: true};
+    }
+    const rtl = getComputedStyle(target).direction === 'rtl';
+    return {
+        after: rtl
+            ? event.clientX < rect.left + rect.width / 2
+            : event.clientX >= rect.left + rect.width / 2,
+        vertical: false
+    };
+}
+
+/**
+ * Clears grid drop indicators
+ * @param {HTMLElement} gridBody Grid container
+ * @returns {void}
+ */
+function clearGridDropIndicator(gridBody) {
+    for (const item of gridBody.querySelectorAll('.myMPDgridDropBefore, .myMPDgridDropAfter')) {
+        item.classList.remove('myMPDgridDropBefore', 'myMPDgridDropAfter', 'myMPDgridDropVertical');
+    }
+}
+
+/**
+ * Shows the insertion edge for a normal grid drop
+ * @param {HTMLElement} gridBody Grid container
+ * @param {HTMLElement | null} target Target item
+ * @param {boolean} after Insert after the target
+ * @param {boolean} vertical Use a top/bottom marker
+ * @returns {void}
+ */
+function showGridDropIndicator(gridBody, target, after, vertical) {
+    clearGridDropIndicator(gridBody);
+    if (target === null) {
+        return;
+    }
+    target.classList.add(after === true ? 'myMPDgridDropAfter' : 'myMPDgridDropBefore');
+    if (vertical === true) {
+        target.classList.add('myMPDgridDropVertical');
+    }
+}
+
+/**
  * Initializes a grid for drag and drop
  * @param {string} gridId grid id
  * @returns {void}
@@ -14,78 +82,57 @@ function dragAndDropGrid(gridId) {
     const gridBody = elGetById(gridId);
 
     gridBody.addEventListener('dragstart', function(event) {
-        const target = event.target.classList.contains("col")
-            ? event.target
-            : event.target.closest('.col');
+        const target = getGridDropTarget(gridBody, event);
         if (target === null) {
-            return false;
+            return;
         }
-        event.target.classList.add("myMPDopacity05");
-        // @ts-expect-error
-        event.dataTransfer.setDragImage(event.target, 0, 0);
-        event.dataTransfer.effectAllowed = 'move';
+        clearGridDropIndicator(gridBody);
+        target.classList.add('myMPDopacity05');
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.setDragImage(target, 0, 0);
+            event.dataTransfer.effectAllowed = 'move';
+        }
         dragEl = target;
         if (gridId === 'HomeList' && settings.webuiSettings.homeExactPositioning === true) {
             homeGridPlacementStart(gridBody);
         }
-        gridBody.classList.add("myMPDdragging");
-    }, false);
-
-    gridBody.addEventListener('dragenter', function(event) {
-        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
-            return;
-        }
-        const target = event.target.classList.contains("col")
-            ? event.target
-            : event.target.closest('.col');
-        if (target === null) {
-            return false;
-        }
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragoverLeft");
-        }
-    }, false);
-
-    gridBody.addEventListener('dragleave', function(event) {
-        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
-            return;
-        }
-        const target = event.target.classList.contains("col")
-            ? event.target
-            : event.target.closest('.col');
-        if (target === null) {
-            return false;
-        }
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.remove("myMPDdragoverLeft");
-        }
+        gridBody.classList.add('myMPDdragging');
     }, false);
 
     gridBody.addEventListener('dragover', function(event) {
-        // prevent default to allow drop
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.dropEffect = 'move';
+        }
         if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
             if (dragEl !== undefined) {
                 homeGridPlacementDragOver(gridBody, dragEl, event);
             }
             return;
         }
-        const target = event.target.classList.contains("col")
-            ? event.target
-            : event.target.closest('.col');
+        if (dragEl === undefined) {
+            return;
+        }
+        const target = getGridDropTarget(gridBody, event);
         if (target === null) {
-            return false;
+            const lastItem = Array.from(gridBody.querySelectorAll(':scope > .col'))
+                .filter(item => item !== dragEl)
+                .pop();
+            if (lastItem !== undefined) {
+                const side = getGridDropSide(lastItem, gridBody, event);
+                showGridDropIndicator(gridBody, lastItem, true, side.vertical);
+            }
+            else {
+                clearGridDropIndicator(gridBody);
+            }
+            return;
         }
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragoverLeft");
+        if (target === dragEl) {
+            clearGridDropIndicator(gridBody);
+            return;
         }
+        const side = getGridDropSide(target, gridBody, event);
+        showGridDropIndicator(gridBody, target, side.after, side.vertical);
     }, false);
 
     gridBody.addEventListener('drop', function(event) {
@@ -99,27 +146,35 @@ function dragAndDropGrid(gridId) {
             return;
         }
         if (dragEl === undefined ||
-            dragEl.classList.contains("col") === false)
+            dragEl.classList.contains('col') === false)
         {
             return;
         }
-        const target = event.target.classList.contains("col")
-            ? event.target
-            : event.target.closest('.col');
+
+        const oldPos = Number(getData(dragEl.firstElementChild, 'pos'));
+        const target = getGridDropTarget(gridBody, event);
+        let newPos;
         if (target === null) {
-            return false;
+            newPos = gridBody.querySelectorAll(':scope > .col').length;
         }
-        target.classList.remove("myMPDdragoverLeft");
-        const newPos = getData(target.firstElementChild, 'pos');
-        const oldPos = getData(dragEl.firstElementChild, 'pos');
-        const homeNoMove = app.current.view === 'Home' && oldPos < newPos && newPos - oldPos === 1;
-        if (oldPos === newPos || homeNoMove) {
+        else {
+            if (target === dragEl || target.firstElementChild === null) {
+                clearGridDropIndicator(gridBody);
+                return;
+            }
+            const targetPos = Number(getData(target.firstElementChild, 'pos'));
+            const side = getGridDropSide(target, gridBody, event);
+            newPos = targetPos + (side.after === true ? 1 : 0);
+        }
+
+        const destination = oldPos < newPos ? newPos - 1 : newPos;
+        clearGridDropIndicator(gridBody);
+        if (destination === oldPos) {
             return;
         }
         // set dragged element uri to undefined to force table row replacement
         setData(dragEl, 'uri', undefined);
         elHide(dragEl);
-        // apply new order
         setUpdateViewId(gridId);
         switch(app.current.view) {
             case 'Home': {
@@ -142,9 +197,12 @@ function dragAndDropGrid(gridId) {
         if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
             homeGridPlacementEnd(gridBody);
         }
-        dragEl.classList.remove("myMPDopacity05");
+        if (dragEl !== undefined) {
+            dragEl.classList.remove('myMPDopacity05');
+        }
+        clearGridDropIndicator(gridBody);
         dragEl = undefined;
-        gridBody.classList.remove("myMPDdragging");
+        gridBody.classList.remove('myMPDdragging');
     }, false);
 }
 

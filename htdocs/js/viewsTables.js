@@ -12,41 +12,43 @@
  */
 function dragAndDropTable(tableId) {
     const tableBody = document.querySelector('#' + tableId + ' > tbody');
+    const itemSelector = 'tr';
+
     tableBody.addEventListener('dragstart', function(event) {
-        if (event.target.nodeName === 'TR') {
-            event.target.classList.add("myMPDopacity05");
-            // @ts-expect-error
-            event.dataTransfer.setDragImage(event.target, 0, 0);
+        const target = getSequenceDropTarget(tableBody, event, itemSelector);
+        if (target === null) {
+            return;
+        }
+        clearSequenceDropIndicator(tableBody);
+        target.classList.add('myMPDopacity05');
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.setDragImage(target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
-            dragEl = event.target;
         }
-    }, false);
-
-    tableBody.addEventListener('dragenter', function(event) {
-        const target = event.target.nodeName === 'TD'
-            ? event.target.parentNode
-            : event.target;
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragover");
-        }
-    }, false);
-
-    tableBody.addEventListener('dragleave', function(event) {
-        const target = event.target.nodeName === 'TD'
-            ? event.target.parentNode
-            : event.target;
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.remove("myMPDdragover");
-        }
+        dragEl = target;
     }, false);
 
     tableBody.addEventListener('dragover', function(event) {
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.dropEffect = 'move';
+        }
+        if (dragEl === undefined) {
+            return;
+        }
+        const target = getSequenceDropTarget(tableBody, event, itemSelector);
+        if (target === dragEl) {
+            clearSequenceDropIndicator(tableBody);
+            return;
+        }
+        if (target === null) {
+            const lastItem = Array.from(tableBody.querySelectorAll(':scope > ' + itemSelector))
+                .filter(item => item !== dragEl)
+                .pop();
+            showSequenceDropIndicator(tableBody, lastItem ?? null, true);
+            return;
+        }
+        showSequenceDropIndicator(tableBody, target, sequenceDropAfter(target, event));
     }, false);
 
     tableBody.addEventListener('drop', function(event) {
@@ -57,17 +59,29 @@ function dragAndDropTable(tableId) {
         {
             return;
         }
-        const target = event.target.closest('TR');
-        target.classList.remove("myMPDdragover");
-        const newPos = getData(target, 'pos');
-        const oldPos = getData(dragEl, 'pos');
-        if (oldPos === newPos) {
+
+        const oldPos = Number(getData(dragEl, 'pos'));
+        const target = getSequenceDropTarget(tableBody, event, itemSelector);
+        let newPos;
+        if (target === null) {
+            newPos = tableBody.querySelectorAll(':scope > ' + itemSelector).length;
+        }
+        else {
+            if (target === dragEl) {
+                clearSequenceDropIndicator(tableBody);
+                return;
+            }
+            const targetPos = Number(getData(target, 'pos'));
+            newPos = targetPos + (sequenceDropAfter(target, event) === true ? 1 : 0);
+        }
+
+        const destination = oldPos < newPos ? newPos - 1 : newPos;
+        clearSequenceDropIndicator(tableBody);
+        if (destination === oldPos) {
             return;
         }
-        // set dragged element uri to undefined to force table row replacement
         setData(dragEl, 'uri', undefined);
         elHide(dragEl);
-        // apply new order
         setUpdateViewId(tableId);
         switch(app.current.view) {
             case 'QueueCurrent': {
@@ -83,7 +97,8 @@ function dragAndDropTable(tableId) {
     }, false);
 
     tableBody.addEventListener('dragend', function() {
-        dragEl.classList.remove("myMPDopacity05");
+        dragEl?.classList.remove('myMPDopacity05');
+        clearSequenceDropIndicator(tableBody);
         dragEl = undefined;
     }, false);
 }

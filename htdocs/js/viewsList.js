@@ -6,78 +6,135 @@
 /** @module viewsList_js */
 
 /**
+ * Returns the sequence item under the pointer
+ * @param {HTMLElement} container List or table body
+ * @param {DragEvent} event Drag event
+ * @param {string} selector Item selector
+ * @returns {HTMLElement | null} Target sequence item
+ */
+function getSequenceDropTarget(container, event, selector) {
+    if (event.target instanceof Element === false) {
+        return null;
+    }
+    const target = event.target.closest(selector);
+    return target instanceof HTMLElement && target.parentElement === container
+        ? target
+        : null;
+}
+
+/**
+ * Clears sequence drop indicators
+ * @param {HTMLElement} container List or table body
+ * @returns {void}
+ */
+function clearSequenceDropIndicator(container) {
+    for (const item of container.children) {
+        item.classList.remove('myMPDdragover', 'myMPDdragoverAfter');
+    }
+}
+
+/**
+ * Shows a before or after insertion indicator
+ * @param {HTMLElement} container List or table body
+ * @param {HTMLElement | null} target Target item
+ * @param {boolean} after Insert after the target
+ * @returns {void}
+ */
+function showSequenceDropIndicator(container, target, after) {
+    clearSequenceDropIndicator(container);
+    if (target !== null) {
+        target.classList.add(after === true ? 'myMPDdragoverAfter' : 'myMPDdragover');
+    }
+}
+
+/**
+ * Returns true when the pointer is on the lower half of a sequence item
+ * @param {HTMLElement} target Target item
+ * @param {DragEvent} event Drag event
+ * @returns {boolean} Insert after the target
+ */
+function sequenceDropAfter(target, event) {
+    const rect = target.getBoundingClientRect();
+    return event.clientY >= rect.top + rect.height / 2;
+}
+
+/**
  * Initializes a list for drag and drop of list-group-items
- * @param {string} listId table id
+ * @param {string} listId list id
  * @returns {void}
  */
 function dragAndDropList(listId) {
     const listBody = document.querySelector('#' + listId);
+    const itemSelector = '.list-group-item';
+
     listBody.addEventListener('dragstart', function(event) {
-        if (event.target.classList.contains("list-group-item")) {
-            event.target.classList.add("myMPDopacity05");
-            // @ts-expect-error
-            event.dataTransfer.setDragImage(event.target, 0, 0);
+        const target = getSequenceDropTarget(listBody, event, itemSelector);
+        if (target === null) {
+            return;
+        }
+        clearSequenceDropIndicator(listBody);
+        target.classList.add('myMPDopacity05');
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.setDragImage(target, 0, 0);
             event.dataTransfer.effectAllowed = 'move';
-            dragEl = event.target;
         }
-    }, false);
-
-    listBody.addEventListener('dragenter', function(event) {
-        const target = event.target.classList.contains("list-group-item")
-            ? event.target
-            : event.target.closest('.list-group-item');
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragover");
-        }
-    }, false);
-
-    listBody.addEventListener('dragleave', function(event) {
-        const target = event.target.classList.contains("list-group-item")
-            ? event.target
-            : event.target.closest('.list-group-item');
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.remove("myMPDdragover");
-        }
+        dragEl = target;
     }, false);
 
     listBody.addEventListener('dragover', function(event) {
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-        const target = event.target.classList.contains("list-group-item")
-            ? event.target
-            : event.target.closest('.list-group-item');
-        if (dragEl !== undefined &&
-            dragEl.nodeName === target.nodeName)
-        {
-            target.classList.add("myMPDdragover");
+        if (event.dataTransfer !== null) {
+            event.dataTransfer.dropEffect = 'move';
         }
+        if (dragEl === undefined) {
+            return;
+        }
+        const target = getSequenceDropTarget(listBody, event, itemSelector);
+        if (target === dragEl) {
+            clearSequenceDropIndicator(listBody);
+            return;
+        }
+        if (target === null) {
+            const lastItem = Array.from(listBody.querySelectorAll(':scope > ' + itemSelector))
+                .filter(item => item !== dragEl)
+                .pop();
+            showSequenceDropIndicator(listBody, lastItem ?? null, true);
+            return;
+        }
+        showSequenceDropIndicator(listBody, target, sequenceDropAfter(target, event));
     }, false);
 
     listBody.addEventListener('drop', function(event) {
         event.stopPropagation();
         event.preventDefault();
         if (dragEl === undefined ||
-            dragEl.classList.contains("list-group-item") === false)
+            dragEl.classList.contains('list-group-item') === false)
         {
             return;
         }
-        const target = event.target.classList.contains("list-group-item")
-            ? event.target
-            : event.target.closest('.list-group-item');
-        target.classList.remove("myMPDdragover");
-        const newPos = getData(target, 'pos');
-        const oldPos = getData(dragEl, 'pos');
-        if (oldPos === newPos) {
+
+        const oldPos = Number(getData(dragEl, 'pos'));
+        const target = getSequenceDropTarget(listBody, event, itemSelector);
+        let newPos;
+        if (target === null) {
+            newPos = listBody.querySelectorAll(':scope > ' + itemSelector).length;
+        }
+        else {
+            if (target === dragEl) {
+                clearSequenceDropIndicator(listBody);
+                return;
+            }
+            const targetPos = Number(getData(target, 'pos'));
+            newPos = targetPos + (sequenceDropAfter(target, event) === true ? 1 : 0);
+        }
+
+        const destination = oldPos < newPos ? newPos - 1 : newPos;
+        clearSequenceDropIndicator(listBody);
+        if (destination === oldPos) {
             return;
         }
-        // set dragged element uri to undefined to force table row replacement
         setData(dragEl, 'uri', undefined);
         elHide(dragEl);
-        // apply new order
         setUpdateViewId(listId);
         switch(app.current.view) {
             case 'QueueCurrent': {
@@ -93,7 +150,8 @@ function dragAndDropList(listId) {
     }, false);
 
     listBody.addEventListener('dragend', function() {
-        dragEl.classList.remove("myMPDopacity05");
+        dragEl?.classList.remove('myMPDopacity05');
+        clearSequenceDropIndicator(listBody);
         dragEl = undefined;
     }, false);
 }
