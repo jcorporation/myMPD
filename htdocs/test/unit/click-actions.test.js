@@ -16,6 +16,10 @@ const queueCalls = [];
 const context = vm.createContext({
     currentState: { state: 'unknown' },
     localSettings: { partition: 'main' },
+    settings: { webuiSettings: { clickQuickPlay: 'append' } },
+    getData(node, key) {
+        return node.data[key];
+    },
     getState(callback) {
         stateCallback = callback;
     },
@@ -48,6 +52,7 @@ const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js
 vm.runInContext(source, context, { filename: 'clickActions.js' });
 const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
 const dispatchQueueAction = vm.runInContext('dispatchQueueAction', context);
+const clickQuickPlay = vm.runInContext('clickQuickPlay', context);
 
 /**
  * Sends a refreshed state to the captured playback callback.
@@ -84,7 +89,57 @@ test('dispatchQueueAction rejects unknown actions without dispatching', () => {
     assert.deepEqual(queueCalls, []);
 });
 
+test('clickQuickPlay maps album, disc, work, and ordinary entities to queue identifiers', () => {
+    const cases = [
+        ['album', { type: 'album', AlbumId: 'album-1' }, ['album-1'], false],
+        ['disc', { type: 'disc', AlbumId: 'album-2', Disc: 3 }, ['album-2', 3], false],
+        ['work', { type: 'work', AlbumId: 'album-3', Work: 'Concerto' }, ['album-3', 'Concerto'], true],
+        ['song', { type: 'song', uri: 'music/song.flac' }, ['music/song.flac'], false]
+    ];
+    errors.length = 0;
+
+    for (const [type, data, expectedUris, wrappedInRow] of cases) {
+        queueCalls.length = 0;
+        const dataNode = {
+            data: data,
+            classList: { contains() { return false; } }
+        };
+        const targetNode = wrappedInRow
+            ? {
+                classList: { contains(className) { return className === 'row'; } },
+                parentNode: dataNode
+            }
+            : dataNode;
+        const target = { parentNode: { parentNode: targetNode } };
+
+        clickQuickPlay(target);
+
+        assert.equal(queueCalls.length, 1);
+        assert.equal(queueCalls[0].method, 'appendQueue');
+        assert.equal(queueCalls[0].type, type);
+        assert.deepEqual(Array.from(queueCalls[0].uris), expectedUris);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test('clickQuickPlay reports an invalid configured queue action', () => {
+    queueCalls.length = 0;
+    errors.length = 0;
+    context.settings.webuiSettings.clickQuickPlay = 'unsupported';
+    const dataNode = {
+        data: { type: 'song', uri: 'music/song.flac' },
+        classList: { contains() { return false; } }
+    };
+
+    clickQuickPlay({ parentNode: { parentNode: dataNode } });
+
+    assert.deepEqual(queueCalls, []);
+    assert.deepEqual(errors, ['Invalid action: unsupported']);
+    context.settings.webuiSettings.clickQuickPlay = 'append';
+});
+
 test('retries the action for recognized playback states in the current partition', () => {
+    errors.length = 0;
     for (const state of ['play', 'pause', 'stop']) {
         let actionCalls = 0;
         retryPlaybackAction(() => actionCalls++);
@@ -96,6 +151,7 @@ test('retries the action for recognized playback states in the current partition
 });
 
 test('does not retry when the refreshed state belongs to another partition', () => {
+    errors.length = 0;
     let actionCalls = 0;
     retryPlaybackAction(() => actionCalls++);
     triggerStateCallback({ result: { partition: 'other', state: 'play' } });
@@ -106,6 +162,7 @@ test('does not retry when the refreshed state belongs to another partition', () 
 });
 
 test('logs an unknown refreshed playback state without retrying', () => {
+    errors.length = 0;
     let actionCalls = 0;
     retryPlaybackAction(() => actionCalls++);
     triggerStateCallback({ result: { partition: 'main', state: 'unknown' } });
