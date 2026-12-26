@@ -164,6 +164,12 @@ UTEST(validate, test_validate_isfilename) {
     sdsclear(data);
     data = sdscat(data, "asdfsfd/jl");
     ASSERT_FALSE(vcb_isfilename(data));
+    sdsclear(data);
+    data = sdscat(data, ".");
+    ASSERT_FALSE(vcb_isfilename(data));
+    sdsclear(data);
+    data = sdscat(data, "..");
+    ASSERT_FALSE(vcb_isfilename(data));
     FREE_SDS(data);
 }
 
@@ -223,6 +229,27 @@ UTEST(validate, test_validate_isuri) {
     sdsclear(data);
     data = sdscat(data, "../../../../../../etc/hosts");
     ASSERT_FALSE(vcb_isuri(data));
+    sdsclear(data);
+    data = sdscat(data, "../../../../../../etc/hosts://example");
+    ASSERT_FALSE(vcb_isuri(data));
+    sdsclear(data);
+    data = sdscat(data, "https://example.com/\npath");
+    ASSERT_FALSE(vcb_isuri(data));
+    sdsclear(data);
+    data = sdscat(data, "https://");
+    ASSERT_FALSE(vcb_isuri(data));
+    FREE_SDS(data);
+}
+
+UTEST(validate, test_validate_isstreamuri) {
+    sds data = sdsnew("https://jcgames.de");
+    ASSERT_TRUE(vcb_isstreamuri(data));
+    sdsclear(data);
+    data = sdscat(data, "../../../../../../etc/hosts://example");
+    ASSERT_FALSE(vcb_isstreamuri(data));
+    sdsclear(data);
+    data = sdscat(data, "https://example.com/\npath");
+    ASSERT_FALSE(vcb_isstreamuri(data));
     FREE_SDS(data);
 }
 

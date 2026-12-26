@@ -71,6 +71,7 @@ static bool check_for_invalid_chars(sds data, const char *invalid_chars);
 static bool validate_json(sds data, char start, char end);
 static bool validate_input_utf8(sds data);
 static bool is_mympd_field(sds token);
+static bool is_uri_with_scheme(sds data);
 
 /**
  * Public functions
@@ -281,8 +282,7 @@ bool vcb_isuri(sds data) {
         sdslen(data) == 0) {
         return false;
     }
-    if (strstr(data, "://") != NULL) {
-        //uri notation
+    if (is_uri_with_scheme(data) == true) {
         return true;
     }
     return vcb_isfilepath(data);
@@ -299,11 +299,7 @@ bool vcb_isstreamuri(sds data) {
         sdslen(data) == 0) {
         return false;
     }
-    if (strstr(data, "://") != NULL) {
-        //uri notation
-        return true;
-    }
-    return false;
+    return is_uri_with_scheme(data);
 }
 
 /**
@@ -314,8 +310,12 @@ bool vcb_isstreamuri(sds data) {
  */
 bool vcb_isfilename_silent(sds data) {
     assert(data);
+    size_t len = sdslen(data);
     if (validate_input_utf8(data) == false ||
-        sdslen(data) == 0) {
+        len == 0 ||
+        (len == 1 && data[0] == '.') ||
+        (len == 2 && data[0] == '.' && data[1] == '.'))
+    {
         return false;
     }
     return check_for_invalid_chars(data, invalid_filename_chars);
@@ -693,6 +693,40 @@ bool vcb_issearchexpression_song_mympd(sds data) {
 /**
  * Private functions
  */
+
+/**
+ * Checks for a URI-style scheme followed by a non-empty value.
+ * @param data sds string to check
+ * @return true if the value has URI notation, else false
+ */
+static bool is_uri_with_scheme(sds data) {
+    const char *separator = strstr(data, "://");
+    if (separator == NULL ||
+        separator == data ||
+        separator[3] == '\0')
+    {
+        return false;
+    }
+    unsigned char first = (unsigned char)data[0];
+    if (first > 0x7f || isalpha(first) == 0) {
+        return false;
+    }
+    for (const unsigned char *p = (const unsigned char *)data + 1;
+            (const char *)p < separator; p++)
+    {
+        if (*p > 0x7f ||
+            (isalnum(*p) == 0 && *p != '+' && *p != '-' && *p != '.'))
+        {
+            return false;
+        }
+    }
+    for (const unsigned char *p = (const unsigned char *)separator + 3; *p != '\0'; p++) {
+        if (*p <= 0x20 || *p == 0x7f || *p == 0x5c) {
+            return false;
+        }
+    }
+    return true;
+}
 
 /**
  * Checks that input is valid UTF-8 and contains no embedded null bytes.
