@@ -121,6 +121,7 @@ function parseSettings(obj) {
     }
 
     validateWebuiSettings(settings);
+    applyHomePositioning();
 
     //set session state
     setSessionState();

@@ -390,6 +390,14 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 }
             }
             break;
+        case MYMPD_API_HOME_LAYOUT_SAVE:
+            rc = mympd_api_home_layout_save(&mympd_state->home_list, request->data, &parse_error);
+            response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
+                request->id, rc, JSONRPC_FACILITY_HOME, "Can not save home layout");
+            if (rc == true) {
+                send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
+            }
+            break;
         case MYMPD_API_HOME_ICON_RM:
             if (json_get_uint(request->data, "$.params.pos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true) {
                 rc = mympd_api_home_icon_delete(&mympd_state->home_list, uint_buf1);

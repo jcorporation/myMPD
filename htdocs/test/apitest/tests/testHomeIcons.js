@@ -96,6 +96,29 @@ async function testHomeIcons() {
             return obj.result.data.name === 'test-script-widget';
     });
 
+    await runApiTest(failures, 'MYMPD_API_HOME_LAYOUT_SAVE', {
+        "positions": [
+            {"pos": 0, "column": 1, "row": 1, "columns": 12},
+            {"pos": 1, "column": 3, "row": 1, "columns": 12},
+            {"pos": 2, "column": 13, "row": 1, "columns": 13}
+        ]
+    }, 'Save exact home positions');
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 1
+    }, 'Verify saved home position', function(obj) {
+        return obj.result.data.position.column === 3 &&
+            obj.result.data.position.row === 1 &&
+            obj.result.data.position.columns === 12;
+    });
+
+    await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
+        "pos": 2
+    }, 'Verify saved wide-screen position', function(obj) {
+        return obj.result.data.position.column === 13 &&
+            obj.result.data.position.columns === 13;
+    });
+
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_MOVE', {
         "from": 0,
         "to": 1
@@ -109,7 +132,8 @@ async function testHomeIcons() {
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {
         "pos": 0
     }, 'Verify home icon at position 0', function(obj) {
-        return obj.result.data.name === 'test-iframe-widget';
+        return obj.result.data.name === 'test-iframe-widget' &&
+            obj.result.data.position.column === 3;
     });
 
     await runApiTest(failures, 'MYMPD_API_HOME_ICON_GET', {

@@ -11138,6 +11138,73 @@
       "x-async": false
     },
     {
+      "name": "MYMPD_API_HOME_LAYOUT_SAVE",
+      "description": "Saves grid positions for all home icons and widgets.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "positions",
+          "description": "Complete list of item positions, indexed by the current home list positions.",
+          "schema": {
+            "type": "array",
+            "maxItems": 99,
+            "items": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 98
+                },
+                "column": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "row": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 396
+                },
+                "columns": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                }
+              },
+              "required": ["pos", "column", "row", "columns"]
+            }
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/MyMPDResult"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "MYMPD_API_HOME_LAYOUT_SAVE"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "x-protected": false,
+      "x-async": false
+    },
+    {
       "name": "MYMPD_API_HOME_WIDGET_IFRAME_SAVE",
       "description": "Saves a home iframe widget",
       "paramStructure": "by-name",
@@ -14642,6 +14709,16 @@
           "size": {
             "type": "string",
             "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
+          },
+          "position": {
+            "type": "object",
+            "description": "Optional exact position in the home grid.",
+            "properties": {
+              "column": {"type": "integer", "minimum": 1, "maximum": 99},
+              "row": {"type": "integer", "minimum": 1, "maximum": 396},
+              "columns": {"type": "integer", "minimum": 1, "maximum": 99}
+            },
+            "required": ["column", "row", "columns"]
           },
           "uri": {
             "type": "string",

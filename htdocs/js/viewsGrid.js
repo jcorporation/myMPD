@@ -25,10 +25,16 @@ function dragAndDropGrid(gridId) {
         event.dataTransfer.setDragImage(event.target, 0, 0);
         event.dataTransfer.effectAllowed = 'move';
         dragEl = target;
+        if (gridId === 'HomeList' && settings.webuiSettings.homeExactPositioning === true) {
+            homeGridPlacementStart(gridBody);
+        }
         gridBody.classList.add("myMPDdragging");
     }, false);
 
     gridBody.addEventListener('dragenter', function(event) {
+        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
+            return;
+        }
         const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
@@ -43,6 +49,9 @@ function dragAndDropGrid(gridId) {
     }, false);
 
     gridBody.addEventListener('dragleave', function(event) {
+        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
+            return;
+        }
         const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
@@ -60,6 +69,12 @@ function dragAndDropGrid(gridId) {
         // prevent default to allow drop
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
+        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
+            if (dragEl !== undefined) {
+                homeGridPlacementDragOver(gridBody, dragEl, event);
+            }
+            return;
+        }
         const target = event.target.classList.contains("col")
             ? event.target
             : event.target.closest('.col');
@@ -76,6 +91,13 @@ function dragAndDropGrid(gridId) {
     gridBody.addEventListener('drop', function(event) {
         event.stopPropagation();
         event.preventDefault();
+        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
+            if (dragEl !== undefined) {
+                homeGridPlacementDragOver(gridBody, dragEl, event);
+                homeGridPlacementDrop(gridBody);
+            }
+            return;
+        }
         if (dragEl === undefined ||
             dragEl.classList.contains("col") === false)
         {
@@ -117,6 +139,9 @@ function dragAndDropGrid(gridId) {
     }, false);
 
     gridBody.addEventListener('dragend', function() {
+        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
+            homeGridPlacementEnd(gridBody);
+        }
         dragEl.classList.remove("myMPDopacity05");
         dragEl = undefined;
         gridBody.classList.remove("myMPDdragging");

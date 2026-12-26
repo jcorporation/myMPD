@@ -605,48 +605,56 @@ div#homeActions {
   padding: 0;
 }
 
+#HomeList.myMPDhomePlacementDragging {
+  padding-bottom: calc(var(--home-grid-row-step) * 4);
+  background-image:
+    linear-gradient(to right, var(--mympd-navbar-bg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mympd-navbar-bg) 1px, transparent 1px);
+  background-size: var(--home-grid-column-step) var(--home-grid-row-step);
+}
+
 #HomeList > .col[data-home-columns="1"] {
-  grid-column: span 1;
+  grid-column-end: span 1;
 }
 
 #HomeList > .col[data-home-columns="2"] {
-  grid-column: span 2;
+  grid-column-end: span 2;
 }
 
 #HomeList > .col[data-home-columns="3"] {
-  grid-column: span 3;
+  grid-column-end: span 3;
 }
 
 #HomeList > .col[data-home-columns="4"] {
-  grid-column: span 4;
+  grid-column-end: span 4;
 }
 
 #HomeList > .col[data-home-rows="1"] {
-  grid-row: span 1;
+  grid-row-end: span 1;
 }
 
 #HomeList > .col[data-home-rows="2"] {
-  grid-row: span 2;
+  grid-row-end: span 2;
 }
 
 #HomeList > .col[data-home-rows="3"] {
-  grid-row: span 3;
+  grid-row-end: span 3;
 }
 
 #HomeList > .col[data-home-rows="4"] {
-  grid-row: span 4;
+  grid-row-end: span 4;
 }
 
 @container (max-width: 34rem) {
   #HomeList > .col[data-home-columns="4"] {
-    grid-column: span 3;
+    grid-column-end: span 3;
   }
 }
 
 @container (max-width: 25rem) {
   #HomeList > .col[data-home-columns="3"],
   #HomeList > .col[data-home-columns="4"] {
-    grid-column: span 2;
+    grid-column-end: span 2;
   }
 }
 
@@ -654,7 +662,7 @@ div#homeActions {
   #HomeList > .col[data-home-columns="2"],
   #HomeList > .col[data-home-columns="3"],
   #HomeList > .col[data-home-columns="4"] {
-    grid-column: span 1;
+    grid-column-end: span 1;
   }
 }
 

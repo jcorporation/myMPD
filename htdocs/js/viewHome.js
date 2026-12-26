@@ -5,6 +5,8 @@
 
 /** @module viewHome_js */
 
+let homeLayoutResizeObserver;
+
 /**
  * Handles home
  * @returns {void}
@@ -105,6 +107,262 @@ function setHomeGridSize(col, size, defaultSize) {
 }
 
 /**
+ * Sets the saved grid position of a home item
+ * @param {HTMLElement} col Home item wrapper
+ * @param {object} position Saved position
+ * @returns {void}
+ */
+function setHomeSavedPosition(col, position) {
+    if (position === undefined ||
+        Number.isSafeInteger(position.column) === false ||
+        Number.isSafeInteger(position.row) === false)
+    {
+        return;
+    }
+    col.dataset.homeSavedColumn = position.column;
+    col.dataset.homeSavedRow = position.row;
+    col.dataset.homeSavedColumns = Number.isSafeInteger(position.columns) ? position.columns : 12;
+}
+
+/**
+ * Returns the number of available grid columns
+ * @param {HTMLElement} grid Home item grid
+ * @returns {number} Column count
+ */
+function getHomeGridColumns(grid) {
+    const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/);
+    return columns.length > 0 && columns[0] !== '' ? columns.length : 1;
+}
+
+/**
+ * Returns true if the grid rectangle is free
+ * @param {Set<string>} occupied Occupied grid cells
+ * @param {number} column Starting column
+ * @param {number} row Starting row
+ * @param {number} columns Number of columns spanned
+ * @param {number} rows Number of rows spanned
+ * @returns {boolean} true if free
+ */
+function isHomeGridAreaFree(occupied, column, row, columns, rows) {
+    for (let y = row; y < row + rows; y++) {
+        for (let x = column; x < column + columns; x++) {
+            if (occupied.has(x + ':' + y)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+/**
+ * Finds the next free grid area from a preferred cell, wrapping within the row
+ * @param {Set<string>} occupied Occupied grid cells
+ * @param {number} gridColumns Number of columns in the grid
+ * @param {number} itemColumns Number of columns spanned by the item
+ * @param {number} itemRows Number of rows spanned by the item
+ * @param {number} startColumn Preferred starting column
+ * @param {number} startRow Preferred starting row
+ * @returns {object} Free column and row
+ */
+function findHomeGridArea(occupied, gridColumns, itemColumns, itemRows, startColumn, startRow) {
+    const maxColumn = Math.max(1, gridColumns - itemColumns + 1);
+    const firstColumn = Math.max(1, Math.min(startColumn, maxColumn));
+    const firstRow = Math.max(1, Math.min(startRow, 396 - itemRows + 1));
+    for (let row = firstRow; row <= 396 - itemRows + 1; row++) {
+        for (let column = firstColumn; column <= maxColumn; column++) {
+            if (isHomeGridAreaFree(occupied, column, row, itemColumns, itemRows)) {
+                return {column, row};
+            }
+        }
+        for (let column = 1; column < firstColumn; column++) {
+            if (isHomeGridAreaFree(occupied, column, row, itemColumns, itemRows)) {
+                return {column, row};
+            }
+        }
+    }
+    return {column: 1, row: 396 - itemRows + 1};
+}
+
+/**
+ * Places home items in the grid, resolving collisions by moving items down
+ * @param {HTMLElement} grid Home item grid
+ * @param {HTMLElement} [draggedItem] Item being dragged
+ * @param {number} [targetColumn] Preferred drop column
+ * @param {number} [targetRow] Preferred drop row
+ * @returns {void}
+ */
+function applyHomeGridLayout(grid, draggedItem, targetColumn, targetRow) {
+    const gridColumns = getHomeGridColumns(grid);
+    const items = Array.from(grid.children)
+        .filter(item => item instanceof HTMLElement)
+        .filter(item => item.classList.contains('col'));
+    const occupied = new Set();
+    const positionItem = function(item, startColumn, startRow) {
+        const itemColumns = Math.min(Number(item.dataset.homeColumns) || 1, gridColumns);
+        const itemRows = Number(item.dataset.homeRows) || 1;
+        const position = findHomeGridArea(occupied, gridColumns, itemColumns, itemRows, startColumn, startRow);
+        for (let row = position.row; row < position.row + itemRows; row++) {
+            for (let column = position.column; column < position.column + itemColumns; column++) {
+                occupied.add(column + ':' + row);
+            }
+        }
+        item.dataset.homeColumn = position.column;
+        item.dataset.homeRow = position.row;
+        item.style.gridColumnStart = String(position.column);
+        item.style.gridRowStart = String(position.row);
+    };
+
+    if (draggedItem !== undefined && targetColumn !== undefined && targetRow !== undefined) {
+        positionItem(draggedItem, targetColumn, targetRow);
+    }
+
+    for (const item of items) {
+        if (item === draggedItem) {
+            continue;
+        }
+        const savedColumn = Number(item.dataset.homeOriginalColumn ?? item.dataset.homeSavedColumn);
+        const savedRow = Number(item.dataset.homeOriginalRow ?? item.dataset.homeSavedRow);
+        const savedColumns = Number(item.dataset.homeOriginalColumns ?? item.dataset.homeSavedColumns ?? gridColumns);
+        if (Number.isSafeInteger(savedColumn) && Number.isSafeInteger(savedRow)) {
+            const itemColumns = Math.min(Number(item.dataset.homeColumns) || 1, gridColumns);
+            const savedMaxColumn = Math.max(1, savedColumns - itemColumns + 1);
+            const mappedMaxColumn = Math.max(1, gridColumns - itemColumns + 1);
+            const columnRatio = savedMaxColumn === 1
+                ? 0
+                : (Math.max(1, Math.min(savedColumn, savedMaxColumn)) - 1) / (savedMaxColumn - 1);
+            positionItem(item, 1 + Math.round(columnRatio * (mappedMaxColumn - 1)), savedRow);
+        }
+        else {
+            positionItem(item, 1, 1);
+        }
+    }
+}
+
+/**
+ * Applies or clears exact home item positioning according to the WebUI setting
+ * @returns {void}
+ */
+function applyHomePositioning() {
+    const grid = elGetById('HomeList');
+    if (grid === null) {
+        return;
+    }
+    const exactPositioning = settings.webuiSettings.homeExactPositioning === true;
+    if (exactPositioning === true) {
+        applyHomeGridLayout(grid);
+        if (typeof ResizeObserver === 'function') {
+            homeLayoutResizeObserver ??= new ResizeObserver(function() {
+                const currentGrid = elGetById('HomeList');
+                if (settings.webuiSettings.homeExactPositioning === true &&
+                    currentGrid !== null &&
+                    currentGrid.classList.contains('myMPDhomePlacementDragging') === false)
+                {
+                    applyHomeGridLayout(currentGrid);
+                }
+            });
+            homeLayoutResizeObserver.disconnect();
+            homeLayoutResizeObserver.observe(elGetById('HomeContainer'));
+        }
+    }
+    else {
+        for (const item of grid.querySelectorAll(':scope > .col')) {
+            item.style.removeProperty('grid-column-start');
+            item.style.removeProperty('grid-row-start');
+            delete item.dataset.homeColumn;
+            delete item.dataset.homeRow;
+        }
+    }
+}
+
+/**
+ * Starts exact-position drag feedback and snapshots current placements
+ * @param {HTMLElement} grid Home item grid
+ * @returns {void}
+ */
+function homeGridPlacementStart(grid) {
+    applyHomeGridLayout(grid);
+    const style = getComputedStyle(grid);
+    const columnSize = Number.parseFloat(style.gridTemplateColumns);
+    const columnGap = Number.parseFloat(style.columnGap) || 0;
+    const rowSize = Number.parseFloat(style.gridAutoRows) || 128;
+    const rowGap = Number.parseFloat(style.rowGap) || 0;
+    grid.style.setProperty('--home-grid-column-step', (columnSize + columnGap) + 'px');
+    grid.style.setProperty('--home-grid-row-step', (rowSize + rowGap) + 'px');
+    for (const item of grid.querySelectorAll(':scope > .col')) {
+        item.dataset.homeOriginalColumn = item.dataset.homeColumn;
+        item.dataset.homeOriginalRow = item.dataset.homeRow;
+        item.dataset.homeOriginalColumns = String(getHomeGridColumns(grid));
+    }
+    grid.classList.add('myMPDhomePlacementDragging');
+}
+
+/**
+ * Moves the preview to the grid cell under the pointer
+ * @param {HTMLElement} grid Home item grid
+ * @param {HTMLElement} draggedItem Item being dragged
+ * @param {DragEvent} event Drag event
+ * @returns {void}
+ */
+function homeGridPlacementDragOver(grid, draggedItem, event) {
+    const style = getComputedStyle(grid);
+    const trackWidths = style.gridTemplateColumns.trim().split(/\s+/).map(value => Number.parseFloat(value));
+    const gridColumns = trackWidths.length;
+    const gridRect = grid.getBoundingClientRect();
+    const stepX = (trackWidths[0] || grid.clientWidth) + (Number.parseFloat(style.columnGap) || 0);
+    const rowHeight = Number.parseFloat(style.gridAutoRows) || 128;
+    const stepY = rowHeight + (Number.parseFloat(style.rowGap) || 0);
+    const scrollContainer = grid.closest('.myMPDscrollContainer');
+    const x = Math.max(0, event.clientX - gridRect.left);
+    const y = Math.max(0, event.clientY - gridRect.top + (scrollContainer === null ? 0 : scrollContainer.scrollTop));
+    let pointerColumn = Math.min(gridColumns, Math.floor(x / stepX) + 1);
+    if (style.direction === 'rtl') {
+        pointerColumn = gridColumns - pointerColumn + 1;
+    }
+    const pointerRow = Math.floor(y / stepY) + 1;
+    const itemColumns = Math.min(Number(draggedItem.dataset.homeColumns) || 1, gridColumns);
+    const itemRows = Number(draggedItem.dataset.homeRows) || 1;
+    const targetColumn = Math.max(1, Math.min(pointerColumn - Math.floor((itemColumns - 1) / 2), gridColumns - itemColumns + 1));
+    const targetRow = Math.max(1, pointerRow - Math.floor((itemRows - 1) / 2));
+    applyHomeGridLayout(grid, draggedItem, targetColumn, targetRow);
+}
+
+/**
+ * Persists the current home grid positions
+ * @param {HTMLElement} grid Home item grid
+ * @returns {void}
+ */
+function homeGridPlacementDrop(grid) {
+    const columns = getHomeGridColumns(grid);
+    const positions = [];
+    for (const item of grid.querySelectorAll(':scope > .col')) {
+        positions.push({
+            "pos": Number(getData(item.firstElementChild, 'pos')),
+            "column": Number(item.dataset.homeColumn),
+            "row": Number(item.dataset.homeRow),
+            "columns": columns
+        });
+    }
+    setUpdateViewId('HomeList');
+    sendAPI('MYMPD_API_HOME_LAYOUT_SAVE', {"positions": positions}, null, false);
+}
+
+/**
+ * Ends exact-position drag feedback
+ * @param {HTMLElement} grid Home item grid
+ * @returns {void}
+ */
+function homeGridPlacementEnd(grid) {
+    grid.classList.remove('myMPDhomePlacementDragging');
+    grid.style.removeProperty('--home-grid-column-step');
+    grid.style.removeProperty('--home-grid-row-step');
+    for (const item of grid.querySelectorAll(':scope > .col')) {
+        delete item.dataset.homeOriginalColumn;
+        delete item.dataset.homeOriginalRow;
+        delete item.dataset.homeOriginalColumns;
+    }
+}
+
+/**
  * Parses the MYMPD_API_HOME_ICON_LIST response
  * @param {object} obj jsonrpc response object
  * @returns {void}
@@ -157,6 +415,7 @@ function parseHomeIcons(obj) {
     for (let i = cols.length - 1; i >= obj.result.returnedEntities; i--) {
         cols[i].remove();
     }
+    applyHomePositioning();
     setScrollViewHeight(cardContainer);
 }
 
@@ -208,7 +467,8 @@ function updateHomeWidgetIframe(card, data) {
 function createHomeWidget(data, pos) {
     const col = elCreateEmpty('div', {"class": ["col", "px-0", "flex-grow-0", "float-start"]});
     setHomeGridSize(col, data.size, '2x2');
-    const card = elCreateNodes('div', {"data-contextmenu": "homeWidget", "class": ["card", "myMPDhomeWidgets", "bg-secondary", "rounded-4"], "draggable": "true"},
+    setHomeSavedPosition(col, data.position);
+    const card = elCreateNodes('div', {"data-contextmenu": "homeWidget", "class": ["card", "myMPDhomeWidgets", "myMPDhomeWidget" + data.size, "bg-secondary", "rounded-4"], "draggable": "true"},
         [
             elCreateNodes('div', {'class': ["card-title", "py-3", "px-5", "mb-0"]}, [
                 document.createTextNode(data.name),
@@ -248,6 +508,7 @@ function createHomeIcon(data, pos) {
 
     const col = elCreateEmpty('div', {"class": ["col", "px-0", "flex-grow-0", "float-start"]});
     setHomeGridSize(col, '1x1', '1x1');
+    setHomeSavedPosition(col, data.position);
     const card = elCreateEmpty('div', {"data-contextmenu": "homeIcon", "class": ["card", "myMPDhomeIcons", "py-0"], "draggable": "true",
         "title": tn(homeType) + ':' + smallSpace + data.name +
         '\n' + tn(actionType)});

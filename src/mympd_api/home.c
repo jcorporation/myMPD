@@ -12,6 +12,7 @@
 #include "src/mympd_api/home.h"
 
 #include "src/lib/json/json_print.h"
+#include "src/lib/json/json_query.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
@@ -19,7 +20,148 @@
 
 #include "src/lib/validate.h"
 
+#include "dist/mongoose/mongoose.h"
+
 #include <errno.h>
+#include <string.h>
+
+/** A home item placement in the responsive grid. */
+struct t_home_item_position {
+    unsigned pos;      /**< Item index in the home list. */
+    unsigned column;  /**< One-based grid column. */
+    unsigned row;     /**< One-based grid row. */
+    unsigned columns; /**< Grid column count used when saving. */
+};
+
+/** Parsed and validated placements for a complete home list. */
+struct t_home_layout_positions {
+    struct t_home_item_position positions[LIST_HOME_ICONS_MAX]; /**< Parsed placements. */
+    bool seen[LIST_HOME_ICONS_MAX]; /**< Tracks unique, contiguous item indexes. */
+    unsigned count; /**< Number of parsed placements. */
+};
+
+/**
+ * Parses one home item position from the positions array
+ * @param path JSON path
+ * @param key JSON array key
+ * @param value JSON value
+ * @param vtype JSON value type
+ * @param vcb validation callback
+ * @param userdata pointer to position storage
+ * @param error pointer to JSON parse error
+ * @return true on success, else false
+ */
+static bool home_layout_position_parse_cb(const char *path, sds key, sds value,
+        enum json_vtype vtype, validate_callback vcb, void *userdata,
+        struct t_json_parse_error *error)
+{
+    (void) path;
+    (void) key;
+    (void) vcb;
+    if (vtype != JSON_TOK_OBJECT) {
+        return false;
+    }
+
+    struct t_home_layout_positions *layout = userdata;
+    if (layout->count == LIST_HOME_ICONS_MAX) {
+        return false;
+    }
+
+    struct t_home_item_position position;
+    if (json_get_uint(value, "$.pos", 0, LIST_HOME_ICONS_MAX - 1, &position.pos, error) == false ||
+        json_get_uint(value, "$.column", 1, LIST_HOME_ICONS_MAX, &position.column, error) == false ||
+        json_get_uint(value, "$.row", 1, LIST_HOME_ICONS_MAX * 4, &position.row, error) == false ||
+        json_get_uint(value, "$.columns", 1, LIST_HOME_ICONS_MAX, &position.columns, error) == false ||
+        position.column > position.columns ||
+        layout->seen[position.pos] == true)
+    {
+        return false;
+    }
+
+    layout->seen[position.pos] = true;
+    layout->positions[layout->count++] = position;
+    return true;
+}
+
+/**
+ * Replaces the position property of a home item while preserving its other fields
+ * @param item serialized home item
+ * @param column grid column
+ * @param row grid row
+ * @param columns number of columns in the current grid
+ * @return serialized home item with its updated position
+ */
+static sds home_item_set_position(const char *item, unsigned column, unsigned row,
+        unsigned columns)
+{
+    struct mg_str item_json = mg_str_n(item, strlen(item));
+    struct mg_str key;
+    struct mg_str value;
+    size_t offset = 0;
+    bool first = true;
+    sds updated_item = sdsnew("{");
+
+    while ((offset = mg_json_next(item_json, offset, &key, &value)) != 0) {
+        if (key.len == 10 && memcmp(key.buf, "\"position\"", 10) == 0) {
+            continue;
+        }
+        if (first == false) {
+            updated_item = sdscatlen(updated_item, ",", 1);
+        }
+        updated_item = sdscatlen(updated_item, key.buf, key.len);
+        updated_item = sdscatlen(updated_item, ":", 1);
+        updated_item = sdscatlen(updated_item, value.buf, value.len);
+        first = false;
+    }
+    if (first == false) {
+        updated_item = sdscatlen(updated_item, ",", 1);
+    }
+    updated_item = sdscatfmt(updated_item,
+        "\"position\":{\"column\":%u,\"row\":%u,\"columns\":%u}}",
+        column, row, columns);
+    return updated_item;
+}
+
+/**
+ * Saves positions for the complete home item list
+ * @param home_list pointer to home list
+ * @param request JSON-RPC request
+ * @param parse_error pointer to JSON parse error
+ * @return true on success, else false
+ */
+bool mympd_api_home_layout_save(struct t_list *home_list, sds request,
+        struct t_json_parse_error *parse_error)
+{
+    struct t_home_layout_positions layout = {0};
+    if (json_iterate_object(request, "$.params.positions", home_layout_position_parse_cb,
+            &layout, NULL, NULL, LIST_HOME_ICONS_MAX + 1, parse_error) == false ||
+        layout.count != home_list->length)
+    {
+        return false;
+    }
+
+    for (unsigned i = 0; i < layout.count; i++) {
+        if (layout.seen[i] == false) {
+            return false;
+        }
+    }
+
+    for (unsigned i = 0; i < layout.count; i++) {
+        struct t_home_item_position *position = &layout.positions[i];
+        struct t_list_node *item = list_node_at(home_list, position->pos);
+        if (item == NULL) {
+            return false;
+        }
+        sds updated_item = home_item_set_position(item->key, position->column,
+            position->row, position->columns);
+        bool replaced = list_replace(home_list, position->pos, updated_item, 0, NULL, NULL);
+        FREE_SDS(updated_item);
+        if (replaced == false) {
+            return false;
+        }
+    }
+    return true;
+}
 
 // Public functions
 

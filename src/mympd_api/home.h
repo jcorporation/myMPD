@@ -15,7 +15,11 @@
 #include "src/lib/list/list.h"
 #include <stdbool.h>
 
+struct t_json_parse_error;
+
 bool mympd_api_home_icon_move(struct t_list *home_list, unsigned from, unsigned to);
+bool mympd_api_home_layout_save(struct t_list *home_list, sds request,
+        struct t_json_parse_error *parse_error);
 bool mympd_api_home_icon_delete(struct t_list *home_list, unsigned pos);
 bool mympd_api_home_item_save(struct t_list *home_list, bool replace, unsigned oldpos, sds item);
 sds mympd_api_home_icon_list(struct t_list *home_list, sds buffer, unsigned request_id,
