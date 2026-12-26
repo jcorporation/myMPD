@@ -19,6 +19,8 @@ const apiEffects = {
 };
 const context = vm.createContext({
     app: { routeGeneration: 1 },
+    jsonrpcClientId: 123456,
+    jsonrpcRequestId: 0,
     settings: { loglevel: 0 },
     jsonRpcError: { id: 0, error: { method: '', message: '' } },
     myMPDready: false,
@@ -49,6 +51,7 @@ const createApiRequestOptions = vm.runInContext('createApiRequestOptions', conte
 const getApiResponseKind = vm.runInContext('getApiResponseKind', context);
 const sendAPIview = vm.runInContext('sendAPIview', context);
 const checkAPIresponse = vm.runInContext('checkAPIresponse', context);
+const generateJsonrpcId = vm.runInContext('generateJsonrpcId', context);
 
 test('creates same-origin POST options and a JSON-RPC request body', () => {
     const params = { uri: 'music/album/song.flac', options: [1, 2] };
@@ -184,4 +187,15 @@ test('stale API responses do not update ready state or call callbacks', () => {
 
     assert.equal(context.myMPDready, false);
     assert.equal(callbackCalled, false);
+});
+
+test('JSON-RPC request IDs retain the client ID and wrap at 999', () => {
+    context.jsonrpcClientId = 123456;
+    context.jsonrpcRequestId = 998;
+
+    assert.equal(generateJsonrpcId(), 123456999);
+    assert.equal(context.jsonrpcRequestId, 999);
+    assert.equal(generateJsonrpcId(), 123456000);
+    assert.equal(context.jsonrpcRequestId, 0);
+    assert.equal(generateJsonrpcId(), 123456001);
 });
