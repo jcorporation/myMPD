@@ -4,32 +4,42 @@
  https://github.com/jcorporation/mympd
 */
 
-#include "compile_time.h"
 #include "utility.h"
 
 #include "dist/utest/utest.h"
 #include "src/config/state_files.h"
-#include "src/lib/filehandler.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
+#include "src/mympd_api/settings/common.h"
+#include "src/mympd_api/settings/statefiles_def.h"
 
-
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
-sds get_file_content(void) {
+static sds get_file_content(void) {
     int nread = 0;
     sds line = sds_getfile(sdsempty(), "/tmp/mympd-test/state/test", 1000, true, true, &nread);
     return line;
 }
 
-UTEST(state_files, test_camel_to_snake) {
-    sds camel = sdsnew("camelCaseName");
-    sds snake = camel_to_snake(camel);
-    ASSERT_STREQ("camel_case_name", snake);
-    sdsfree(snake);
-    sdsfree(camel);
+#define CHECK_STATEFILE_KEY(api_key, filename, type, field, default_value, validator, min, max) \
+    do { \
+        const char *actual_filename = mympd_api_statefile_name(api_key); \
+        filenames_match = actual_filename != NULL && strcmp(filename, actual_filename) == 0 && filenames_match; \
+    } while (0);
+UTEST(state_files, test_statefile_names) {
+    bool filenames_match = true;
+    MYMPD_GLOBAL_STATE_MPD_ITEMS(CHECK_STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_STICKERDB_ITEMS(CHECK_STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_SETTINGS_BEFORE_VIEWS(CHECK_STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_SETTINGS_AFTER_VIEWS(CHECK_STATEFILE_KEY)
+    MYMPD_PARTITION_STATE_ITEMS(CHECK_STATEFILE_KEY)
+    filenames_match = strcmp("name", mympd_api_statefile_name("name")) == 0 && filenames_match;
+    filenames_match = mympd_api_statefile_name("unknown") == NULL && filenames_match;
+    ASSERT_TRUE(filenames_match);
 }
+#undef CHECK_STATEFILE_KEY
 
 UTEST(state_files, test_state_file_rw_string_sds) {
     init_testenv();

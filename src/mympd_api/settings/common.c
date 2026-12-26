@@ -13,6 +13,7 @@
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
 #include "src/mympd_api/jukebox.h"
+#include "src/mympd_api/settings/statefiles_def.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/presets.h"
 #include "src/mympd_client/shortcuts.h"
@@ -20,6 +21,38 @@
 
 #include <inttypes.h>
 #include <string.h>
+
+/** @cond INTERNAL */
+struct t_statefile_key {
+    const char *key;
+    const char *filename;
+};
+
+#define STATEFILE_KEY(key, filename, type, field, default_value, validator, min, max) {key, filename},
+static const struct t_statefile_key statefile_keys[] = {
+    MYMPD_GLOBAL_STATE_MPD_ITEMS(STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_STICKERDB_ITEMS(STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_SETTINGS_BEFORE_VIEWS(STATEFILE_KEY)
+    MYMPD_GLOBAL_STATE_SETTINGS_AFTER_VIEWS(STATEFILE_KEY)
+    MYMPD_PARTITION_STATE_ITEMS(STATEFILE_KEY)
+    {"name", "name"},
+};
+#undef STATEFILE_KEY
+/** @endcond */
+
+/**
+ * Resolves an API setting key to its state file name.
+ * @param key API setting key
+ * @return state filename, or NULL when the key is not persisted
+ */
+const char *mympd_api_statefile_name(const char *key) {
+    for (size_t i = 0; i < sizeof statefile_keys / sizeof statefile_keys[0]; i++) {
+        if (strcmp(key, statefile_keys[i].key) == 0) {
+            return statefile_keys[i].filename;
+        }
+    }
+    return NULL;
+}
 
 /**
  * Helper function to set an error message

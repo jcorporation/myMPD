@@ -19,7 +19,6 @@
 #include "src/lib/validate.h"
 
 #include <assert.h>
-#include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
 #include <inttypes.h>
@@ -45,24 +44,6 @@ bool check_partition_state_dir(sds workdir, sds partition) {
     return true;
 }
 
-/**
- * Converts camel case to snake notation
- * @param text string to convert
- * @return newly allocated sds string in snake notation
- */
-sds camel_to_snake(sds text) {
-    //pre-allocate buffer to avoid continuous reallocations
-    sds buffer = sdsemptyroom(sdslen(text) + 5);
-    for (size_t i = 0; i < sdslen(text); i++) {
-        if (isupper((unsigned char)text[i]) > 0) {
-            buffer = sdscatfmt(buffer, "_%c", tolower((unsigned char)text[i]));
-        }
-        else {
-            buffer = sds_catchar(buffer, text[i]);
-        }
-    }
-    return buffer;
-}
 
 /**
  * Reads a string from a file or uses the default if the value is missing or invalid.

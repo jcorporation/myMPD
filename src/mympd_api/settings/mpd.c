@@ -46,6 +46,11 @@
 bool mympd_api_settings_connection_save(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error) {
     (void) vcb;
     struct t_mympd_state *mympd_state = (struct t_mympd_state *)userdata;
+    const char *state_filename = mympd_api_statefile_name(key);
+    if (state_filename == NULL) {
+        set_invalid_field(error, path, key);
+        return false;
+    }
 
     MYMPD_LOG_DEBUG(NULL, "Parse setting \"%s\": \"%s\" (%s)", key, value, get_mjson_toktype_name(vtype));
 
@@ -191,15 +196,27 @@ bool mympd_api_settings_connection_save(const char *path, sds key, sds value, en
         return false;
     }
 
-    sds state_filename = camel_to_snake(key);
-    bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
-    FREE_SDS(state_filename);
-
-    return rc;
+    return state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
 }
 
 /**
- * Sets mpd options and jukebox settings
+ * Checks whether a setting changes a runtime MPD option without persisting it.
+ * @param key setting key
+ * @return true for runtime-only options, else false
+ */
+static bool is_mpd_runtime_option(const char *key) {
+    return strcmp(key, "random") == 0 ||
+        strcmp(key, "repeat") == 0 ||
+        strcmp(key, "consume") == 0 ||
+        strcmp(key, "single") == 0 ||
+        strcmp(key, "crossfade") == 0 ||
+        strcmp(key, "replaygain") == 0 ||
+        strcmp(key, "mixrampDb") == 0 ||
+        strcmp(key, "mixrampDelay") == 0;
+}
+
+/**
+ * Sets MPD options and jukebox settings.
  * @param path jsonrpc path
  * @param key setting key
  * @param value setting value
@@ -212,6 +229,11 @@ bool mympd_api_settings_connection_save(const char *path, sds key, sds value, en
 bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error) {
     (void) vcb;
     struct t_partition_state *partition_state = (struct t_partition_state *)userdata;
+    const char *state_filename = mympd_api_statefile_name(key);
+    if (state_filename == NULL && is_mpd_runtime_option(key) == false) {
+        set_invalid_field(error, path, key);
+        return false;
+    }
 
     bool rc = false;
     bool write_state_file = true;
@@ -445,9 +467,7 @@ bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, en
         mympd_api_jukebox_clear(partition_state->jukebox.queue, partition_state->name);
     }
     if (write_state_file == true) {
-        sds state_filename = camel_to_snake(key);
         rc = state_file_write_sds(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
-        FREE_SDS(state_filename);
     }
     return rc;
 }

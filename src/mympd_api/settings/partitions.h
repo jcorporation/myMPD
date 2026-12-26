@@ -16,6 +16,10 @@
 #include "src/lib/json/json_query.h"
 #include "src/lib/validate.h"
 
+/**
+ * Reads scalar partition settings from their state files.
+ * @param partition_state partition state to update
+ */
 void mympd_api_settings_statefiles_partition_read(struct t_partition_state *partition_state);
 bool mympd_api_settings_partition_set(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error);
 

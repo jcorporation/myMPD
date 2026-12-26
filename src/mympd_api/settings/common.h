@@ -15,6 +15,7 @@
 #include "src/config/mympd_state.h"
 #include "src/lib/json/json_query.h"
 
+const char *mympd_api_statefile_name(const char *key);
 void set_invalid_value(struct t_json_parse_error *error, const char *path, sds key, sds value, const char *message);
 void set_invalid_field(struct t_json_parse_error *error, const char *path, sds key);
 void enable_set_conn_options(struct t_mympd_state *mympd_state);
