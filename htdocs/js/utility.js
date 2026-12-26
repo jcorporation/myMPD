@@ -592,7 +592,7 @@ function convertType(str) {
     if (str === 'false') {
         return false;
     }
-    if (str.match(/^(-)?[\d.]+$/)) {
+    if (str.match(/^-?(?:\d+(?:\.\d*)?|\.\d+)$/)) {
         return Number(str);
     }
     return str;

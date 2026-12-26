@@ -23,6 +23,12 @@ const context = vm.createContext({
     jsonrpcRequestId: 0,
     settings: { loglevel: 0 },
     jsonRpcError: { id: 0, error: { method: '', message: '' } },
+    openRPCschema: {
+        methods: [
+            { name: 'MYMPD_API_QUEUE_CLEAR', summary: 'Clear the queue' },
+            { name: 'MYMPD_API_STATUS', summary: 'Get status' }
+        ]
+    },
     myMPDready: false,
     tn(phrase) {
         return phrase;
@@ -52,6 +58,8 @@ const getApiResponseKind = vm.runInContext('getApiResponseKind', context);
 const sendAPIview = vm.runInContext('sendAPIview', context);
 const checkAPIresponse = vm.runInContext('checkAPIresponse', context);
 const generateJsonrpcId = vm.runInContext('generateJsonrpcId', context);
+const getMethod = vm.runInContext('getMethod', context);
+const setJsonRpcError = vm.runInContext('setJsonRpcError', context);
 
 test('creates same-origin POST options and a JSON-RPC request body', () => {
     const params = { uri: 'music/album/song.flac', options: [1, 2] };
@@ -198,4 +206,22 @@ test('JSON-RPC request IDs retain the client ID and wrap at 999', () => {
     assert.equal(generateJsonrpcId(), 123456000);
     assert.equal(context.jsonrpcRequestId, 0);
     assert.equal(generateJsonrpcId(), 123456001);
+});
+
+test('getMethod returns the exact schema method or null when it is missing', () => {
+    const expected = context.openRPCschema.methods[0];
+
+    assert.strictEqual(getMethod('MYMPD_API_QUEUE_CLEAR'), expected);
+    assert.equal(getMethod('MYMPD_API_UNKNOWN'), null);
+});
+
+test('setJsonRpcError updates the shared error object in place', () => {
+    const error = context.jsonRpcError;
+
+    setJsonRpcError(73, 'MYMPD_API_TEST', 'Test failure');
+
+    assert.strictEqual(context.jsonRpcError, error);
+    assert.equal(error.id, 73);
+    assert.equal(error.error.method, 'MYMPD_API_TEST');
+    assert.equal(error.error.message, 'Test failure');
 });
