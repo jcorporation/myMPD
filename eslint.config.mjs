@@ -180,6 +180,17 @@ export default [
     },
     {
         files: [
+            "htdocs/test/unit/**/*.test.js"
+        ],
+        languageOptions: {
+            sourceType: "commonjs",
+            globals: {
+                ...globals.node
+            }
+        }
+    },
+    {
+        files: [
             "htdocs/test/**/*.js"
         ],
         languageOptions: {

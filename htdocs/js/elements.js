@@ -6,9 +6,19 @@
 /** @module elements_js */
 
 /**
+ * Values accepted by the element creation helpers.
+ * @typedef {Record<string, string | number | boolean | string[] | undefined>} ElementAttributes
+ */
+
+/**
+ * Phrase data passed to the translation helper.
+ * @typedef {Record<string, unknown>} PhraseData
+ */
+
+/**
  * Shortcut for elCreateTextTn for smartCount only
  * @param {string} tagName name of the tag to create
- * @param {object} attributes attributes to set
+ * @param {ElementAttributes} attributes attributes to set
  * @param {string} text phrase to translate
  * @param {number} smartCount smart number for translation
  * @returns {HTMLElement} created dom node
@@ -21,9 +31,9 @@ function elCreateTextTnNr(tagName, attributes, text, smartCount) {
 /**
  * Creates a html element and translates the text
  * @param {string} tagName name of the tag to create
- * @param {object} attributes tag attributes
- * @param {string} text text phrase to translate
- * @param {object} [data] object to resolve variables from the phrase
+ * @param {ElementAttributes} attributes tag attributes
+ * @param {string} text phrase to translate
+ * @param {PhraseData} [data] object to resolve variables from the phrase
  * @returns {HTMLElement} created dom node
  */
 function elCreateTextTn(tagName, attributes, text, data) {
@@ -60,7 +70,7 @@ function setIconClass(el, iconName) {
 /**
  * Creates an element displaying a Bootstrap Icon.
  * @param {string} tagName element tag name
- * @param {object} attributes element attributes
+ * @param {ElementAttributes} attributes element attributes
  * @param {string} iconName Bootstrap Icon name
  * @returns {HTMLElement} created icon element
  */
@@ -70,7 +80,7 @@ function elCreateIcon(tagName, attributes, iconName) {
         iconAttributes['data-title-phrase'] !== undefined &&
         iconAttributes['aria-label'] === undefined)
     {
-        iconAttributes['aria-label'] = tn(iconAttributes['data-title-phrase']);
+        iconAttributes['aria-label'] = tn(String(iconAttributes['data-title-phrase']));
     }
     const tag = elCreateEmpty(tagName, iconAttributes);
     setIconClass(tag, iconName);
@@ -80,13 +90,13 @@ function elCreateIcon(tagName, attributes, iconName) {
 /**
  * Creates a html element with text content
  * @param {string} tagName name of the tag
- * @param {object} attributes tag attributes
+ * @param {ElementAttributes} attributes tag attributes
  * @param {string} text text for the elements, respects \n for newlines
  * @returns {HTMLElement} created dom node
  */
 function elCreateText(tagName, attributes, text) {
     if (attributes["data-title-phrase"] !== undefined) {
-        attributes["title"] = tn(attributes["data-title-phrase"]);
+        attributes["title"] = tn(String(attributes["data-title-phrase"]));
     }
     const tag = elCreateEmpty(tagName, attributes);
     if (text.length > 0) {
@@ -107,7 +117,7 @@ function elCreateText(tagName, attributes, text) {
 /**
  * Creates a html element with a child node
  * @param {string} tagName name of the tag
- * @param {object} attributes tag attributes
+ * @param {ElementAttributes} attributes tag attributes
  * @param {Element | Node} node node to add as child
  * @returns {HTMLElement} created dom node
  */
@@ -120,8 +130,8 @@ function elCreateNode(tagName, attributes, node) {
 /**
  * Creates a html element with child nodes
  * @param {string} tagName name of the tag
- * @param {object} attributes tag attributes
- * @param {object} nodes array of nodes to add as childs
+ * @param {ElementAttributes} attributes tag attributes
+ * @param {Array<Element | Node | null>} nodes array of nodes to add as childs
  * @returns {HTMLElement} created dom node
  */
 function elCreateNodes(tagName, attributes, nodes) {
@@ -137,7 +147,7 @@ function elCreateNodes(tagName, attributes, nodes) {
 /**
  * Creates an empty html element
  * @param {string} tagName name of the tag
- * @param {object} attributes tag attributes
+ * @param {ElementAttributes} attributes tag attributes
  * @returns {HTMLElement} created dom node
  */
 function elCreateEmpty(tagName, attributes) {
@@ -145,17 +155,17 @@ function elCreateEmpty(tagName, attributes) {
     for (const key in attributes) {
         switch(key) {
             case 'class':
-                tag.classList.add(...attributes[key]);
+                tag.classList.add(.../** @type {string[]} */ (attributes[key]));
                 break;
             case 'is':
-                tag.setAttribute('data-is', attributes[key]);
+                tag.setAttribute('data-is', String(attributes[key]));
                 break;
             case 'data-title-phrase':
-                tag.setAttribute('data-title-phrase', attributes[key]);
-                tag.setAttribute('title', tn(attributes[key]));
+                tag.setAttribute('data-title-phrase', String(attributes[key]));
+                tag.setAttribute('title', tn(String(attributes[key])));
                 break;
             default:
-                tag.setAttribute(key, attributes[key]);
+                tag.setAttribute(key, String(attributes[key]));
         }
     }
     if (tagName === 'button' &&
@@ -170,11 +180,11 @@ function elCreateEmpty(tagName, attributes) {
 /**
  * Creates a native Bootstrap checkbox.
  * @param {boolean} checked whether the checkbox is checked
- * @param {object} [attributes] additional element attributes
+ * @param {ElementAttributes} [attributes] additional element attributes
  * @returns {HTMLInputElement} created checkbox
  */
 function elCreateCheckbox(checked, attributes = {}) {
-    const classes = concatArrays(["check", "theme-secondary"], attributes.class);
+    const classes = concatArrays(["check", "theme-secondary"], /** @type {string[] | undefined} */ (attributes.class));
     const checkbox = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
         ...attributes,
         "type": "checkbox",
@@ -211,7 +221,7 @@ function elReplaceChild(el, child) {
  * @returns {HTMLElement} found element
  */
 function elGetById(id) {
-    return document.getElementById(id);
+    return /** @type {HTMLElement} */ (document.getElementById(id));
 }
 
 /**
@@ -483,7 +493,7 @@ function selectElHasOptionValue(el, value) {
 /**
  * Gets the value of the checked radio box
  * @param {string} id element id
- * @returns {string} radio box value
+ * @returns {string | null} radio box value
  */
 function getRadioBoxValueId(id) {
     return getRadioBoxValue(elGetById(id));
@@ -538,7 +548,10 @@ function getYpos(el) {
  * @returns {number} the index
  */
 function elGetIndex(el) {
-    return [...el.parentNode.children].indexOf(el);
+    if (el.parentElement === null) {
+        return -1;
+    }
+    return [...el.parentElement.children].indexOf(el);
 }
 
 /**
@@ -736,7 +749,7 @@ function mirrorBtn(btn, mirror) {
  */
 //eslint-disable-next-line no-unused-vars
 function getCheckboxValueId(id) {
-    return getCheckboxValue(elGetById(id));
+    return getCheckboxValue(/** @type {HTMLInputElement} */ (elGetById(id)));
 }
 
 /**
@@ -755,7 +768,7 @@ function getCheckboxValue(checkbox) {
  * @returns {void}
  */
 function setCheckboxValueId(id, state) {
-    setCheckboxValue(elGetById(id), state);
+    setCheckboxValue(/** @type {HTMLInputElement} */ (elGetById(id)), state);
 }
 
 /**
@@ -779,7 +792,7 @@ function setCheckboxValue(checkbox, state) {
  * @returns {void}
  */
 function setCheckboxValueAndCollapseId(id, collapseId, state) {
-    setCheckboxValueAndCollapse(elGetById(id), collapseId, state);
+    setCheckboxValueAndCollapse(/** @type {HTMLInputElement} */ (elGetById(id)), collapseId, state);
 }
 
 /**
@@ -821,7 +834,7 @@ function getScrollPosY(el) {
     // scrolling container
     const container = elGetById(app.current.view + 'List');
     if (container) {
-        return container.parentNode.scrollTop;
+        return container.parentElement?.scrollTop ?? 0;
     }
     return 0;
 }

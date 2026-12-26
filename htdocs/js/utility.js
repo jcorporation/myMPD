@@ -115,9 +115,9 @@ function myEncodeURIComponent(str) {
 
 /**
  * Concatenates two arrays and checks if second array is defined
- * @param {Array} c1 first array
- * @param {Array} c2 second array, can be undefined
- * @returns {Array} concatenated array
+ * @param {string[]} c1 first array
+ * @param {string[] | undefined} c2 second array, can be undefined
+ * @returns {string[]} concatenated array
  */
 function concatArrays(c1, c2) {
     return c2 === undefined
@@ -127,7 +127,7 @@ function concatArrays(c1, c2) {
 
 /**
  * Joins an array to a comma separated text
- * @param {Array} a array to join
+ * @param {Array<unknown> | undefined} a array to join
  * @returns {string} joined array
  */
 function joinArray(a) {
@@ -138,7 +138,7 @@ function joinArray(a) {
 
 /**
  * Joins an array to a multi-line string
- * @param {Array} a array to join
+ * @param {Array<unknown> | undefined} a array to join
  * @returns {string} joined array
  */
 function arrayToLines(a) {
@@ -150,7 +150,7 @@ function arrayToLines(a) {
 /**
  * Parses a comma separated string to an array
  * @param {string} str string to parse
- * @returns {Array}  Parsed string as array
+ * @returns {string[]} Parsed string as array
  */
 function stringToArray(str) {
     const a = str.split(/,/);
@@ -162,8 +162,8 @@ function stringToArray(str) {
 
 /**
  * Escape a MPD filter value
- * @param {string} str value to escape
- * @returns {string} escaped value
+ * @param {string | number} str value to escape
+ * @returns {string | number} escaped value
  */
 function escapeMPD(str) {
     if (typeof str === 'number') {
@@ -174,15 +174,15 @@ function escapeMPD(str) {
             case '"':  return '\\"';
             case '\'': return '\\\'';
             case '\\': return '\\\\';
-            // No Default
+            default: return m1;
         }
     });
 }
 
 /**
  * Unescape a MPD filter value
- * @param {string} str value to unescape
- * @returns {string} unescaped value
+ * @param {string | number} str value to unescape
+ * @returns {string | number} unescaped value
  */
 function unescapeMPD(str) {
     if (typeof str === 'number') {
@@ -193,7 +193,7 @@ function unescapeMPD(str) {
             case '\\"':  return '"';
             case '\\\'': return '\'';
             case '\\\\': return '\\';
-            // No Default
+            default: return m1;
         }
     });
 }
@@ -234,10 +234,16 @@ function basename(uri, removeQuery) {
 /**
  * Splits a string in path + filename and extension
  * @param {string} filename filename to split
- * @returns {object} object with file and ext keys
+ * @returns {{file: string, ext: string}} object with file and ext keys
  */
 function splitFilename(filename) {
     const parts = filename.match(/^(.*)\.([^.]+)$/);
+    if (parts === null) {
+        return {
+            "file": filename,
+            "ext": ''
+        };
+    }
     return {
         "file": parts[1],
         "ext": parts[2]
@@ -257,7 +263,7 @@ function filetype(uri, long) {
     if (isStreamUri(uri) === true) {
         return 'Stream';
     }
-    const ext = uri.split('.').pop().toUpperCase();
+    const ext = (uri.split('.').pop() || '').toUpperCase();
     if (long === false) {
         return ext;
     }
@@ -315,7 +321,7 @@ function parseCmd(event, cmd) {
         event.preventDefault();
     }
     const func = getFunctionByName(cmd.cmd);
-    if (isFunction(func) === true) {
+    if (typeof func === 'function') {
         if (cmd.cmd === 'sendAPI') {
             sendAPI(cmd.options[0].cmd, {}, null, false);
         }
@@ -347,14 +353,16 @@ function parseCmd(event, cmd) {
 /**
  * Returns the function by name
  * @param {string} functionName name of the function
- * @returns {Function} the function
+ * @returns {Function | undefined} the function, if found
  */
  function getFunctionByName(functionName) {
     const namespace = functionName.split('.');
     if (namespace.length === 2) {
-        const context = namespace.shift();
-        const functionToExecute = namespace.shift();
-        return window[context][functionToExecute];
+        const context = window[namespace[0]];
+        const functionToExecute = namespace[1];
+        return context === undefined || context === null
+            ? undefined
+            : context[functionToExecute];
     }
     return window[functionName];
 }
@@ -567,7 +575,7 @@ function initLinks(root) {
             continue;
         }
         href.addEventListener('click', function(event) {
-            parseCmdFromJSON(event, getData(this, 'href'));
+            parseCmdFromJSON(event, getData(href, 'href'));
         }, false);
     }
 }
