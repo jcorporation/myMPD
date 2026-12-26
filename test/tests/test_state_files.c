@@ -10,7 +10,6 @@
 #include "dist/utest/utest.h"
 #include "src/config/config.h"
 #include "src/config/state_files.h"
-#include "src/lib/filehandler.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
@@ -31,14 +30,28 @@ UTEST(state_files, test_state_files_cleanup) {
 
     ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE, "mpd_host", "localhost"));
     ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE, "unknown", "remove"));
-    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE "/default", "auto_play", "true"));
-    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE "/default", "unknown", "remove"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE_DEFAULT, "auto_play", "true"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE_DEFAULT, "unknown", "remove"));
 
     ASSERT_TRUE(state_files_cleanup(workdir));
     ASSERT_EQ(0, access("/tmp/mympd-test/state/mpd_host", F_OK));
     ASSERT_EQ(-1, access("/tmp/mympd-test/state/unknown", F_OK));
-    ASSERT_EQ(0, access("/tmp/mympd-test/state/default/auto_play", F_OK));
-    ASSERT_EQ(-1, access("/tmp/mympd-test/state/default/unknown", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/default/auto_play", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/state/partitions/default/unknown", F_OK));
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_check_partition_state_dir) {
+    init_testenv();
+
+    sds partition = sdsnew(MPD_PARTITION_DEFAULT);
+    ASSERT_TRUE(check_partition_state_dir(workdir, partition));
+    FREE_SDS(partition);
+
+    partition = sdsnew("../default");
+    ASSERT_FALSE(check_partition_state_dir(workdir, partition));
+    FREE_SDS(partition);
 
     clean_testenv();
 }

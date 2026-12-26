@@ -440,7 +440,7 @@ bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir) {
             json_get_int_max(line, "$.event", &event, NULL) == true &&
             json_get_object_string(line, "$.arguments", &trigger_data->arguments, vcb_isalnum, vcb_isname, SCRIPT_ARGUMENTS_MAX, NULL) == true)
         {
-            if (json_get_string(line, "$.partition", 1, NAME_LEN_MAX, &partition, vcb_isname, NULL) == false) {
+            if (json_get_string(line, "$.partition", 1, NAME_LEN_MAX, &partition, vcb_isfilename, NULL) == false) {
                 //fallback to default partition
                 partition = sdsnew(MPD_PARTITION_DEFAULT);
             }

@@ -571,7 +571,7 @@ bool mympd_api_timer_file_read(struct t_timer_list *timer_list, sds workdir) {
         sdsclear(param);
         param = sdscatfmt(param, "{\"params\":%S}", line);
         sds partition = NULL;
-        if (json_get_string_max(param, "$.params.partition", &partition, vcb_isname, NULL) == false) {
+        if (json_get_string_max(param, "$.params.partition", &partition, vcb_isfilename, NULL) == false) {
             //fallback to default partition
             partition = sdsnew(MPD_PARTITION_DEFAULT);
         }

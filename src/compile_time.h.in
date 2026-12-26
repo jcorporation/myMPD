@@ -87,7 +87,8 @@
 #define DIR_WORK_SMARTPLS "smartpls"
 #define DIR_WORK_SSL "ssl"
 #define DIR_WORK_STATE "state"
-#define DIR_WORK_STATE_DEFAULT DIR_WORK_STATE"/default"
+#define DIR_WORK_STATE_PARTITIONS DIR_WORK_STATE"/partitions"
+#define DIR_WORK_STATE_DEFAULT DIR_WORK_STATE_PARTITIONS"/default"
 #define DIR_WORK_TAGS "tags"
 
 #define UNKNOWN_ALBUM "Unknown Album"

@@ -13,7 +13,6 @@
 
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
-#include "src/lib/sds/sds_file.h"
 #include "src/lib/timer.h"
 #include "src/mympd_client/presets.h"
 
@@ -32,10 +31,7 @@ void partition_state_default(struct t_partition_state *partition_state, const ch
     partition_state->name = sdsnew(name);
     partition_state->highlight_color = sdsnew(PARTITION_HIGHLIGHT_COLOR);
     partition_state->highlight_color_contrast = sdsnew(PARTITION_HIGHLIGHT_COLOR_CONTRAST);
-    sds partition_dir = sdsnew(name);
-    sds_sanitize_filename(partition_dir);
-    partition_state->state_dir = sdscatfmt(sdsempty(), "%s/%S", DIR_WORK_STATE, partition_dir);
-    FREE_SDS(partition_dir);
+    partition_state->state_dir = sdscatfmt(sdsempty(), "%s/%s", DIR_WORK_STATE_PARTITIONS, name);
     partition_state->conn = NULL;
     partition_state->conn_state = MPD_DISCONNECTED;
     partition_state->play_state = MPD_STATE_UNKNOWN;

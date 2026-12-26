@@ -210,7 +210,7 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
     if (result == true) {
         //partition was removed
         partition_to_remove->conn_state = MPD_DISCONNECTED;
-        sds dirpath = sdscatfmt(sdsempty(),"%S/%s/%S",partition_state->config->workdir, DIR_WORK_STATE, partition);
+        sds dirpath = sdscatfmt(sdsempty(), "%S/%S", partition_state->config->workdir, partition_to_remove->state_dir);
         clean_rm_directory(dirpath);
         FREE_SDS(dirpath);
     }

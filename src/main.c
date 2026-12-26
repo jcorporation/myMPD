@@ -90,6 +90,7 @@ static const struct t_subdirs_entry workdir_subdirs[] = {
     #endif
     {DIR_WORK_SMARTPLS,         "Smartpls dir"},
     {DIR_WORK_STATE,            "State dir"},
+    {DIR_WORK_STATE_PARTITIONS, "Partitions state dir"},
     {DIR_WORK_STATE_DEFAULT,    "Default partition dir"},
     {DIR_WORK_TAGS,             "Tags cache dir"},
     {NULL, NULL},
@@ -99,10 +100,10 @@ static const struct t_subdirs_entry workdir_subdirs[] = {
  * Subdirs in the cache directory to check
  */
 static const struct t_subdirs_entry cachedir_subdirs[] = {
-    {DIR_CACHE_COVER,         "Cover cache dir"},
-    {DIR_CACHE_HTTP,        "HTTP cache dir"},
-    {DIR_CACHE_LYRICS,        "Lyrics cache dir"},
-    {DIR_CACHE_MISC,          "Misc cache dir"},
+    {DIR_CACHE_COVER,  "Cover cache dir"},
+    {DIR_CACHE_HTTP,   "HTTP cache dir"},
+    {DIR_CACHE_LYRICS, "Lyrics cache dir"},
+    {DIR_CACHE_MISC,   "Misc cache dir"},
     {DIR_CACHE_THUMBS, "Thumbs cache dir"},
     {NULL, NULL},
 };

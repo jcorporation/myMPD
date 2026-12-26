@@ -58,10 +58,12 @@ bool state_files_cleanup(sds workdir) {
     bool rc = clean_directory_except(state_dir, global_state_files,
         sizeof global_state_files / sizeof global_state_files[0]);
 
-    DIR *directory = opendir(state_dir);
+    sds partitions_dir = sdscatfmt(sdsempty(), "%S/%s", workdir, DIR_WORK_STATE_PARTITIONS);
+    DIR *directory = opendir(partitions_dir);
     if (directory == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Error opening state directory \"%s\"", state_dir);
+        MYMPD_LOG_ERROR(NULL, "Error opening partitions state directory \"%s\"", partitions_dir);
         MYMPD_LOG_ERRNO(NULL, errno);
+        FREE_SDS(partitions_dir);
         FREE_SDS(state_dir);
         return false;
     }
@@ -71,7 +73,7 @@ bool state_files_cleanup(sds workdir) {
         next_file = readdir(directory);
         if (next_file == NULL) {
             if (errno != 0) {
-                MYMPD_LOG_ERROR(NULL, "Error reading state directory \"%s\"", state_dir);
+                MYMPD_LOG_ERROR(NULL, "Error reading partitions state directory \"%s\"", partitions_dir);
                 MYMPD_LOG_ERRNO(NULL, errno);
                 rc = false;
             }
@@ -80,7 +82,7 @@ bool state_files_cleanup(sds workdir) {
         if (strcmp(next_file->d_name, ".") == 0 || strcmp(next_file->d_name, "..") == 0) {
             continue;
         }
-        sds partition_dir = sdscatfmt(sdsempty(), "%S/%s", state_dir, next_file->d_name);
+        sds partition_dir = sdscatfmt(sdsempty(), "%S/%s", partitions_dir, next_file->d_name);
         if (is_dir(partition_dir, false) == true &&
             clean_directory_except(partition_dir, partition_state_files,
                 sizeof partition_state_files / sizeof partition_state_files[0]) == false)
@@ -90,6 +92,7 @@ bool state_files_cleanup(sds workdir) {
         FREE_SDS(partition_dir);
     }
     closedir(directory);
+    FREE_SDS(partitions_dir);
     FREE_SDS(state_dir);
     return rc;
 }
@@ -101,11 +104,11 @@ bool state_files_cleanup(sds workdir) {
  * @return true on success, else false
  */
 bool check_partition_state_dir(sds workdir, sds partition) {
-    sds partition_dir = sdsdup(partition);
-    sds_sanitize_filename(partition_dir);
-    sds state_dir_name = sdscatfmt(sdsempty(), "%S/%s/%S", workdir, DIR_WORK_STATE, partition_dir);
+    if (vcb_isfilename(partition) == false) {
+        return false;
+    }
+    sds state_dir_name = sdscatfmt(sdsempty(), "%S/%s/%S", workdir, DIR_WORK_STATE_PARTITIONS, partition);
     DIR *state_dir = opendir(state_dir_name);
-    FREE_SDS(partition_dir);
     FREE_SDS(state_dir_name);
     if (state_dir == NULL) {
         return false;

@@ -20,6 +20,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/signal.h"
 #include "src/lib/timer.h"
+#include "src/lib/validate.h"
 #include "src/mympd_api/settings/partitions.h"
 #include "src/mympd_api/settings/webserver.h"
 #include "src/mympd_api/status.h"
@@ -205,6 +206,14 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
         struct mpd_pair *partition;
         while ((partition = mpd_recv_partition_pair(mympd_state->partition_state->conn)) != NULL) {
             const char *name = partition->value;
+            sds partition_name = sdsnew(name);
+            bool valid_partition_name = vcb_isfilename(partition_name);
+            FREE_SDS(partition_name);
+            if (valid_partition_name == false) {
+                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Ignoring MPD partition with invalid name");
+                mpd_return_pair(mympd_state->partition_state->conn, partition);
+                continue;
+            }
             if (sds_array_push_cstr(mpd_partitions, name) == false) {
                 array_error = true;
                 mpd_return_pair(mympd_state->partition_state->conn, partition);
