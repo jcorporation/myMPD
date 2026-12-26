@@ -369,14 +369,6 @@ function initNavs() {
         event.preventDefault();
     }, false);
 
-    const navHistoryBackBtn = elGetById('navHistoryBackBtn');
-    navHistoryBackBtn.addEventListener('click', function(event) {
-        event.preventDefault();
-        const href = getData(navHistoryBackBtn, 'href');
-        if (href !== undefined) {
-            parseCmd(event, href);
-        }
-    }, false);
 
     elGetById('navCollapseBtn').addEventListener('click', function() {
         const collapsed = domCache.body.classList.toggle('myMPDnavCollapsed');
