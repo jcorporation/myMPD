@@ -145,6 +145,7 @@ const helpers = vm.runInContext(`({
     rmData,
     getData,
     findData,
+    toggleBtnGroupValue,
     elGetIndex,
     getScrollPosY,
     dirname,
@@ -321,6 +322,26 @@ test('findData searches parent elements only up to the requested depth', () => {
     assert.equal(helpers.findData(child, 'scope', 1), 'parent');
     assert.equal(helpers.findData(child, 'scope', 2), 'parent');
     assert.equal(helpers.findData(child, 'missing', 3), undefined);
+});
+
+test('toggleBtnGroupValue selects matching stringified values and falls back to the first button', () => {
+    const buttons = ['1', '2', '3'].map((value) => helpers.elCreateEmpty('button', {
+        'data-value': value
+    }));
+    const group = {
+        querySelectorAll() {
+            return buttons;
+        }
+    };
+
+    assert.strictEqual(helpers.toggleBtnGroupValue(group, 2), buttons[1]);
+    assert.equal(buttons[0].classList.contains('active'), false);
+    assert.equal(buttons[1].classList.contains('active'), true);
+    assert.equal(buttons[2].classList.contains('active'), false);
+
+    assert.strictEqual(helpers.toggleBtnGroupValue(group, 'missing'), buttons[0]);
+    assert.equal(buttons[0].classList.contains('active'), true);
+    assert.equal(buttons[1].classList.contains('active'), false);
 });
 
 test('elGetIndex returns the sibling index or -1 when detached', () => {
