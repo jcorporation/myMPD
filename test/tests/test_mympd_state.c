@@ -9,6 +9,10 @@
 
 #include "dist/utest/utest.h"
 #include "src/config/mympd_state.h"
+#include "src/lib/sds/sds_extras.h"
+#include "src/mympd_api/settings/views.h"
+
+#include <string.h>
 
 UTEST(mympd_state, test_copy_tag_types) {
     struct t_mympd_mpd_tags src_taglist;
@@ -37,6 +41,32 @@ UTEST(mympd_state, test_mpd_state_copy) {
 
     mympd_mpd_state_free(src);
     mympd_mpd_state_free(dst);
+}
+
+UTEST(mympd_state, test_view_profile_views_print_alphabetically) {
+    struct t_mympd_state state = {0};
+    sds view_z = sdsnew("zView");
+    sds view_a = sdsnew("aView");
+    sds name = sdsnew("Profile");
+    sds second_name = sdsnew("Second");
+    sds settings = sdsnew("{}");
+
+    ASSERT_TRUE(mympd_api_settings_view_save(&state, view_z, name, settings));
+    ASSERT_TRUE(mympd_api_settings_view_save(&state, view_a, name, settings));
+    ASSERT_TRUE(mympd_api_settings_view_save(&state, view_z, second_name, settings));
+
+    sds response = mympd_api_settings_view_profiles_print(&state, sdsempty());
+    char *view_a_json = strstr(response, "\"view\":\"aView\"");
+    char *view_z_json = strstr(response, "\"view\":\"zView\"");
+    ASSERT_TRUE(view_a_json != NULL && view_z_json != NULL && view_a_json < view_z_json);
+
+    FREE_SDS(response);
+    FREE_SDS(view_z);
+    FREE_SDS(view_a);
+    FREE_SDS(name);
+    FREE_SDS(second_name);
+    FREE_SDS(settings);
+    mympd_api_settings_view_profiles_clear(&state);
 }
 
 UTEST(mympd_state, test_mympd_mpd_state_features_copy) {

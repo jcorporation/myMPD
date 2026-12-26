@@ -150,7 +150,7 @@ void mympd_state_free(struct t_mympd_state *mympd_state) {
     //home icons
     list_clear(&mympd_state->home_list);
     //named view layouts
-    list_clear(&mympd_state->view_profiles);
+    mympd_api_settings_view_profiles_clear(mympd_state);
     //timer
     mympd_api_timer_timerlist_clear(&mympd_state->timer_list);
     //mpd shared state

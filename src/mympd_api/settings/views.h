@@ -23,9 +23,14 @@ bool mympd_api_settings_view_save(struct t_mympd_state *mympd_state, sds view, s
 bool mympd_api_settings_view_profile_delete(struct t_mympd_state *mympd_state, sds view, sds name);
 /** Appends saved profiles to the settings response. */
 sds mympd_api_settings_view_profiles_print(struct t_mympd_state *mympd_state, sds buffer);
-/** Loads named profiles from one state file per view. */
+/** Loads profiles from the consolidated state file. */
 void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state);
-/** Saves named profiles to one state file per view. */
+/** Saves all profiles to one consolidated state file. */
 bool mympd_api_settings_view_profiles_save(struct t_mympd_state *mympd_state);
+/**
+ * Frees named view profiles and clears their store.
+ * @param mympd_state central state
+ */
+void mympd_api_settings_view_profiles_clear(struct t_mympd_state *mympd_state);
 
 #endif
