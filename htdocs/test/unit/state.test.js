@@ -11,6 +11,7 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const positionStates = [];
+const createdMetadata = [];
 const mediaSession = {
     playbackState: 'none',
     setPositionState(state) {
@@ -21,11 +22,20 @@ const context = vm.createContext({
     features: { featMediaSession: true, featMediaSessionSetPositionState: true },
     currentState: { state: 'play' },
     navigator: { mediaSession: mediaSession },
+    window: { location: { protocol: 'https:', hostname: 'test.local', port: '' } },
+    subdir: '/mympd',
+    MediaMetadata: function(options) {
+        createdMetadata.push(options);
+        this.options = options;
+    },
     logDebug() {}
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/state.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'state.js' });
+for (const filename of ['utility.js', 'state.js']) {
+    const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
+    vm.runInContext(source, context, { filename: filename });
+}
 const mediaSessionSetState = vm.runInContext('mediaSessionSetState', context);
+const mediaSessionSetMetadata = vm.runInContext('mediaSessionSetMetadata', context);
 
 test('media session state updates playback and valid track position', () => {
     positionStates.length = 0;
@@ -62,4 +72,33 @@ test('media session skips position updates when unsupported and exits when disab
     mediaSessionSetState(100, 10);
     assert.equal(mediaSession.playbackState, 'unchanged');
     assert.equal(positionStates.length, 0);
+});
+
+test('media session metadata joins artists and builds the artwork URI', () => {
+    createdMetadata.length = 0;
+    context.features.featMediaSession = true;
+
+    mediaSessionSetMetadata('Song', ['Artist A', 'Artist B'], 'Album', 'music/album track.flac');
+
+    assert.deepEqual(JSON.parse(JSON.stringify(createdMetadata[0])), {
+        title: 'Song',
+        artist: 'Artist A, Artist B',
+        album: 'Album',
+        artwork: [{
+            src: 'https://test.local/mympd/albumart-thumb?offset=0&uri=music%2Falbum%20track.flac'
+        }]
+    });
+    assert.deepEqual(
+        JSON.parse(JSON.stringify(mediaSession.metadata.options)),
+        JSON.parse(JSON.stringify(createdMetadata[0]))
+    );
+});
+
+test('media session metadata is not created when the feature is disabled', () => {
+    createdMetadata.length = 0;
+    context.features.featMediaSession = false;
+
+    mediaSessionSetMetadata('Song', ['Artist'], 'Album', 'music/song.flac');
+
+    assert.equal(createdMetadata.length, 0);
 });
