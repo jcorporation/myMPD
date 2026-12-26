@@ -262,6 +262,44 @@ struct t_list_node *list_get_node(const struct t_list *l, const char *key) {
 }
 
 /**
+ * Checks whether a list node matches a key and pointer value.
+ * @param node list node
+ * @param key key to match
+ * @param value_p pointer value to match
+ * @return true if both fields match
+ */
+static bool list_node_matches_key_value_p(const struct t_list_node *node, const char *key, const char *value_p) {
+    size_t key_len = strlen(key);
+    if (sdslen(node->key) != key_len || strncmp(node->key, key, key_len) != 0) {
+        return false;
+    }
+    if (value_p == NULL) {
+        return node->value_p == NULL;
+    }
+    size_t value_len = strlen(value_p);
+    return node->value_p != NULL && sdslen(node->value_p) == value_len &&
+        strncmp(node->value_p, value_p, value_len) == 0;
+}
+
+/**
+ * Gets a list node by key and pointer value.
+ * @param l list
+ * @param key key to match
+ * @param value_p pointer value to match
+ * @return pointer to list node, or NULL if not found
+ */
+struct t_list_node *list_get_node_by_key_value_p(const struct t_list *l, const char *key, const char *value_p) {
+    struct t_list_node *current = l->head;
+    while (current != NULL) {
+        if (list_node_matches_key_value_p(current, key, value_p) == true) {
+            return current;
+        }
+        current = current->next;
+    }
+    return NULL;
+}
+
+/**
  * Gets the list node at idx and its previous node.
  * @param l list
  * @param idx node index to get
@@ -630,6 +668,32 @@ bool list_remove_node_by_key_user_data(struct t_list *l, const char *key, list_f
         if (sdslen(current->key) == key_len &&
             strncmp(current->key, key, key_len) == 0)
         {
+            struct t_list_node *extracted = list_node_extract(l, current);
+            if (extracted != NULL) {
+                list_node_free_user_data(extracted, free_cb);
+                return true;
+            }
+            return false;
+        }
+        current = current->next;
+    }
+    return false;
+}
+
+/**
+ * Removes the node matching key and pointer value.
+ * @param l list
+ * @param key key to match
+ * @param value_p pointer value to match
+ * @param free_cb Callback to free the user data
+ * @return true if a matching node was removed
+ */
+bool list_remove_node_by_key_value_p_user_data(struct t_list *l, const char *key, const char *value_p,
+        list_free_user_data_callback free_cb)
+{
+    struct t_list_node *current = l->head;
+    while (current != NULL) {
+        if (list_node_matches_key_value_p(current, key, value_p) == true) {
             struct t_list_node *extracted = list_node_extract(l, current);
             if (extracted != NULL) {
                 list_node_free_user_data(extracted, free_cb);

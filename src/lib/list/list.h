@@ -84,6 +84,7 @@ bool list_move_node(struct t_list *l, unsigned from, unsigned to);
 
 unsigned list_get_node_idx(const struct t_list *l, const char *key);
 struct t_list_node *list_get_node(const struct t_list *l, const char *key);
+struct t_list_node *list_get_node_by_key_value_p(const struct t_list *l, const char *key, const char *value_p);
 struct t_list_node *list_node_at(const struct t_list *l, unsigned idx);
 struct t_list_node *list_shift_first(struct t_list *l);
 struct t_list_node *list_node_extract_at(struct t_list *l, unsigned idx);
@@ -93,6 +94,8 @@ bool list_remove_node(struct t_list *l, unsigned idx);
 bool list_remove_node_user_data(struct t_list *l, unsigned idx, list_free_user_data_callback free_cb);
 bool list_remove_node_by_key(struct t_list *l, const char *key);
 bool list_remove_node_by_key_user_data(struct t_list *l, const char *key, list_free_user_data_callback free_cb);
+bool list_remove_node_by_key_value_p_user_data(struct t_list *l, const char *key, const char *value_p,
+        list_free_user_data_callback free_cb);
 
 bool list_write_to_disk(sds filepath, struct t_list *l, list_node_to_line_callback node_to_line_cb);
 

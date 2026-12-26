@@ -461,6 +461,36 @@ UTEST(list, test_list_get_node) {
     list_clear(&test_list);
 }
 
+UTEST(list, test_list_get_and_remove_node_by_key_value_p) {
+    struct t_list test_list;
+    list_init(&test_list);
+    int first_data = 1;
+    int second_data = 2;
+    ASSERT_TRUE(list_push(&test_list, "same", 0, "first", &first_data));
+    ASSERT_TRUE(list_push(&test_list, "same", 0, "second", &second_data));
+    ASSERT_TRUE(list_push(&test_list, "same", 0, NULL, NULL));
+
+    struct t_list_node *node = list_get_node_by_key_value_p(&test_list, "same", "second");
+    ASSERT_TRUE(node != NULL);
+    ASSERT_STREQ(node->value_p, "second");
+    ASSERT_TRUE(node->user_data == &second_data);
+    node = list_get_node_by_key_value_p(&test_list, "same", NULL);
+    ASSERT_TRUE(node != NULL);
+    ASSERT_TRUE(node->value_p == NULL);
+
+    freed_user_data_count = 0;
+    ASSERT_TRUE(list_remove_node_by_key_value_p_user_data(&test_list, "same", "second",
+        test_list_user_data_free_cb));
+    ASSERT_EQ(freed_user_data_count, 1U);
+    ASSERT_EQ(test_list.length, 2U);
+    node = list_get_node_by_key_value_p(&test_list, "same", "first");
+    ASSERT_TRUE(node != NULL);
+    ASSERT_TRUE(node->user_data == &first_data);
+    ASSERT_TRUE(list_get_node_by_key_value_p(&test_list, "same", "missing") == NULL);
+
+    list_clear(&test_list);
+}
+
 UTEST(list, test_list_node_at) {
     struct t_list test_list;
     populate_list(&test_list);
