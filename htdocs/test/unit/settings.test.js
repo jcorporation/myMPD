@@ -38,6 +38,10 @@ vm.runInContext(source, context, { filename: 'modalSettings.js' });
 const getBgImageText = vm.runInContext('getBgImageText', context);
 const eventChangeTheme = vm.runInContext('eventChangeTheme', context);
 
+/**
+ * Creates a Set-backed classList fixture.
+ * @returns {object} Class list fixture.
+ */
 function createClassList() {
     const classes = new Set();
     return {
@@ -53,6 +57,10 @@ function createClassList() {
     };
 }
 
+/**
+ * Creates a settings input fixture with its surrounding form container.
+ * @returns {object} Input fixture.
+ */
 function createThemeInput() {
     return {
         parentNode: {
@@ -61,6 +69,11 @@ function createThemeInput() {
     };
 }
 
+/**
+ * Installs background image and color fields for theme-transition tests.
+ * @param {string} bgImage Background image value.
+ * @returns {object} Background image and color field fixtures.
+ */
 function prepareThemeInputs(bgImage) {
     const bgImageInput = createThemeInput();
     bgImageInput.value = bgImage;

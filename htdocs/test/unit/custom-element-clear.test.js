@@ -40,6 +40,12 @@ const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/customElements.
 vm.runInContext(source, context, { filename: 'customElements.js' });
 const setInputClear = vm.runInContext('setInputClear', context);
 
+/**
+ * Creates a minimal input fixture for the production clear-control helper.
+ * @param {string} value Initial input value.
+ * @param {string | null} clearEvent Optional event emitted after clearing.
+ * @returns {object} Input and captured events.
+ */
 function createClearInput(value, clearEvent) {
     const dispatchedEvents = [];
     const input = {

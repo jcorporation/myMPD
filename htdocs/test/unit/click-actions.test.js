@@ -29,16 +29,21 @@ const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js
 vm.runInContext(source, context, { filename: 'clickActions.js' });
 const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
 
-function getStateCallback() {
+/**
+ * Sends a refreshed state to the captured playback callback.
+ * @param {object} response Refreshed state response.
+ * @returns {void}
+ */
+function triggerStateCallback(response) {
     assert.equal(typeof stateCallback, 'function');
-    return stateCallback;
+    stateCallback(response);
 }
 
 test('retries the action for recognized playback states in the current partition', () => {
     for (const state of ['play', 'pause', 'stop']) {
         let actionCalls = 0;
         retryPlaybackAction(() => actionCalls++);
-        getStateCallback()({ result: { partition: 'main', state: state } });
+        triggerStateCallback({ result: { partition: 'main', state: state } });
         assert.equal(actionCalls, 1);
         assert.equal(context.currentState.state, state);
     }
@@ -48,7 +53,7 @@ test('retries the action for recognized playback states in the current partition
 test('does not retry when the refreshed state belongs to another partition', () => {
     let actionCalls = 0;
     retryPlaybackAction(() => actionCalls++);
-    getStateCallback()({ result: { partition: 'other', state: 'play' } });
+    triggerStateCallback({ result: { partition: 'other', state: 'play' } });
 
     assert.equal(actionCalls, 0);
     assert.equal(context.currentState.state, 'stop');
@@ -58,7 +63,7 @@ test('does not retry when the refreshed state belongs to another partition', () 
 test('logs an unknown refreshed playback state without retrying', () => {
     let actionCalls = 0;
     retryPlaybackAction(() => actionCalls++);
-    getStateCallback()({ result: { partition: 'main', state: 'unknown' } });
+    triggerStateCallback({ result: { partition: 'main', state: 'unknown' } });
 
     assert.equal(actionCalls, 0);
     assert.equal(context.currentState.state, 'unknown');

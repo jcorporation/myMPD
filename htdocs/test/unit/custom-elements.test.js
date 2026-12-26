@@ -32,6 +32,12 @@ const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/customElements.
 vm.runInContext(source, context, { filename: 'customElements.js' });
 const setInputReset = vm.runInContext('setInputReset', context);
 
+/**
+ * Creates an input fixture and installs the production reset-control helper.
+ * @param {string | undefined} defaultValue Configured reset value.
+ * @param {string | null} placeholder Input placeholder fallback.
+ * @returns {object} Input and parent fixtures.
+ */
 function createResetInput(defaultValue, placeholder) {
     const input = {
         value: 'current value',
@@ -59,6 +65,11 @@ function createResetInput(defaultValue, placeholder) {
     return { input: input, parentNode: parentNode };
 }
 
+/**
+ * Invokes the registered reset click handler.
+ * @param {object} input Input fixture to reset.
+ * @returns {object} Event propagation results.
+ */
 function clickReset(input) {
     let prevented = false;
     let propagationStopped = false;
