@@ -1,0 +1,46 @@
+"use strict";
+// SPDX-License-Identifier: GPL-3.0-or-later
+// myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
+// https://github.com/jcorporation/mympd
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const projectRoot = path.resolve(__dirname, '../../..');
+const context = vm.createContext({ app: {} });
+for (const filename of ['utility.js', 'router.js']) {
+    const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
+    vm.runInContext(source, context, { filename: filename });
+}
+const encodeRouteState = vm.runInContext('encodeRouteState', context);
+
+test('encodes persistent route fields and omits transient navigation state', () => {
+    const route = {
+        view: 'BrowseDatabaseAlbumList',
+        profile: 'Jazz Picks',
+        offset: 25,
+        limit: 50,
+        filter: 'Artist',
+        sort: { tag: 'Album', desc: true },
+        tag: ['Album', 'Artist'],
+        search: "A & B's",
+        scrollPos: 144,
+        append: true
+    };
+    const encoded = encodeRouteState(route);
+    const decoded = JSON.parse(decodeURIComponent(encoded));
+
+    assert.deepEqual(decoded, {
+        view: 'BrowseDatabaseAlbumList',
+        profile: 'Jazz Picks',
+        offset: 25,
+        limit: 50,
+        filter: 'Artist',
+        sort: { tag: 'Album', desc: true },
+        tag: ['Album', 'Artist'],
+        search: "A & B's"
+    });
+});

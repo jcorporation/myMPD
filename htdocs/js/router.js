@@ -135,6 +135,24 @@ function normalizeRoute(route) {
 
 
 /**
+ * Serializes the persistent route fields for the location hash.
+ * @param {object} route Normalized route state.
+ * @returns {string} Encoded route payload without the leading hash.
+ */
+function encodeRouteState(route) {
+    return myEncodeURIComponent(JSON.stringify({
+        "view": route.view,
+        "profile": route.profile,
+        "offset": route.offset,
+        "limit": route.limit,
+        "filter": route.filter,
+        "sort": route.sort,
+        "tag": route.tag,
+        "search": route.search
+    }));
+}
+
+/**
  * Navigates to a route, updates its hash, and renders it.
  * @param {object} route route and optional view state
  * @returns {void}
@@ -154,16 +172,7 @@ function appGoto(route) {
         options.scrollPos = target.scrollPos;
     }
 
-    const newHash = myEncodeURIComponent(JSON.stringify({
-        "view": target.view,
-        "profile": target.profile,
-        "offset": target.offset,
-        "limit": target.limit,
-        "filter": target.filter,
-        "sort": target.sort,
-        "tag": target.tag,
-        "search": target.search
-    }));
+    const newHash = encodeRouteState(target);
     if (location.hash !== '#' + newHash) {
         app.goto = true;
         location.hash = newHash;
