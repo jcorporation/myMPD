@@ -260,7 +260,7 @@ function logNotification(message, facility, severity) {
             "occurrence": 1,
             "timestamp": getTimestamp()
         });
-        if (messagesLen > messagesMax) {
+        if (messages.length > messagesMax) {
             messages.shift();
         }
     }
