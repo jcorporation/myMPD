@@ -16,6 +16,7 @@ for (const filename of ['utility.js', 'router.js']) {
     vm.runInContext(source, context, { filename: filename });
 }
 const encodeRouteState = vm.runInContext('encodeRouteState', context);
+const decodeRouteState = vm.runInContext('decodeRouteState', context);
 
 test('encodes persistent route fields and omits transient navigation state', () => {
     const route = {
@@ -43,4 +44,10 @@ test('encodes persistent route fields and omits transient navigation state', () 
         tag: ['Album', 'Artist'],
         search: "A & B's"
     });
+});
+
+test('decodes route hashes and leaves absent or malformed hashes to the adapter', () => {
+    assert.equal(decodeRouteState(''), undefined);
+    assert.throws(() => decodeRouteState('#{'), { name: 'SyntaxError' });
+    assert.throws(() => decodeRouteState('#%E0%A4%A'), { name: 'URIError' });
 });

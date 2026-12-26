@@ -153,6 +153,18 @@ function encodeRouteState(route) {
 }
 
 /**
+ * Parses encoded route state from a location hash.
+ * @param {string} hash Location hash, including the leading #.
+ * @returns {object | undefined} Parsed route state, or undefined when no hash is present.
+ */
+function decodeRouteState(hash) {
+    const match = hash.match(/^#(.*)$/);
+    return match === null
+        ? undefined
+        : JSON.parse(decodeURIComponent(match[1]));
+}
+
+/**
  * Navigates to a route, updates its hash, and renders it.
  * @param {object} route route and optional view state
  * @returns {void}
@@ -227,14 +239,11 @@ function appRoute(route) {
         return;
     }
     if (route === undefined) {
-        const hash = location.hash.match(/^#(.*)$/);
-        if (hash !== null) {
-            try {
-                route = JSON.parse(decodeURIComponent(hash[1]));
-            }
-            catch(error) {
-                logDebug(error);
-            }
+        try {
+            route = decodeRouteState(location.hash);
+        }
+        catch(error) {
+            logDebug(error);
         }
     }
     route = normalizeRoute(route);
