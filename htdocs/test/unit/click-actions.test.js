@@ -1,0 +1,66 @@
+"use strict";
+// SPDX-License-Identifier: GPL-3.0-or-later
+// myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
+// https://github.com/jcorporation/mympd
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const projectRoot = path.resolve(__dirname, '../../..');
+let stateCallback;
+const errors = [];
+const context = vm.createContext({
+    currentState: { state: 'unknown' },
+    localSettings: { partition: 'main' },
+    getState(callback) {
+        stateCallback = callback;
+    },
+    parseState(response) {
+        context.currentState.state = response.result.state;
+    },
+    logError(message) {
+        errors.push(message);
+    }
+});
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js'), 'utf8');
+vm.runInContext(source, context, { filename: 'clickActions.js' });
+const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
+
+function getStateCallback() {
+    assert.equal(typeof stateCallback, 'function');
+    return stateCallback;
+}
+
+test('retries the action for recognized playback states in the current partition', () => {
+    for (const state of ['play', 'pause', 'stop']) {
+        let actionCalls = 0;
+        retryPlaybackAction(() => actionCalls++);
+        getStateCallback()({ result: { partition: 'main', state: state } });
+        assert.equal(actionCalls, 1);
+        assert.equal(context.currentState.state, state);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test('does not retry when the refreshed state belongs to another partition', () => {
+    let actionCalls = 0;
+    retryPlaybackAction(() => actionCalls++);
+    getStateCallback()({ result: { partition: 'other', state: 'play' } });
+
+    assert.equal(actionCalls, 0);
+    assert.equal(context.currentState.state, 'stop');
+    assert.deepEqual(errors, []);
+});
+
+test('logs an unknown refreshed playback state without retrying', () => {
+    let actionCalls = 0;
+    retryPlaybackAction(() => actionCalls++);
+    getStateCallback()({ result: { partition: 'main', state: 'unknown' } });
+
+    assert.equal(actionCalls, 0);
+    assert.equal(context.currentState.state, 'unknown');
+    assert.deepEqual(errors, ['Unknown playstate: unknown']);
+});
