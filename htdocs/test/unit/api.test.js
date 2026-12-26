@@ -11,13 +11,44 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const viewRequests = [];
-const context = vm.createContext({ app: { routeGeneration: 1 } });
+const apiEffects = {
+    notifications: [],
+    severityLogs: [],
+    errors: [],
+    toggleCount: 0
+};
+const context = vm.createContext({
+    app: { routeGeneration: 1 },
+    settings: { loglevel: 0 },
+    jsonRpcError: { id: 0, error: { method: '', message: '' } },
+    myMPDready: false,
+    tn(phrase) {
+        return phrase;
+    },
+    showNotification(...args) {
+        apiEffects.notifications.push(args);
+    },
+    logSeverity(...args) {
+        apiEffects.severityLogs.push(args);
+    },
+    logError(...args) {
+        apiEffects.errors.push(args);
+    },
+    logDebug() {},
+    toggleUI() {
+        apiEffects.toggleCount++;
+    },
+    isFunction(fn) {
+        return typeof fn === 'function';
+    }
+});
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'api.js' });
 context.sendAPI = (...args) => viewRequests.push(args);
 const createApiRequestOptions = vm.runInContext('createApiRequestOptions', context);
 const getApiResponseKind = vm.runInContext('getApiResponseKind', context);
 const sendAPIview = vm.runInContext('sendAPIview', context);
+const checkAPIresponse = vm.runInContext('checkAPIresponse', context);
 
 test('creates same-origin POST options and a JSON-RPC request body', () => {
     const params = { uri: 'music/album/song.flac', options: [1, 2] };
@@ -97,4 +128,60 @@ test('route changes invalidate view requests while other methods stay independen
     context.app.routeGeneration++;
     assert.equal(viewRequests[0][4](), false);
     assert.equal(viewRequests[1][4](), false);
+});
+
+test('API response adapter preserves message, error, and callback effects', () => {
+    apiEffects.notifications.length = 0;
+    apiEffects.severityLogs.length = 0;
+    apiEffects.errors.length = 0;
+    apiEffects.toggleCount = 0;
+    context.myMPDready = false;
+    const callbackResponses = [];
+    const callback = (response) => callbackResponses.push(response);
+
+    const ignoredMessage = { result: { message: 'ok' } };
+    const visibleMessage = {
+        result: { message: 'Tracks added', facility: 'queue', severity: 'info' }
+    };
+    checkAPIresponse(ignoredMessage, callback, false);
+    checkAPIresponse(visibleMessage, callback, false);
+
+    assert.equal(apiEffects.notifications.length, 1);
+    assert.equal(apiEffects.notifications[0][0], 'Tracks added');
+    assert.equal(callbackResponses.length, 2);
+    assert.equal(context.myMPDready, true);
+
+    const notReady = {
+        error: { method: 'GENERAL_API_NOT_READY', message: 'Not ready' }
+    };
+    checkAPIresponse(notReady, callback, true);
+    assert.equal(context.myMPDready, false);
+    assert.equal(apiEffects.toggleCount, 1);
+    assert.strictEqual(callbackResponses[2], notReady);
+    assert.equal(apiEffects.severityLogs.length, 0);
+});
+
+test('invalid API response becomes the generic error only when passed to the callback', () => {
+    apiEffects.errors.length = 0;
+    const callbackResponses = [];
+
+    checkAPIresponse({ unexpected: true }, (response) => callbackResponses.push(response), true);
+
+    assert.equal(apiEffects.errors.length, 1);
+    assert.equal(callbackResponses.length, 1);
+    assert.strictEqual(callbackResponses[0], context.jsonRpcError);
+    assert.equal(callbackResponses[0].error.method, 'MYMPD_API_UNKNOWN');
+    assert.equal(callbackResponses[0].error.message, 'Invalid response');
+});
+
+test('stale API responses do not update ready state or call callbacks', () => {
+    context.myMPDready = false;
+    let callbackCalled = false;
+
+    checkAPIresponse({ result: { method: 'MYMPD_API_DONE' } }, () => {
+        callbackCalled = true;
+    }, false, () => false);
+
+    assert.equal(context.myMPDready, false);
+    assert.equal(callbackCalled, false);
 });
