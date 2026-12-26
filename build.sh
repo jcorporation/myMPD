@@ -1515,6 +1515,11 @@ case "$ACTION" in
     check_cmd node
     node --test htdocs/test/unit/*.test.js
   ;;
+  function-coverage)
+    check_cmd python3
+    shift
+    python3 "$STARTPATH/test/function_coverage.py" "$@"
+  ;;
 
   apitest)
     check_cmd node
@@ -1736,6 +1741,8 @@ case "$ACTION" in
     echo "  test:             builds and runs the unit tests in directory debug"
     echo "                    linked with libasan3"
     echo "  jstest:           runs frontend JavaScript unit tests with Node.js"
+    echo "  function-coverage: reports static function references in JS and C unit tests"
+    echo "                    pass --details to list unreferenced function names"
 
     echo "  apitest:          runs API integration tests against a configured disposable instance"
     echo "                    set MYMPD_API_TEST_URL to a disposable instance"
