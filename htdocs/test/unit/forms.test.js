@@ -29,6 +29,15 @@ const context = vm.createContext({
     getCheckboxValue(element) {
         return element.checked;
     },
+    setCheckboxValue(element, value) {
+        element.checked = value;
+    },
+    setData(element, key, value) {
+        element.data[key] = value;
+    },
+    tn(value) {
+        return 'translated:' + value;
+    },
     getFunctionByName(name) {
         return validators.get(name);
     },
@@ -39,6 +48,7 @@ const context = vm.createContext({
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/forms.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'forms.js' });
 const formToJson = vm.runInContext('formToJson', context);
+const jsonToForm = vm.runInContext('jsonToForm', context);
 
 /**
  * Resets state shared by the form adapter tests.
@@ -49,6 +59,44 @@ function resetFormFixtures() {
     validators.clear();
     loggedErrors.length = 0;
 }
+
+test('jsonToForm populates supported controls and skips non-form fields', () => {
+    resetFormFixtures();
+    const searchableSelect = { value: '', filterInput: { value: 'filter' }, data: {} };
+    elements.set('modalNameInput', { value: '' });
+    elements.set('modalEnabledInput', { checked: false });
+    elements.set('modalCoverInput', searchableSelect);
+
+    jsonToForm({ name: 'Favorites', enabled: true, cover: 'cover.png' }, {
+        name: { form: 'modal', inputType: 'text' },
+        enabled: { form: 'modal', inputType: 'checkbox' },
+        cover: { form: 'modal', inputType: 'mympd-select-search' },
+        ignored: { inputType: 'text' },
+        noInput: { form: 'modal', inputType: 'none' }
+    }, 'modal');
+
+    assert.equal(elements.get('modalNameInput').value, 'Favorites');
+    assert.equal(elements.get('modalEnabledInput').checked, true);
+    assert.deepEqual(searchableSelect.data, { value: 'cover.png' });
+    assert.equal(searchableSelect.value, 'translated:cover.png');
+    assert.equal(searchableSelect.filterInput.value, '');
+    assert.deepEqual(Array.from(loggedErrors), []);
+});
+
+test('jsonToForm reports missing controls and unsupported input types', () => {
+    resetFormFixtures();
+    elements.set('modalUnknownInput', { value: '' });
+
+    jsonToForm({ unknown: 'value', missing: 'value' }, {
+        unknown: { form: 'modal', inputType: 'unsupported' },
+        missing: { form: 'modal', inputType: 'text' }
+    }, 'modal');
+
+    assert.deepEqual(Array.from(loggedErrors), [
+        'Unhandled field type unsupported for id modalUnknownInput not found.',
+        'Form field with id modalMissingInputnot found.'
+    ]);
+});
 
 test('formToJson converts supported control values and skips non-input fields', () => {
     resetFormFixtures();
