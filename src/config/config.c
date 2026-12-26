@@ -28,47 +28,80 @@
 #include <time.h>
 
 /**
- * Config items
+ * Gets the runtime HTTP host default based on available IPv6 support.
+ * @param silent Unused; matches the default resolver signature
+ * @return HTTP host default
  */
+static const char *config_default_http_host(bool silent) {
+    (void)silent;
+    #ifdef MYMPD_ENABLE_IPV6
+        return get_ipv6_support() == true
+            ? CFG_MYMPD_HTTP_HOST_IPV6
+            : CFG_MYMPD_HTTP_HOST_IPV4;
+    #else
+        return CFG_MYMPD_HTTP_HOST_IPV4;
+    #endif
+}
+
+/**
+ * Gets the runtime CA certificate store default.
+ * @param silent Suppress the missing-store log message
+ * @return CA certificate store path, or NULL if unavailable
+ */
+static const char *config_default_ca_cert_store(bool silent) {
+    return find_ca_cert_store(silent);
+}
+
+/**
+ * Configuration item definitions
+ * Keep each setting's name, type, default, bounds, validator and destination together.
+ */
+#define CONFIG_ITEM_DEFINITIONS(X) \
+    X(CI_ALBUM_GROUP_TAG, "album_group_tag", CIT_S, s, "Date", 0, 0, vcb_isalnum, ALBUM_GROUP_TAG, albums.group_tag, NULL) \
+    X(CI_ALBUM_MODE, "album_mode", CIT_S, s, "adv", 0, 0, vcb_isalnum, ALBUM_MODE, albums.mode, NULL) \
+    X(CI_ALBUM_UNKNOWN, "album_unknown", CIT_B, b, false, 0, 0, NULL, BOOL, albums.unknown, NULL) \
+    X(CI_CA_CERT_STORE, "ca_cert_store", CIT_S, s, "", 0, 0, vcb_isfilepath, STRING, ca_cert_store, config_default_ca_cert_store) \
+    X(CI_CACHE_COVER_KEEP_DAYS, "cache_cover_keep_days", CIT_I, i, 31, CACHE_AGE_MIN, CACHE_AGE_MAX, NULL, INT, cache_cover_keep_days, NULL) \
+    X(CI_CACHE_HTTP_KEEP_DAYS, "cache_http_keep_days", CIT_I, i, 31, CACHE_AGE_MIN, CACHE_AGE_MAX, NULL, INT, cache_http_keep_days, NULL) \
+    X(CI_CACHE_LYRICS_KEEP_DAYS, "cache_lyrics_keep_days", CIT_I, i, 31, CACHE_AGE_MIN, CACHE_AGE_MAX, NULL, INT, cache_lyrics_keep_days, NULL) \
+    X(CI_CACHE_MISC_KEEP_DAYS, "cache_misc_keep_days", CIT_I, i, 1, 1, CACHE_AGE_MAX, NULL, INT, cache_misc_keep_days, NULL) \
+    X(CI_CACHE_THUMBS_KEEP_DAYS, "cache_thumbs_keep_days", CIT_I, i, 31, CACHE_AGE_MIN, CACHE_AGE_MAX, NULL, INT, cache_thumbs_keep_days, NULL) \
+    X(CI_CERT_CHECK, "cert_check", CIT_B, b, true, 0, 0, NULL, BOOL, cert_check, NULL) \
+    X(CI_CUSTOM_CERT, "custom_cert", CIT_B, b, false, 0, 0, NULL, BOOL, custom_cert, NULL) \
+    X(CI_CUSTOM_CSS, "custom_css", CIT_S, s, "", 0, 0, vcb_istext, STRING, custom_css, NULL) \
+    X(CI_CUSTOM_JS, "custom_js", CIT_S, s, "", 0, 0, vcb_istext, STRING, custom_js, NULL) \
+    X(CI_HTTP, "http", CIT_B, b, true, 0, 0, NULL, BOOL, http, NULL) \
+    X(CI_HTTP_HOST, "http_host", CIT_S, s, "", 0, 0, vcb_isname, STRING, http_host, config_default_http_host) \
+    X(CI_HTTP_PORT, "http_port", CIT_I, i, 8080, 0, MPD_PORT_MAX, NULL, INT, http_port, NULL) \
+    X(CI_JUKEBOX_QUEUE_LENGTH_ALBUM, "jukebox_queue_length_album", CIT_I, i, 25, 5, 250, NULL, UINT, jukebox_queue_length_album, NULL) \
+    X(CI_JUKEBOX_QUEUE_LENGTH_ALBUM_MIN, "jukebox_queue_length_album_min", CIT_I, i, 5, 5, 125, NULL, UINT, jukebox_queue_length_album_min, NULL) \
+    X(CI_JUKEBOX_QUEUE_LENGTH_SONG, "jukebox_queue_length_song", CIT_I, i, 100, 10, 1000, NULL, UINT, jukebox_queue_length_song, NULL) \
+    X(CI_JUKEBOX_QUEUE_LENGTH_SONG_MIN, "jukebox_queue_length_song_min", CIT_I, i, 10, 10, 500, NULL, UINT, jukebox_queue_length_song_min, NULL) \
+    X(CI_LOGLEVEL, "loglevel", CIT_I, i, CFG_MYMPD_LOGLEVEL, LOGLEVEL_MIN, LOGLEVEL_MAX, NULL, INT, loglevel, NULL) \
+    X(CI_MYMPD_URI, "mympd_uri", CIT_S, s, "auto", 0, 0, vcb_isname, STRING, mympd_uri, NULL) \
+    X(CI_PIN_HASH, "pin_hash", CIT_S, s, "", 0, 0, vcb_isalnum, STRING, pin_hash, NULL) \
+    X(CI_PLIST_LEN_MAX, "plist_len_max", CIT_I, i, MPD_PLIST_LENGTH, 0, MPD_PLIST_LENGTH_MAX, NULL, UINT, plist_len_max, NULL) \
+    X(CI_SMARTPLS_PER_TAG_VALUE_MAX, "smartpls_per_tag_value_max", CIT_I, i, CFG_SMARTPLS_TAG, 0, CFG_SMARTPLS_TAG_MAX, NULL, UINT, smartpls_per_tag_value_max, NULL) \
+    X(CI_SSL, "ssl", CIT_B, b, true, 0, 0, NULL, BOOL, ssl, NULL) \
+    X(CI_SSL_CERT, "ssl_cert", CIT_S, s, "", 0, 0, vcb_isfilepath, STRING, ssl_cert, NULL) \
+    X(CI_SSL_KEY, "ssl_key", CIT_S, s, "", 0, 0, vcb_isfilepath, STRING, ssl_key, NULL) \
+    X(CI_SSL_PORT, "ssl_port", CIT_I, i, 8443, 0, MPD_PORT_MAX, NULL, INT, ssl_port, NULL) \
+    X(CI_SSL_SAN, "ssl_san", CIT_S, s, "", 0, 0, vcb_isname, STRING, ssl_san, NULL) \
+    X(CI_SSL_SEND_CHAIN, "ssl_send_chain", CIT_B, b, false, 0, 0, NULL, BOOL, ssl_send_chain, NULL) \
+    X(CI_STATE_SAVE, "state_save", CIT_B, b, true, 0, 0, NULL, BOOL, state_save, NULL) \
+    X(CI_STICKERS, "stickers", CIT_B, b, true, 0, 0, NULL, BOOL, stickers, NULL) \
+    X(CI_STICKERS_PAD_INT, "stickers_pad_int", CIT_B, b, false, 0, 0, NULL, BOOL, stickers_pad_int, NULL) \
+    X(CI_WEBRADIODB, "webradiodb", CIT_B, b, true, 0, 0, NULL, BOOL, webradiodb, NULL) \
+    X(CI_PROXY_ACL, "proxy_acl", CIT_S, s, CFG_PROXY_ACL, 0, 0, NULL, STRING, proxy_acl, NULL)
+
+/** Expands a configuration definition into its enum identifier. */
+#define CONFIG_ITEM_ENUM(id, filename, value_type, value_member, default_value, minimum, maximum, validator, setter, field, default_string) id,
+/** Identifiers used to index the configuration metadata table. */
 enum config_item {
-    CI_ALBUM_GROUP_TAG = 0,
-    CI_ALBUM_MODE,
-    CI_ALBUM_UNKNOWN,
-    CI_CA_CERT_STORE,
-    CI_CACHE_COVER_KEEP_DAYS,
-    CI_CACHE_HTTP_KEEP_DAYS,
-    CI_CACHE_LYRICS_KEEP_DAYS,
-    CI_CACHE_MISC_KEEP_DAYS,
-    CI_CACHE_THUMBS_KEEP_DAYS,
-    CI_CERT_CHECK,
-    CI_CUSTOM_CERT,
-    CI_CUSTOM_CSS,
-    CI_CUSTOM_JS,
-    CI_HTTP,
-    CI_HTTP_HOST,
-    CI_HTTP_PORT,
-    CI_JUKEBOX_QUEUE_LENGTH_ALBUM,
-    CI_JUKEBOX_QUEUE_LENGTH_ALBUM_MIN,
-    CI_JUKEBOX_QUEUE_LENGTH_SONG,
-    CI_JUKEBOX_QUEUE_LENGTH_SONG_MIN,
-    CI_LOGLEVEL,
-    CI_MYMPD_URI,
-    CI_PIN_HASH,
-    CI_PLIST_LEN_MAX,
-    CI_SMARTPLS_PER_TAG_VALUE_MAX,
-    CI_SSL,
-    CI_SSL_CERT,
-    CI_SSL_KEY,
-    CI_SSL_PORT,
-    CI_SSL_SAN,
-    CI_SSL_SEND_CHAIN,
-    CI_STATE_SAVE,
-    CI_STICKERS,
-    CI_STICKERS_PAD_INT,
-    CI_WEBRADIODB,
-    CI_PROXY_ACL,
+    CONFIG_ITEM_DEFINITIONS(CONFIG_ITEM_ENUM)
     CI_COUNT,
 };
+#undef CONFIG_ITEM_ENUM
 
 /**
  * Config item types
@@ -112,55 +145,78 @@ struct t_config_default {
     int min;                              //!< Minimum value for integer
     int max;                              //!< Maximum value for integer
     validate_callback vcb;                //!< Validation callback for strings
+    const char *(*default_string)(bool silent); //!< Runtime default for string values
 };
 
-/**
- * Default config definition
- */
+/** Expands a configuration definition into a metadata table entry. */
+#define CONFIG_ITEM_DEFAULT(id, filename, value_type, value_member, default_value, minimum, maximum, validator, setter, field, resolver) \
+    [id] = {.file = (filename), .value = {.t = (value_type), .value_member = (default_value)}, .min = (minimum), .max = (maximum), .vcb = (validator), .default_string = (resolver)},
+/** Metadata for every configuration item. */
 static const struct t_config_default config_default[] = {
-    [CI_ALBUM_MODE]                     = {"album_mode",                     {.t = CIT_S, .s = "adv"},          0, 0, vcb_isalnum},
-    [CI_ALBUM_GROUP_TAG]                = {"album_group_tag",                {.t = CIT_S, .s = "Date"},         0, 0, vcb_isalnum},
-    [CI_ALBUM_UNKNOWN]                  = {"album_unknown",                  {.t = CIT_B, .b = false},           0, 0, NULL},
-    [CI_CA_CERT_STORE]                  = {"ca_cert_store",                  {.t = CIT_S, .s = ""},             0, 0, vcb_isfilepath},
-    [CI_CACHE_COVER_KEEP_DAYS]          = {"cache_cover_keep_days",          {.t = CIT_I, .i = 31},             CACHE_AGE_MIN, CACHE_AGE_MAX, NULL},
-    [CI_CACHE_HTTP_KEEP_DAYS]           = {"cache_http_keep_days",           {.t = CIT_I, .i = 31},             CACHE_AGE_MIN, CACHE_AGE_MAX, NULL},
-    [CI_CACHE_LYRICS_KEEP_DAYS]         = {"cache_lyrics_keep_days",         {.t = CIT_I, .i = 31},             CACHE_AGE_MIN, CACHE_AGE_MAX, NULL},
-    [CI_CACHE_MISC_KEEP_DAYS]           = {"cache_misc_keep_days",           {.t = CIT_I, .i = 1},              1, CACHE_AGE_MAX, NULL},
-    [CI_CACHE_THUMBS_KEEP_DAYS]         = {"cache_thumbs_keep_days",         {.t = CIT_I, .i = 31},             CACHE_AGE_MIN, CACHE_AGE_MAX, NULL},
-    [CI_CERT_CHECK]                     = {"cert_check",                     {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_CUSTOM_CERT]                    = {"custom_cert",                    {.t = CIT_B, .b = false},          0, 0, NULL},
-    [CI_CUSTOM_CSS]                     = {"custom_css",                     {.t = CIT_S, .s = ""},             0, 0, vcb_istext},
-    [CI_CUSTOM_JS]                      = {"custom_js",                      {.t = CIT_S, .s = ""},             0, 0, vcb_istext},
-    [CI_HTTP]                           = {"http",                           {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_HTTP_HOST]                      = {"http_host",                      {.t = CIT_S, .s = ""},             0, 0, vcb_isname},
-    [CI_HTTP_PORT]                      = {"http_port",                      {.t = CIT_I, .i = 8080},           0, MPD_PORT_MAX, NULL},
-    [CI_JUKEBOX_QUEUE_LENGTH_ALBUM]     = {"jukebox_queue_length_album",     {.t = CIT_I, .i = 25},             5, 250, NULL},
-    [CI_JUKEBOX_QUEUE_LENGTH_ALBUM_MIN] = {"jukebox_queue_length_album_min", {.t = CIT_I, .i = 5},              5, 125, NULL},
-    [CI_JUKEBOX_QUEUE_LENGTH_SONG]      = {"jukebox_queue_length_song",      {.t = CIT_I, .i = 100},            10, 1000, NULL},
-    [CI_JUKEBOX_QUEUE_LENGTH_SONG_MIN]  = {"jukebox_queue_length_song_min",  {.t = CIT_I, .i = 10},             10, 500, NULL},
-    [CI_LOGLEVEL]                       = {"loglevel",                       {.t = CIT_I, .i = CFG_MYMPD_LOGLEVEL},  LOGLEVEL_MIN, LOGLEVEL_MAX, NULL},
-    [CI_MYMPD_URI]                      = {"mympd_uri",                      {.t = CIT_S, .s = "auto"},         0, 0, vcb_isname},
-    [CI_PIN_HASH]                       = {"pin_hash",                       {.t = CIT_S, .s = ""},             0, 0, vcb_isalnum},
-    [CI_PLIST_LEN_MAX]                  = {"plist_len_max",                  {.t = CIT_I, .i = MPD_PLIST_LENGTH}, 0, MPD_PLIST_LENGTH_MAX, NULL},
-    [CI_SMARTPLS_PER_TAG_VALUE_MAX]     = {"smartpls_per_tag_value_max",     {.t = CIT_I, .i = CFG_SMARTPLS_TAG}, 0, CFG_SMARTPLS_TAG_MAX, NULL},
-    [CI_SSL]                            = {"ssl",                            {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_SSL_CERT]                       = {"ssl_cert",                       {.t = CIT_S, .s = ""},             0, 0, vcb_isfilepath},
-    [CI_SSL_KEY]                        = {"ssl_key",                        {.t = CIT_S, .s = ""},             0, 0, vcb_isfilepath},
-    [CI_SSL_PORT]                       = {"ssl_port",                       {.t = CIT_I, .i = 8443},           0, MPD_PORT_MAX, NULL},
-    [CI_SSL_SAN]                        = {"ssl_san",                        {.t = CIT_S, .s = ""},             0, 0, vcb_isname},
-    [CI_SSL_SEND_CHAIN]                 = {"ssl_send_chain",                 {.t = CIT_B, .b = false},          0, 0, NULL},
-    [CI_STATE_SAVE]                     = {"state_save",                     {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_STICKERS]                       = {"stickers",                       {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_STICKERS_PAD_INT]               = {"stickers_pad_int",               {.t = CIT_B, .b = false},          0, 0, NULL},
-    [CI_WEBRADIODB]                     = {"webradiodb",                     {.t = CIT_B, .b = true},           0, 0, NULL},
-    [CI_PROXY_ACL]                      = {"proxy_acl",                      {.t = CIT_S, .s = CFG_PROXY_ACL},  0, 0, NULL},
+    CONFIG_ITEM_DEFINITIONS(CONFIG_ITEM_DEFAULT)
 };
+#undef CONFIG_ITEM_DEFAULT
 
 /**
  * Compile time initialization check
  */
 #define IFV_N (sizeof config_default/sizeof config_default[0])
 _Static_assert(IFV_N == CI_COUNT, "Unexpected size");
+
+/**
+ * Resolves a string's static or runtime-derived default.
+ * @param ci Config item enum
+ * @param silent Suppress messages from runtime default lookup
+ * @return Default string, or NULL when no runtime default is available
+ */
+static const char *get_config_default_string(enum config_item ci, bool silent) {
+    if (config_default[ci].default_string != NULL) {
+        return config_default[ci].default_string(silent);
+    }
+    return config_default[ci].value.s;
+}
+
+/** @cond INTERNAL */
+#define CONFIG_SET_BOOL(field) config->field = value->b;
+#define CONFIG_SET_INT(field) config->field = value->i;
+#define CONFIG_SET_UINT(field) config->field = (unsigned)value->i;
+#define CONFIG_SET_STRING(field) config->field = value->s;
+#define CONFIG_SET_ALBUM_MODE(field) \
+    config->field = parse_album_mode(value->s); \
+    FREE_SDS(value->s);
+#define CONFIG_SET_ALBUM_GROUP_TAG(field) \
+    config->field = mpd_tag_name_iparse(value->s); \
+    FREE_SDS(value->s);
+#define CONFIG_ITEM_SET(id, filename, value_type, value_member, default_value, minimum, maximum, validator, setter, field, resolver) \
+    case id: \
+        assert(value->t == (value_type)); \
+        CONFIG_SET_##setter(field) \
+        break;
+
+/**
+ * Applies a loaded config value to its destination in t_config.
+ * Most assignments are generated from CONFIG_ITEM_DEFINITIONS; album values need parsing.
+ * @param config Config to update
+ * @param ci Config item enum
+ * @param value Config value to apply
+ */
+static void set_config(struct t_config *config, enum config_item ci, struct t_config_value *value) {
+    switch (ci) {
+        CONFIG_ITEM_DEFINITIONS(CONFIG_ITEM_SET)
+        case CI_COUNT:
+            assert(NULL);
+            // This should not occur
+    }
+}
+
+#undef CONFIG_ITEM_SET
+#undef CONFIG_SET_ALBUM_GROUP_TAG
+#undef CONFIG_SET_ALBUM_MODE
+#undef CONFIG_SET_STRING
+#undef CONFIG_SET_UINT
+#undef CONFIG_SET_INT
+#undef CONFIG_SET_BOOL
+/** @endcond */
 
 /**
  * Frees the config struct
@@ -213,165 +269,6 @@ void mympd_config_defaults_initial(struct t_config *config) {
     config->proxy_acl = NULL;
 }
 
-/**
- * Sets config values
- * @param config Pointer to config
- * @param ci Config item enum
- * @param value Value to set
- */
-static void set_config(struct t_config *config, enum config_item ci, struct t_config_value *value) {
-    switch (ci) {
-        case CI_ALBUM_MODE:
-            assert(value->t == CIT_S);
-            config->albums.mode = parse_album_mode(value->s);
-            FREE_SDS(value->s);
-            break;
-        case CI_ALBUM_GROUP_TAG:
-            assert(value->t == CIT_S);
-            config->albums.group_tag = mpd_tag_name_iparse(value->s);
-            FREE_SDS(value->s);
-            break;
-        case CI_ALBUM_UNKNOWN:
-            assert(value->t == CIT_B);
-            config->albums.unknown = value->b;
-            break;
-        case CI_CA_CERT_STORE:
-            assert(value->t == CIT_S);
-            config->ca_cert_store = value->s;
-            break;
-        case CI_CACHE_COVER_KEEP_DAYS:
-            assert(value->t == CIT_I);
-            config->cache_cover_keep_days = value->i;
-            break;
-        case CI_CACHE_LYRICS_KEEP_DAYS:
-            assert(value->t == CIT_I);
-            config->cache_lyrics_keep_days = value->i;
-            break;
-        case CI_CACHE_THUMBS_KEEP_DAYS:
-            assert(value->t == CIT_I);
-            config->cache_thumbs_keep_days = value->i;
-            break;
-        case CI_CACHE_MISC_KEEP_DAYS:
-            assert(value->t == CIT_I);
-            config->cache_misc_keep_days = value->i;
-            break;
-        case CI_CACHE_HTTP_KEEP_DAYS:
-            assert(value->t == CIT_I);
-            config->cache_http_keep_days = value->i;
-            break;
-        case CI_CERT_CHECK:
-            assert(value->t == CIT_B);
-            config->cert_check = value->b;
-            break;
-        case CI_CUSTOM_CERT:
-            assert(value->t == CIT_B);
-            config->custom_cert = value->b;
-            break;
-        case CI_CUSTOM_CSS:
-            assert(value->t == CIT_S);
-            config->custom_css = value->s;
-            break;
-        case CI_CUSTOM_JS:
-            assert(value->t == CIT_S);
-            config->custom_js = value->s;
-            break;
-        case CI_HTTP:
-            assert(value->t == CIT_B);
-            config->http = value->b;
-            break;
-        case CI_HTTP_HOST:
-            assert(value->t == CIT_S);
-            config->http_host = value->s;
-            break;
-        case CI_HTTP_PORT:
-            assert(value->t == CIT_I);
-            config->http_port = value->i;
-            break;
-        case CI_JUKEBOX_QUEUE_LENGTH_ALBUM:
-            assert(value->t == CIT_I);
-            config->jukebox_queue_length_album = (unsigned)value->i;
-            break;
-        case CI_JUKEBOX_QUEUE_LENGTH_ALBUM_MIN:
-            assert(value->t == CIT_I);
-            config->jukebox_queue_length_album_min = (unsigned)value->i;
-            break;
-        case CI_JUKEBOX_QUEUE_LENGTH_SONG:
-            assert(value->t == CIT_I);
-            config->jukebox_queue_length_song = (unsigned)value->i;
-            break;
-        case CI_JUKEBOX_QUEUE_LENGTH_SONG_MIN:
-            assert(value->t == CIT_I);
-            config->jukebox_queue_length_song_min = (unsigned)value->i;
-            break;
-        case CI_LOGLEVEL:
-            assert(value->t == CIT_I);
-            config->loglevel = value->i;
-            break;
-        case CI_MYMPD_URI:
-            assert(value->t == CIT_S);
-            config->mympd_uri = value->s;
-            break;
-        case CI_PIN_HASH:
-            assert(value->t == CIT_S);
-            config->pin_hash = value->s;
-            break;
-        case CI_PLIST_LEN_MAX:
-            assert(value->t == CIT_I);
-            config->plist_len_max = (unsigned)value->i;
-            break;
-        case CI_SMARTPLS_PER_TAG_VALUE_MAX:
-            assert(value->t == CIT_I);
-            config->smartpls_per_tag_value_max = (unsigned)value->i;
-            break;
-        case CI_SSL:
-            assert(value->t == CIT_B);
-            config->ssl = value->b;
-            break;
-        case CI_SSL_KEY:
-            assert(value->t == CIT_S);
-            config->ssl_key = value->s;
-            break;
-        case CI_SSL_CERT:
-            assert(value->t == CIT_S);
-            config->ssl_cert = value->s;
-            break;
-        case CI_SSL_PORT:
-            assert(value->t == CIT_I);
-            config->ssl_port = value->i;
-            break;
-        case CI_SSL_SAN:
-            assert(value->t == CIT_S);
-            config->ssl_san = value->s;
-            break;
-        case CI_SSL_SEND_CHAIN:
-            assert(value->t == CIT_B);
-            config->ssl_send_chain = value->b;
-            break;
-        case CI_STATE_SAVE:
-            assert(value->t == CIT_B);
-            config->state_save = value->b;
-            break;
-        case CI_STICKERS:
-            assert(value->t == CIT_B);
-            config->stickers = value->b;
-            break;
-        case CI_STICKERS_PAD_INT:
-            assert(value->t == CIT_B);
-            config->stickers_pad_int = value->b;
-            break;
-        case CI_WEBRADIODB:
-            assert(value->t == CIT_B);
-            config->webradiodb = value->b;
-            break;
-        case CI_PROXY_ACL:
-            assert(value->t == CIT_S);
-            config->proxy_acl = value->s;
-            break;
-        case CI_COUNT:
-            assert(NULL);
-            // This should not occur
-    }
-}
 
 /**
  * Reads the myMPD configuration from environment or files
@@ -380,18 +277,6 @@ static void set_config(struct t_config *config, enum config_item ci, struct t_co
  * @return true on success, else false
  */
 bool mympd_config_read(struct t_config *config) {
-    const char *http_host;
-    #ifdef MYMPD_ENABLE_IPV6
-        if (get_ipv6_support() == true) {
-            http_host = CFG_MYMPD_HTTP_HOST_IPV6;
-        }
-        else {
-            http_host = CFG_MYMPD_HTTP_HOST_IPV4;
-        }
-    #else
-        http_host = CFG_MYMPD_HTTP_HOST_IPV4;
-    #endif
-
     sds env_var = sdsempty();
     sds cfg_file = sdsempty();
     for (enum config_item i = 0; i < CI_COUNT; i++) {
@@ -425,12 +310,7 @@ bool mympd_config_read(struct t_config *config) {
                 }
                 break;
             case CIT_S: {
-                const char *def;
-                switch (i) {
-                    case CI_HTTP_HOST: def = http_host; break;
-                    case CI_CA_CERT_STORE: def = find_ca_cert_store(false); break;
-                    default: def = config_default[i].value.s;
-                }
+                const char *def = get_config_default_string(i, false);
                 value.s = getenv_string(env_var, def, config_default[i].vcb, &rc);
                 if (rc == true) {
                     // Overwrite config file
@@ -477,7 +357,7 @@ bool mympd_config_read(struct t_config *config) {
  */
 void mympd_config_dump_default(void) {
     printf("Default configuration:\n");
-    for (int i = 0; i < CI_COUNT; i++) {
+    for (enum config_item i = 0; i < CI_COUNT; i++) {
         switch (config_default[i].value.t) {
             case CIT_B:
                 printf("    %s: %s\n", config_default[i].file, (config_default[i].value.b == true ? "true" : "false"));
@@ -485,18 +365,11 @@ void mympd_config_dump_default(void) {
             case CIT_I:
                 printf("    %s: %d\n", config_default[i].file, config_default[i].value.i);
                 break;
-            case CIT_S:
-                if (i == CI_CA_CERT_STORE) {
-                    const char *ca_cert_store = find_ca_cert_store(true);
-                    if (ca_cert_store == NULL) {
-                        ca_cert_store = "";
-                    }
-                    printf("    %s: %s\n", config_default[i].file, ca_cert_store);
-                }
-                else {
-                    printf("    %s: %s\n", config_default[i].file, config_default[i].value.s);
-                }
+            case CIT_S: {
+                const char *default_value = get_config_default_string(i, true);
+                printf("    %s: %s\n", config_default[i].file, default_value != NULL ? default_value : "");
                 break;
+            }
         }
     }
 }
