@@ -62,23 +62,27 @@ function initLocalPlayback() {
 }
 
 /**
+ * Calculates the next local playback volume, clamped to its supported range.
+ * @param {string | number} volume Current volume value.
+ * @param {string} direction Direction, up or down.
+ * @returns {number} Adjusted volume between zero and one.
+ */
+function calculateLocalPlaybackVolume(volume, direction) {
+    const increment = direction === 'up'
+        ? 0.1
+        : -0.1;
+    return Math.max(0, Math.min(1, Number(volume) + increment));
+}
+
+/**
  * Changes the local volume by +/-10%
  * @param {string} dir direction, up or down
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function localPlaybackVolumeStep(dir) {
-    const increment = dir === 'up'
-        ? 0.1
-        : -0.1;
     const volumeBar = elGetById('localPlaybackVolumeBar');
-    let newValue = Number(volumeBar.value) + increment;
-    if (newValue < 0) {
-        newValue = 0;
-    }
-    else if (newValue > 1) {
-        newValue = 1;
-    }
+    const newValue = calculateLocalPlaybackVolume(volumeBar.value, dir);
     volumeBar.value = newValue;
     setLocalPlaybackVolume(newValue);
     domCache.localPlaybackVolumeBarInstance.update();
