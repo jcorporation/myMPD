@@ -36,9 +36,10 @@ function homeMoveIcon(oldPos, newPos) {
  * @returns {void}
  */
 function viewHomeClickHandler(event, target) {
-    if (event.target.classList.contains("card-title") ||
+    if (event.target instanceof HTMLElement &&
+        (event.target.classList.contains("card-title") ||
         event.target.classList.contains("card-footer") ||
-        event.target.classList.contains("badge"))
+        event.target.classList.contains("badge")))
     {
         showContextMenu(event);
         return;
@@ -82,6 +83,25 @@ function isHomeWidget(type) {
         default:
             return false;
     }
+}
+
+/**
+ * Sets the responsive grid span for a home item
+ * @param {HTMLElement} col Home item wrapper
+ * @param {string} size Size in columns x rows
+ * @param {string} defaultSize Fallback size
+ * @returns {void}
+ */
+function setHomeGridSize(col, size, defaultSize) {
+    const match = typeof size === 'string' ? /^([1-4])x([1-4])$/.exec(size) : null;
+    const dimensions = match ?? /^([1-4])x([1-4])$/.exec(defaultSize);
+    if (dimensions === null) {
+        col.dataset.homeColumns = '2';
+        col.dataset.homeRows = '2';
+        return;
+    }
+    col.dataset.homeColumns = dimensions[1];
+    col.dataset.homeRows = dimensions[2];
 }
 
 /**
@@ -187,7 +207,8 @@ function updateHomeWidgetIframe(card, data) {
  */
 function createHomeWidget(data, pos) {
     const col = elCreateEmpty('div', {"class": ["col", "px-0", "flex-grow-0", "float-start"]});
-    const card = elCreateNodes('div', {"data-contextmenu": "homeWidget", "class": ["card", "myMPDhomeWidgets", "bg-secondary", "rounded-4", "myMPDhomeWidget" + data.size], "draggable": "true"},
+    setHomeGridSize(col, data.size, '2x2');
+    const card = elCreateNodes('div', {"data-contextmenu": "homeWidget", "class": ["card", "myMPDhomeWidgets", "bg-secondary", "rounded-4"], "draggable": "true"},
         [
             elCreateNodes('div', {'class': ["card-title", "py-3", "px-5", "mb-0"]}, [
                 document.createTextNode(data.name),
@@ -226,6 +247,7 @@ function createHomeIcon(data, pos) {
     }
 
     const col = elCreateEmpty('div', {"class": ["col", "px-0", "flex-grow-0", "float-start"]});
+    setHomeGridSize(col, '1x1', '1x1');
     const card = elCreateEmpty('div', {"data-contextmenu": "homeIcon", "class": ["card", "myMPDhomeIcons", "py-0"], "draggable": "true",
         "title": tn(homeType) + ':' + smallSpace + data.name +
         '\n' + tn(actionType)});

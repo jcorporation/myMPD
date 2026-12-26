@@ -13314,12 +13314,13 @@
       },
       "Size": {
         "name": "size",
-        "description": "Display size assigned to the widget.",
+        "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4).",
         "schema": {
-          "description": "Display size assigned to the widget.",
+          "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4).",
           "type": "string",
           "examples": [
-            "2x2"
+            "2x2",
+            "4x4"
           ]
         },
         "required": true
@@ -14579,7 +14580,7 @@
               },
               "size": {
                 "type": "string",
-                "description": "Widget display size."
+                "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
               },
               "script": {
                 "type": "string",
@@ -14614,7 +14615,7 @@
               },
               "size": {
                 "type": "string",
-                "description": "Widget display size."
+                "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
               },
               "uri": {
                 "type": "string",
@@ -14640,7 +14641,7 @@
           },
           "size": {
             "type": "string",
-            "description": "Configured display size of a home-screen widget."
+            "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
           },
           "uri": {
             "type": "string",

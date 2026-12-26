@@ -589,57 +589,82 @@ div#homeActions {
 #HomeContainer {
   margin-left: -1rem;
   width: calc(100% + 1rem);
+  container-type: inline-size;
+}
+
+#HomeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+  grid-auto-rows: 8rem;
+  gap: 1rem;
+  margin-right: 0;
+}
+
+#HomeList > .col {
+  min-width: 0;
+  padding: 0;
+}
+
+#HomeList > .col[data-home-columns="1"] {
+  grid-column: span 1;
+}
+
+#HomeList > .col[data-home-columns="2"] {
+  grid-column: span 2;
+}
+
+#HomeList > .col[data-home-columns="3"] {
+  grid-column: span 3;
+}
+
+#HomeList > .col[data-home-columns="4"] {
+  grid-column: span 4;
+}
+
+#HomeList > .col[data-home-rows="1"] {
+  grid-row: span 1;
+}
+
+#HomeList > .col[data-home-rows="2"] {
+  grid-row: span 2;
+}
+
+#HomeList > .col[data-home-rows="3"] {
+  grid-row: span 3;
+}
+
+#HomeList > .col[data-home-rows="4"] {
+  grid-row: span 4;
+}
+
+@container (max-width: 34rem) {
+  #HomeList > .col[data-home-columns="4"] {
+    grid-column: span 3;
+  }
+}
+
+@container (max-width: 25rem) {
+  #HomeList > .col[data-home-columns="3"],
+  #HomeList > .col[data-home-columns="4"] {
+    grid-column: span 2;
+  }
+}
+
+@container (max-width: 16rem) {
+  #HomeList > .col[data-home-columns="2"],
+  #HomeList > .col[data-home-columns="3"],
+  #HomeList > .col[data-home-columns="4"] {
+    grid-column: span 1;
+  }
 }
 
 .myMPDhomeWidgets {
-  max-width: calc(100vW - 2rem);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-width: 100%;
   font-size: 90%;
-  margin-bottom: 1rem !important;
-}
-
-.myMPDhomeWidget1x1 {
-  width: 8rem;
-  height: 7rem;
-}
-
-.myMPDhomeWidget1x2 {
-  width: 8rem;
-  height: 15rem;
-}
-
-.myMPDhomeWidget1x3 {
-  width: 8rem;
-  height: 23rem;
-}
-
-.myMPDhomeWidget2x1 {
-  width: 17rem;
-  height: 7rem;
-}
-
-.myMPDhomeWidget2x2 {
-  width: 17rem;
-  height: 15rem;
-}
-
-.myMPDhomeWidget2x3 {
-  width: 17rem;
-  height: 23rem;
-}
-
-.myMPDhomeWidget3x1 {
-  width: 26rem;
-  height: 7rem;
-}
-
-.myMPDhomeWidget3x2 {
-  width: 26rem;
-  height: 15rem;
-}
-
-.myMPDhomeWidget3x3 {
-  width: 26rem;
-  height: 23rem;
+  margin-bottom: 0 !important;
 }
 
 .myMPDhomeIcons {
