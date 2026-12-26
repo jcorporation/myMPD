@@ -10,12 +10,20 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
-const context = vm.createContext({ subdir: '/mympd' });
+const context = vm.createContext({
+    subdir: '/mympd',
+    imageExtensions: ['webp', 'png', 'jpg', 'jxl', 'jpeg', 'svg', 'avif'],
+    settings: {
+        imageNamesSm: 'front,folder.jpg',
+        imageNamesMd: 'cover',
+        imageNamesLg: 'front-large'
+    }
+});
 for (const filename of ['utility.js', 'validate.js', 'images.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
-const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri })', context);
+const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile })', context);
 
 test('getImageUri selects proxy, absolute, and thumbnail paths', () => {
     assert.equal(
@@ -37,4 +45,15 @@ test('getCssImageUri wraps the resolved image path for a CSS background', () => 
         imageHelpers.getCssImageUri('covers/album art.jpg'),
         'url("/mympd/pics/thumbs/covers/album%20art.jpg")'
     );
+});
+
+test('cover and thumbnail recognition use their configured image-name sets', () => {
+    assert.equal(imageHelpers.isCoverfile('album/front.jpg'), true);
+    assert.equal(imageHelpers.isCoverfile('album/cover.png?size=large'), true);
+    assert.equal(imageHelpers.isCoverfile('album/random.gif'), false);
+
+    assert.equal(imageHelpers.isThumbnailfile('album/front.webp'), true);
+    assert.equal(imageHelpers.isThumbnailfile('album/front-large.svg'), true);
+    assert.equal(imageHelpers.isThumbnailfile('album/cover.png'), false);
+    assert.equal(imageHelpers.isThumbnailfile('album/random.gif'), false);
 });
