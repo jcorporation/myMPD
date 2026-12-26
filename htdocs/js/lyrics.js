@@ -216,9 +216,9 @@ function parseSyncedLyrics(parent, lyrics, currentLyrics) {
                     text.push(word);
                 }
             }
-            if (text.length === 0) {
+            if (text.join('') === '') {
                 //handle empty lines
-                text.push(' ');
+                text[0] = ' ';
             }
             const p = elCreateEmpty('p', {});
             for (let i = 0, j = ts.length; i < j; i++) {
