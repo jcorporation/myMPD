@@ -24,6 +24,7 @@
   --bs-primary-base: var(--mympd-highlightcolor);
   --bs-primary-fg: var(--mympd-highlightcolor-contrast);
   --bs-link-decoration: none;
+  --bs-primary-bg: var(--mympd-highlightcolor);
 }
 
 .input-group {
@@ -33,6 +34,24 @@
 .btn-solid {
   --bs-btn-active-bg: var(--mympd-highlightcolor);
   --bs-btn-active-color: var(--mympd-highlightcolor-contrast);
+}
+
+.theme-success {
+    color: var(--bs-success-contrast);
+    background-color: var(--bs-success-fg);
+    border-color: var(--bs-success-fg);
+}
+
+.theme-warning {
+    color: var(--bs-yellow-800);
+    background-color: var(--bs-yellow-300);
+    border-color: var(--bs-yellow-300);
+}
+
+.theme-danger {
+    color: var(--bs-danger-contrast);
+    background-color: var(--bs-danger-fg);
+    border-color: var(--bs-danger-fg);
 }
 
 /* sticky toolbar for desktop devices */

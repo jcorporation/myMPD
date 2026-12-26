@@ -76,49 +76,49 @@ const severities = {
     "emerg": {
         "icon": "lightning-charge",
         "class": "fg-danger",
-        "bgclass": "bg-danger",
+        "bgclass": "theme-danger",
         "severity": 0,
         "delay": 5000
     },
     "alert": {
         "icon": "lightning-charge",
         "class": "fg-danger",
-        "bgclass": "bg-danger",
+        "bgclass": "theme-danger",
         "severity": 1,
         "delay": 5000
     },
     "crit": {
-        "icon": "exclamation-triangle-fill",
+        "icon": "x-circle-fill",
         "class": "fg-danger",
-        "bgclass": "bg-danger",
+        "bgclass": "theme-danger",
         "severity": 2,
         "delay": 5000
     },
     "error": {
-        "icon": "exclamation-triangle-fill",
+        "icon": "x-circle-fill",
         "class": "fg-danger",
-        "bgclass": "bg-danger",
+        "bgclass": "theme-danger",
         "severity": 3,
         "delay": 5000
     },
     "warn": {
         "icon": "exclamation-triangle",
         "class": "fg-warning",
-        "bgclass": "bg-warning",
+        "bgclass": "theme-warning",
         "severity": 4,
         "delay": 5000
     },
     "notice": {
         "icon": "info-circle",
         "class": "fg-success",
-        "bgclass": "bg-success",
+        "bgclass": "theme-success",
         "severity": 5,
         "delay": 2500
     },
     "info": {
         "icon": "info-circle",
         "class": "fg-success",
-        "bgclass": "bg-success",
+        "bgclass": "theme-success",
         "severity": 6,
         "delay": 2500
     },

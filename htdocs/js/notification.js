@@ -51,7 +51,7 @@ function toggleAlert(alertBoxId, state, msg) {
         );
         switch(alertBoxId) {
             case 'alertCrit': {
-                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -61,7 +61,7 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             case 'alertMpdStatusError': {
-                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -71,7 +71,7 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             case 'alertJukeboxStatusError': {
-                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible");
+                alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
                 const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
@@ -82,7 +82,7 @@ function toggleAlert(alertBoxId, state, msg) {
             }
             case 'alertUpdateDBState':
             case 'alertUpdateCacheState': {
-                alertBoxEl.classList.add("alert", "theme-success");
+                alertBoxEl.classList.add("alert", "theme-success", "bi", "bi-arrow-repeat");
                 break;
             }
             case 'alertMympdState': {
@@ -96,12 +96,8 @@ function toggleAlert(alertBoxId, state, msg) {
                 break;
             }
             default:
-                alertBoxEl.classList.add("alert", "theme-danger");
+                alertBoxEl.classList.add("alert", "theme-danger", "bi", "bi-" + severities.error.icon);
         }
-        const alertIcon = alertBoxId === 'alertUpdateDBState' || alertBoxId === 'alertUpdateCacheState'
-            ? 'arrow-repeat'
-            : 'exclamation-circle';
-        alertBoxEl.classList.add('bi', 'bi-' + alertIcon);
         topAlert.appendChild(alertBoxEl);
     }
     else {
