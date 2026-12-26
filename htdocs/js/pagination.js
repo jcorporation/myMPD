@@ -80,6 +80,34 @@ function setEndlessScroll() {
 }
 
 /**
+ * Page numbers derived from the response and current pagination state.
+ * @typedef {object} PaginationDetails
+ * @property {number} totalPages Total number of pages, or -1 when unknown.
+ * @property {number} currentPage One-based current page number.
+ */
+
+/**
+ * Calculates pagination state without reading or updating application state.
+ * @param {number} total Total number of entries, or -1 when unknown.
+ * @param {number} returned Number of entries in the current response.
+ * @param {number} offset Current zero-based entry offset.
+ * @param {number} limit Maximum entries per page.
+ * @returns {PaginationDetails} Current and total page numbers.
+ */
+function calculatePagination(total, returned, offset, limit) {
+    const currentPage = Math.ceil(offset / limit) + 1;
+    let totalPages = total < limit
+        ? total === -1
+            ? -1
+            : 1
+        : Math.ceil(total / limit);
+    if (limit > returned) {
+        totalPages = currentPage;
+    }
+    return {totalPages: totalPages, currentPage: currentPage};
+}
+
+/**
  * Pagination function
  * @param {number} total number of total entries
  * @param {number} returned number of returned entries
@@ -103,15 +131,9 @@ function setPagination(total, returned) {
         app.current.limit = maxElementsPerPage;
     }
 
-    let totalPages = total < app.current.limit
-        ? total === -1
-            ? -1
-            : 1
-        : Math.ceil(total / app.current.limit);
-    const curPage = Math.ceil(app.current.offset / app.current.limit) + 1;
-    if (app.current.limit > returned) {
-        totalPages = curPage;
-    }
+    const pagination = calculatePagination(total, returned, app.current.offset, app.current.limit);
+    const totalPages = pagination.totalPages;
+    const curPage = pagination.currentPage;
 
     //toolbar
     const paginationTop = createPaginationEls(totalPages, curPage);
