@@ -13,6 +13,7 @@ const projectRoot = path.resolve(__dirname, '../../..');
 const loggedErrors = [];
 const context = vm.createContext({
     locale: 'en-US',
+    smallSpace: ' ',
     phrases: {
         'Playlist count': '%{smart_count} Playlist |||| %{smart_count} Playlists',
         'Greeting': 'Hello %{name}, you have %{count} new messages',
@@ -31,7 +32,7 @@ const context = vm.createContext({
 });
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/locale.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'locale.js' });
-const translations = vm.runInContext('({ checkSmartCount, tn, i18nHtml })', context);
+const translations = vm.runInContext('({ checkSmartCount, tn, fmtDuration, i18nHtml })', context);
 
 /**
  * Creates a minimal element for i18nHtml() tests.
@@ -68,6 +69,22 @@ test('tn applies documented plural separators, smart counts, and variables', () 
         translations.tn('Greeting', { name: 'Sam', count: 3 }),
         'Hello Sam, you have 3 new messages'
     );
+});
+
+test('fmtDuration formats minute, hour, and day boundaries with translated units', () => {
+    const cases = [
+        [0, '0 Minutes 00 Seconds'],
+        [59, '0 Minutes 59 Seconds'],
+        [60, '1 Minutes 00 Seconds'],
+        [3599, '59 Minutes 59 Seconds'],
+        [3600, '1 Hours 00 Minutes 00 Seconds'],
+        [86400, '1 Days 0 Minutes 00 Seconds'],
+        [90061, '1 Days 1 Hours 01 Minutes 01 Seconds']
+    ];
+
+    for (const [seconds, expected] of cases) {
+        assert.equal(translations.fmtDuration(seconds), expected);
+    }
 });
 
 test('tn falls back from the active translation to default text and then the source phrase', () => {
