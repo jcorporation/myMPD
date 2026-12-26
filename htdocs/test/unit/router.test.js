@@ -10,13 +10,34 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
-const context = vm.createContext({ app: {} });
+const defaultSort = { tag: 'Title', desc: false };
+const context = vm.createContext({
+    app: {
+        current: { view: 'Home', profile: '' },
+        views: {
+            Home: {
+                offset: 0,
+                limit: 20,
+                filter: 'all',
+                tag: '',
+                search: '',
+                sort: defaultSort
+            }
+        },
+        defaultViews: { Home: { sort: defaultSort } }
+    },
+    settings: { viewProfiles: [] },
+    isDefined(value) {
+        return value !== null && value !== undefined;
+    }
+});
 for (const filename of ['utility.js', 'router.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
 const encodeRouteState = vm.runInContext('encodeRouteState', context);
 const decodeRouteState = vm.runInContext('decodeRouteState', context);
+const normalizeRoute = vm.runInContext('normalizeRoute', context);
 
 test('encodes persistent route fields and omits transient navigation state', () => {
     const route = {
@@ -50,4 +71,61 @@ test('decodes route hashes and leaves absent or malformed hashes to the adapter'
     assert.equal(decodeRouteState(''), undefined);
     assert.throws(() => decodeRouteState('#{'), { name: 'SyntaxError' });
     assert.throws(() => decodeRouteState('#%E0%A4%A'), { name: 'URIError' });
+});
+
+test('normalizes route defaults and numeric paging fields', () => {
+    const normalized = normalizeRoute({
+        view: 'Home',
+        offset: '25',
+        limit: '40',
+        tag: ['Album'],
+        search: ['Bowie']
+    });
+
+    assert.deepEqual(JSON.parse(JSON.stringify(normalized)), {
+        view: 'Home',
+        offset: 25,
+        limit: 40,
+        filter: 'all',
+        tag: ['Album'],
+        search: ['Bowie'],
+        profile: '',
+        sort: defaultSort
+    });
+});
+
+test('normalizes invalid route fields and rejects unknown views', () => {
+    const normalized = normalizeRoute({
+        view: 'Home',
+        offset: -1,
+        limit: '2.5',
+        tag: 42,
+        search: { value: 'Bowie' },
+        sort: null
+    });
+
+    assert.equal(normalized.offset, 0);
+    assert.equal(normalized.limit, 20);
+    assert.equal(normalized.tag, '');
+    assert.equal(normalized.search, '');
+    assert.deepEqual(JSON.parse(JSON.stringify(normalized.sort)), defaultSort);
+    assert.equal(normalizeRoute({ view: 'Unknown' }), undefined);
+    assert.equal(normalizeRoute(null), undefined);
+});
+
+test('uses a valid view profile sort and resets unknown profiles', () => {
+    const profileSort = { tag: 'Artist', desc: true };
+    context.settings.viewProfiles = [{
+        view: 'viewHome',
+        name: 'Favorites',
+        settings: { viewHome: { sort: profileSort } }
+    }];
+    const valid = normalizeRoute({ view: 'Home', profile: 'Favorites' });
+    const invalid = normalizeRoute({ view: 'Home', profile: 'Missing' });
+    context.settings.viewProfiles = [];
+
+    assert.equal(valid.profile, 'Favorites');
+    assert.deepEqual(JSON.parse(JSON.stringify(valid.sort)), profileSort);
+    assert.equal(invalid.profile, '');
+    assert.deepEqual(JSON.parse(JSON.stringify(invalid.sort)), defaultSort);
 });
