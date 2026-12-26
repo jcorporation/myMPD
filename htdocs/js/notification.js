@@ -206,6 +206,15 @@ function showNotification(message, facility, severityName) {
         toggleAlert('alertJukeboxStatusError', true, message);
         return;
     }
+    if (severity < 3) {
+        // Display critical notifications on the top of the page
+        toggleAlert('alertCrit', true, message);
+        return;
+    }
+    if (facility === 'mpd' && severity === 3) {
+        // MPD error notifications are already displayed on the top of the page
+        return;
+    }
 
     if (settings.webuiSettings.notifyWeb === true) {
         const notification = new Notification(message, {icon: 'assets/favicon.ico'});
@@ -226,10 +235,6 @@ function showNotification(message, facility, severityName) {
             this.remove();
         }, false);
         toastInit.show();
-    }
-    if (severity < 3) {
-        // Display critical notifications also on the top of the page
-        toggleAlert('alertCrit', true, message);
     }
 }
 
