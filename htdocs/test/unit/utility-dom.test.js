@@ -141,6 +141,10 @@ const helpers = vm.runInContext(`({
     boolToStr,
     splitFilename,
     getFunctionByName,
+    setData,
+    rmData,
+    getData,
+    findData,
     elGetIndex,
     getScrollPosY,
     dirname,
@@ -276,6 +280,47 @@ test('getFunctionByName handles global, namespaced, and missing functions', () =
     assert.strictEqual(helpers.getFunctionByName('Namespace.run'), namespacedFunction);
     assert.equal(helpers.getFunctionByName('missing.run'), undefined);
     assert.equal(helpers.getFunctionByName('Namespace.missing'), undefined);
+});
+
+test('DOM data helpers prefer stored values, fall back to attributes, and clear stored values', () => {
+    const element = {
+        getAttribute(name) {
+            return name === 'data-mode' ? 'attribute value' : null;
+        }
+    };
+    const storedValue = { enabled: true };
+
+    helpers.setData(element, 'mode', storedValue);
+    assert.strictEqual(helpers.getData(element, 'mode'), storedValue);
+    helpers.rmData(element, 'mode');
+    assert.equal(helpers.getData(element, 'mode'), 'attribute value');
+    assert.equal(helpers.getData(element, 'missing'), undefined);
+});
+
+test('findData searches parent elements only up to the requested depth', () => {
+    const grandparent = {
+        getAttribute(name) {
+            return name === 'data-scope' ? 'grandparent' : null;
+        },
+        parentNode: null
+    };
+    const parent = {
+        getAttribute(name) {
+            return name === 'data-scope' ? 'parent' : null;
+        },
+        parentNode: grandparent
+    };
+    const child = {
+        getAttribute() {
+            return null;
+        },
+        parentNode: parent
+    };
+
+    assert.equal(helpers.findData(child, 'scope', 0), undefined);
+    assert.equal(helpers.findData(child, 'scope', 1), 'parent');
+    assert.equal(helpers.findData(child, 'scope', 2), 'parent');
+    assert.equal(helpers.findData(child, 'missing', 3), undefined);
 });
 
 test('elGetIndex returns the sibling index or -1 when detached', () => {
