@@ -7392,6 +7392,19 @@
                         true
                       ]
                     },
+                    "initialSidebarState": {
+                      "description": "Initial navigation bar state: auto uses the responsive default, open shows it fully, and closed collapses it.",
+                      "type": "string",
+                      "enum": [
+                        "auto",
+                        "open",
+                        "closed"
+                      ],
+                      "default": "auto",
+                      "examples": [
+                        "closed"
+                      ]
+                    },
                     "enableHome": {
                       "description": "Enables the home screen.",
                       "type": "boolean",
@@ -7627,6 +7640,7 @@
                       "quickRemoveButton": true,
                       "compactGrids": false,
                       "showBackButton": true,
+                      "initialSidebarState": "closed",
                       "enableHome": true,
                       "enableScripting": true,
                       "enableTrigger": true,
@@ -8292,6 +8306,19 @@
                   true
                 ]
               },
+              "initialSidebarState": {
+                "description": "Initial navigation bar state: auto uses the responsive default, open shows it fully, and closed collapses it.",
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "open",
+                  "closed"
+                ],
+                "default": "auto",
+                "examples": [
+                  "closed"
+                ]
+              },
               "enableHome": {
                 "description": "Enables the home screen.",
                 "type": "boolean",
@@ -8464,6 +8491,7 @@
                 "quickRemoveButton": true,
                 "compactGrids": false,
                 "showBackButton": true,
+                "initialSidebarState": "closed",
                 "enableHome": true,
                 "enableScripting": true,
                 "enableTrigger": true,

@@ -564,6 +564,18 @@ const settingsWebuiFields = {
         "form": "modalSettingsNavigationBarFrm",
         "help": "helpSettingsBackButton"
     },
+    "initialSidebarState": {
+        "defaultValue": "auto",
+        "validValues": {
+            "auto": "Auto",
+            "open": "Open",
+            "closed": "Closed"
+        },
+        "inputType": "select",
+        "title": "Initial Sidebar State",
+        "form": "modalSettingsNavigationBarFrm",
+        "help": "helpSettingsInitialSidebarState"
+    },
     "enableScripting": {
         "defaultValue": true,
         "inputType": "checkbox",

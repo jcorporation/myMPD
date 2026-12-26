@@ -36,6 +36,12 @@ function validateWebuiSettings(obj) {
     {
         obj.webuiSettings.maxElementsPerPage = 1;
     }
+    if (Object.prototype.hasOwnProperty.call(
+        settingsWebuiFields.initialSidebarState.validValues,
+        obj.webuiSettings.initialSidebarState
+    ) === false) {
+        obj.webuiSettings.initialSidebarState = settingsWebuiFields.initialSidebarState.defaultValue;
+    }
 }
 
 /**

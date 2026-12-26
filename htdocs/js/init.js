@@ -369,15 +369,18 @@ function initNavs() {
         event.preventDefault();
     }, false);
 
-
-    elGetById('navCollapseBtn').addEventListener('click', function() {
-        const collapsed = domCache.body.classList.toggle('myMPDnavCollapsed');
+    const navCollapseBtn = elGetById('navCollapseBtn');
+    const setSidebarCollapsed = (collapsed) => {
+        domCache.body.classList.toggle('myMPDnavCollapsed', collapsed);
         const label = collapsed ? tn('Expand navigation') : tn('Collapse navigation');
-        const button = elGetById('navCollapseBtn');
-        button.title = label;
-        button.setAttribute('aria-label', label);
-        button.setAttribute('aria-expanded', (!collapsed).toString());
-        setIconClass(button.firstElementChild, collapsed ? 'layout-sidebar-inset' : 'layout-sidebar-inset-reverse');
+        navCollapseBtn.title = label;
+        navCollapseBtn.setAttribute('aria-label', label);
+        navCollapseBtn.setAttribute('aria-expanded', (!collapsed).toString());
+        setIconClass(navCollapseBtn.firstElementChild, collapsed ? 'layout-sidebar-inset' : 'layout-sidebar-inset-reverse');
+    };
+    setSidebarCollapsed(settings.webuiSettings.initialSidebarState === 'closed');
+    navCollapseBtn.addEventListener('click', function() {
+        setSidebarCollapsed(!domCache.body.classList.contains('myMPDnavCollapsed'));
     }, false);
 
     navbarMain.addEventListener('contextmenu', function(event) {
