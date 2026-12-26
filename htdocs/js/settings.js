@@ -5,6 +5,25 @@
 
 /** @module settings_js */
 
+const builtinViewSettings = {
+    "viewHome": {"mode": "grid", "fields": ["Name"]},
+    "viewQueueCurrent": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewSearch": {"mode": "table", "fields": ["Title", "Artist", "Album", "Duration"]},
+    "viewBrowseDatabaseAlbumDetailInfo": {"mode": "table", "fields": ["Album", "AlbumArtist", "Genre"]},
+    "viewBrowseDatabaseAlbumDetail": {"mode": "table", "fields": ["Track", "Title", "Duration"]},
+    "viewBrowseDatabaseAlbumList": {"mode": "grid", "fields": ["Album", "AlbumArtist", "Thumbnail"]},
+    "viewBrowseDatabaseTagList": {"mode": "grid", "fields": ["Value"]},
+    "viewBrowsePlaylistDetail": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewBrowsePlaylistList": {"mode": "table", "fields": ["Type", "Name", "Last-Modified"]},
+    "viewBrowseFilesystem": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewPlayback": {"mode": "table", "fields": ["Artist", "Album"]},
+    "viewQueueLastPlayed": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "LastPlayed"]},
+    "viewQueueJukeboxSong": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album"]},
+    "viewQueueJukeboxAlbum": {"mode": "table", "fields": ["Pos", "Album", "AlbumArtist"]},
+    "viewBrowseRadioWebradiodb": {"mode": "table", "fields": ["Name", "Country", "Language", "Genre"]},
+    "viewBrowseRadioFavorites": {"mode": "grid", "fields": ["Name", "Genre", "Country"]}
+};
+
 /**
  * Validates the webuiSettings object, and resets invalid values to default.
  * @param {object} obj webuiSettings object
@@ -55,10 +74,29 @@ function parseSettings(obj) {
     settings = obj.result;
     settings.viewProfiles = settings.viewProfiles ?? [];
     settings.viewDefaults = {};
-    for (const [key, value] of Object.entries(settings)) {
-        if (key.startsWith('view') && Array.isArray(value?.fields)) {
-            settings.viewDefaults[key] = value;
+    for (const key in builtinViewSettings) {
+        const legacy = settings[key];
+        const config = Array.isArray(legacy?.fields) ? legacy : builtinViewSettings[key];
+        settings.viewDefaults[key] = {...config, fields: config.fields.slice()};
+    }
+    for (const profile of settings.viewProfiles) {
+        if (profile.name !== 'Default' || profile.settings === undefined) {
+            continue;
         }
+        for (const key in profile.settings) {
+            const config = profile.settings[key];
+            if (Array.isArray(config?.fields) && settings.viewDefaults[key] !== undefined) {
+                settings.viewDefaults[key] = {
+                    ...settings.viewDefaults[key],
+                    ...config,
+                    fields: config.fields.slice()
+                };
+            }
+        }
+    }
+    for (const key in settings.viewDefaults) {
+        const config = settings.viewDefaults[key];
+        settings[key] = {...config, fields: config.fields.slice()};
     }
 
     //check for old cached javascript

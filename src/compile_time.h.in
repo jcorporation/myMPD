@@ -155,22 +155,6 @@
 #define MYMPD_BOOKLET_NAME "booklet.pdf"
 #define MYMPD_INFO_TXT_NAME "info.txt"
 #define MYMPD_AUTO_PLAY false
-#define MYMPD_VIEW_HOME "{\"mode\":\"grid\",\"fields\":[\"Name\"]}"
-#define MYMPD_VIEW_QUEUE_CURRENT "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Title\",\"Artist\",\"Album\",\"Duration\"]}"
-#define MYMPD_VIEW_SEARCH "{\"mode\":\"table\",\"fields\":[\"Title\",\"Artist\",\"Album\",\"Duration\"]}"
-#define MYMPD_VIEW_BROWSE_DATABASE_ALBUM_DETAIL_INFO "{\"mode\":\"table\",\"fields\":[\"Album\",\"AlbumArtist\",\"Genre\"]}"
-#define MYMPD_VIEW_BROWSE_DATABASE_ALBUM_DETAIL "{\"mode\":\"table\",\"fields\":[\"Track\",\"Title\",\"Duration\"]}"
-#define MYMPD_VIEW_BROWSE_DATABASE_ALBUM_LIST "{\"mode\":\"grid\",\"fields\":[\"Album\",\"AlbumArtist\",\"Thumbnail\"]}"
-#define MYMPD_VIEW_BROWSE_DATABASE_TAG_LIST "{\"mode\":\"grid\",\"fields\":[\"Value\"]}"
-#define MYMPD_VIEW_BROWSE_PLAYLIST_DETAIL "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Title\",\"Artist\",\"Album\",\"Duration\"]}"
-#define MYMPD_VIEW_BROWSE_PLAYLIST_LIST "{\"mode\":\"table\",\"fields\":[\"Type\",\"Name\",\"Last-Modified\"]}"
-#define MYMPD_VIEW_BROWSE_FILESYSTEM "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Title\",\"Artist\",\"Album\",\"Duration\"]}"
-#define MYMPD_VIEW_PLAYBACK "{\"mode\":\"table\",\"fields\":[\"Artist\",\"Album\"]}"
-#define MYMPD_VIEW_QUEUE_LAST_PLAYED "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Title\",\"Artist\",\"Album\",\"LastPlayed\"]}"
-#define MYMPD_VIEW_QUEUE_JUKEBOX_SONG "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Title\",\"Artist\",\"Album\"]}"
-#define MYMPD_VIEW_QUEUE_JUKEBOX_ALBUM "{\"mode\":\"table\",\"fields\":[\"Pos\",\"Album\",\"AlbumArtist\"]}"
-#define MYMPD_VIEW_BROWSE_RADIO_WEBRADIODB "{\"mode\":\"table\",\"fields\":[\"Name\",\"Country\",\"Language\",\"Genre\"]}"
-#define MYMPD_VIEW_BROWSE_RADIO_FAVORITES "{\"mode\":\"grid\",\"fields\":[\"Name\",\"Genre\",\"Country\"]}"
 #define MYMPD_VOLUME_MIN 0 //prct
 #define MYMPD_VOLUME_MAX 100 //prct
 #define MYMPD_VOLUME_STEP 5 //prct
