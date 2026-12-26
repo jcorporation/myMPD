@@ -31,6 +31,8 @@ const context = vm.createContext({
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'clickActions.js' });
 const togglePlay = vm.runInContext('togglePlay', context);
+const clickPlay = vm.runInContext('clickPlay', context);
+const clickSeek = vm.runInContext('clickSeek', context);
 
 test('togglePlay maps play, pause, and stop states to their API actions', () => {
     const cases = [
@@ -48,6 +50,56 @@ test('togglePlay maps play, pause, and stop states to their API actions', () => 
         assert.deepEqual(
             apiCalls.map((call) => [call[0], { ...call[1] }, call[2], call[3]]),
             [[expectedMethod, {}, null, false]]
+        );
+    }
+});
+
+test('clickPlay does nothing while playing and resumes or starts otherwise', () => {
+    const cases = [
+        ['play', undefined],
+        ['pause', 'MYMPD_API_PLAYER_RESUME'],
+        ['stop', 'MYMPD_API_PLAYER_PLAY']
+    ];
+
+    for (const [state, expectedMethod] of cases) {
+        apiCalls.length = 0;
+        context.currentState.state = state;
+        clickPlay();
+        const expected = expectedMethod === undefined
+            ? []
+            : [[expectedMethod, {}, null, false]];
+        assert.deepEqual(
+            apiCalls.map((call) => [call[0], { ...call[1] }, call[2], call[3]]),
+            expected
+        );
+    }
+});
+
+test('clickPlay refreshes an unknown state before retrying', () => {
+    apiCalls.length = 0;
+    context.currentState.state = 'unknown';
+    stateCallback = undefined;
+
+    clickPlay();
+    assert.equal(typeof stateCallback, 'function');
+    stateCallback({ result: { partition: 'main', state: 'pause' } });
+
+    assert.equal(context.currentState.state, 'pause');
+    assert.deepEqual(
+        apiCalls.map((call) => [call[0], { ...call[1] }, call[2], call[3]]),
+        [['MYMPD_API_PLAYER_RESUME', {}, null, false]]
+    );
+});
+
+test('clickSeek sends relative and absolute seeks without changing their values', () => {
+    const cases = [[-15, true], [42, false]];
+
+    for (const [seek, relative] of cases) {
+        apiCalls.length = 0;
+        clickSeek(seek, relative);
+        assert.deepEqual(
+            apiCalls.map((call) => [call[0], { ...call[1] }, call[2], call[3]]),
+            [['MYMPD_API_PLAYER_SEEK_CURRENT', { seek: seek, relative: relative }, null, false]]
         );
     }
 });
