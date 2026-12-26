@@ -11,6 +11,7 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const imageRequests = [];
+let imageSelect;
 const context = vm.createContext({
     subdir: '/mympd',
     sendAPI(...args) {
@@ -18,6 +19,15 @@ const context = vm.createContext({
     },
     elClear(elements) {
         elements.length = 0;
+    },
+    elGetById(id) {
+        return id === 'imageSelect' ? imageSelect : null;
+    },
+    elShow(element) {
+        element.hidden = false;
+    },
+    elHide(element) {
+        element.hidden = true;
     },
     imageExtensions: ['webp', 'png', 'jpg', 'jxl', 'jpeg', 'svg', 'avif'],
     settings: {
@@ -30,7 +40,7 @@ for (const filename of ['utility.js', 'validate.js', 'images.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
-const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile, getImageList })', context);
+const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile, getImageList, filterImageSelect })', context);
 
 test('getImageUri selects proxy, absolute, and thumbnail paths', () => {
     assert.equal(
@@ -63,6 +73,26 @@ test('cover and thumbnail recognition use their configured image-name sets', () 
     assert.equal(imageHelpers.isThumbnailfile('album/front-large.svg'), true);
     assert.equal(imageHelpers.isThumbnailfile('album/cover.png'), false);
     assert.equal(imageHelpers.isThumbnailfile('album/random.gif'), false);
+});
+
+test('filterImageSelect shows case-insensitive matches and hides other results', () => {
+    const items = [
+        { textContent: 'Front Cover.jpg', hidden: true },
+        { textContent: 'Back.jpg', hidden: false },
+        { textContent: 'cover-small.png', hidden: true }
+    ];
+    imageSelect = {
+        filterResult: {
+            querySelectorAll(selector) {
+                assert.equal(selector, 'li');
+                return items;
+            }
+        }
+    };
+
+    imageHelpers.filterImageSelect('imageSelect', 'COVER');
+
+    assert.deepEqual(items.map((item) => item.hidden), [false, true, false]);
 });
 
 test('getImageList requests thumbnails and adapts results into select options', () => {
