@@ -10,11 +10,14 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
-const context = vm.createContext({});
+const viewRequests = [];
+const context = vm.createContext({ app: { routeGeneration: 1 } });
 const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'api.js' });
+context.sendAPI = (...args) => viewRequests.push(args);
 const createApiRequestOptions = vm.runInContext('createApiRequestOptions', context);
 const getApiResponseKind = vm.runInContext('getApiResponseKind', context);
+const sendAPIview = vm.runInContext('sendAPIview', context);
 
 test('creates same-origin POST options and a JSON-RPC request body', () => {
     const params = { uri: 'music/album/song.flac', options: [1, 2] };
@@ -62,4 +65,36 @@ test('classifies API responses by the first recognized response field', () => {
     for (const [response, expectedKind] of cases) {
         assert.equal(getApiResponseKind(response), expectedKind);
     }
+});
+
+test('newer same-method view requests invalidate older responses', () => {
+    viewRequests.length = 0;
+    context.app.routeGeneration = 10;
+    const callback = () => {};
+    const params = { offset: 0 };
+
+    sendAPIview('MYMPD_TEST_VIEW_LIST', params, callback, false);
+    sendAPIview('MYMPD_TEST_VIEW_LIST', { offset: 25 }, callback, true);
+
+    assert.equal(viewRequests.length, 2);
+    assert.equal(viewRequests[0][0], 'MYMPD_TEST_VIEW_LIST');
+    assert.strictEqual(viewRequests[0][1], params);
+    assert.strictEqual(viewRequests[0][2], callback);
+    assert.equal(viewRequests[0][3], false);
+    assert.equal(viewRequests[0][4](), false);
+    assert.equal(viewRequests[1][4](), true);
+});
+
+test('route changes invalidate view requests while other methods stay independent', () => {
+    viewRequests.length = 0;
+    context.app.routeGeneration = 20;
+
+    sendAPIview('MYMPD_TEST_VIEW_A', {}, null, false);
+    sendAPIview('MYMPD_TEST_VIEW_B', {}, null, false);
+
+    assert.equal(viewRequests[0][4](), true);
+    assert.equal(viewRequests[1][4](), true);
+    context.app.routeGeneration++;
+    assert.equal(viewRequests[0][4](), false);
+    assert.equal(viewRequests[1][4](), false);
 });
