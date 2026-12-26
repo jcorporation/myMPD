@@ -44,6 +44,25 @@ function clickQuickRemove(target) {
 }
 
 /**
+ * Dispatches a configured queue action.
+ * @param {string} action configured action
+ * @param {string} type queue entity type
+ * @param {string[]} uris queue entity identifiers
+ * @returns {boolean} true if the action was dispatched
+ */
+function dispatchQueueAction(action, type, uris) {
+    switch(action) {
+        case 'append': appendQueue(type, uris); return true;
+        case 'appendPlay': appendPlayQueue(type, uris); return true;
+        case 'insertAfterCurrent': insertAfterCurrentQueue(type, uris); return true;
+        case 'insertPlayAfterCurrent': insertPlayAfterCurrentQueue(type, uris); return true;
+        case 'replace': replaceQueue(type, uris); return true;
+        case 'replacePlay': replacePlayQueue(type, uris); return true;
+        default: return false;
+    }
+}
+
+/**
  * Handler for quick play button
  * @param {EventTarget} target event target
  * @returns {void}
@@ -68,14 +87,9 @@ function clickQuickPlay(target) {
         default:
             uri.push(getData(dataNode, 'uri'));
     }
-    switch (settings.webuiSettings.clickQuickPlay) {
-        case 'append': return appendQueue(type, uri);
-        case 'appendPlay': return appendPlayQueue(type, uri);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue(type, uri);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue(type, uri);
-        case 'replace': return replaceQueue(type, uri);
-        case 'replacePlay': return replacePlayQueue(type, uri);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickQuickPlay);
+    const action = settings.webuiSettings.clickQuickPlay;
+    if (dispatchQueueAction(action, type, uri) === false) {
+        logError('Invalid action: ' + action);
     }
 }
 
@@ -86,16 +100,14 @@ function clickQuickPlay(target) {
  * @returns {void}
  */
 function clickSong(uri, event) {
-    switch (settings.webuiSettings.clickSong) {
-        case 'append': return appendQueue('song', [uri]);
-        case 'appendPlay': return appendPlayQueue('song', [uri]);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue('song', [uri]);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue('song', [uri]);
-        case 'replace': return replaceQueue('song', [uri]);
-        case 'replacePlay': return replacePlayQueue('song', [uri]);
+    const action = settings.webuiSettings.clickSong;
+    if (dispatchQueueAction(action, 'song', [uri])) {
+        return;
+    }
+    switch (action) {
         case 'view': return songDetails(uri);
         case 'context': return showContextMenu(event);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickSong);
+        default: logError('Invalid action: ' + action);
     }
 }
 
@@ -106,16 +118,14 @@ function clickSong(uri, event) {
  * @returns {void}
  */
 function clickWebradiodb(uri, event) {
-    switch (settings.webuiSettings.clickWebradiodb) {
-        case 'append': return appendQueue('song', [uri]);
-        case 'appendPlay': return appendPlayQueue('song', [uri]);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue('song', [uri]);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue('song', [uri]);
-        case 'replace': return replaceQueue('song', [uri]);
-        case 'replacePlay': return replacePlayQueue('song', [uri]);
+    const action = settings.webuiSettings.clickWebradiodb;
+    if (dispatchQueueAction(action, 'song', [uri])) {
+        return;
+    }
+    switch (action) {
         case 'view': return showWebradiodbDetails(uri);
         case 'context': return showContextMenu(event);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickWebradiodb);
+        default: logError('Invalid action: ' + action);
     }
 }
 
@@ -126,16 +136,14 @@ function clickWebradiodb(uri, event) {
  * @returns {void}
  */
 function clickRadioFavorites(uri, event) {
-    switch(settings.webuiSettings.clickRadioFavorites) {
-        case 'append': return appendQueue('webradio', [uri]);
-        case 'appendPlay': return appendPlayQueue('webradio', [uri]);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue('webradio', [uri]);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue('webradio', [uri]);
-        case 'replace': return replaceQueue('webradio', [uri]);
-        case 'replacePlay': return replacePlayQueue('webradio', [uri]);
+    const action = settings.webuiSettings.clickRadioFavorites;
+    if (dispatchQueueAction(action, 'webradio', [uri])) {
+        return;
+    }
+    switch (action) {
         case 'edit': return editRadioFavorite(uri);
         case 'context': return showContextMenu(event);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickRadioFavorites);
+        default: logError('Invalid action: ' + action);
     }
 }
 
@@ -176,16 +184,14 @@ function clickQueueSong(songid, uri, event) {
  * @returns {void}
  */
 function clickPlaylist(uri, event) {
-    switch(settings.webuiSettings.clickPlaylist) {
-        case 'append': return appendQueue('plist', [uri]);
-        case 'appendPlay': return appendPlayQueue('plist', [uri]);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue('plist', [uri]);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue('plist', [uri]);
-        case 'replace': return replaceQueue('plist', [uri]);
-        case 'replacePlay': return replacePlayQueue('plist', [uri]);
+    const action = settings.webuiSettings.clickPlaylist;
+    if (dispatchQueueAction(action, 'plist', [uri])) {
+        return;
+    }
+    switch (action) {
         case 'view': return gotoPlaylist(uri);
         case 'context': return showContextMenu(event);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickPlaylist);
+        default: logError('Invalid action: ' + action);
     }
 }
 
@@ -196,13 +202,11 @@ function clickPlaylist(uri, event) {
  * @returns {void}
  */
 function clickFilesystemPlaylist(uri, event) {
-    switch(settings.webuiSettings.clickFilesystemPlaylist) {
-        case 'append': return appendQueue('plist', [uri]);
-        case 'appendPlay': return appendPlayQueue('plist', [uri]);
-        case 'insertAfterCurrent': return insertAfterCurrentQueue('plist', [uri]);
-        case 'insertPlayAfterCurrent': return insertPlayAfterCurrentQueue('plist', [uri]);
-        case 'replace': return replaceQueue('plist', [uri]);
-        case 'replacePlay': return replacePlayQueue('plist', [uri]);
+    const action = settings.webuiSettings.clickFilesystemPlaylist;
+    if (dispatchQueueAction(action, 'plist', [uri])) {
+        return;
+    }
+    switch (action) {
         case 'view':
             //remember offset for current browse uri
             browseFilesystemHistory[app.current.filter] = {
@@ -214,7 +218,7 @@ function clickFilesystemPlaylist(uri, event) {
                             filter: uri, tag: 'plist', search: '', scrollPos: 0});
             break;
         case 'context': return showContextMenu(event);
-        default: logError('Invalid action: ' + settings.webuiSettings.clickFilesystemPlaylist);
+        default: logError('Invalid action: ' + action);
     }
 }
 
@@ -232,6 +236,29 @@ function clickFolder(uri) {
     //reset search and open folder
     appGoto({...app.current, view: 'BrowseFilesystem', offset: 0,
             filter: uri, tag: 'dir', search: '', scrollPos: 0});
+}
+
+/**
+ * Fetches the current playback state before retrying an action.
+ * @param {Function} action action to retry after state refresh
+ * @returns {void}
+ */
+function retryPlaybackAction(action) {
+    getState(function(obj) {
+        if (obj.result.partition !== localSettings.partition) {
+            return;
+        }
+        parseState(obj);
+        if (currentState.state === 'play' ||
+            currentState.state === 'pause' ||
+            currentState.state === 'stop')
+        {
+            action();
+        }
+        else {
+            logError('Unknown playstate: ' + currentState.state);
+        }
+    });
 }
 
 /**
@@ -259,21 +286,7 @@ function togglePlay() {
             break;
         default:
             // Get playstate if it is unknown
-            getState(function(obj) {
-                if (obj.result.partition !== localSettings.partition) {
-                    return;
-                }
-                parseState(obj);
-                switch(currentState.state) {
-                    case 'play':
-                    case 'pause':
-                    case 'stop':
-                        togglePlay();
-                        break;
-                    default:
-                        logError('Unknown playstate: ' + currentState.state);
-                }
-            });
+            retryPlaybackAction(togglePlay);
     }
 }
 
@@ -295,21 +308,7 @@ function clickPlay() {
             break;
         default:
             // Get playstate if it is unknown
-            getState(function(obj) {
-                if (obj.result.partition !== localSettings.partition) {
-                    return;
-                }
-                parseState(obj);
-                switch(currentState.state) {
-                    case 'play':
-                    case 'pause':
-                    case 'stop':
-                        clickPlay();
-                        break;
-                    default:
-                        logError('Unknown playstate: ' + currentState.state);
-                }
-            });
+            retryPlaybackAction(clickPlay);
     }
 }
 

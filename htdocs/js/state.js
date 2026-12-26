@@ -245,17 +245,17 @@ function parseState(obj) {
  * @returns {void}
  */
 function updatePlaybackControls() {
+    const canSeek = currentState.songPos >= 0 &&
+        currentState.totalTime !== 0 &&
+        currentState.state !== 'stop';
     const prefixes = ['footer'];
     if (document.querySelector('.myMPDplaybackPopoverBtns') !== null) {
         prefixes.push('popoverFooter');
-        if (currentState.songPos < 0 ||
-            currentState.totalTime === 0 ||
-            currentState.state === 'stop')
-        {
-            elDisableId('popoverFooterGotoBtn');
+        if (canSeek) {
+            elEnableId('popoverFooterGotoBtn');
         }
         else {
-            elEnableId('popoverFooterGotoBtn');
+            elDisableId('popoverFooterGotoBtn');
         }
     }
     for (const prefix of prefixes) {
@@ -283,17 +283,14 @@ function updatePlaybackControls() {
             elEnableId(prefix + 'PrevBtn');
         }
 
-        if (currentState.songPos < 0 ||
-            currentState.totalTime === 0 ||
-            currentState.state === 'stop')
-        {
-            elDisableId(prefix + 'FastRewindBtn');
-            elDisableId(prefix + 'FastForwardBtn');
-        }
-        else {
+        if (canSeek) {
             // enable seeking only if totalTime is known
             elEnableId(prefix + 'FastRewindBtn');
             elEnableId(prefix + 'FastForwardBtn');
+        }
+        else {
+            elDisableId(prefix + 'FastRewindBtn');
+            elDisableId(prefix + 'FastForwardBtn');
         }
 
         if (currentState.queueLength === 0) {

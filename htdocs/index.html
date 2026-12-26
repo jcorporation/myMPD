@@ -28,14 +28,19 @@
         <link href="assets/appicon-192.png" rel="icon" />
     </head>
     <body class="overflow-hidden myMPDmobile">
+        <svg class="d-none" aria-hidden="true">
+            <symbol id="myMPDLogoForeground" viewBox="0 0 8.4666665 8.4666669">
+                <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" />
+            </symbol>
+        </svg>
         <!-- Splash screen start -->
         <div id="splashScreen" class="myMPDsplashScreen">
             <div id="splashScreenLogo" class="myMPDsplashScreenLogo">
-                <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
-                    <path d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
-                    <path d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
-                    <path d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
-                    <path d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" />
+                <svg viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                    <use href="#myMPDLogoForeground" />
                 </svg>
             </div>
             <div id="splashScreenAlert" class="myMPDsplashScreenAlert" data-phrase="Initializing myMPD"></div>
@@ -46,12 +51,9 @@
             <nav id="header" class="navbar navbar-expand fixed-top d-flex justify-content-between">
                 <div id="headerLeft">
                     <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
-                        <svg version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                        <svg viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                             <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#6c757d" />
-                            <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
-                            <path class="myMPDlogoFg" d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
-                            <path class="myMPDlogoFg" d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
-                            <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" />
+                            <use href="#myMPDLogoForeground" />
                         </svg>
                     </a>
                     <div id="headerControls">
@@ -71,13 +73,10 @@
         <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasMenu">
             <div class="drawer-header">
                 <h4 class="drawer-title">
-                    <svg class="me-3" version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                    <svg class="me-3" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                         <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745" />
-                        <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
-                        <path class="myMPDlogoFg" d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
-                        <path class="myMPDlogoFg" d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
-                        <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" /></svg
-                    >myMPD
+                        <use href="#myMPDLogoForeground" />
+                    </svg>myMPD
                 </h4>
                 <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
             </div>
@@ -2175,13 +2174,10 @@
                 <div class="tab-content">
                     <div class="tab-pane active" id="modalAboutTabAbout">
                         <h4 class="mb-5">
-                            <svg class="me-3" version="1.1" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="me-3" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                                 <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745" />
-                                <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
-                                <path class="myMPDlogoFg" d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
-                                <path class="myMPDlogoFg" d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
-                                <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" /></svg
-                            >myMPD
+                                <use href="#myMPDLogoForeground" />
+                            </svg>myMPD
                         </h4>
                         <ul>
                             <li><span data-phrase="Version"></span>: <span id="modalAboutMympdVersion"></span></li>
