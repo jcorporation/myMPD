@@ -6,8 +6,11 @@
 
 #include "utility.h"
 
+#include "compile_time.h"
 #include "dist/utest/utest.h"
+#include "src/config/config.h"
 #include "src/config/state_files.h"
+#include "src/lib/filehandler.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
@@ -21,6 +24,39 @@ static sds get_file_content(void) {
     int nread = 0;
     sds line = sds_getfile(sdsempty(), "/tmp/mympd-test/state/test", 1000, true, true, &nread);
     return line;
+}
+
+UTEST(state_files, test_state_files_cleanup) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE, "mpd_host", "localhost"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE, "unknown", "remove"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE "/default", "auto_play", "true"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_STATE "/default", "unknown", "remove"));
+
+    ASSERT_TRUE(state_files_cleanup(workdir));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/mpd_host", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/state/unknown", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/default/auto_play", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/state/default/unknown", F_OK));
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_config_files_cleanup) {
+    init_testenv();
+    mkdir("/tmp/mympd-test/config", 0770);
+
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_CONFIG, "http_port", "8080"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_CONFIG, "custom.css", "body {}"));
+    ASSERT_TRUE(state_file_write(workdir, DIR_WORK_CONFIG, "unknown", "remove"));
+
+    ASSERT_TRUE(mympd_config_files_cleanup(workdir));
+    ASSERT_EQ(0, access("/tmp/mympd-test/config/http_port", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/config/custom.css", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/config/unknown", F_OK));
+
+    clean_testenv();
 }
 
 #define CHECK_STATEFILE_KEY(api_key, filename, type, field, default_value, validator, min, max) \

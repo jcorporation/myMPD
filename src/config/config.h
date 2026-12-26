@@ -17,6 +17,7 @@
 
 void mympd_config_defaults_initial(struct t_config *config);
 bool mympd_config_read(struct t_config *config);
+bool mympd_config_files_cleanup(sds workdir);
 void mympd_config_free(struct t_config *config);
 void mympd_config_dump_default(void);
 

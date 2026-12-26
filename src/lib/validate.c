@@ -38,7 +38,7 @@ static const char *invalid_json_chars = "\a\b\f\v";
 static const char *invalid_name_chars = "\a\b\f\n\r\t\v";
 
 /**
- * Invalid characters for filenmes
+ * Invalid characters for filenames
  */
 static const char *invalid_filename_chars = "\a\b\f\n\r\t\v/\\";
 

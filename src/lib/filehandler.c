@@ -412,6 +412,75 @@ bool clean_directory(const char *dir_name) {
 }
 
 /**
+ * Removes regular files from a directory unless their names are in the allowlist.
+ * @param dir_name directory to clean
+ * @param allowed_files filenames to keep
+ * @param allowed_count number of filenames in the allowlist
+ * @return true on success, else false
+ */
+bool clean_directory_except(const char *dir_name, const char *const allowed_files[], size_t allowed_count) {
+    errno = 0;
+    DIR *directory = opendir(dir_name);
+    if (directory == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Error opening directory \"%s\"", dir_name);
+        MYMPD_LOG_ERRNO(NULL, errno);
+        return false;
+    }
+    int dir_fd = dirfd(directory);
+    if (dir_fd == -1) {
+        MYMPD_LOG_ERROR(NULL, "Error getting directory file descriptor for \"%s\"", dir_name);
+        MYMPD_LOG_ERRNO(NULL, errno);
+        closedir(directory);
+        return false;
+    }
+
+    bool rc = true;
+    struct dirent *next_file;
+    while (true) {
+        errno = 0;
+        next_file = readdir(directory);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading directory \"%s\"", dir_name);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                rc = false;
+            }
+            break;
+        }
+        struct stat status;
+        if (fstatat(dir_fd, next_file->d_name, &status, AT_SYMLINK_NOFOLLOW) != 0) {
+            if (errno != ENOENT) {
+                MYMPD_LOG_ERROR(NULL, "Error getting status for \"%s/%s\"", dir_name, next_file->d_name);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                rc = false;
+            }
+            continue;
+        }
+        if (S_ISREG(status.st_mode) == false) {
+            continue;
+        }
+
+        bool allowed = false;
+        for (size_t i = 0; i < allowed_count; i++) {
+            if (strcmp(next_file->d_name, allowed_files[i]) == 0) {
+                allowed = true;
+                break;
+            }
+        }
+        if (allowed == true) {
+            continue;
+        }
+        if (unlinkat(dir_fd, next_file->d_name, 0) != 0) {
+            MYMPD_LOG_ERROR(NULL, "Error removing file \"%s/%s\"", dir_name, next_file->d_name);
+            MYMPD_LOG_ERRNO(NULL, errno);
+            rc = false;
+        }
+    }
+    closedir(directory);
+    return rc;
+}
+
+/**
  * Removes a directory and reports errors
  * @param dir_name directory to remove
  * @return true on success, else false

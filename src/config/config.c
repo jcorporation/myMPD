@@ -176,6 +176,26 @@ static const char *get_config_default_string(enum config_item ci, bool silent) {
     return config_default[ci].value.s;
 }
 
+/**
+ * Removes unknown files from the configuration directory.
+ * @param workdir myMPD working directory
+ * @return true on success, else false
+ */
+bool mympd_config_files_cleanup(sds workdir) {
+    const char *allowed_files[CI_COUNT + 2];
+    for (enum config_item i = 0; i < CI_COUNT; i++) {
+        allowed_files[i] = config_default[i].file;
+    }
+    allowed_files[CI_COUNT] = FILENAME_CUSTOM_CSS;
+    allowed_files[CI_COUNT + 1] = FILENAME_CUSTOM_JS;
+
+    sds config_dir = sdscatfmt(sdsempty(), "%S/%s", workdir, DIR_WORK_CONFIG);
+    bool rc = clean_directory_except(config_dir, allowed_files,
+        sizeof allowed_files / sizeof allowed_files[0]);
+    FREE_SDS(config_dir);
+    return rc;
+}
+
 /** @cond INTERNAL */
 #define CONFIG_SET_BOOL(field) config->field = value->b;
 #define CONFIG_SET_INT(field) config->field = value->i;
@@ -338,6 +358,8 @@ bool mympd_config_read(struct t_config *config) {
         config->ssl_cert = sdscatfmt(sdsempty(), "%S/%s/server.pem", config->workdir, DIR_WORK_SSL);
         config->ssl_key = sdscatfmt(sdsempty(), "%S/%s/server.key", config->workdir, DIR_WORK_SSL);
     }
+
+    mympd_config_files_cleanup(config->workdir);
 
     // Enforce jukebox queue length's
     if (config->jukebox_queue_length_album <= config->jukebox_queue_length_album_min) {

@@ -12,6 +12,7 @@
 #include "src/mympd_api/mympd_api.h"
 
 #include "src/config/mympd_state.h"
+#include "src/config/state_files.h"
 #include "src/lib/api/api.h"
 #include "src/lib/api/request.h"
 #include "src/lib/api/response.h"
@@ -66,6 +67,7 @@ void *mympd_api_loop(void *arg_config) {
     // create initial mympd_state struct and set defaults
     struct t_mympd_state *mympd_state = malloc_assert(sizeof(struct t_mympd_state));
     mympd_state_default(mympd_state, (struct t_config *)arg_config);
+    state_files_cleanup(mympd_state->config->workdir);
 
     // start auto configuration, if mpd_host does not exist
     sds filepath = sdscatfmt(sdsempty(), "%S/%s/mpd_host", mympd_state->config->workdir, DIR_WORK_STATE);

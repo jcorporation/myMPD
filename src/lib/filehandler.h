@@ -14,6 +14,7 @@
 #include "dist/sds/sds.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 
 /**
@@ -55,6 +56,7 @@ bool is_file(const char *file_name, bool follow_symlink);
 bool is_file_at(int dir_fd, const char *file_name, bool follow_symlink);
 bool is_file_silent(const char *file_name, bool follow_symlink);
 bool clean_directory(const char *dir_name);
+bool clean_directory_except(const char *dir_name, const char *const allowed_files[], size_t allowed_count);
 bool rm_directory(const char *dir_name);
 bool clean_rm_directory(const char *dir_name);
 

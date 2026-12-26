@@ -17,12 +17,82 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/validate.h"
+#include "src/mympd_api/settings/statefiles_def.h"
 
 #include <assert.h>
 #include <dirent.h>
 #include <errno.h>
 #include <inttypes.h>
 #include <string.h>
+
+/** Expands a state definition to its filename for the cleanup allowlists. */
+#define STATE_FILENAME(key, filename, type, field, default_value, validator, min, max) filename,
+/** Allowed global state filenames from the central state definitions. */
+static const char *const global_state_files[] = {
+    MYMPD_GLOBAL_STATE_MPD_ITEMS(STATE_FILENAME)
+    MYMPD_GLOBAL_STATE_STICKERDB_ITEMS(STATE_FILENAME)
+    MYMPD_GLOBAL_STATE_SETTINGS_BEFORE_VIEWS(STATE_FILENAME)
+    MYMPD_GLOBAL_STATE_SETTINGS_AFTER_VIEWS(STATE_FILENAME)
+    FILENAME_HOME,
+    FILENAME_SCRIPTVARS,
+    FILENAME_TIMER,
+    FILENAME_TRIGGER,
+    FILENAME_WEBRADIO_FAVORITES,
+};
+/** Allowed partition state filenames from the central state definitions. */
+static const char *const partition_state_files[] = {
+    MYMPD_PARTITION_STATE_ITEMS(STATE_FILENAME)
+    FILENAME_JUKEBOX,
+    FILENAME_LAST_PLAYED,
+    FILENAME_PRESETS,
+};
+#undef STATE_FILENAME
+
+/**
+ * Removes unknown files from global and partition state directories.
+ * @param workdir myMPD working directory
+ * @return true on success, else false
+ */
+bool state_files_cleanup(sds workdir) {
+    sds state_dir = sdscatfmt(sdsempty(), "%S/%s", workdir, DIR_WORK_STATE);
+    bool rc = clean_directory_except(state_dir, global_state_files,
+        sizeof global_state_files / sizeof global_state_files[0]);
+
+    DIR *directory = opendir(state_dir);
+    if (directory == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Error opening state directory \"%s\"", state_dir);
+        MYMPD_LOG_ERRNO(NULL, errno);
+        FREE_SDS(state_dir);
+        return false;
+    }
+    struct dirent *next_file;
+    while (true) {
+        errno = 0;
+        next_file = readdir(directory);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading state directory \"%s\"", state_dir);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                rc = false;
+            }
+            break;
+        }
+        if (strcmp(next_file->d_name, ".") == 0 || strcmp(next_file->d_name, "..") == 0) {
+            continue;
+        }
+        sds partition_dir = sdscatfmt(sdsempty(), "%S/%s", state_dir, next_file->d_name);
+        if (is_dir(partition_dir, false) == true &&
+            clean_directory_except(partition_dir, partition_state_files,
+                sizeof partition_state_files / sizeof partition_state_files[0]) == false)
+        {
+            rc = false;
+        }
+        FREE_SDS(partition_dir);
+    }
+    closedir(directory);
+    FREE_SDS(state_dir);
+    return rc;
+}
 
 /**
  * Checks if the state dir for a partition exists
