@@ -13,6 +13,7 @@
 
 #include "src/config/state_files.h"
 
+#include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
 #include "src/lib/list/sort.h"
@@ -39,8 +40,11 @@ enum { VIEW_PROFILE_MAX = 100 };
  * @return updated buffer
  */
 static sds view_profile_to_json(sds buffer, const struct t_list_node *node) {
-    return sdscatfmt(buffer, "{\"view\":\"%S\",\"name\":\"%S\",\"settings\":%S}",
-        node->key, node->value_p, (sds) node->user_data);
+    buffer = sdscatlen(buffer, "{", 1);
+    buffer = tojson_char(buffer, "view", node->key, true);
+    buffer = tojson_char(buffer, "name", node->value_p, true);
+    buffer = tojson_raw_sds(buffer, "settings", node->user_data, false);
+    return sdscatlen(buffer, "}", 1);
 }
 
 /**
@@ -206,11 +210,11 @@ sds mympd_api_settings_view_profiles_print(struct t_mympd_state *mympd_state, sd
     if (mympd_state->view_profiles.length > 1) {
         (void) list_sort_by_key(&mympd_state->view_profiles, LIST_SORT_ASC);
     }
-    buffer = sdscat(buffer, "\"viewProfiles\":[");
+    buffer = tojson_raw(buffer, "viewProfiles", "[", false);
     struct t_list_node *current = mympd_state->view_profiles.head;
     for (unsigned i = 0; current != NULL; i++, current = current->next) {
         if (i > 0) {
-            buffer = sdscatlen(buffer, ",", 1);
+            buffer = json_comma(buffer);
         }
         buffer = view_profile_to_json(buffer, current);
     }
