@@ -56,8 +56,8 @@ function selectAllEntries(list, select) {
         const check = viewMode === 'table'
             ? entry.lastElementChild.lastElementChild
             : viewMode === 'grid'
-                ? entry.querySelector('.card-footer > .myMPDaction')
-                : entry.querySelector('.myMPDlistActions > .myMPDaction');
+                ? entry.querySelector('.card-footer > .myMPDselect')
+                : entry.querySelector('.myMPDlistActions > .myMPDselect');
         if (check === null ||
             entry.classList.contains("myMPDnotClickable") ||
             (getData(entry, 'type') !== firstType && select === true))
@@ -195,8 +195,8 @@ function selectSingleEntry(entry, select) {
     const check = settings['view' + app.current.view].mode === 'table'
         ? entry.lastElementChild.lastElementChild
         : settings['view' + app.current.view].mode === 'grid'
-            ? entry.querySelector('.card-footer > .myMPDaction')
-            : entry.querySelector('.myMPDlistActions > .myMPDaction');
+            ? entry.querySelector('.card-footer > .myMPDselect')
+            : entry.querySelector('.myMPDlistActions > .myMPDselect');
     if (check === null) {
         return;
     }
