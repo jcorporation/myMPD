@@ -462,11 +462,6 @@ body.myMPDnavCollapsed #badgeQueueItems {
   }
 }
 
-@media only screen and (width <= 800px) {
-  .myMPDfooterCounter {
-    display: none;
-  }
-}
 
 @media only screen and (height <= 380px) and (orientation: landscape) {
   #navbar-main > div {
@@ -477,12 +472,23 @@ body.myMPDnavCollapsed #badgeQueueItems {
 div.myMPDfooterCounter {
   min-width: 8rem;
   max-width: 12rem;
-  overflow: hidden;
 }
 
 #footerAudioFormat {
   font-size: 80%;
   width: 12rem;
+}
+
+@media only screen and (width <= 800px) {
+  div.myMPDfooterCounter {
+    flex: 0 1 8rem;
+    min-width: 0;
+    max-width: 8rem;
+  }
+
+  #footerAudioFormat {
+    width: auto;
+  }
 }
 
 #footerCover {
@@ -594,6 +600,12 @@ table.myMPDsmallWidth [data-col="Action"] {
   position: relative;
   z-index: 1;
 }
+
+.myMPDplaybackOverviewCover {
+  max-width: 12rem;
+  margin: 0 auto;
+}
+
 
 div#homeActions {
   position: absolute;
@@ -800,6 +812,11 @@ div.myMPDcardToolbar > div {
   line-height: 1;
   vertical-align: middle;
   text-decoration: none;
+}
+
+.myMPDviewTitle .myMPDicon {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 #navbar-main .active {
@@ -1278,13 +1295,6 @@ h3.drawer-title.bi::before {
   display: var(--mympd-show-help-btn);
 }
 
-.myMPDplaybackPopoverBtns button {
-  width: 3rem;
-}
-
-.myMPDplaybackPopoverBtns input {
-  max-width: 6rem;
-}
 
 .myMPDfieldsEnabled > li:last-child > div.myMPDfieldsEnabledBtns > button:last-child {
   cursor: not-allowed;

@@ -63,7 +63,7 @@
         </div>
         <div id="BrowsePlaylistListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <h1 data-phrase="Playlists" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-3" aria-hidden="true"></span><span data-phrase="Playlists"></span></h1>
     <div id="BrowsePlaylistListContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistListButtonsBottom"></div>
 </div>

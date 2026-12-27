@@ -371,12 +371,13 @@ function clickFastRewind() {
 }
 
 /**
- * Handler for click on fast rewind button in playback controls popover
+ * Handler for click on fast rewind button in playback controls
+ * @param {string} [inputId] seek step input id
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function clickFastRewindValue() {
-    lastSeekStep = parseToSeconds(elGetById('popoverFooterSeekInput').value);
+function clickFastRewindValue(inputId = 'PlaybackOverviewSeekInput') {
+    lastSeekStep = parseToSeconds(elGetById(inputId).value);
     clickSeek(-lastSeekStep, true);
 }
 
@@ -390,22 +391,24 @@ function clickFastForward() {
 }
 
 /**
- * Handler for click on fast rewind button in playback controls popover
+ * Handler for click on fast forward button in playback controls
+ * @param {string} [inputId] seek step input id
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function clickFastForwardValue() {
-    lastSeekStep = parseToSeconds(elGetById('popoverFooterSeekInput').value);
+function clickFastForwardValue(inputId = 'PlaybackOverviewSeekInput') {
+    lastSeekStep = parseToSeconds(elGetById(inputId).value);
     clickSeek(lastSeekStep, true);
 }
 
 /**
- * Handler for click on goto position button in playback controls popover
+ * Handler for click on goto position button in playback controls
+ * @param {string} [inputId] goto position input id
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function clickGotoPos() {
-    const seekToPos = parseToSeconds(elGetById('popoverFooterGotoInput').value);
+function clickGotoPos(inputId = 'PlaybackOverviewGotoInput') {
+    const seekToPos = parseToSeconds(elGetById(inputId).value);
     clickSeek(seekToPos, false);
 }
 

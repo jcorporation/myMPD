@@ -6,7 +6,7 @@
 /** @module contextMenu_js */
 
 /**
- * Shows a context menu as popover or offcanvas
+ * Shows a context menu in the offcanvas drawer
  * @param {Event} event triggering event
  * @returns {void}
  */
@@ -41,18 +41,5 @@ function showContextMenu(event) {
 
     const contextMenuType = target.getAttribute('data-contextmenu');
     logDebug('Create new context menu of type ' + contextMenuType);
-    switch (contextMenuType) {
-        case 'NavbarPlayback':
-        case 'NavbarPlaybackGroup':
-        case 'NavbarQueue':
-        case 'NavbarBrowse':
-        case 'NavbarLibrary':
-        case 'NavbarRadio':
-            //use popover style context menu
-            showContextMenuPopover(target);
-            break;
-        default:
-            //all other context menus are displayed in an offcanvas
-            showContextMenuOffcanvas(target, contextMenuType);
-    }
+    showContextMenuOffcanvas(target, contextMenuType);
 }

@@ -22,7 +22,7 @@
         </div>
         <div id="BrowseDatabaseTagListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <h1 id="BrowseDatabaseTagListTitle" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-tags me-3" aria-hidden="true"></span><span id="BrowseDatabaseTagListTitle"></span></h1>
     <div id="BrowseDatabaseTagListContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseTagListButtonsBottom"></div>
 </div>

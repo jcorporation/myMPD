@@ -62,7 +62,7 @@
         <div id="BrowseRadioWebradiodbPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseRadioWebradiodbSearchCrumb"></div>
-    <h1 data-phrase="WebradioDB" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-globe me-3" aria-hidden="true"></span><span data-phrase="WebradioDB"></span></h1>
     <div id="BrowseRadioWebradiodbContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioWebradiodbButtonsBottom"></div>
 </div>

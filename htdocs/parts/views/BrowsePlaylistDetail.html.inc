@@ -150,7 +150,7 @@
         <span></span>
         <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
     </div>
-    <h1 id="BrowsePlaylistDetailTitle" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-3" aria-hidden="true"></span><span id="BrowsePlaylistDetailTitle"></span></h1>
     <small id="BrowsePlaylistDetailType"></small>
     <div class="row my-5">
         <div id="BrowsePlaylistDetailImage" class="col"></div>

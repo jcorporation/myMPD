@@ -116,17 +116,29 @@ function webSocketConnect() {
                 toggleUI();
                 break;
             case 'update_queue':
-            case 'update_state':
+            case 'update_state': {
                 //rename param to result
                 obj.result = obj.params;
                 delete obj.params;
+                const previousSongId = currentState.currentSongId;
+                const previousSongPos = currentState.songPos;
+                const previousQueueVersion = currentState.queueVersion;
                 if (app.current.view === 'QueueCurrent' &&
                     obj.method === 'update_queue')
                 {
                     handleQueueCurrent();
                 }
                 parseState(obj);
+                if (app.current.view === 'PlaybackOverview' &&
+                    (obj.method === 'update_queue' ||
+                     currentState.currentSongId !== previousSongId ||
+                     currentState.songPos !== previousSongPos ||
+                     currentState.queueVersion !== previousQueueVersion))
+                {
+                    refreshPlaybackOverviewQueue();
+                }
                 break;
+            }
             case 'mpd_disconnected':
                 if (progressTimer) {
                     clearInterval(progressTimer);
@@ -196,6 +208,9 @@ function webSocketConnect() {
                         "expression": app.current.search
                     }, parseLastPlayed, false);
                 }
+                else if (app.current.view === 'PlaybackOverview') {
+                    refreshPlaybackOverviewLastPlayed();
+                }
                 break;
             case 'update_home':
                 if (app.current.view === 'Home') {
@@ -210,6 +225,9 @@ function webSocketConnect() {
                     app.current.view === 'QueueJukeboxAlbum')
                 {
                     getJukeboxList(app.current.view);
+                }
+                else if (app.current.view === 'PlaybackOverview') {
+                    refreshPlaybackOverviewJukebox();
                 }
                 break;
             case 'update_cache_started':

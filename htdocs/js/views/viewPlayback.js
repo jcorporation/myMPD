@@ -30,6 +30,165 @@ function handlePlayback() {
 }
 
 /**
+ * Loads the playback overview data.
+ * @returns {void}
+ */
+function handlePlaybackOverview() {
+    requestCurrentSong();
+    setScrollViewHeight(elGetById('PlaybackOverviewQueue'));
+
+    refreshPlaybackOverviewQueue();
+    refreshPlaybackOverviewLastPlayed();
+    refreshPlaybackOverviewJukebox();
+}
+
+/**
+ * Loads the queue preview.
+ * @returns {void}
+ */
+function refreshPlaybackOverviewQueue() {
+    sendAPIview('MYMPD_API_QUEUE_SEARCH', {
+        "offset": 0,
+        "limit": 4,
+        "sort": "Priority",
+        "sortdesc": false,
+        "expression": "",
+        "fields": ["Title", "Artist", "Album"]
+    }, function(obj) {
+        renderPlaybackOverviewList('PlaybackOverviewQueue', obj.result?.data);
+    }, false);
+}
+
+/**
+ * Loads the recently played preview.
+ * @returns {void}
+ */
+function refreshPlaybackOverviewLastPlayed() {
+    sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
+        "offset": 0,
+        "limit": 4,
+        "fields": ["Title", "Artist", "Album"],
+        "expression": ""
+    }, function(obj) {
+        renderPlaybackOverviewList('PlaybackOverviewLastPlayed', obj.result?.data);
+    }, false);
+}
+
+/**
+ * Loads the upcoming jukebox preview when jukebox playback is enabled.
+ * @returns {void}
+ */
+function refreshPlaybackOverviewJukebox() {
+    const section = elGetById('PlaybackOverviewJukeboxSection');
+    if (settings.partition.jukeboxMode === 'off') {
+        section.classList.add('d-none');
+        elClearId('PlaybackOverviewJukebox');
+        return;
+    }
+
+    section.classList.remove('d-none');
+    sendAPIview('MYMPD_API_JUKEBOX_LIST', {
+        "offset": 0,
+        "limit": 4,
+        "fields": ["Title", "Artist", "Album", "AlbumArtist"],
+        "expression": ""
+    }, function(obj) {
+        renderPlaybackOverviewList('PlaybackOverviewJukebox', obj.result?.data, settings.partition.jukeboxMode);
+    }, false);
+}
+
+/**
+ * Renders a compact list of tracks in the playback overview.
+ * @param {string} listId list element id
+ * @param {Array<object>} [songs] track data
+ * @param {string} [jukeboxMode] jukebox mode
+ * @returns {void}
+ */
+function renderPlaybackOverviewList(listId, songs, jukeboxMode) {
+    const list = elGetById(listId);
+    elClear(list);
+    if (Array.isArray(songs) === false) {
+        return;
+    }
+    if (songs.length === 0) {
+        list.appendChild(
+            elCreateTextTn('li', {"class": ["list-group-item", "bg-transparent", "px-4", "text-body-secondary"]}, 'Empty list')
+        );
+        return;
+    }
+
+    for (const song of songs) {
+        const title = jukeboxMode === 'album'
+            ? song.Album || song.Title || song.Name
+            : isEmptyTag(song.Title) === true
+                ? song.Name || ''
+                : getDisplayTitle(song.Name, song.Title);
+        const artist = joinArray(song.Artist || song.AlbumArtist);
+        const row = elCreateEmpty('li', {"class": ["list-group-item", "bg-transparent", "px-4"]});
+        row.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, title || ''));
+        if (artist !== '') {
+            row.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary", "text-break"]}, artist));
+        }
+        list.appendChild(row);
+    }
+}
+
+/**
+ * Renders the current song in the playback overview.
+ * @param {object} song current song metadata
+ * @returns {void}
+ */
+function renderPlaybackOverviewCurrentSong(song) {
+    const title = elGetById('PlaybackOverviewTitle');
+    const artist = elGetById('PlaybackOverviewArtist');
+    const album = elGetById('PlaybackOverviewAlbum');
+    const cover = elGetById('PlaybackOverviewCover');
+    if (isEmptyTag(song.Title) === true && isEmptyTag(song.Name) === true) {
+        title.textContent = tn('Not playing');
+    }
+    else {
+        title.textContent = isEmptyTag(song.Title) === true
+            ? song.Name
+            : getDisplayTitle(song.Name, song.Title);
+    }
+    artist.textContent = joinArray(song.Artist);
+    artist.classList.toggle('d-none', artist.textContent === '');
+    album.textContent = song.Album || '';
+    album.classList.toggle('d-none', album.textContent === '');
+    cover.style.backgroundImage = isEmptyTag(song.uri) === false
+        ? getCssImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(song.uri))
+        : '';
+    updatePlaybackOverviewProgress();
+}
+
+/**
+ * Updates playback progress shown in the overview.
+ * @returns {void}
+ */
+function updatePlaybackOverviewProgress() {
+    const progress = elGetById('PlaybackOverviewProgress');
+    const time = elGetById('PlaybackOverviewTime');
+    const duration = Number(currentState.totalTime) || 0;
+    const elapsed = Number(currentState.elapsedTime) || 0;
+    progress.setAttribute('aria-label', tn('Playback'));
+    progress.classList.toggle('d-none', duration === 0);
+
+    if (duration > 0) {
+        progress.setAttribute('max', duration.toString());
+        progress.setAttribute('value', Math.min(elapsed, duration).toString());
+    }
+    time.textContent = duration > 0
+        ? fmtSongDuration(elapsed) + ' / ' + fmtSongDuration(duration)
+        : elapsed > 0 ? fmtSongDuration(elapsed) : '';
+
+    const gotoInput = elGetById('PlaybackOverviewGotoInput');
+    if (document.activeElement !== gotoInput) {
+        gotoInput.value = fmtSongDuration(elapsed);
+    }
+}
+
+
+/**
  * Initializes the playback html elements
  * @returns {void}
  */
@@ -61,6 +220,7 @@ function parseCurrentSong(obj) {
 
     mediaSessionSetMetadata(obj.result.Title, obj.result.Artist, obj.result.Album, obj.result.uri);
     setCurrentCover(obj.result.uri);
+    renderPlaybackOverviewCurrentSong(obj.result);
 
     const footerAlbumEl = elGetById('footerAlbum');
     const footerArtistEl = elGetById('footerArtist');
@@ -307,7 +467,7 @@ function setPlaybackCardTags(songObj) {
         PlaybackListWebradio.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Country'),
-                elCreateText('p', {}, songObj.webradio.Country + 
+                elCreateText('p', {}, songObj.webradio.Country +
                     (songObj.webradio.State !== '' && songObj.webradio.State !== undefined ? smallSpace + nDash + smallSpace + songObj.webradio.State : ''))
             ])
         );
@@ -321,7 +481,7 @@ function setPlaybackCardTags(songObj) {
             PlaybackListWebradio.appendChild(
                 elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Homepage'),
-                    elCreateNode('p', {}, 
+                    elCreateNode('p', {},
                         printValue('homepage', songObj.webradio.Homepage)
                     )
                 ])
@@ -333,7 +493,7 @@ function setPlaybackCardTags(songObj) {
             PlaybackListWebradio.appendChild(
                 elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Format'),
-                    elCreateText('p', {}, songObj.webradio.Codec + 
+                    elCreateText('p', {}, songObj.webradio.Codec +
                         (songObj.webradio.Bitrate !== ''
                             ? ' / ' + songObj.webradio.Bitrate + ' ' + tn('kbit')
                             : ''

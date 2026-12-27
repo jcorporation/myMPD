@@ -145,7 +145,7 @@
         </main>
         <!-- Main content end -->
         <!-- Footer start -->
-        <footer class="fixed-bottom" data-contextmenu="footer">
+        <footer class="fixed-bottom">
             <div id="footerProgressPos" class="px-3 py-1 myMPDroundedSm"></div>
             <div id="footerProgress" class="progress myMPDclickable align-items-center">
                 <div id="footerProgressBar" class="progress-bar myMPDhighlightBg"></div>
@@ -177,17 +177,28 @@
                             class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-fast-forward"
                         ></button>
                         <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-end"></button>
-                        <button
-                            data-title-phrase="Advanced playback controls"
-                            data-href='{"cmd": "toggleAdvPlaycontrolsPopover", "options": ["event"]}'
-                            id="advPlaybackControlsBtn"
-                            type="button"
-                            class="btn-solid px-3 myMPDicon rounded-4 bi bi-grip-vertical"
-                        ></button>
                     </div>
                 </div>
                 <div class="myMPDfooterCounter text-center">
-                    <div id="counter" class="fs-lg"></div>
+                    <div class="btn-group align-items-center justify-content-center">
+                        <div id="counter" class="fs-lg"></div>
+                        <button type="button" class="btn btn-link p-0 text-body text-decoration-none" data-title-phrase="Seek seconds" data-bs-toggle="menu" aria-expanded="false" aria-controls="PlaybackOverviewSeekMenu">
+                            <span class="myMPDicon bi bi-chevron-up ms-1" aria-hidden="true"></span>
+                        </button>
+                        <div id="PlaybackOverviewSeekMenu" class="menu p-3">
+                            <label for="PlaybackOverviewSeekInput" class="form-label d-block mb-1" data-phrase="Seek seconds"></label>
+                            <div class="btn-group mb-3">
+                                <button type="button" data-title-phrase="Fast rewind" data-href='{"cmd": "clickFastRewindValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastRewindBtn" class="btn-solid theme-secondary myMPDicon rounded-start bi bi-rewind"></button>
+                                <input id="PlaybackOverviewSeekInput" class="form-control rounded-0 text-center" value="10" />
+                                <button type="button" data-title-phrase="Fast forward" data-href='{"cmd": "clickFastForwardValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastForwardBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-fast-forward"></button>
+                            </div>
+                            <label for="PlaybackOverviewGotoInput" class="form-label d-block mb-1" data-phrase="Goto position"></label>
+                            <div class="btn-group">
+                                <input id="PlaybackOverviewGotoInput" class="form-control rounded-start rounded-end-0" value="0:00" />
+                                <button type="button" data-title-phrase="Goto position" data-href='{"cmd": "clickGotoPos", "options": ["PlaybackOverviewGotoInput"]}' id="PlaybackOverviewGotoBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-file-play"></button>
+                            </div>
+                        </div>
+                    </div>
                     <div id="footerAudioFormat" class="myMPDfeatFooterAudioFormat"></div>
                 </div>
                 <div class="d-flex flex-fill navbar-nav text-truncate" id="footerInfo">
@@ -377,12 +388,6 @@
         <script src="js/ui/contextMenuActions.js"></script>
         <!--debug-->
         <script src="js/ui/contextMenuOffcanvas.js"></script>
-        <!--debug-->
-        <script src="js/ui/popover.js"></script>
-        <!--debug-->
-        <script src="js/ui/contextMenuPopover.js"></script>
-        <!--debug-->
-        <script src="js/ui/playbackPopover.js"></script>
         <!--debug-->
         <script src="js/ui/customElements.js"></script>
         <!--debug-->

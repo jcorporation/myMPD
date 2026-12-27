@@ -7557,10 +7557,6 @@
                       "type": "string",
                       "description": "Content shown when a tag is clicked: automatically selected, songs, or albums."
                     },
-                    "footerPlaybackControlsPopover": {
-                      "type": "boolean",
-                      "description": "Whether advanced playback controls are available from a footer popover."
-                    },
                     "footerSeek": {
                       "type": "boolean",
                       "description": "Whether the seek control is shown in the footer."

@@ -59,7 +59,7 @@
         <div id="QueueJukeboxAlbumPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueJukeboxAlbumSearchCrumb"></div>
-    <h1 data-phrase="Jukebox" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-music-note-list me-3" aria-hidden="true"></span><span data-phrase="Jukebox"></span></h1>
     <div id="QueueJukeboxAlbumStatus"></div>
     <div id="QueueJukeboxAlbumContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="QueueJukeboxAlbumButtonsBottom"></div>

@@ -514,19 +514,6 @@ function getRadioBoxValue(el) {
     return null;
 }
 
-/**
- * Gets the x-position of the given element
- * @param {Element} el element
- * @returns {number} x-position
- */
-function getXpos(el) {
-    let xPos = 0;
-    while (el) {
-        xPos += (el.offsetLeft - el.scrollLeft + el.clientLeft);
-        el = el.offsetParent;
-    }
-    return xPos;
-}
 
 /**
  * Gets the y-position of the given element

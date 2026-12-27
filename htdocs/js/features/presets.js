@@ -20,6 +20,15 @@ function initPresets() {
             }
         }, false);
     }
+    elGetById('selectPresetDropdown3').addEventListener('change', function(event) {
+        if (event.target instanceof HTMLSelectElement) {
+            const preset = getSelectValue(event.target);
+            if (preset !== undefined && preset !== '') {
+                applyPreset(preset);
+            }
+            event.target.selectedIndex = 0;
+        }
+    }, false);
 }
 
 /**
@@ -79,10 +88,15 @@ function populatePresetDropdowns() {
         elGetById('selectPresetDropdown1').lastElementChild,
         elGetById('selectPresetDropdown2').lastElementChild
     ];
+    const selectOverviewPreset = elGetById('selectPresetDropdown3');
     const selectTimerPreset = elGetById('modalTimerPresetInput');
     for (const d of presetDropdowns) {
         elClear(d);
     }
+    elClear(selectOverviewPreset);
+    selectOverviewPreset.appendChild(
+        elCreateTextTn('option', {"value": ""}, 'Select preset')
+    );
     elClear(selectTimerPreset);
     selectTimerPreset.appendChild(
         elCreateTextTn('option', {"value": ""}, 'No preset')
@@ -92,6 +106,9 @@ function populatePresetDropdowns() {
         for (const d of presetDropdowns) {
             d.appendChild(a.cloneNode(true));
         }
+        selectOverviewPreset.appendChild(
+            elCreateText('option', {"value": preset}, preset)
+        );
         selectTimerPreset.appendChild(
             elCreateText('option', {"value": preset}, preset)
         );

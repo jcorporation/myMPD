@@ -83,7 +83,7 @@
     </div>
     <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto bg-secondary"></ol>
     <div id="BrowseFilesystemImages" class="myMPDfeatLibrary myMPDnotClickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
-    <h1 data-phrase="Filesystem" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-folder me-3" aria-hidden="true"></span><span data-phrase="Filesystem"></span></h1>
     <div id="BrowseFilesystemContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowseFilesystemButtonsBottom"></div>
 </div>

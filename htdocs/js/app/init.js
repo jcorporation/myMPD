@@ -106,7 +106,9 @@ async function appInitStart() {
     //update table height on window resize
     const resizeObserver = new ResizeObserver(function() {
         requestAnimationFrame(() => {
-            const list = elGetById(app.current.view + 'List');
+            const list = app.current.view === 'PlaybackOverview'
+                ? elGetById('PlaybackOverviewQueue')
+                : elGetById(app.current.view + 'List');
             if (list) {
                 setScrollViewHeight(list);
             }
@@ -201,10 +203,6 @@ async function appInitStart() {
 function appInit() {
     //init links
     initLinks(document);
-    //hide popover
-    domCache.body.addEventListener('click', function() {
-        hidePopover();
-    }, false);
     //init modules
     initBrowse();
     initContextMenuOffcanvas();
@@ -384,15 +382,6 @@ function initNavs() {
         setSidebarCollapsed(!domCache.body.classList.contains('myMPDnavCollapsed'));
     }, false);
 
-    navbarMain.addEventListener('contextmenu', function(event) {
-        if (event.target.getAttribute('data-contextmenu') === null &&
-            event.target.parentNode.getAttribute('data-contextmenu') === null)
-        {
-            return;
-        }
-        showContextMenu(event);
-    }, false);
-
     elGetById('scripts').addEventListener('click', function(event) {
         event.preventDefault();
         const target = event.target.nodeName === 'SPAN' ? event.target.parentNode : event.target;
@@ -403,10 +392,6 @@ function initNavs() {
             }, 400);
             execScript(getData(target, 'href'));
         }
-    }, false);
-
-    domCache.footer.addEventListener('contextmenu', function(event) {
-        toggleAdvPlaycontrolsPopover(event);
     }, false);
 }
 

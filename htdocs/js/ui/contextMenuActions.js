@@ -33,6 +33,8 @@ function addMenuItem(contextMenuBody, cmd, text) {
     contextMenuBody.appendChild(a);
 }
 
+
+
 /**
  * Callback function to create the disc context menu body
  * @param {EventTarget} target triggering element
@@ -108,6 +110,7 @@ function addMenuItemsConsumeActions(contextMenuBody) {
         addMenuItem(contextMenuBody, {"cmd": "clickConsume", "options": ["0"]}, 'Disable consume mode');
     }
 }
+
 
 /**
  * Appends album actions to the context menu

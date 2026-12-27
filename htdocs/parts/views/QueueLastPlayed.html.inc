@@ -47,7 +47,7 @@
         <div id="QueueLastPlayedPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="QueueLastPlayedSearchCrumb"></div>
-    <h1 data-phrase="Last played" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-clock-history me-3" aria-hidden="true"></span><span data-phrase="Last played"></span></h1>
     <div id="QueueLastPlayedContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="QueueLastPlayedButtonsBottom"></div>
 </div>

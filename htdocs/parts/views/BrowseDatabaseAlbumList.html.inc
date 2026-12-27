@@ -58,7 +58,7 @@
         <div id="BrowseDatabaseAlbumListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseDatabaseAlbumListSearchCrumb"></div>
-    <h1 data-phrase="Albums" class="myMPDviewTitle"></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-journal-album me-3" aria-hidden="true"></span><span data-phrase="Albums"></span></h1>
     <div id="BrowseDatabaseAlbumListContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseAlbumListButtonsBottom"></div>
 </div>

@@ -51,6 +51,8 @@ function setCounter() {
         domCache.progressBar.style.width = `${prct}vw`;
         domCache.progress.style.cursor = currentState.totalTime <= 0 ? 'default' : 'pointer';
 
+        updatePlaybackOverviewProgress();
+
         //counter
         const counterText = getCounterText();
         //counter in footer
@@ -196,8 +198,9 @@ function parseState(obj) {
         for (let i = 0, j = pb.length; i < j; i++) {
             elClear(pb[i]);
         }
-        // Audioformat in footer
+        // Audioformat in footer and playback overview
         elClearId('footerAudioFormat');
+        elClearId('PlaybackOverviewAudioFormat');
     }
     else {
         // Audioformat in Playback card
@@ -208,8 +211,9 @@ function parseState(obj) {
                 printValue('AudioFormat', obj.result.AudioFormat)
             );
         }
-        // Audioformat in footer
+        // Audioformat in footer and playback overview
         elReplaceChildId('footerAudioFormat', printValue('AudioFormat', obj.result.AudioFormat));
+        elReplaceChildId('PlaybackOverviewAudioFormat', printValue('AudioFormat', obj.result.AudioFormat));
     }
 
     //handle error from mpd status response
@@ -249,15 +253,6 @@ function updatePlaybackControls() {
         currentState.totalTime !== 0 &&
         currentState.state !== 'stop';
     const prefixes = ['footer'];
-    if (document.querySelector('.myMPDplaybackPopoverBtns') !== null) {
-        prefixes.push('popoverFooter');
-        if (canSeek) {
-            elEnableId('popoverFooterGotoBtn');
-        }
-        else {
-            elDisableId('popoverFooterGotoBtn');
-        }
-    }
     for (const prefix of prefixes) {
         if (currentState.state === 'stop') {
             setIconClass(elGetById(prefix + 'PlayBtn'), 'play-fill');
@@ -287,10 +282,16 @@ function updatePlaybackControls() {
             // enable seeking only if totalTime is known
             elEnableId(prefix + 'FastRewindBtn');
             elEnableId(prefix + 'FastForwardBtn');
+            if (elGetById(prefix + 'GotoBtn') !== null) {
+                elEnableId(prefix + 'GotoBtn');
+            }
         }
         else {
             elDisableId(prefix + 'FastRewindBtn');
             elDisableId(prefix + 'FastForwardBtn');
+            if (elGetById(prefix + 'GotoBtn') !== null) {
+                elDisableId(prefix + 'GotoBtn');
+            }
         }
 
         if (currentState.queueLength === 0) {
@@ -318,6 +319,20 @@ function updatePlaybackControls() {
         }
         else if (currentState.state !== 'stop') {
             elEnableId(prefix + 'PrevBtn');
+        }
+    }
+
+    const seekMenuButtons = [
+        'PlaybackOverviewFastRewindBtn',
+        'PlaybackOverviewFastForwardBtn',
+        'PlaybackOverviewGotoBtn'
+    ];
+    for (const id of seekMenuButtons) {
+        if (canSeek) {
+            elEnableId(id);
+        }
+        else {
+            elDisableId(id);
         }
     }
 }

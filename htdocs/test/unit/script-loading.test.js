@@ -32,11 +32,11 @@ test('application script references resolve to source or documented generated as
     }
 });
 
-test('popover dependencies load before their callers and app initialization is last', () => {
+test('popover scripts are removed and app initialization is last', () => {
     const index = src => scripts.indexOf(src);
 
-    assert.ok(index('js/ui/popover.js') >= 0);
-    assert.ok(index('js/ui/popover.js') < index('js/ui/contextMenuPopover.js'));
-    assert.ok(index('js/ui/popover.js') < index('js/ui/playbackPopover.js'));
+    assert.equal(index('js/ui/popover.js'), -1);
+    assert.equal(index('js/ui/contextMenuPopover.js'), -1);
+    assert.equal(index('js/ui/playbackPopover.js'), -1);
     assert.equal(scripts.at(-1), 'js/app/init.js');
 });

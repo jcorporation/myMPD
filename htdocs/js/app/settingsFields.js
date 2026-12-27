@@ -444,13 +444,6 @@ const settingsWebuiFields = {
         "form": "modalSettingsFooterFrm",
         "sort": 2
     },
-    "footerPlaybackControlsPopover": {
-        "defaultValue": false,
-        "inputType": "checkbox",
-        "title": "Advanced playback controls",
-        "form": "modalSettingsFooterFrm",
-        "sort": 1
-    },
     "footerSeek": {
         "defaultValue": false,
         "inputType": "checkbox",

@@ -213,13 +213,6 @@ function parseSettings(obj) {
         elHideId('footerFastForwardBtn');
     }
 
-    if (settings.webuiSettings.footerPlaybackControlsPopover === true) {
-        elShowId('advPlaybackControlsBtn');
-    }
-    else {
-        elHideId('advPlaybackControlsBtn');
-    }
-
     if (settings.partition.jukeboxMode !== 'off') {
         elGetById('footerNextBtn').removeAttribute('disabled');
     }
@@ -676,16 +669,16 @@ function setNavbarIcons() {
             : []),
         { id: 'Home', icon: 'house', title: 'Home', view: 'Home' },
         {
-            id: 'PlaybackGroup', icon: 'soundwave', title: 'Playback', contextMenu: 'PlaybackGroup', badgeQueueItems: true, view: 'PlaybackOverview',
+            id: 'PlaybackGroup', icon: 'soundwave', title: 'Playback', badgeQueueItems: true, view: 'PlaybackOverview',
             links: [
                 {id: 'NowPlaying', title: 'Now playing', view: 'Playback', icon: 'soundwave'},
-                {id: 'CurrentQueue', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
+                {id: 'CurrentQueue', title: 'Queue', view: 'QueueCurrent', icon: 'music-note-list'},
                 {id: 'RecentlyPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
-                {id: 'Jukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
+                {id: 'Jukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'boombox-fill'}
             ]
         },
         {
-            id: 'Library', icon: 'collection', title: 'Library', contextMenu: 'Library', view: 'LibraryOverview',
+            id: 'Library', icon: 'collection', title: 'Library', view: 'LibraryOverview',
             links: [
                 {id: 'SearchSongs', title: 'Search songs', view: 'Search', icon: 'search'},
                 ...(features.featTags ? [
@@ -697,7 +690,7 @@ function setNavbarIcons() {
             ]
         },
         {
-            id: 'Radio', icon: 'broadcast', title: 'Webradio', contextMenu: 'Radio', view: 'BrowseRadioFavorites',
+            id: 'Radio', icon: 'broadcast', title: 'Webradio', view: 'BrowseRadioFavorites',
             links: [
                 {id: 'RadioFavorites', title: 'Favorites', view: 'BrowseRadioFavorites', icon: 'star'},
                 {id: 'RadioDirectory', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
@@ -736,9 +729,7 @@ function setNavbarIcons() {
             'class': ['nav-item', 'myMPDnavItem']
         });
         const a = createRouteLink(icon, undefined, ['nav-link', 'menu-item']);
-        if (icon.contextMenu !== undefined) {
-            a.setAttribute('data-contextmenu', 'Navbar' + icon.contextMenu);
-        }
+
         if (icon.badgeQueueItems === true) {
             a.appendChild(elCreateText('span', {'id': 'badgeQueueItems', 'class': ['badge', 'bg-secondary', 'ms-auto']}, oldQueueLength.toString()));
         }
