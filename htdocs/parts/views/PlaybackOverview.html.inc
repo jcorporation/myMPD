@@ -44,7 +44,7 @@
                 </h2>
             </div>
             <div class="card-body p-0">
-                <ol id="PlaybackOverviewQueue" class="list-group list-group-flush ps-1"></ol>
+                <ol id="PlaybackOverviewQueue" class="list-group list-group-flush"></ol>
             </div>
             <div class="card-footer">
                 <div class="btn-group">
@@ -62,7 +62,7 @@
                 </h2>
             </div>
             <div class="card-body p-0">
-                <ol id="PlaybackOverviewJukebox" class="list-group list-group-flush ps-1"></ol>
+                <ol id="PlaybackOverviewJukebox" class="list-group list-group-flush"></ol>
             </div>
         </div>
         <div class="card" aria-labelledby="PlaybackOverviewLastPlayedHeading">

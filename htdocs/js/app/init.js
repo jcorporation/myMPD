@@ -231,6 +231,7 @@ function appInit() {
     initModalTrigger();
     initNavs();
     initOutputs();
+    initViewLibraryOverview();
     initViewLibraryDatabaseAlbum();
     initViewLibraryDatabaseTag();
     initViewLibraryFilesystem();

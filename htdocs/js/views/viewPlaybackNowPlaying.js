@@ -112,7 +112,7 @@ function renderPlaybackOverviewList(listId, songs, jukeboxMode) {
     }
     if (songs.length === 0) {
         list.appendChild(
-            elCreateTextTn('li', {"class": ["list-group-item", "bg-transparent", "px-4", "text-body-secondary"]}, 'Empty list')
+            elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "px-4", "text-body-secondary"]}, 'Empty list')
         );
         return;
     }
@@ -124,7 +124,7 @@ function renderPlaybackOverviewList(listId, songs, jukeboxMode) {
                 ? song.Name || ''
                 : getDisplayTitle(song.Name, song.Title);
         const artist = joinArray(song.Artist || song.AlbumArtist);
-        const row = elCreateEmpty('li', {"class": ["list-group-item", "bg-transparent", "px-4"]});
+        const row = elCreateEmpty('li', {"class": ["list-group-item", "list-group-item-action", "px-4"]});
         row.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, title || ''));
         if (artist !== '') {
             row.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary", "text-break"]}, artist));

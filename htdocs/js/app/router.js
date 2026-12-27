@@ -216,7 +216,7 @@ app.routeGeneration = 0;
 
 const routeHandlers = {
     'Home': () => handleHome(),
-    'LibraryOverview': () => {},
+    'LibraryOverview': () => handleLibraryOverview(),
     'PlaybackOverview': () => handlePlaybackOverview(),
     'PlaybackNowPlaying': () => handlePlaybackNowPlaying(),
     'PlaybackQueueCurrent': () => handlePlaybackQueueCurrent(),

@@ -549,6 +549,8 @@
         <!--debug-->
         <script src="js/views/viewLibraryDatabaseAlbum.js"></script>
         <!--debug-->
+        <script src="js/views/viewLibraryOverview.js"></script>
+        <!--debug-->
         <script src="js/views/viewLibraryDatabaseTag.js"></script>
         <!--debug-->
         <script src="js/views/viewLibraryFilesystem.js"></script>
