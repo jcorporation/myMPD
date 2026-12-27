@@ -29,6 +29,9 @@ This is a bug fix release only.
 
 ### Changelog
 
+- Upd: Improve base64 validation
+- Fix: Do not discard idle events after poll
+
 ***
 
 ## myMPD v27.0.0 (2026-12-21)
