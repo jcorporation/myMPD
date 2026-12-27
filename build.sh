@@ -234,6 +234,30 @@ updatebootstrapicons() (
   cp "$TMPDIR/package/LICENSE" "$STARTPATH/dist/bootstrap-icons/LICENSE.txt"
 )
 
+assemblehtml() (
+  OUTPUT="$1"
+  TEMP_OUTPUT="${OUTPUT}.tmp"
+  if ! perl -0777 -e '
+    use strict;
+    use warnings;
+    my $root = shift @ARGV;
+    my $html = do { local $/; <STDIN> };
+    $html =~ s{<!--\s*\@include:\s*(parts/(?:views|modals)/[\w-]+\.html\.inc)\s*-->}{
+      my $path = "$root/$1";
+      open my $part, "<", $path or die "Cannot open HTML partial $path: $!";
+      local $/;
+      <$part>;
+    }gex;
+    die "Unresolved HTML include marker\n" if $html =~ /<!--\s*\@include:/;
+    print $html;
+  ' "$STARTPATH/htdocs" < "$STARTPATH/htdocs/index.html.in" > "$TEMP_OUTPUT"
+  then
+    rm -f "$TEMP_OUTPUT"
+    return 1
+  fi
+  mv "$TEMP_OUTPUT" "$OUTPUT"
+)
+
 createassets() {
   check_cmd jq
 
@@ -245,6 +269,7 @@ createassets() {
   install -d "$MYMPD_BUILDDIR/htdocs/js"
   install -d "$MYMPD_BUILDDIR/htdocs/css"
   install -d "$MYMPD_BUILDDIR/htdocs/assets/i18n"
+  assemblehtml "$MYMPD_BUILDDIR/index.html"
 
   #Create translation phrases file
   check_phrases
@@ -269,13 +294,19 @@ createassets() {
 
   echo "Minifying javascript"
   #shellcheck disable=SC2013
-  for F in $(perl -0777 -ne 'while (/<!--debug-->\s*<script[^>]*\bsrc=\"([^\"]+)\"/g) { print "$1\n"; }' htdocs/index.html)
+  for F in $(perl -0777 -ne 'while (/<!--debug-->\s*<script[^>]*\bsrc="([^"]+)"/g) { print "$1\n"; }' "$MYMPD_BUILDDIR/index.html")
   do
     [ "$F" = "js/bootstrap.js" ] && continue
     [ "$F" = "js/i18n.js" ] && continue
     [ "$F" = "js/version.js" ] && continue
-    JSSRCFILES="$JSSRCFILES htdocs/$F"
-    if [ -n "$(tail -c 1 "htdocs/$F")" ]
+    if [ "$F" = "js/defines.js" ]
+    then
+      SRCFILE="$MYMPD_BUILDDIR/htdocs/$F"
+    else
+      SRCFILE="htdocs/$F"
+    fi
+    JSSRCFILES="$JSSRCFILES $SRCFILE"
+    if [ -n "$(tail -c 1 "$SRCFILE")" ]
     then
       echo_error "$F don't end with newline character"
       exit 1
@@ -285,7 +316,7 @@ createassets() {
   #shellcheck disable=SC2086
   #shellcheck disable=SC2002
   cat $JSSRCFILES | grep -v "\"use strict\";" > "$MYMPD_BUILDDIR/htdocs/js/mympd.js"
-  minify js htdocs/sw.js "$MYMPD_BUILDDIR/htdocs/sw.min.js"
+  minify js "$MYMPD_BUILDDIR/htdocs/sw.js" "$MYMPD_BUILDDIR/htdocs/sw.min.js"
   minify js "$MYMPD_BUILDDIR/htdocs/js/mympd.js" "$MYMPD_BUILDDIR/htdocs/js/mympd.min.js"
 
   echo "Combining and compressing javascript"
@@ -340,8 +371,9 @@ createassets() {
     done
 
   echo "Minifying and compressing html"
-  minify html htdocs/index.html "$MYMPD_BUILDDIR/htdocs/index.html"
+  minify html "$MYMPD_BUILDDIR/index.html" "$MYMPD_BUILDDIR/htdocs/index.html"
   $ZIPCAT "$MYMPD_BUILDDIR/htdocs/index.html" > "$MYMPD_BUILDDIR/htdocs/index.html.gz"
+  rm "$MYMPD_BUILDDIR/index.html"
 
   echo "Creating other compressed assets"
   ASSETS="htdocs/mympd.webmanifest htdocs/assets/*.svg"
@@ -465,10 +497,13 @@ copyassets() {
   echo "Copy dist assets"
   [ -z "${MYMPD_BUILDDIR+x}" ] && MYMPD_BUILDDIR="debug"
 
-  cp -v "$STARTPATH/dist/bootstrap/css/bootstrap.css" "$STARTPATH/htdocs/css/bootstrap.css"
-  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" "$STARTPATH/htdocs/css/bootstrap-icons.min.css"
-  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.woff2" "$STARTPATH/htdocs/assets/bootstrap-icons.woff2"
-  cp "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$STARTPATH/htdocs/js/bootstrap.js"
+  rm -fr "$MYMPD_BUILDDIR/htdocs"
+  install -d "$MYMPD_BUILDDIR/htdocs"
+  cp -R "$STARTPATH/htdocs/." "$MYMPD_BUILDDIR/htdocs/"
+  cp -v "$STARTPATH/dist/bootstrap/css/bootstrap.css" "$MYMPD_BUILDDIR/htdocs/css/bootstrap.css"
+  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" "$MYMPD_BUILDDIR/htdocs/css/bootstrap-icons.min.css"
+  cp -v "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.woff2" "$MYMPD_BUILDDIR/htdocs/assets/bootstrap-icons.woff2"
+  cp "$STARTPATH/dist/bootstrap/js/bootstrap.bundle.js" "$MYMPD_BUILDDIR/htdocs/js/bootstrap.js"
 
   lualibs
 
@@ -478,16 +513,17 @@ copyassets() {
   #translation files
   check_phrases
   createi18n
-  cp -v "$MYMPD_BUILDDIR/htdocs/js/i18n.js" "$STARTPATH/htdocs/js/i18n.js"
-  rm -fr "$STARTPATH/htdocs/assets/i18n/"
-  install -d "$STARTPATH/htdocs/assets/i18n"
+  install -d "$MYMPD_BUILDDIR/htdocs/assets/i18n"
   jq -r "select(.missingPhrases < 100) | keys[]" "$STARTPATH/i18n/json/i18n.json" | grep -v "default" | \
     while read -r CODE
     do
-      minify json "$STARTPATH/i18n/json/${CODE}.json" "$STARTPATH/htdocs/assets/i18n/${CODE}.json"
+      minify json "$STARTPATH/i18n/json/${CODE}.json" "$MYMPD_BUILDDIR/htdocs/assets/i18n/${CODE}.json"
     done
   #OpenRPC schema
-  cp -v "${STARTPATH}/contrib/openrpc/openrpc.json" "${STARTPATH}/htdocs/assets/openrpc.json"
+  cp -v "${STARTPATH}/contrib/openrpc/openrpc.json" "$MYMPD_BUILDDIR/htdocs/assets/openrpc.json"
+  assemblehtml "$MYMPD_BUILDDIR/htdocs/index.html"
+  rm -f "$MYMPD_BUILDDIR/htdocs/index.html.in"
+  rm -fr "$MYMPD_BUILDDIR/htdocs/parts"
 }
 
 builddebug() {
@@ -1070,7 +1106,8 @@ check_phrases() {
 # Create an JavaScript object from compile_time.h.in
 # This is used to define global defaults.
 create_js_defines() {
-  printf "const defaults = " > "$STARTPATH/htdocs/js/defines.js"
+  install -d "$MYMPD_BUILDDIR/htdocs/js"
+  printf "const defaults = " > "$MYMPD_BUILDDIR/htdocs/js/defines.js"
   {
     I=0
     printf "{"
@@ -1091,16 +1128,16 @@ create_js_defines() {
         I=$((I+1))
       done
       printf "}"
-  } | jq -r "." >> "$STARTPATH/htdocs/js/defines.js"
-  echo ";" >> "$STARTPATH/htdocs/js/defines.js"
+  } | jq -r "." >> "$MYMPD_BUILDDIR/htdocs/js/defines.js"
+  echo ";" >> "$MYMPD_BUILDDIR/htdocs/js/defines.js"
 
   # Keep the home-screen icon picker in sync with the Bootstrap Icons stylesheet.
-  printf "const bootstrapIconNames = " >> "$STARTPATH/htdocs/js/defines.js"
+  printf "const bootstrapIconNames = " >> "$MYMPD_BUILDDIR/htdocs/js/defines.js"
   perl -0777 -ne 'while (/\.bi-([a-z0-9-]+)::before/g) { print "$1\n"; }' \
     "$STARTPATH/dist/bootstrap-icons/bootstrap-icons.min.css" \
     | sort -u \
-    | jq -Rsc 'split("\n") | map(select(length > 0))' >> "$STARTPATH/htdocs/js/defines.js"
-  echo ";" >> "$STARTPATH/htdocs/js/defines.js"
+    | jq -Rsc 'split("\n") | map(select(length > 0))' >> "$MYMPD_BUILDDIR/htdocs/js/defines.js"
+  echo ";" >> "$MYMPD_BUILDDIR/htdocs/js/defines.js"
 }
 
 createi18n() {
@@ -1124,7 +1161,7 @@ createi18n() {
   do
     TO_CACHE="${TO_CACHE}\nsubdir + '/assets/i18n/${CODE}.json',"
   done
-  sed -e "s|__VERSION__|${VERSION}|g" -e "s|__I18NASSETS__|${TO_CACHE}|g" htdocs/sw.js.in > htdocs/sw.js
+  sed -e "s|__VERSION__|${VERSION}|g" -e "s|__I18NASSETS__|${TO_CACHE}|g" htdocs/sw.js.in > "$MYMPD_BUILDDIR/htdocs/sw.js"
 }
 
 
@@ -1253,7 +1290,7 @@ run_eslint() {
     rc=1
   fi
   echo "Checking release files"
-  if ! npx eslint htdocs/sw.js
+  if ! cat "$MYMPD_BUILDDIR/htdocs/sw.js" | npx eslint --stdin --stdin-filename htdocs/sw.js
   then
     rc=1
   fi
@@ -1320,6 +1357,13 @@ run_htmlhint() {
   then
     RC=1
   fi
+  HTML_LINT_DIR=$(mktemp -d)
+  if ! assemblehtml "$HTML_LINT_DIR/index.html" ||
+     ! npx htmlhint --config .htmlhintrc "$HTML_LINT_DIR/index.html"
+  then
+    RC=1
+  fi
+  rm -fr "$HTML_LINT_DIR"
   return "$RC"
 }
 

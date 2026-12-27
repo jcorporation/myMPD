@@ -16,11 +16,22 @@ my @files = ();
 my $file;
 
 #get all cmds from html
-open $file, "htdocs/index.html" or die "Can not open \"htdocs/index.html\": $!";
-while (my $line = <$file>) {
-    while ($line =~ s/data-href='\{"cmd":\s*"([^"]+)"//g) {
-        $used_cmds->{$1} = "index.html";
+my @htmlFiles = ("htdocs/index.html.in");
+find({
+    no_chdir => 1,
+    wanted => sub {
+        my $filename = $File::Find::name;
+        push @htmlFiles, $filename if -f $filename and $filename =~ /\.html\.inc$/;
     }
+}, "htdocs/parts");
+for my $filename (@htmlFiles) {
+    open $file, $filename or die "Can not open \"$filename\": $!";
+    while (my $line = <$file>) {
+        while ($line =~ s/data-href='\{"cmd":\s*"([^"]+)"//g) {
+            $used_cmds->{$1} = $filename;
+        }
+    }
+    close $file;
 }
 
 #get all javascript files

@@ -1,0 +1,574 @@
+<!doctype html>
+<!--
+ myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de> | SPDX-License-Identifier: GPL-3.0-or-later | https://github.com/jcorporation/mympd
+-->
+<html lang="en">
+    <head>
+        <title>myMPD</title>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        <meta name="theme-color" content="#343a40" />
+        <!--debug-->
+        <link href="css/bootstrap.css" rel="stylesheet" />
+        <!--debug-->
+        <link href="css/bootstrap-icons.min.css" rel="stylesheet" />
+        <link href="assets/bootstrap-icons.woff2" rel="preload" as="font" type="font/woff2" crossorigin="anonymous" />
+        <!--debug-->
+        <link href="css/mympd.css" rel="stylesheet" />
+        <!--debug-->
+        <link href="css/theme-light.css" rel="stylesheet" />
+        <!--debug-->
+        <link href="css/theme-dark.css" rel="stylesheet" />
+        <!--release   <link href="css/combined.css" rel="stylesheet"/>-->
+        <link href="custom.css" rel="stylesheet" />
+        <link href="mympd.webmanifest" rel="manifest" crossorigin="use-credentials" />
+        <link href="assets/appicon-192.png" rel="apple-touch-icon" />
+        <link href="assets/appicon-192.png" rel="icon" />
+    </head>
+    <body class="overflow-hidden myMPDmobile">
+        <svg class="d-none" aria-hidden="true">
+            <symbol id="myMPDLogoForeground" viewBox="0 0 8.4666665 8.4666669">
+                <path class="myMPDlogoFg" d="m1.5772 4.8257h0.59026v-1.1847h-0.59026z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m3.9382 7.195h0.59025v-5.9233h-0.59025z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m2.7577 6.0103h0.59026v-3.554h-0.59026z" fill="#fff" stroke-width=".26458" />
+                <path class="myMPDlogoFg" d="m5.1187 2.4563v3.554l2.7826-1.777z" fill="#fff" stroke-width=".26458" />
+            </symbol>
+        </svg>
+        <!-- Splash screen start -->
+        <div id="splashScreen" class="myMPDsplashScreen">
+            <div id="splashScreenLogo" class="myMPDsplashScreenLogo">
+                <svg viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                    <use href="#myMPDLogoForeground" />
+                </svg>
+            </div>
+            <div id="splashScreenAlert" class="myMPDsplashScreenAlert" data-phrase="Initializing myMPD"></div>
+        </div>
+        <!-- Splash screen end -->
+        <!-- Header start -->
+        <header>
+            <nav id="header" class="navbar navbar-expand fixed-top d-flex justify-content-between">
+                <div id="headerLeft">
+                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
+                        <svg viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#6c757d" />
+                            <use href="#myMPDLogoForeground" />
+                        </svg>
+                    </a>
+                    <div id="headerControls">
+                        <button id="navHistoryBackBtn" data-href='{"cmd": "historyBack", "options": []}' class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton myMPDfeatBackButton d-none" type="button" data-title-phrase="History back">
+                            <span class="myMPDicon bi bi-chevron-left" aria-hidden="true"></span>
+                        </button>
+                        <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
+                            <span class="myMPDicon bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+                <div id="navbar-main" class="d-flex overflow-auto myMPDnoInitChilds"></div>
+            </nav>
+        </header>
+        <!-- Header end -->
+        <!-- Main menu start -->
+        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasMenu">
+            <div class="drawer-header">
+                <h4 class="drawer-title">
+                    <svg class="me-3" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#28a745" />
+                        <use href="#myMPDLogoForeground" />
+                    </svg>myMPD
+                </h4>
+                <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
+            </div>
+            <div class="drawer-body myMPDmainMenuBody gap-0">
+                <a class="menu-item" data-title-phrase="Shortcut: A" href="#" data-href='{"cmd": "showAddToPlaylist", "options": ["stream", []]}'><span class="myMPDicon me-4 bi bi-broadcast-pin"></span><span data-phrase="Add stream"></span></a>
+                <hr class="menu-divider"/>
+                <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDicon me-4 bi bi-music-player"></span><span data-phrase="MPD connection"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: T" data-bs-toggle="dialog" href="#modalSettings"><span class="myMPDicon me-4 bi bi-gear"></span><span data-phrase="Settings"></span></a>
+                <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDicon me-4 bi bi-hdd-network"></span><span data-phrase="Mounts"></span></a>
+                <a class="menu-item myMPDfeatPartitions" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDicon me-4 bi bi-border-all"></span><span data-phrase="Partitions"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: M" data-bs-toggle="dialog" href="#modalMaintenance"><span class="myMPDicon me-3 bi bi-tools"></span><span data-phrase="Maintenance"></span></a>
+                <hr class="menu-divider"/>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: S" href="#" data-href='{"cmd": "showListScriptModal", "options": []}'><span class="myMPDicon me-4 bi bi-code-slash"></span><span data-phrase="Scripts"></span></a>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: V" href="#" data-href='{"cmd": "showListVariablesModal", "options": []}'><span class="myMPDicon me-4 bi bi-braces"></span><span data-phrase="Variables"></span></a>
+                <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: G" data-bs-toggle="dialog" href="#modalTrigger"><span class="myMPDicon me-4 bi bi-lightning-charge"></span><span data-phrase="Trigger"></span></a>
+                <a class="menu-item myMPDfeatTimer" data-title-phrase="Shortcut: I" data-bs-toggle="dialog" href="#modalTimer"><span class="myMPDicon me-4 bi bi-stopwatch"></span><span data-phrase="Timer"></span></a>
+                <div class="menu-divider" id="mainMenuDividerFeatures"></div>
+                <a class="menu-item" data-title-phrase="Shortcut: N" data-bs-toggle="dialog" href="#modalNotifications"><span class="myMPDicon me-4 bi bi-chat"></span><span data-phrase="Notifications"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: ?" data-bs-toggle="dialog" href="#modalAbout"><span class="myMPDicon me-4 bi bi-question-circle"></span><span data-phrase="About"></span></a>
+                <div class="menu-divider" id="mmLoginLogoutDivider"></div>
+                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogin" href="#" data-href='{"cmd": "enterPin", "options": []}'><span class="myMPDicon me-4 bi bi-box-arrow-in-right"></span><span data-phrase="Login"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: L" id="mmLogout" href="#" data-href='{"cmd": "removeSession", "options": []}'><span class="myMPDicon me-4 bi bi-box-arrow-right"></span><span data-phrase="Logout"></span></a>
+                <div class="menu-divider myMPDfeatScripting"></div>
+                <div id="scripts" class="myMPDfeatScripting myMPDnoInitChilds"></div>
+            </div>
+        </dialog>
+        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasNavigation">
+            <div class="drawer-header">
+                <h4 class="drawer-title" data-phrase="Navigation"></h4>
+                <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="drawer"></button>
+            </div>
+            <nav id="navigationMenuItems" class="drawer-body myMPDmainMenuBody gap-0" aria-label="Navigation"></nav>
+        </dialog>
+        <!-- Main menu end -->
+        <!-- Context menu start -->
+        <dialog class="drawer drawer-end pb-5" tabindex="-1" id="offcanvasContext">
+            <div class="drawer-header"></div>
+            <div class="drawer-body myMPDcontextMenuBody gap-0"></div>
+            <div class="drawer-footer pb-0 d-none"></div>
+        </dialog>
+        <!-- Context menu end -->
+        <!-- Alerts start -->
+        <div id="top-alerts" class="d-none"></div>
+        <!-- Alerts end -->
+        <!-- Main content start-->
+        <main>
+            <!-- Flat application view roots -->
+            <!-- @include: parts/views/Home.html.inc -->
+            <!-- @include: parts/views/Playback.html.inc -->
+            <!-- @include: parts/views/Search.html.inc -->
+            <!-- @include: parts/views/QueueCurrent.html.inc -->
+            <!-- @include: parts/views/QueueLastPlayed.html.inc -->
+            <!-- @include: parts/views/QueueJukeboxSong.html.inc -->
+            <!-- @include: parts/views/QueueJukeboxAlbum.html.inc -->
+            <!-- @include: parts/views/BrowseFilesystem.html.inc -->
+            <!-- @include: parts/views/BrowsePlaylistList.html.inc -->
+            <!-- @include: parts/views/BrowsePlaylistDetail.html.inc -->
+            <!-- @include: parts/views/BrowseDatabaseTagList.html.inc -->
+            <!-- @include: parts/views/BrowseDatabaseAlbumList.html.inc -->
+            <!-- @include: parts/views/BrowseDatabaseAlbumDetail.html.inc -->
+            <!-- @include: parts/views/BrowseRadioFavorites.html.inc -->
+            <!-- @include: parts/views/BrowseRadioWebradiodb.html.inc -->
+            <div id="alertBox"></div>
+        </main>
+        <!-- Main content end -->
+        <!-- Footer start -->
+        <footer class="fixed-bottom" data-contextmenu="footer">
+            <div id="footerProgressPos" class="px-3 py-1 myMPDroundedSm"></div>
+            <div id="footerProgress" class="progress myMPDclickable align-items-center">
+                <div id="footerProgressBar" class="progress-bar myMPDhighlightBg"></div>
+            </div>
+            <nav class="navbar navbar-expand justify-content-between gap-8">
+                <div class="btn-toolbar nav-item flex-nowrap">
+                    <div class="btn-group">
+                        <button data-title-phrase="Previous" data-href='{"cmd": "clickPrev", "options": []}' id="footerPrevBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-start"></button>
+                        <button
+                            data-title-phrase="Fast rewind"
+                            data-href='{"cmd": "clickFastRewind", "options": []}'
+                            id="footerFastRewindBtn"
+                            type="button"
+                            class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-rewind"
+                        ></button>
+                        <button data-title-phrase="Stop" data-href='{"cmd": "clickStop", "options": []}' id="footerStopBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-stop"></button>
+                        <button
+                            data-title-phrase="Toggle play"
+                            data-href='{"cmd": "togglePlay", "options": []}'
+                            id="footerPlayBtn"
+                            type="button"
+                            class="myMPDfooterPlayBtn btn-solid btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
+                        ></button>
+                        <button
+                            data-title-phrase="Fast forward"
+                            data-href='{"cmd": "clickFastForward", "options": []}'
+                            id="footerFastForwardBtn"
+                            type="button"
+                            class="btn-solid px-3 myMPDicon rounded-4 d-none bi bi-fast-forward"
+                        ></button>
+                        <button data-title-phrase="Next" data-href='{"cmd": "clickNext", "options": []}' id="footerNextBtn" type="button" class="btn-solid px-3 myMPDicon rounded-4 bi bi-skip-end"></button>
+                        <button
+                            data-title-phrase="Advanced playback controls"
+                            data-href='{"cmd": "toggleAdvPlaycontrolsPopover", "options": ["event"]}'
+                            id="advPlaybackControlsBtn"
+                            type="button"
+                            class="btn-solid px-3 myMPDicon rounded-4 bi bi-grip-vertical"
+                        ></button>
+                    </div>
+                </div>
+                <div class="myMPDfooterCounter text-center">
+                    <div id="counter" class="fs-lg"></div>
+                    <div id="footerAudioFormat" class="myMPDfeatFooterAudioFormat"></div>
+                </div>
+                <div class="d-flex flex-fill navbar-nav text-truncate" id="footerInfo">
+                    <div data-title-phrase="Show cover" id="footerCover" class="myMPDcoverLoading rounded me-5 myMPDclickable carousel" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
+                    <div id="footerPlaying">
+                        <span id="footerTitle" class="d-block" data-href='{"cmd": "clickTitle", "options": []}'>Title</span>
+                        <span data-tag="Artist" id="footerArtist" data-href='{"cmd": "gotoBrowse", "options": ["event"]}'>Artist</span><span id="footerDivider">&nbsp;&ndash;&nbsp;</span
+                        ><span data-tag="Album" id="footerAlbum" data-href='{"cmd": "gotoBrowse", "options": ["event"]}'>Album</span>
+                    </div>
+                </div>
+                <div class="btn-toolbar nav-item flex-nowrap">
+                    <div class="btn-group d-none" id="footerSettingsPlayback">
+                        <button data-title-phrase="Playback settings" type="button" class="btn-solid myMPDicon bi bi-sliders rounded-end" data-bs-toggle="dialog" data-bs-target="#modalPlayback"></button>
+                    </div>
+                    <div class="btn-group">
+                        <button data-title-phrase="Outputs" id="volumeMenu" class="btn-solid px-2" type="button" data-bs-toggle="menu">
+                            <span class="myMPDicon bi bi-volume-up"></span><span class="myMPDfeatVolumeLevel"></span>
+                        </button>
+                        <div id="outputsDropdown" class="menu">
+                            <form id="outputs" class="px-5 py-3 d-grid gap-3 overflow-auto"></form>
+                            <div class="menu-divider myMPDfeatPartitions"></div>
+                            <a class="menu-item myMPDfeatPartitions" data-title-phrase="Manage partitions" data-bs-toggle="dialog" href="#modalPartitions"
+                                ><span data-phrase="Current partition"></span>: <span id="partitionName"></span
+                            ></a>
+                            <a class="menu-item myMPDfeatMoveOutput" data-phrase="Move an output to this partition" data-bs-toggle="dialog" href="#modalPartitionOutputs"></a>
+                            <hr class="menu-divider"/>
+                            <div class="menu-item"><span data-phrase="Volume"></span>: <span id="volumePrct"></span></div>
+                            <div id="volumeControl" class="px-5 pt-0 pb-5">
+                                <form class="btn-group w-100">
+                                    <button id="btnChVolumeDown" data-title-phrase="Volume down" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <div class="bg-secondary form-range theme-primary pt-3">
+                                        <input type="range" min="0" max="100" step="1" class="form-range-input" id="volumeBar" data-title-phrase="Volume" />
+                                    </div>
+                                    <button id="btnChVolumeUp" data-title-phrase="Volume up" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group myMPDfeatLocalPlayback">
+                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
+                        <div class="menu">
+                            <h5 class="menu-header"><span class="myMPDicon myMPDiconSm me-3 bi bi-cast"></span><span data-phrase="Local playback"></span></h5>
+                            <hr class="mt-0" />
+                            <div id="errorLocalPlayback" class="alert theme-danger mx-5 p-3 d-none bi bi-exclamation-circle" data-phrase="Error loading stream"></div>
+                            <audio id="localPlayer" preload="none"></audio>
+                            <form class="d-grid mx-5 mb-5">
+                                <div class="mb-5"><span data-phrase="Duration"></span>: <span id="localPlayerProgress"></span></div>
+                                <button id="localPlaybackBtn" data-title-phrase="Local playback" class="btn-solid theme-primary myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
+                                <select id="localPlayerDeviceSelect" data-title-phrase="Default output device" class="form-control mb-5 myMPDfeatLocalPlaybackOutput">
+                                    <option value="" data-phrase="Default output device"></option>
+                                </select>
+                                <div class="mb-5 myMPDfeatLocalPlaybackVolume"><span data-phrase="Volume"></span>: <span id="localPlaybackVolume"></span></div>
+                                <div class="btn-group myMPDfeatLocalPlaybackVolume">
+                                    <button data-title-phrase="Volume down" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <div class="bg-secondary form-range theme-primary pt-3">
+                                        <input type="range" min="0" max="1" step="0.01" class="form-range-input" id="localPlaybackVolumeBar" data-title-phrase="Volume" />
+                                    </div>
+                                    <button data-title-phrase="Volume up" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="btn-group myMPDfeatFooterNotifications" id="footerNotifications">
+                        <button data-title-phrase="Notifications" class="btn-solid myMPDicon bi bi-chat-left" data-bs-toggle="dialog" data-bs-target="#modalNotifications"></button>
+                    </div>
+                </div>
+            </nav>
+        </footer>
+        <!-- Footer end -->
+        <!-- Modals start -->
+        <!-- Modal add to playlist start -->
+        <!-- @include: parts/modals/modalPlaylistAddTo.html.inc -->
+        <!-- Modal add to playlist end -->
+        <!-- Modal copy playlist start -->
+        <!-- @include: parts/modals/modalPlaylistCopy.html.inc -->
+        <!-- Modal copy playlist end -->
+        <!-- Modal move to playlist start -->
+        <!-- @include: parts/modals/modalPlaylistMoveTo.html.inc -->
+        <!-- Modal move to playlist end -->
+        <!-- Modal rename playlist start -->
+        <!-- @include: parts/modals/modalPlaylistRename.html.inc -->
+        <!-- Modal rename playlist end -->
+        <!-- Modal save smart playlist start -->
+        <!-- @include: parts/modals/modalSmartPlaylistEdit.html.inc -->
+        <!-- Modal save smart playlist end -->
+        <!-- Modal settings start -->
+        <!-- @include: parts/modals/modalSettings.html.inc -->
+        <!-- Modal settings end -->
+        <!-- Modal queue settings start -->
+        <!-- @include: parts/modals/modalPlayback.html.inc -->
+        <!-- Modal queue settings end -->
+        <!-- Modal connection settings start -->
+        <!-- @include: parts/modals/modalConnection.html.inc -->
+        <!-- Modal connection settings end -->
+        <!-- Modal about start -->
+        <!-- @include: parts/modals/modalAbout.html.inc -->
+        <!-- Modal about end -->
+        <!-- Modal song details start -->
+        <!-- @include: parts/modals/modalSongDetails.html.inc -->
+        <!-- Modal song details end -->
+        <!-- Modal timer start -->
+        <!-- @include: parts/modals/modalTimer.html.inc -->
+        <!-- Modal timer end -->
+        <!-- Modal mounts start -->
+        <!-- @include: parts/modals/modalMounts.html.inc -->
+        <!-- Modal mounts end -->
+        <!-- Modal execute script start -->
+        <!-- @include: parts/modals/modalScriptExec.html.inc -->
+        <!-- Modal execute script end -->
+        <!-- Modal variables start -->
+        <!-- @include: parts/modals/modalVariables.html.inc -->
+        <!-- Modal variables end -->
+        <!-- Modal scripts start -->
+        <!-- @include: parts/modals/modalScripts.html.inc -->
+        <!-- Modal scripts end -->
+        <!-- Modal partitions start -->
+        <!-- @include: parts/modals/modalPartitions.html.inc -->
+        <!-- Modal partitions end -->
+        <!-- Modal partition outputs start -->
+        <!-- @include: parts/modals/modalPartitionOutputs.html.inc -->
+        <!-- Modal partition outputs end -->
+        <!-- Modal output attributes start -->
+        <!-- @include: parts/modals/modalOutputAttributes.html.inc -->
+        <!-- Modal output attributes end -->
+        <!-- Modal picture start -->
+        <!-- @include: parts/modals/modalPicture.html.inc -->
+        <!-- Modal picture end -->
+        <!-- Modal picture start -->
+        <!-- @include: parts/modals/modalInfoTxt.html.inc -->
+        <!-- Modal picture end -->
+        <!-- Modal trigger start -->
+        <!-- @include: parts/modals/modalTrigger.html.inc -->
+        <!-- Modal trigger end -->
+        <!-- Modal home icon start -->
+        <!-- @include: parts/modals/modalHomeIcon.html.inc -->
+        <!-- Modal home icon end -->
+        <!-- Modal home widget start -->
+        <!-- @include: parts/modals/modalHomeWidget.html.inc -->
+        <!-- Modal home widget end -->
+
+        <!-- Modal enter pin start -->
+        <!-- @include: parts/modals/modalEnterPin.html.inc -->
+        <!-- Modal enter pin end -->
+        <!-- Modal save queue start -->
+        <!-- @include: parts/modals/modalQueueSave.html.inc -->
+        <!-- Modal save queue end -->
+        <!-- Modal add to queue start -->
+        <!-- @include: parts/modals/modalQueueAddTo.html.inc -->
+        <!-- Modal add to queue end -->
+        <!-- Modal queue set song position start -->
+        <!-- @include: parts/modals/modalSetSongPos.html.inc -->
+        <!-- Modal queue set song position end -->
+        <!-- Modal queue set song priority start -->
+        <!-- @include: parts/modals/modalQueueSetSongPriority.html.inc -->
+        <!-- Modal queue set song priority end -->
+        <!-- Modal maintenance start -->
+        <!-- @include: parts/modals/modalMaintenance.html.inc -->
+        <!-- Modal maintenance end -->
+        <!-- Modal save radio favorite start -->
+        <!-- @include: parts/modals/modalRadioFavoriteEdit.html.inc -->
+        <!-- Modal save radio favorite end -->
+        <!-- Modal webradio db details start -->
+        <!-- @include: parts/modals/modalWebradiodbDetail.html.inc -->
+        <!-- Modal webradio db details end -->
+        <!-- Modal notifications start -->
+        <!-- @include: parts/modals/modalNotifications.html.inc -->
+        <!-- Modal notifications end -->
+        <!-- Modal sticker start -->
+        <!-- @include: parts/modals/modalSticker.html.inc -->
+        <!-- Modal sticker end -->
+        <!-- Modals end -->
+        <!--debug-->
+        <script src="js/features/album.js"></script>
+        <!--debug-->
+        <script src="js/api/api.js"></script>
+        <!--debug-->
+        <script src="js/api/apidoc.js"></script>
+        <!--debug-->
+        <script src="js/bootstrap.js"></script>
+        <!--debug-->
+        <script src="js/features/browse.js"></script>
+        <!--debug-->
+        <script src="js/ui/clickActions.js"></script>
+        <!--debug-->
+        <script src="js/ui/contextMenu.js"></script>
+        <!--debug-->
+        <script src="js/ui/contextMenuActions.js"></script>
+        <!--debug-->
+        <script src="js/ui/contextMenuOffcanvas.js"></script>
+        <!--debug-->
+        <script src="js/ui/popover.js"></script>
+        <!--debug-->
+        <script src="js/ui/contextMenuPopover.js"></script>
+        <!--debug-->
+        <script src="js/ui/playbackPopover.js"></script>
+        <!--debug-->
+        <script src="js/ui/customElements.js"></script>
+        <!--debug-->
+        <script src="js/defines.js"></script>
+        <!--debug-->
+        <script src="js/utils/elements.js"></script>
+        <!--debug-->
+        <script src="js/app/features.js"></script>
+        <!--debug-->
+        <script src="js/ui/feedback.js"></script>
+        <!--debug-->
+        <script src="js/views/views.js"></script>
+        <!--debug-->
+        <script src="js/views/viewSettings.js"></script>
+        <!--debug-->
+        <script src="js/views/viewSettingsFields.js"></script>
+        <!--debug-->
+        <script src="js/views/viewsGrid.js"></script>
+        <!--debug-->
+        <script src="js/views/viewsList.js"></script>
+        <!--debug-->
+        <script src="js/views/viewsTables.js"></script>
+        <!--debug-->
+        <script src="js/utils/forms.js"></script>
+        <!--debug-->
+        <script src="js/app/globales.js"></script>
+        <!--debug-->
+        <script src="js/app/settingsFields.js"></script>
+        <!--debug-->
+        <script src="js/app/globalesState.js"></script>
+        <!--debug-->
+        <script src="js/features/home.js"></script>
+        <!--debug-->
+        <script src="js/i18n.js"></script>
+        <!--debug-->
+        <script src="js/features/images.js"></script>
+        <!--debug-->
+        <script src="js/app/locale.js"></script>
+        <!--debug-->
+        <script src="js/features/localplayback.js"></script>
+        <!--debug-->
+        <script src="js/app/log.js"></script>
+        <!--debug-->
+        <script src="js/features/lyrics.js"></script>
+        <!--debug-->
+        <script src="js/ui/modal.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalAbout.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalSticker.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalEnterPin.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalHomeIcon.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalHomeWidget.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalInfoTxt.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalMaintenance.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalMounts.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalNotifications.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalOutputAttributes.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPartitionOutputs.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPartitions.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPlaylistAddTo.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPlaylistCopy.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPlaylistMoveTo.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPlaylistRename.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalQueueAddTo.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalQueueSave.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalSetSongPos.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalQueueSetSongPriority.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalRadioFavoriteDetail.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalRadioFavoriteEdit.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalRadioWebradiodbDetail.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalScriptExec.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalScripts.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalVariables.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalConnection.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalSettings.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalPlayback.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalSmartPlaylistEdit.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalSongDetails.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalTimer.js"></script>
+        <!--debug-->
+        <script src="js/dialogs/modalTrigger.js"></script>
+        <!--debug-->
+        <script src="js/ui/notification.js"></script>
+        <!--debug-->
+        <script src="js/features/outputs.js"></script>
+        <!--debug-->
+        <script src="js/views/pagination.js"></script>
+        <!--debug-->
+        <script src="js/features/playlists.js"></script>
+        <!--debug-->
+        <script src="js/features/presets.js"></script>
+        <!--debug-->
+        <script src="js/features/queue.js"></script>
+        <!--debug-->
+        <script src="js/views/result.js"></script>
+        <!--debug-->
+        <script src="js/features/radioFavorites.js"></script>
+        <!--debug-->
+        <script src="js/app/router.js"></script>
+        <!--debug-->
+        <script src="js/views/searchExpression.js"></script>
+        <!--debug-->
+        <script src="js/views/searchSimple.js"></script>
+        <!--debug-->
+        <script src="js/ui/selection.js"></script>
+        <!--debug-->
+        <script src="js/ui/selectActions.js"></script>
+        <!--debug-->
+        <script src="js/app/session.js"></script>
+        <!--debug-->
+        <script src="js/app/settings.js"></script>
+        <!--debug-->
+        <script src="js/features/smartPlaylist.js"></script>
+        <!--debug-->
+        <script src="js/views/sort.js"></script>
+        <!--debug-->
+        <script src="js/app/state.js"></script>
+        <!--debug-->
+        <script src="js/features/sticker.js"></script>
+        <!--debug-->
+        <script src="js/features/tags.js"></script>
+        <!--debug-->
+        <script src="js/utils/utility.js"></script>
+        <!--debug-->
+        <script src="js/utils/validate.js"></script>
+        <!--debug-->
+        <script src="js/version.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowseDatabaseAlbum.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowseDatabaseTag.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowseFilesystem.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowsePlaylist.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowseRadioFavorites.js"></script>
+        <!--debug-->
+        <script src="js/views/viewBrowseRadioWebradiodb.js"></script>
+        <!--debug-->
+        <script src="js/views/viewHome.js"></script>
+        <!--debug-->
+        <script src="js/views/viewPlayback.js"></script>
+        <!--debug-->
+        <script src="js/views/viewQueueCurrent.js"></script>
+        <!--debug-->
+        <script src="js/views/viewQueueJukebox.js"></script>
+        <!--debug-->
+        <script src="js/views/viewQueueLastPlayed.js"></script>
+        <!--debug-->
+        <script src="js/views/viewSearch.js"></script>
+        <!--debug-->
+        <script src="js/api/websocket.js"></script>
+        <script src="custom.js"></script>
+        <!-- This must be the last javascript include -->
+        <!--debug-->
+        <script src="js/app/init.js"></script>
+        <!--release   <script src="js/combined.js"></script>-->
+    </body>
+</html>

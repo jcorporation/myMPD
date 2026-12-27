@@ -54,7 +54,14 @@ my @dirs = ("src/",
             "src/scripts/",
             "src/webserver/"
 );
-my @files = ("htdocs/index.html");
+my @files = ("htdocs/index.html.in");
+find({
+    no_chdir => 1,
+    wanted => sub {
+        my $filename = $File::Find::name;
+        push @files, $filename if -f $filename and $filename =~ /\.html\.inc$/;
+    }
+}, "htdocs/parts");
 for my $dirname (@dirs) {
     opendir my $dir, $dirname or die "Can't open directory \"$dirname\": $!";
     while (my $entry = readdir $dir) {
@@ -130,7 +137,7 @@ for my $filename (@files) {
                 add_phrase($2);
             }
         }
-        elsif ($filename =~ /\.html$/) {
+        elsif ($filename =~ /\.html(?:\.in|\.inc)?$/) {
             while ($line =~ /data-(\w+-)?phrase="([^"]+)"/g) {
                 add_phrase($2);
             }

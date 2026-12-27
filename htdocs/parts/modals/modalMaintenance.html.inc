@@ -1,0 +1,130 @@
+<dialog class="dialog dialog-lg" id="modalMaintenance" tabindex="-1">
+    <div class="dialog-header">
+        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-tools"></span> <span data-phrase="Maintenance"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+    </div>
+    <div class="dialog-body">
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" data-phrase="MPD Database"></label>
+            <div class="sm:col-8">
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup me-3" data-href='{"cmd": "updateDB", "options": ["", false, "target"]}' data-phrase="Update"></button>
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "updateDB", "options": ["", true, "target"]}' data-phrase="Rescan"></button>
+            </div>
+        </div>
+        <hr />
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" data-phrase="myMPD Caches"></label>
+            <div class="sm:col-8">
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup me-3" data-href='{"cmd": "updateCaches", "options": [false, "target"]}' data-phrase="Update"></button>
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "updateCaches", "options": [true, "target"]}' data-phrase="Force update"></button>
+            </div>
+        </div>
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" data-phrase="Disk cache"></label>
+            <div class="sm:col-8">
+                <button
+                    type="button"
+                    class="btn-solid theme-secondary myMPDbtnCleanup me-3 myMPDprotected bi bi-lock"
+                    data-href='{"cmd": "cropDiskcache", "options": ["target"]}'
+                    data-phrase="Crop"
+                ></button>
+                <button
+                    type="button"
+                    class="btn-solid theme-secondary myMPDbtnCleanup myMPDprotected bi bi-lock"
+                    data-href='{"cmd": "clearDiskcache", "options": ["target"]}'
+                    data-phrase="Clear"
+                ></button>
+            </div>
+        </div>
+        <hr />
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" data-phrase="WebradioDB"></label>
+            <div class="sm:col-8">
+                <button
+                    type="button"
+                    class="btn-solid theme-secondary myMPDbtnCleanup me-3"
+                    data-href='{"cmd": "updateWebradioDB", "options": [false, "target"]}'
+                    data-phrase="Update"
+                ></button>
+                <button
+                    type="button"
+                    class="btn-solid theme-secondary myMPDbtnCleanup"
+                    data-href='{"cmd": "updateWebradioDB", "options": [true, "target"]}'
+                    data-phrase="Force update"
+                ></button>
+            </div>
+        </div>
+        <hr />
+        <div class="myMPDfeatPlaylists">
+            <div class="mb-5 row">
+                <label class="sm:col-4 col-form-label" data-phrase="Smart playlists"></label>
+                <div class="sm:col-8">
+                    <button
+                        type="button"
+                        class="btn-solid theme-secondary myMPDbtnCleanup me-3"
+                        data-href='{"cmd": "updateSmartPlaylists", "options": [false, "target"]}'
+                        data-phrase="Update"
+                    ></button>
+                    <button
+                        type="button"
+                        class="btn-solid theme-secondary myMPDbtnCleanup"
+                        data-href='{"cmd": "updateSmartPlaylists", "options": [true, "target"]}'
+                        data-phrase="Force update"
+                    ></button>
+                </div>
+            </div>
+            <div class="mb-5 row">
+                <label class="sm:col-4 col-form-label" data-phrase="Validate playlists"></label>
+                <div class="sm:col-8">
+                    <button
+                        type="button"
+                        class="btn-solid theme-secondary myMPDbtnCleanup me-3"
+                        data-href='{"cmd": "validatePlaylists", "options": [true, "target"]}'
+                        data-phrase="Validate"
+                    ></button>
+                    <button
+                        type="button"
+                        class="btn-solid theme-secondary myMPDbtnCleanup"
+                        data-href='{"cmd": "dedupPlaylists", "options": [true, "target"]}'
+                        data-phrase="Deduplicate"
+                    ></button>
+                </div>
+            </div>
+            <div class="mb-5 row">
+                <label class="sm:col-4 col-form-label" data-phrase="Delete playlists"></label>
+                <div class="sm:col-8">
+                    <div class="input-group">
+                        <select id="modalMaintenancePlistTypeInput" class="form-control">
+                            <option value="deleteEmptyPlaylists" data-phrase="Delete empty playlists"></option>
+                            <option value="deleteSmartPlaylists" data-phrase="Delete all smart playlists"></option>
+                            <option value="deleteAllPlaylists" data-phrase="Delete all playlists"></option>
+                        </select>
+                        <button data-href='{"cmd": "deletePlaylists", "options": ["target"]}' type="button" class="btn-solid theme-secondary myMPDprotected bi bi-lock" data-phrase="Delete"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label"
+                ><span data-phrase="Loglevel"></span><small class="myMPDicon myMPDiconSm ms-1 bi bi-hourglass-bottom" data-title-phrase="Temporary setting"></small></label
+            >
+            <div class="sm:col-8">
+                <div class="input-group">
+                    <select id="modalMaintenanceLoglevelInput" class="form-control"></select>
+                    <button type="button" class="btn-solid theme-secondary myMPDprotected bi bi-lock" data-href='{"cmd": "setLoglevel", "options": ["target"]}' data-phrase="Set"></button>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" data-phrase="Clear app cache and reload"></label>
+            <div class="sm:col-8">
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "clearAndReload", "options": []}' data-phrase="Reload"></button>
+            </div>
+        </div>
+    </div>
+    <div class="dialog-footer justify-content-between">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
+    </div>
+</dialog>

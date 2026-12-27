@@ -1,0 +1,28 @@
+<div class="myMPDappView d-none" id="BrowseDatabaseTagList">
+    <div class="btn-toolbar myMPDcardToolbar">
+        <div class="input-group flex-grow-1">
+            <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
+
+                <button data-title-phrase="Select tag" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" data-phrase="Artist"></button>
+                <div class="menu p-3" id="BrowseDatabaseTagListTagDropdown"></div>
+
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseTagSearchStr" />
+        </div>
+        <div class="btn-group">
+            <button class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" id="BrowseDatabaseTagListSortDesc" data-title-phrase="Sort"></button>
+        </div>
+        <div class="btn-group myMPDfeatTags">
+            <button
+                data-title-phrase="View settings"
+                data-contextmenu="viewSettings"
+                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
+                class="btn-solid theme-secondary myMPDicon bi bi-gear"
+                type="button"
+            ></button>
+        </div>
+        <div id="BrowseDatabaseTagListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
+    </div>
+    <h1 id="BrowseDatabaseTagListTitle" class="myMPDviewTitle"></h1>
+    <div id="BrowseDatabaseTagListContainer"></div>
+    <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseTagListButtonsBottom"></div>
+</div>

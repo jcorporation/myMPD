@@ -1,0 +1,24 @@
+<dialog class="dialog dialog-lg" id="modalPlaylistRename" tabindex="-1">
+    <div class="dialog-header">
+        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Rename playlist"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+    </div>
+    <div class="dialog-body">
+        <div class="row mb-5">
+            <label class="sm:col-4 col-form-label" for="modalPlaylistRenamePlistInput" data-phrase="From"></label>
+            <div class="sm:col-8">
+                <input class="form-control" id="modalPlaylistRenamePlistInput" readonly="readonly" />
+            </div>
+        </div>
+        <div class="row mb-5">
+            <label class="sm:col-4 col-form-label" for="modalPlaylistRenameNewNameInput" data-phrase="To"></label>
+            <div class="sm:col-8">
+                <input class="form-control" id="modalPlaylistRenameNewNameInput" />
+            </div>
+        </div>
+    </div>
+    <div class="dialog-footer justify-content-between">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
+        <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "renamePlaylist", "options": ["target"]}' data-phrase="Rename"></button>
+    </div>
+</dialog>

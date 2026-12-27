@@ -1,0 +1,18 @@
+<dialog class="dialog dialog-lg" id="modalSetSongPos" tabindex="-1">
+    <div class="dialog-header">
+        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-arrow-right"></span> <span data-phrase="Move song"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+    </div>
+    <div class="dialog-body">
+        <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" for="modalSetSongPosToInput" data-phrase="Position"></label>
+            <div class="sm:col-8">
+                <input id="modalSetSongPosToInput" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="dialog-footer justify-content-between">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
+        <button data-href='{"cmd":"setSongPos","options":["target"]}' type="button" class="btn-solid theme-primary" data-phrase="Move"></button>
+    </div>
+</dialog>
