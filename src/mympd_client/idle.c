@@ -201,16 +201,16 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
 #ifdef MYMPD_DEBUG
     partition_state->in_idle = false;
 #endif
-    if (partition_state->waiting_events & PFD_TYPE_PARTITION) {
-        // Handle MPD idle events
-        MYMPD_LOG_DEBUG(partition_state->name, "Checking for idle events");
-        enum mpd_idle idle_bitmask = mpd_recv_idle(partition_state->conn, false);
+    // The noidle response may contain events that arrived after poll() returned.
+    MYMPD_LOG_DEBUG(partition_state->name, "Checking for idle events");
+    enum mpd_idle idle_bitmask = mpd_recv_idle(partition_state->conn, false);
+    if (mpd_connection_get_error(partition_state->conn) == MPD_ERROR_SUCCESS) {
         mympd_client_parse_idle(mympd_state, partition_state, idle_bitmask);
-        partition_state->waiting_events &= ~(unsigned)PFD_TYPE_PARTITION;
     }
     else {
-        mympd_check_error_and_recover(partition_state, NULL, "mpd_send_noidle");
+        mympd_check_error_and_recover(partition_state, NULL, "mpd_recv_idle");
     }
+    partition_state->waiting_events &= ~(unsigned)PFD_TYPE_PARTITION;
     // Set mpd connection options
     if (partition_state->conn_state == MPD_CONNECTED &&
         partition_state->set_conn_options == true &&
