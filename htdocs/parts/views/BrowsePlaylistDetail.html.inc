@@ -28,13 +28,13 @@
             <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowsePlaylistDetailSearchStr" />
         </div>
         <div id="BrowsePlaylistDetailContentBtns">
-            <div class="btn-group">
+            <div class="btn-group me-2">
                 <button
                     data-title-phrase="Validate and deduplicate playlist"
                     class="btn-solid theme-secondary myMPDicon bi bi-clipboard-check"
                     data-href='{"cmd": "currentPlaylistValidateDedup", "options": [true]}'
                 ></button>
-                <button class="btn-solid theme-secondary" type="button" data-bs-toggle="menu"></button>
+                <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                 <div class="menu p-3">
                     <div class="d-grid gap-3">
                         <button data-phrase="Validate" data-href='{"cmd": "currentPlaylistValidate", "options": [true]}' type="button" class="btn-solid theme-secondary btn-sm"></button>
@@ -42,10 +42,10 @@
                     </div>
                 </div>
             </div>
-            <div class="btn-group">
+            <div class="btn-group me-2">
                 <button data-title-phrase="Clear playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "showClearPlaylist", "options": []}'></button>
             </div>
-            <div class="btn-group">
+            <div class="btn-group me-2">
                 <button data-href='{"cmd": "currentPlaylistShuffle", "options": []}' class="btn-solid theme-secondary myMPDicon bi bi-shuffle" type="button" data-title-phrase="Shuffle playlist"></button>
             </div>
             <div class="btn-group">
@@ -63,7 +63,7 @@
             </div>
         </div>
         <div class="d-none" id="BrowsePlaylistDetailSmartPlaylistContentBtns">
-            <div class="btn-group me-1">
+            <div class="btn-group me-2">
                 <button data-title-phrase="Edit smart playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-pencil" data-href='{"cmd": "editSmartPlaylistClick", "options": []}'></button>
             </div>
             <div class="btn-group">
@@ -130,6 +130,10 @@
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
+        <div id="BrowsePlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
+        <div class="input-group myMPDfeatStickerAdv">
+            <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
+        </div>
         <div class="btn-group myMPDfeatTags">
             <button
                 data-title-phrase="View settings"
@@ -138,10 +142,6 @@
                 class="btn-solid theme-secondary myMPDicon bi bi-gear"
                 type="button"
             ></button>
-        </div>
-        <div id="BrowsePlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
-        <div class="input-group myMPDfeatStickerAdv">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
         </div>
         <div id="BrowsePlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
