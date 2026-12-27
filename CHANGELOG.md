@@ -6,17 +6,18 @@ https://github.com/jcorporation/myMPD/
 
 ## myMPD v28.0.0 (not yet released)
 
-This release introduces major breaking changes.
+Version 28 refreshes the interface and navigation. You can save named layouts for views and arrange home-screen shortcuts more flexibly. The home screen is now always available.
 
-## Breaking changes
+### Breaking changes
 
-- Removed Navbar icons customization.
+- Custom navigation icons configured in `state/navbar_icons` are no longer supported.
+- View routes and the APIs for saving view layouts and home-screen items have changed. Update bookmarks, scripts, or integrations that use the old routes or request formats.
 
 ### Changelog
 
-- Feat: Reworked and simplified app routing.
-- Feat: Add the option to save profiles for views.
-- Feat: Rework home icon implementation.
+- Feat: Redesigned navigation and improved layouts for desktop and mobile.
+- Feat: Added named view profiles and more flexible home-screen shortcuts.
+- Feat: Added options to sort album tracks by a chosen tag.
 - Upd: Bootstrap 6
 - Upd: Replaced material icons with Bootstrap icons.
 - Upd: Home screen is now always enabled.
