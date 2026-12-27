@@ -65,15 +65,14 @@ function updateNavigationState() {
         ['PlaybackGroup', view.navIds.includes('navPlaybackGroup')],
         ['Radio', view.navIds.includes('navRadio')]
     ]) {
-        for (const navId of ['nav' + group, 'moreNav' + group]) {
-            const subnav = elGetById(navId + 'Subnav');
-            if (subnav) {
-                subnav.classList.toggle('d-none', !expanded);
-            }
-            const toggle = elGetById(navId)?.querySelector('a');
-            if (toggle) {
-                toggle.setAttribute('aria-expanded', expanded.toString());
-            }
+        const navId = 'nav' + group;
+        const subnav = elGetById(navId + 'Subnav');
+        if (subnav) {
+            subnav.classList.toggle('d-none', !expanded);
+        }
+        const toggle = elGetById(navId)?.querySelector('a');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', expanded.toString());
         }
     }
 }

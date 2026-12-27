@@ -741,6 +741,9 @@ function setNavbarIcons() {
             'class': ['nav-item', 'myMPDnavItem', 'myMPDnavGenerated']
         });
         const drawerLink = createRouteLink(icon, undefined, ['menu-item'], id);
+        if (icon.links !== undefined) {
+            drawerLink.setAttribute('aria-expanded', 'true');
+        }
         if (icon.badgeQueueItems === true) {
             drawerLink.appendChild(elCreateText('span', {'id': 'moreBadgeQueueItems', 'class': ['badge', 'bg-secondary', 'ms-auto']}, oldQueueLength.toString()));
         }
@@ -748,10 +751,10 @@ function setNavbarIcons() {
         navigationMenu.appendChild(drawerItem);
 
         if (icon.links !== undefined) {
-            const subnavClasses = ['myMPDnavSubmenu', 'd-flex', 'flex-column', 'gap-1', 'mt-1', 'mb-2', 'ms-8', 'd-none'];
+            const subnavClasses = ['myMPDnavSubmenu', 'd-flex', 'flex-column', 'gap-1', 'mt-1', 'mb-2', 'ms-8'];
             const subnav = elCreateEmpty('div', {
                 'id': 'nav' + icon.id + 'Subnav',
-                'class': subnavClasses,
+                'class': [...subnavClasses, 'd-none'],
                 'aria-label': tn(icon.title)
             });
             const drawerSubnav = elCreateEmpty('div', {
