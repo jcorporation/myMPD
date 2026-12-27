@@ -226,7 +226,10 @@ const uiElements = {};
 for (const dialog of document.querySelectorAll('dialog.dialog')) {
     dialog.classList.add('dialog-scrollable');
     uiElements[dialog.id] = MympdBootstrap.Dialog.getOrCreateInstance(dialog);
-    dialog.addEventListener('shown.bs.dialog', function(event) {
+    if (dialog.id === 'modalSongDetails') {
+        continue;
+    }
+    dialog.addEventListener('shown.bs.dialog', function (event) {
         focusFirstInput(event.target);
     }, false);
 }
