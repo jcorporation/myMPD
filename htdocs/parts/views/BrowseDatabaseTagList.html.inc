@@ -1,11 +1,11 @@
 <div class="myMPDappView d-none" id="BrowseDatabaseTagList">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
-            <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
-
+            <div class="btn-group me-3">
                 <button data-title-phrase="Select tag" id="btnBrowseDatabaseTagListTag" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" data-phrase="Artist"></button>
                 <div class="menu p-3" id="BrowseDatabaseTagListTagDropdown"></div>
-
+            </div>
+            <span class="input-group-text bg-secondary rounded-start myMPDicon bi bi-search"></span>
             <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseTagSearchStr" />
         </div>
         <div class="btn-group">

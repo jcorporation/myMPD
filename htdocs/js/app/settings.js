@@ -693,8 +693,7 @@ function setNavbarIcons() {
                 ] : []),
                 {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
                 ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : []),
-                {id: 'BrowseRadioFavorites', title: 'Radio favorites', view: 'BrowseRadioFavorites', icon: 'broadcast'},
-                {id: 'BrowseRadioWebradiodb', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
+                {id: 'BrowseRadioFavorites', title: 'Webradios', view: 'BrowseRadioFavorites', icon: 'broadcast'}
             ]
         },
         {id: 'Search', icon: 'search', title: 'Search', view: 'Search'}
