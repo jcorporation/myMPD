@@ -273,6 +273,7 @@ body.myMPDnavCollapsed #badgeQueueItems {
   color: var(--bs-theme-fg);
 }
 
+#navbar-main .active,
 #navigationMenuItems .active {
   background-color: var(--mympd-selected-dark);
   border-radius: var(--bs-radius-5);
@@ -817,12 +818,6 @@ div.myMPDcardToolbar > div {
 .myMPDviewTitle .myMPDicon {
   font-size: inherit;
   line-height: inherit;
-}
-
-#navbar-main .active {
-  background-color: var(--mympd-selected-dark);
-  border-radius: var(--bs-radius-5);
-  color: var(--bs-fg-body);
 }
 
 .bi-volume-up,
