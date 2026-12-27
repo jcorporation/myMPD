@@ -26,6 +26,7 @@
   --bs-primary-fg: var(--mympd-highlightcolor-contrast);
   --bs-link-decoration: none;
   --bs-primary-bg: var(--mympd-highlightcolor);
+  --bs-theme-bg: var(--mympd-navbar-bg);
 }
 
 .input-group {
@@ -102,6 +103,11 @@ footer nav {
 footer > nav > div > div > .btn-solid {
   --bs-btn-bg: transparent;
   --bs-btn-disabled-bg: transparent;
+  --bs-btn-border-color: transparent;
+}
+
+footer > nav > div > div > .btn-solid:hover {
+  --bs-btn-hover-bg: var(--mympd-bg-hover);
 }
 
 .breadcrumb {
@@ -832,6 +838,10 @@ div.myMPDcardToolbar > div {
 
 .myMPDiconLg {
   font-size: 3rem;
+}
+
+button.active > a {
+  color: var(--mympd-highlightcolor-contrast);
 }
 
 button.myMPDicon {

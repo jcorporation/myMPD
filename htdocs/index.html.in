@@ -180,22 +180,24 @@
                     </div>
                 </div>
                 <div class="myMPDfooterCounter text-center">
-                    <div class="btn-group align-items-center justify-content-center">
+                    <div class="position-relative">
                         <div id="counter" class="fs-lg"></div>
-                        <button type="button" class="btn btn-link p-0 text-body text-decoration-none" data-title-phrase="Seek seconds" data-bs-toggle="menu" aria-expanded="false" aria-controls="PlaybackOverviewSeekMenu">
-                            <span class="myMPDicon bi bi-chevron-up ms-1" aria-hidden="true"></span>
-                        </button>
-                        <div id="PlaybackOverviewSeekMenu" class="menu p-3">
-                            <label for="PlaybackOverviewSeekInput" class="form-label d-block mb-1" data-phrase="Seek seconds"></label>
-                            <div class="btn-group mb-3">
-                                <button type="button" data-title-phrase="Fast rewind" data-href='{"cmd": "clickFastRewindValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastRewindBtn" class="btn-solid theme-secondary myMPDicon rounded-start bi bi-rewind"></button>
-                                <input id="PlaybackOverviewSeekInput" class="form-control rounded-0 text-center" value="10" />
-                                <button type="button" data-title-phrase="Fast forward" data-href='{"cmd": "clickFastForwardValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastForwardBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-fast-forward"></button>
-                            </div>
-                            <label for="PlaybackOverviewGotoInput" class="form-label d-block mb-1" data-phrase="Goto position"></label>
-                            <div class="btn-group">
-                                <input id="PlaybackOverviewGotoInput" class="form-control rounded-start rounded-end-0" value="0:00" />
-                                <button type="button" data-title-phrase="Goto position" data-href='{"cmd": "clickGotoPos", "options": ["PlaybackOverviewGotoInput"]}' id="PlaybackOverviewGotoBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-file-play"></button>
+                        <div class="btn-group align-items-center position-absolute top-50 end-0 translate-middle-y">
+                            <button type="button" class="btn btn-link p-0 text-body text-decoration-none" data-title-phrase="Seek seconds" data-bs-toggle="menu" aria-expanded="false" aria-controls="PlaybackOverviewSeekMenu">
+                                <span class="myMPDicon bi bi-chevron-up ms-1" aria-hidden="true"></span>
+                            </button>
+                            <div id="PlaybackOverviewSeekMenu" class="menu p-3">
+                                <label for="PlaybackOverviewSeekInput" class="form-label d-block mb-1" data-phrase="Seek seconds"></label>
+                                <div class="btn-group mb-3">
+                                    <button type="button" data-title-phrase="Fast rewind" data-href='{"cmd": "clickFastRewindValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastRewindBtn" class="btn-solid theme-secondary myMPDicon rounded-start bi bi-rewind"></button>
+                                    <input id="PlaybackOverviewSeekInput" class="form-control rounded-0 text-center" value="10" />
+                                    <button type="button" data-title-phrase="Fast forward" data-href='{"cmd": "clickFastForwardValue", "options": ["PlaybackOverviewSeekInput"]}' id="PlaybackOverviewFastForwardBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-fast-forward"></button>
+                                </div>
+                                <label for="PlaybackOverviewGotoInput" class="form-label d-block mb-1" data-phrase="Goto position"></label>
+                                <div class="btn-group">
+                                    <input id="PlaybackOverviewGotoInput" class="form-control rounded-start rounded-end-0" value="0:00" />
+                                    <button type="button" data-title-phrase="Goto position" data-href='{"cmd": "clickGotoPos", "options": ["PlaybackOverviewGotoInput"]}' id="PlaybackOverviewGotoBtn" class="btn-solid theme-secondary myMPDicon rounded-end bi bi-file-play"></button>
+                                </div>
                             </div>
                         </div>
                     </div>
