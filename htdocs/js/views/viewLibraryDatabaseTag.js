@@ -11,7 +11,6 @@
  */
 function handleLibraryDatabaseTagList() {
     handleSearchSimple('LibraryDatabaseTag');
-    elGetById('btnLibraryDatabaseTagListTag').textContent = tn(app.current.tag);
     selectTag('LibraryDatabaseTagListTagDropdown', 'btnLibraryDatabaseTagListTagDesc', app.current.tag);
     mirrorBtnId('LibraryDatabaseTagListSortDesc', app.current.sort.desc);
     sendAPIview("MYMPD_API_DATABASE_TAG_LIST", {

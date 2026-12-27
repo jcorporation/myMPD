@@ -2,7 +2,10 @@
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group me-3">
-                <button data-title-phrase="Select tag" id="btnLibraryDatabaseTagListTag" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu" data-phrase="Artist"></button>
+                <button data-title-phrase="Select tag" id="btnLibraryDatabaseTagListTag" class="btn-solid theme-secondary" type="button" data-bs-toggle="menu">
+                    <span class="myMPDicon bi bi-tag"></span>
+                    <span id="btnLibraryDatabaseTagListTagDesc"></span>
+                </button>
                 <div class="menu p-3" id="LibraryDatabaseTagListTagDropdown"></div>
             </div>
             <span class="input-group-text bg-secondary rounded-start myMPDicon bi bi-search"></span>
