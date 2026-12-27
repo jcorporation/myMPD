@@ -21,13 +21,14 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
         contextMenuBody.appendChild(
             elCreateNodes('div', {'class': ["row"]}, [
                 elCreateTextTn('label', {'class': ["col-4", "col-form-label"]}, 'Mode'),
-                elCreateNode('div', {'class': ["col-8"]},
-                    elCreateNodes('div', {'class': ["btn-group", "w-100"], "id": "viewSettingsMode"}, [
+                elCreateNodes('div', {"class": ["col-8"]}, [
+                    elCreateNodes('div', {"class": ["btn-group", "w-100"], "id": "viewSettingsMode"}, [
                         elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'table'}, 'Table'),
                         elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'grid'}, 'Grid'),
                         elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary"], 'data-value': 'list'}, 'List')
-                    ])
-                )
+                    ]),
+                    elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsMode')
+                ])
             ])
         );
         toggleBtnGroupValueId('viewSettingsMode', app.viewProfileDraft['view' + viewName].mode);
@@ -96,7 +97,8 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const nameField = elCreateNodes('div', {"class": ["form-field", "mb-5"]}, [
         profileControl,
         profileMenu,
-        elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name')
+        elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name'),
+        elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsProfile')
     ]);
     contextMenuBody.appendChild(nameField);
     const toolbar = elCreateEmpty('div', {"class": ["btn-toolbar", "flex-nowrap", "gap-2", "w-100", "mt-4", "justify-content-between"], "role": "toolbar"});
@@ -211,6 +213,9 @@ function createViewSortControls(contextMenuBody, sort) {
     addTagListSelect('viewSettingsSort', 'tagList');
     select.value = sort.tag;
 
+    contextMenuBody.appendChild(
+        elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsSort')
+    );
     const desc = elCreateCheckbox(sort.desc);
     desc.id = 'viewSettingsSortDesc';
     contextMenuBody.appendChild(

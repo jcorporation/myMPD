@@ -118,6 +118,9 @@ function fieldClick(event, tableName) {
  * @returns {void}
  */
 function setViewOptions(tableName, form, config = settings['view' + tableName]) {
+    form.appendChild(
+        elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsFields')
+    );
     form.appendChild(elCreateTextTn('h4', {"class": ["mt-5", "mb-4"]}, 'Selected fields'));
     const enabledList = elCreateEmpty('ul', {"class": ["list-group", "myMPDfieldsEnabled"]});
     for (const field of config.fields) {
