@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalPlaylistCopy" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalPlaylistCopy" tabindex="-1" aria-labelledby="modalPlaylistCopyDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Copy playlist"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalPlaylistCopyDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Copy playlist"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="row mb-5">
@@ -22,8 +22,8 @@
             </div>
         </div>
         <div class="row mb-5" id="modalPlaylistCopyMode">
-            <label class="sm:col-4 col-form-label" data-phrase="Insert mode"></label>
-            <div class="sm:col-8">
+            <span id="modalPlaylistCopyInsertModeLabel" class="sm:col-4 col-form-label" data-phrase="Insert mode"></span>
+            <div class="sm:col-8" role="radiogroup" aria-labelledby="modalPlaylistCopyInsertModeLabel">
                 <div class="form-field align-items-center mb-1">
                     <input class="check" type="radio" name="modalPlaylistCopyMode" value="0" id="modalPlaylistCopyModeAppend" checked="checked" />
                     <label class="" for="modalPlaylistCopyModeAppend" data-phrase="Append"></label>

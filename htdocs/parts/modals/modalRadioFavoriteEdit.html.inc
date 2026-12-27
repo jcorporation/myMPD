@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalRadioFavoriteEdit" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalRadioFavoriteEdit" tabindex="-1" aria-labelledby="modalRadioFavoriteEditDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-heart-fill"></span> <span data-phrase="Edit webradio favorite"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalRadioFavoriteEditDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-heart-fill"></span> <span data-phrase="Edit webradio favorite"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="row mb-5">
@@ -73,8 +73,8 @@
             </div>
         </div>
         <div class="row mb-5">
-            <label class="sm:col-4 col-form-label" data-phrase="WebradioDB"></label>
-            <div class="sm:col-8">
+            <span id="modalRadioFavoriteEditWebradioDbLabel" class="sm:col-4 col-form-label" data-phrase="WebradioDB"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalRadioFavoriteEditWebradioDbLabel">
                 <p id="webradiodbCheckState"></p>
                 <button
                     id="modalRadioFavoriteEditAddToWebradiodbBtn"

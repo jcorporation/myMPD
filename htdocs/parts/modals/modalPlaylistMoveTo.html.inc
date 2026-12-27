@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalPlaylistMoveTo" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalPlaylistMoveTo" tabindex="-1" aria-labelledby="modalPlaylistMoveToDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Move to playlist"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalPlaylistMoveToDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Move to playlist"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="row mb-5">
@@ -22,8 +22,8 @@
             </div>
         </div>
         <div class="row mb-5" id="modalPlaylistMoveToPos">
-            <label class="sm:col-4 col-form-label" data-phrase="Insert mode"></label>
-            <div class="sm:col-8">
+            <span id="modalPlaylistMoveToInsertModeLabel" class="sm:col-4 col-form-label" data-phrase="Insert mode"></span>
+            <div class="sm:col-8" role="radiogroup" aria-labelledby="modalPlaylistMoveToInsertModeLabel">
                 <div class="form-field align-items-center mb-1">
                     <input class="check" type="radio" name="modalPlaylistMoveToPos" value="0" id="modalPlaylistMoveToPosAppend" checked="checked" />
                     <label class="" for="modalPlaylistMoveToPosAppend" data-phrase="Append"></label>

@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalQueueAddTo" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalQueueAddTo" tabindex="-1" aria-labelledby="modalQueueAddToDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span data-phrase="Add to queue"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalQueueAddToDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span data-phrase="Add to queue"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="row mb-5">

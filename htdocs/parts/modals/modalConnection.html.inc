@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalConnection" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalConnection" tabindex="-1" aria-labelledby="modalConnectionDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-player"></span> <span data-phrase="MPD connection"></span></h5>
-        <button type="button" class="btn-close myMPDalwaysEnabled" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalConnectionDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-player"></span> <span data-phrase="MPD connection"></span></h5>
+        <button type="button" class="btn-close myMPDalwaysEnabled" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div id="modalConnectionFrm"></div>

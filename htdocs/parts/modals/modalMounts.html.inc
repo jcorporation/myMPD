@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalMounts" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalMounts" tabindex="-1" aria-labelledby="modalMountsDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-hdd-network"></span><span data-phrase="Mounts"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalMountsDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-hdd-network"></span><span data-phrase="Mounts"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">

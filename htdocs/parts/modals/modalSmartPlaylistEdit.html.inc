@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalSmartPlaylistEdit" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalSmartPlaylistEdit" tabindex="-1" aria-labelledby="modalSmartPlaylistEditDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Save smart playlist"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalSmartPlaylistEditDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Save smart playlist"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">

@@ -1,13 +1,13 @@
-<dialog class="dialog dialog-lg" id="modalQueueSave" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalQueueSave" tabindex="-1" aria-labelledby="modalQueueSaveDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-floppy"></span> <span data-phrase="Save queue"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalQueueSaveDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-floppy"></span> <span data-phrase="Save queue"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="row mb-5 myMPDfeatAdvqueue">
-            <label class="sm:col-4 col-form-label" data-phrase="Save mode"></label>
+            <span id="modalQueueSaveModeLabel" class="sm:col-4 col-form-label" data-phrase="Save mode"></span>
             <div class="sm:col-8">
-                <div class="btn-group" id="modalQueueSaveModeInput">
+                <div class="btn-group" id="modalQueueSaveModeInput" role="group" aria-labelledby="modalQueueSaveModeLabel">
                     <button
                         data-value="create"
                         class="btn-solid theme-secondary"

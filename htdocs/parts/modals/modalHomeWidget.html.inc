@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalHomeWidget" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalHomeWidget" tabindex="-1" aria-labelledby="modalHomeWidgetDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeWidgetTitle" data-phrase="Edit widget"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalHomeWidgetDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeWidgetTitle" data-phrase="Edit widget"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">
@@ -61,8 +61,8 @@
                 </div>
             </div>
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" data-phrase="Arguments"></label>
-                <div class="sm:col-8" id="modalHomeWidgetArgumentsInput"></div>
+                <span id="modalHomeWidgetArgumentsLabel" class="sm:col-4 col-form-label" data-phrase="Arguments"></span>
+                <div class="sm:col-8" id="modalHomeWidgetArgumentsInput" role="group" aria-labelledby="modalHomeWidgetArgumentsLabel"></div>
             </div>
         </div>
     </div>

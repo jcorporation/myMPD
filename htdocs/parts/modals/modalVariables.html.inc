@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalVariables" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalVariables" tabindex="-1" aria-labelledby="modalVariablesDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-braces"></span> <span data-phrase="Variables"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalVariablesDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-braces"></span> <span data-phrase="Variables"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">

@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalPartitions" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalPartitions" tabindex="-1" aria-labelledby="modalPartitionsDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-border-all"></span> <span data-phrase="Partitions"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalPartitionsDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-border-all"></span> <span data-phrase="Partitions"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">

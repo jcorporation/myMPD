@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg dialog-xl" id="modalScripts" tabindex="-1">
+<dialog class="dialog dialog-lg dialog-xl" id="modalScripts" tabindex="-1" aria-labelledby="modalScriptsDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-code-slash"></span> <span data-phrase="Scripts"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalScriptsDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-code-slash"></span> <span data-phrase="Scripts"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">
@@ -13,7 +13,7 @@
                             <select id="modalScriptAPIcmdsInput" class="form-control"></select>
                         </div>
                         <div class="sm:col-2">
-                            <button class="btn-solid theme-primary w-100" id="modalScriptAPISubmitBtn" data-phrase="Send"></button>
+                            <button type="button" class="btn-solid theme-primary w-100" id="modalScriptAPISubmitBtn" data-phrase="Send"></button>
                         </div>
                     </div>
                     <small id="modalScriptAPIdesc"></small>
@@ -24,19 +24,19 @@
                     <div class="card-header pb-0">
                         <ul class="nav nav-tabs border-bottom-0">
                             <li class="nav-item">
-                                <a class="nav-link active" href="#modalScriptAPIresultTab" data-bs-toggle="tab" data-height="true" data-phrase="Response"></a>
+                                <a class="nav-link active" href="#modalScriptAPIresultTab" data-bs-toggle="tab" data-height="true" data-phrase="Response" id="modalScriptAPIresultTabTab" aria-controls="modalScriptAPIresultTab"></a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="#modalScriptAPIrequestTab" data-bs-toggle="tab" data-height="true" data-phrase="Request"></a>
+                                <a class="nav-link" href="#modalScriptAPIrequestTab" data-bs-toggle="tab" data-height="true" data-phrase="Request" id="modalScriptAPIrequestTabTab" aria-controls="modalScriptAPIrequestTab"></a>
                             </li>
                         </ul>
                     </div>
                     <div class="card-body">
                         <div class="tab-content">
-                            <div class="tab-pane active" id="modalScriptAPIresultTab">
+                            <div class="tab-pane active" id="modalScriptAPIresultTab" role="tabpanel" aria-labelledby="modalScriptAPIresultTabTab">
                                 <textarea rows="10" class="font-monospace form-control" id="modalScriptAPIresultText"></textarea>
                             </div>
-                            <div class="tab-pane" id="modalScriptAPIrequestTab">
+                            <div class="tab-pane" id="modalScriptAPIrequestTab" role="tabpanel" aria-labelledby="modalScriptAPIrequestTabTab">
                                 <textarea rows="10" class="font-monospace form-control" id="modalScriptAPIrequestText"></textarea>
                             </div>
                         </div>
@@ -55,9 +55,9 @@
                             </div>
                         </div>
                         <div id="modalScriptsEditDescRow" class="mb-5 row">
-                            <label class="sm:col-4 col-form-label"></label>
+                            <div class="sm:col-4"></div>
                             <div class="sm:col-8">
-                                <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal myMPDhighlight bi bi-box-arrow-up-right" data-phrase="Documentation"></a>
+                                <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal myMPDhighlight bi bi-box-arrow-up-right" data-phrase="Documentation" rel="noopener noreferrer"></a>
                             </div>
                         </div>
                         <div class="mb-5 row">
@@ -76,7 +76,7 @@
                             <div class="sm:col-8">
                                 <div class="input-group">
                                     <input id="modalScriptsAddArgumentInput" class="form-control" />
-                                    <button class="btn-solid theme-secondary rounded-end" id="addScriptArgument" data-href='{"cmd": "addScriptArgument", "options": []}'>+</button>
+                                    <button type="button" class="btn-solid theme-secondary rounded-end" id="addScriptArgument" data-href='{"cmd": "addScriptArgument", "options": []}'>+</button>
                                     <div class="invalid-feedback" data-phrase="Invalid script argument"></div>
                                 </div>
                                 <select class="mt-3 form-control" id="modalScriptsArgumentsInput" size="3"></select>
@@ -93,14 +93,14 @@
                                 <form>
                                     <div class="input-group">
                                         <select class="form-control" id="modalScriptsAPIcallSelect"></select>
-                                        <button class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add"></button>
+                                        <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsAPIdesc" class="mt-3 ps-1"></div>
                                 </form>
                                 <div class="mt-3 ps-1">
                                     <a
                                         target="_blank"
-                                        rel="noreferrer"
+                                        rel="noreferrer noopener"
                                         href="https://jcorporation.github.io/myMPD/060-references/api/methods.html"
                                         class="myMPDhighlight myMPDexternal bi bi-box-arrow-up-right"
                                         data-phrase="Open documentation"
@@ -114,7 +114,7 @@
                                 <form>
                                     <div class="input-group">
                                         <select class="form-control" id="modalScriptsFunctionSelect"></select>
-                                        <button class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add"></button>
+                                        <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsFunctionDesc" class="mt-3 ps-1"></div>
                                 </form>

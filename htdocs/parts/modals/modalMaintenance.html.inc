@@ -1,27 +1,27 @@
-<dialog class="dialog dialog-lg" id="modalMaintenance" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalMaintenance" tabindex="-1" aria-labelledby="modalMaintenanceDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-tools"></span> <span data-phrase="Maintenance"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalMaintenanceDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-tools"></span> <span data-phrase="Maintenance"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="MPD Database"></label>
-            <div class="sm:col-8">
+            <span id="modalMaintenanceDatabaseLabel" class="sm:col-4 col-form-label" data-phrase="MPD Database"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceDatabaseLabel">
                 <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup me-3" data-href='{"cmd": "updateDB", "options": ["", false, "target"]}' data-phrase="Update"></button>
                 <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "updateDB", "options": ["", true, "target"]}' data-phrase="Rescan"></button>
             </div>
         </div>
         <hr />
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="myMPD Caches"></label>
-            <div class="sm:col-8">
+            <span id="modalMaintenanceCachesLabel" class="sm:col-4 col-form-label" data-phrase="myMPD Caches"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceCachesLabel">
                 <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup me-3" data-href='{"cmd": "updateCaches", "options": [false, "target"]}' data-phrase="Update"></button>
                 <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "updateCaches", "options": [true, "target"]}' data-phrase="Force update"></button>
             </div>
         </div>
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="Disk cache"></label>
-            <div class="sm:col-8">
+            <span id="modalMaintenanceDiskCacheLabel" class="sm:col-4 col-form-label" data-phrase="Disk cache"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceDiskCacheLabel">
                 <button
                     type="button"
                     class="btn-solid theme-secondary myMPDbtnCleanup me-3 myMPDprotected bi bi-lock"
@@ -38,8 +38,8 @@
         </div>
         <hr />
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="WebradioDB"></label>
-            <div class="sm:col-8">
+            <span id="modalMaintenanceWebradioDbLabel" class="sm:col-4 col-form-label" data-phrase="WebradioDB"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceWebradioDbLabel">
                 <button
                     type="button"
                     class="btn-solid theme-secondary myMPDbtnCleanup me-3"
@@ -57,8 +57,8 @@
         <hr />
         <div class="myMPDfeatPlaylists">
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" data-phrase="Smart playlists"></label>
-                <div class="sm:col-8">
+                <span id="modalMaintenanceSmartPlaylistsLabel" class="sm:col-4 col-form-label" data-phrase="Smart playlists"></span>
+                <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceSmartPlaylistsLabel">
                     <button
                         type="button"
                         class="btn-solid theme-secondary myMPDbtnCleanup me-3"
@@ -74,8 +74,8 @@
                 </div>
             </div>
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" data-phrase="Validate playlists"></label>
-                <div class="sm:col-8">
+                <span id="modalMaintenanceValidatePlaylistsLabel" class="sm:col-4 col-form-label" data-phrase="Validate playlists"></span>
+                <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceValidatePlaylistsLabel">
                     <button
                         type="button"
                         class="btn-solid theme-secondary myMPDbtnCleanup me-3"
@@ -91,8 +91,8 @@
                 </div>
             </div>
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" data-phrase="Delete playlists"></label>
-                <div class="sm:col-8">
+                <span id="modalMaintenanceDeletePlaylistsLabel" class="sm:col-4 col-form-label" data-phrase="Delete playlists"></span>
+                <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceDeletePlaylistsLabel">
                     <div class="input-group">
                         <select id="modalMaintenancePlistTypeInput" class="form-control">
                             <option value="deleteEmptyPlaylists" data-phrase="Delete empty playlists"></option>
@@ -106,7 +106,7 @@
         </div>
         <hr />
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label"
+            <label class="sm:col-4 col-form-label" for="modalMaintenanceLoglevelInput"
                 ><span data-phrase="Loglevel"></span><small class="myMPDicon myMPDiconSm ms-1 bi bi-hourglass-bottom" data-title-phrase="Temporary setting"></small></label
             >
             <div class="sm:col-8">
@@ -118,8 +118,8 @@
         </div>
         <hr />
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="Clear app cache and reload"></label>
-            <div class="sm:col-8">
+            <span id="modalMaintenanceReloadLabel" class="sm:col-4 col-form-label" data-phrase="Clear app cache and reload"></span>
+            <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceReloadLabel">
                 <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "clearAndReload", "options": []}' data-phrase="Reload"></button>
             </div>
         </div>

@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalTrigger" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalTrigger" tabindex="-1" aria-labelledby="modalTriggerDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-lightning-charge"></span> <span data-phrase="Trigger"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalTriggerDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-lightning-charge"></span> <span data-phrase="Trigger"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">
@@ -14,9 +14,9 @@
                     </div>
                 </div>
                 <div class="mb-5 row myMPDfeatPartitions">
-                    <label class="sm:col-4 col-form-label" data-phrase="Partition"></label>
+                    <span id="modalTriggerPartitionLabel" class="sm:col-4 col-form-label" data-phrase="Partition"></span>
                     <div class="sm:col-8">
-                        <div class="btn-group" id="modalTriggerPartitionInput">
+                        <div class="btn-group" id="modalTriggerPartitionInput" role="group" aria-labelledby="modalTriggerPartitionLabel">
                             <button
                                 data-value="this"
                                 class="btn-solid theme-secondary myMPDclickable active"

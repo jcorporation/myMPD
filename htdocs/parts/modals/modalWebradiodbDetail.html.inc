@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalWebradiodbDetail" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalWebradiodbDetail" tabindex="-1" aria-labelledby="modalWebradiodbDetailDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-broadcast"></span> <span data-phrase="Webradio details"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalWebradiodbDetailDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-broadcast"></span> <span data-phrase="Webradio details"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <h1 class="text-break mb-7" id="modalWebradiodbDetailTitle"></h1>

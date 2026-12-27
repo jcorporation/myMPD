@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalHomeIcon" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalHomeIcon" tabindex="-1" aria-labelledby="modalHomeIconDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeIconTitle" data-phrase="Edit home icon"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalHomeIconDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeIconTitle" data-phrase="Edit home icon"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">
@@ -56,7 +56,7 @@
             </div>
         </div>
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="Preview"></label>
+            <span class="sm:col-4 col-form-label" data-phrase="Preview"></span>
             <div class="sm:col-8">
                 <div id="modalHomeIconPreview" class="myMPDicon myMPDhomeIconPreview"></div>
             </div>
@@ -69,8 +69,8 @@
             </div>
         </div>
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" data-phrase="Options"></label>
-            <div class="sm:col-8" id="modalHomeIconCmdOptions"></div>
+            <span id="modalHomeIconOptionsLabel" class="sm:col-4 col-form-label" data-phrase="Options"></span>
+            <div class="sm:col-8" id="modalHomeIconCmdOptions" role="group" aria-labelledby="modalHomeIconOptionsLabel"></div>
         </div>
     </div>
     <div class="dialog-footer justify-content-between">

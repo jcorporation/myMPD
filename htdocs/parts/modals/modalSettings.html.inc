@@ -1,27 +1,28 @@
-<dialog class="dialog dialog-lg" id="modalSettings" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalSettings" tabindex="-1" aria-labelledby="modalSettingsDialogTitle">
+    <h2 class="visually-hidden" id="modalSettingsDialogTitle" data-phrase="Settings"></h2>
     <div class="dialog-header pb-0">
         <ul class="nav nav-tabs border-bottom-0">
             <li class="nav-item">
-                <a class="nav-link active" href="#modalSettingsGeneralTab" data-bs-toggle="tab" data-height="true" data-phrase="General"></a>
+                <a class="nav-link active" href="#modalSettingsGeneralTab" data-bs-toggle="tab" data-height="true" data-phrase="General" id="modalSettingsGeneralTabTab" aria-controls="modalSettingsGeneralTab"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSettingsAppearanceTab" data-bs-toggle="tab" data-height="true" data-phrase="Appearance"></a>
+                <a class="nav-link" href="#modalSettingsAppearanceTab" data-bs-toggle="tab" data-height="true" data-phrase="Appearance" id="modalSettingsAppearanceTabTab" aria-controls="modalSettingsAppearanceTab"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSettingsFeaturesTab" data-bs-toggle="tab" data-height="true" data-phrase="Features"></a>
+                <a class="nav-link" href="#modalSettingsFeaturesTab" data-bs-toggle="tab" data-height="true" data-phrase="Features" id="modalSettingsFeaturesTabTab" aria-controls="modalSettingsFeaturesTab"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSettingsNotificationTab" data-bs-toggle="tab" data-height="true" data-phrase="Notifications"></a>
+                <a class="nav-link" href="#modalSettingsNotificationTab" data-bs-toggle="tab" data-height="true" data-phrase="Notifications" id="modalSettingsNotificationTabTab" aria-controls="modalSettingsNotificationTab"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSettingsAdvancedTab" data-bs-toggle="tab" data-height="true" data-phrase="Advanced"></a>
+                <a class="nav-link" href="#modalSettingsAdvancedTab" data-bs-toggle="tab" data-height="true" data-phrase="Advanced" id="modalSettingsAdvancedTabTab" aria-controls="modalSettingsAdvancedTab"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">
-            <div class="tab-pane active" id="modalSettingsGeneralTab">
+            <div class="tab-pane active" id="modalSettingsGeneralTab" role="tabpanel" aria-labelledby="modalSettingsGeneralTabTab">
                 <h4 data-phrase="Startup"></h4>
                 <div id="modalSettingsStartupFrm"></div>
                 <hr />
@@ -76,9 +77,9 @@
                 <h4 data-phrase="Statistics"></h4>
                 <div id="modalSettingsStatisticsFrm"></div>
                 <div class="mb-5 row myMPDfeatStickers">
-                    <label class="sm:col-4 col-form-label" data-phrase="Feedback"></label>
+                    <span id="modalSettingsFeedbackLabel" class="sm:col-4 col-form-label" data-phrase="Feedback"></span>
                     <div class="sm:col-8">
-                        <div class="btn-group" id="modalSettingsFeedbackGroup">
+                        <div class="btn-group" id="modalSettingsFeedbackGroup" role="group" aria-labelledby="modalSettingsFeedbackLabel">
                             <button
                                 data-value="like"
                                 class="btn-solid theme-secondary"
@@ -136,7 +137,7 @@
                     </div>
                 </div>
             </div>
-            <div class="tab-pane" id="modalSettingsAppearanceTab">
+            <div class="tab-pane" id="modalSettingsAppearanceTab" role="tabpanel" aria-labelledby="modalSettingsAppearanceTabTab">
                 <h4 data-phrase="Locale"></h4>
                 <div id="modalSettingsLocaleFrm"></div>
                 <div id="modalSettingsMissingPhrasesWarn" class="alert theme-warning d-none mt-3 bi bi-exclamation-triangle"></div>
@@ -148,9 +149,9 @@
                 <hr />
                 <h4 data-phrase="Background"></h4>
                 <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" data-phrase="Background"></label>
+                    <span id="modalSettingsBackgroundLabel" class="sm:col-4 col-form-label" data-phrase="Background"></span>
                     <div class="sm:col-8">
-                        <div class="btn-group" id="modalSettingsBackgroundGroup">
+                        <div class="btn-group" id="modalSettingsBackgroundGroup" role="group" aria-labelledby="modalSettingsBackgroundLabel">
                             <button
                                 data-value="albumart"
                                 class="btn-solid theme-secondary"
@@ -181,7 +182,7 @@
                 <h4 data-phrase="Lists"></h4>
                 <div id="modalSettingsListsFrm"></div>
             </div>
-            <div class="tab-pane" id="modalSettingsNotificationTab">
+            <div class="tab-pane" id="modalSettingsNotificationTab" role="tabpanel" aria-labelledby="modalSettingsNotificationTabTab">
                 <h4 data-phrase="Notifications"></h4>
                 <div id="modalSettingsNotificationsFrm"></div>
                 <div id="modalSettingsNotifyWebWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="Web notifications are blocked by the browser"></div>
@@ -189,7 +190,7 @@
                 <h4 data-phrase="Facilities"></h4>
                 <div id="modalSettingsFacilitiesFrm"></div>
             </div>
-            <div class="tab-pane" id="modalSettingsFeaturesTab">
+            <div class="tab-pane" id="modalSettingsFeaturesTab" role="tabpanel" aria-labelledby="modalSettingsFeaturesTabTab">
                 <h4 data-phrase="Lyrics"></h4>
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalSettingsEnableLyricsInput" data-phrase="Enable"></label>
@@ -226,7 +227,7 @@
                 <h4 data-phrase="Further Features"></h4>
                 <div id="modalSettingsFurtherFeaturesFrm"></div>
             </div>
-            <div class="tab-pane" id="modalSettingsAdvancedTab">
+            <div class="tab-pane" id="modalSettingsAdvancedTab" role="tabpanel" aria-labelledby="modalSettingsAdvancedTabTab">
                 <h4 data-phrase="Default actions"></h4>
                 <div id="modalSettingsDefaultActionsFrm"></div>
                 <hr />

@@ -1,24 +1,25 @@
-<dialog class="dialog dialog-lg" id="modalSongDetails" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalSongDetails" tabindex="-1" aria-labelledby="modalSongDetailsDialogTitle">
+    <h2 class="visually-hidden" id="modalSongDetailsDialogTitle" data-phrase="Song details"></h2>
     <div class="dialog-header pb-0">
         <ul class="nav nav-tabs border-bottom-0">
             <li class="nav-item">
-                <a class="nav-link active" href="#modalSongDetailsTabTags" data-bs-toggle="tab" data-height="true" data-phrase="Song details"></a>
+                <a class="nav-link active" href="#modalSongDetailsTabTags" data-bs-toggle="tab" data-height="true" data-phrase="Song details" id="modalSongDetailsTabTagsTab" aria-controls="modalSongDetailsTabTags"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSongDetailsTabPics" data-bs-toggle="tab" data-height="true" data-phrase="Pictures"></a>
+                <a class="nav-link" href="#modalSongDetailsTabPics" data-bs-toggle="tab" data-height="true" data-phrase="Pictures" id="modalSongDetailsTabPicsTab" aria-controls="modalSongDetailsTabPics"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link myMPDfeatLyrics" href="#modalSongDetailsTabLyrics" data-bs-toggle="tab" data-height="true" data-phrase="Lyrics"></a>
+                <a class="nav-link myMPDfeatLyrics" href="#modalSongDetailsTabLyrics" data-bs-toggle="tab" data-height="true" data-phrase="Lyrics" id="modalSongDetailsTabLyricsTab" aria-controls="modalSongDetailsTabLyrics"></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="#modalSongDetailsTabComments" data-bs-toggle="tab" data-height="true" data-phrase="Comments"></a>
+                <a class="nav-link" href="#modalSongDetailsTabComments" data-bs-toggle="tab" data-height="true" data-phrase="Comments" id="modalSongDetailsTabCommentsTab" aria-controls="modalSongDetailsTabComments"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">
-            <div class="tab-pane active" id="modalSongDetailsTabTags">
+            <div class="tab-pane active" id="modalSongDetailsTabTags" role="tabpanel" aria-labelledby="modalSongDetailsTabTagsTab">
                 <h1 class="text-break mb-7"></h1>
                 <div class="row">
                     <div class="col-12 md:col-4 mb-5">
@@ -82,12 +83,12 @@
                     </div>
                 </div>
             </div>
-            <div class="tab-pane pb-5" id="modalSongDetailsTabPics"></div>
-            <div class="tab-pane" id="modalSongDetailsTabLyrics">
+            <div class="tab-pane pb-5" id="modalSongDetailsTabPics" role="tabpanel" aria-labelledby="modalSongDetailsTabPicsTab"></div>
+            <div class="tab-pane" id="modalSongDetailsTabLyrics" role="tabpanel" aria-labelledby="modalSongDetailsTabLyricsTab">
                 <h1 class="text-break"></h1>
                 <div id="modalSongDetailsTabLyricsText"></div>
             </div>
-            <div class="tab-pane" id="modalSongDetailsTabComments">
+            <div class="tab-pane" id="modalSongDetailsTabComments" role="tabpanel" aria-labelledby="modalSongDetailsTabCommentsTab">
                 <div class="col table-responsive">
                     <table id="modalSongDetailsCommentsList" class="table">
                         <tbody></tbody>

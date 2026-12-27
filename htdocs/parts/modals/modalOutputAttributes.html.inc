@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalOutputAttributes" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalOutputAttributes" tabindex="-1" aria-labelledby="modalOutputAttributesDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-volume-up"></span> <span data-phrase="Output attributes"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalOutputAttributesDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-volume-up"></span> <span data-phrase="Output attributes"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="table-responsive overflow-auto">

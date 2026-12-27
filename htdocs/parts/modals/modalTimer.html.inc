@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalTimer" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalTimer" tabindex="-1" aria-labelledby="modalTimerDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-stopwatch"></span> <span data-phrase="Timer"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalTimerDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-stopwatch"></span> <span data-phrase="Timer"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="tab-content">
@@ -29,8 +29,8 @@
                     </div>
                 </div>
                 <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" data-phrase="Weekdays"></label>
-                    <div class="sm:col-8">
+                    <span id="modalTimerWeekdaysLabel" class="sm:col-4 col-form-label" data-phrase="Weekdays"></span>
+                    <div class="sm:col-8" role="group" aria-labelledby="modalTimerWeekdaysLabel">
                         <div class="d-flex justify-content-between">
                             <div class="form-field align-items-center">
                                 <input id="modalTimerMonBtn" type="checkbox" class="check theme-secondary" />

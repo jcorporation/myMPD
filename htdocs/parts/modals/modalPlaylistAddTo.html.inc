@@ -1,7 +1,7 @@
-<dialog class="dialog dialog-lg" id="modalPlaylistAddTo" tabindex="-1">
+<dialog class="dialog dialog-lg" id="modalPlaylistAddTo" tabindex="-1" aria-labelledby="modalPlaylistAddToDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
-        <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+        <h5 class="dialog-title" id="modalPlaylistAddToDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
+        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div id="modalPlaylistAddToAddStreamFrm" class="d-none">
@@ -13,9 +13,9 @@
                 </div>
             </div>
             <div class="row mb-5 myMPDfeatPlaylists">
-                <label class="sm:col-4 col-form-label" data-phrase="Add to"></label>
+                <span id="modalPlaylistAddToDestinationLabel" class="sm:col-4 col-form-label" data-phrase="Add to"></span>
                 <div class="sm:col-8">
-                    <div class="btn-group d-flex">
+                    <div class="btn-group d-flex" role="group" aria-labelledby="modalPlaylistAddToDestinationLabel">
                         <button
                             id="modalPlaylistAddToQueueBtn"
                             class="btn-solid theme-secondary active text-truncate"
@@ -53,8 +53,8 @@
             </div>
         </div>
         <div class="row mb-5">
-            <label class="sm:col-4 col-form-label" data-phrase="Insert mode"></label>
-            <div class="sm:col-8" id="modalPlaylistAddToPos">
+            <span id="modalPlaylistAddToInsertModeLabel" class="sm:col-4 col-form-label" data-phrase="Insert mode"></span>
+            <div class="sm:col-8" id="modalPlaylistAddToPos" role="radiogroup" aria-labelledby="modalPlaylistAddToInsertModeLabel">
                 <div class="form-field align-items-center mb-1">
                     <input class="check" type="radio" name="modalPlaylistAddToPos" value="append" id="modalPlaylistAddToPosAppend" />
                     <label class="" for="modalPlaylistAddToPosAppend" data-phrase="Append"></label>
