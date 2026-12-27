@@ -409,24 +409,6 @@ function clickGotoPos() {
     clickSeek(seekToPos, false);
 }
 
-/**
- * Shows the advanced playback control popover
- * @param {Event} event triggering event
- * @returns {void}
- */
-function toggleAdvPlaycontrolsPopover(event) {
-    if (event.target.closest('.menu') !== null) {
-        return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    if (domCache.footer.getAttribute('aria-describedby') === null) {
-        showPopover(domCache.footer, 'footer');
-    }
-    else {
-        hidePopover();
-    }
-}
 
 /**
  * Handler for click on single button

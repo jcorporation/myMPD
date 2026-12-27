@@ -1,15 +1,16 @@
 {
     "compilerOptions": {
-      "checkJs": true,
-      "target": "ES2015",
-      "noImplicitAny": false
+        "checkJs": true,
+        "target": "ES2015",
+        "noImplicitAny": false
     },
     "include": [
-      "*.js",
-      "*.ts"
+        "**/*.js",
+        "**/*.ts"
     ],
     "exclude": [
-      "mympd-bootstrap.js",
-      "i18n.js"
+        "bootstrap.js",
+        "i18n.js",
+        "mympd-bootstrap.js"
     ]
 }

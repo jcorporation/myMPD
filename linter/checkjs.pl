@@ -6,6 +6,8 @@
 #
 
 use strict;
+use File::Basename qw(basename);
+use File::Find qw(find);
 
 my $used_cmds;
 my $functions;
@@ -23,14 +25,18 @@ while (my $line = <$file>) {
 
 #get all javascript files
 my $dirname = "htdocs/js/";
-opendir my $dir, $dirname or die "Can't open directory \"$dirname\": $!";
-while (my $entry = readdir $dir) {
-    next if $entry eq "mympd-bootstrap.js";
-    next if $entry eq "i18n.js";
-    next if $entry eq "apidoc.js";
-    push @files, $dirname.$1 if $entry =~ /^([\w-]+\.js)$/;
-}
-closedir $dir;
+find({
+    no_chdir => 1,
+    wanted => sub {
+        return if not -f $_ or $_ !~ /\.js$/;
+        my $entry = basename($_);
+        return if $entry eq "mympd-bootstrap.js";
+        return if $entry eq "i18n.js";
+        return if $entry eq "apidoc.js";
+        push @files, $File::Find::name;
+    }
+}, $dirname);
+@files = sort @files;
 
 #get all cmds from javascript
 for my $filename (@files) {

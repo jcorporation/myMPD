@@ -293,7 +293,7 @@ async function createFuzzerContext() {
     });
     await loadClassicScript(context, path.join(fuzzerDir, 'blns.js'));
     await loadClassicScript(context, path.join(repoRoot, 'htdocs/test/openrpc.js'));
-    await loadClassicScript(context, path.join(repoRoot, 'htdocs/js/apidoc.js'));
+    await loadClassicScript(context, path.join(repoRoot, 'htdocs/js/api/apidoc.js'));
     await loadClassicScript(context, path.join(fuzzerDir, 'fuzzer.js'));
     await vm.runInContext('loadOpenRPCschema()', context);
     return context;

@@ -48,7 +48,7 @@ const context = vm.createContext({
         queueCalls.push({ method: 'replacePlayQueue', type: type, uris: uris });
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/clickActions.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'clickActions.js' });
 const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
 const dispatchQueueAction = vm.runInContext('dispatchQueueAction', context);

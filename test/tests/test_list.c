@@ -370,6 +370,38 @@ UTEST(list, test_list_crop_0) {
     list_clear(&test_list);
 }
 
+UTEST(list, list_user_data_callbacks_on_clear_replace_and_free) {
+    int user_data = 42;
+    struct t_list test_list;
+    list_init(&test_list);
+    ASSERT_TRUE(list_push(&test_list, "one", 1, "value", &user_data));
+    ASSERT_TRUE(list_push(&test_list, "two", 2, "value", &user_data));
+
+    freed_user_data_count = 0;
+    list_clear_user_data(&test_list, test_list_user_data_free_cb);
+    ASSERT_EQ(freed_user_data_count, 2U);
+    ASSERT_EQ(test_list.length, 0U);
+    ASSERT_TRUE(test_list.head == NULL);
+    ASSERT_TRUE(test_list.tail == NULL);
+
+    ASSERT_TRUE(list_push(&test_list, "replace", 1, "old", &user_data));
+    freed_user_data_count = 0;
+    ASSERT_TRUE(list_replace_user_data(&test_list, 0, "replacement", 2, "new", &user_data,
+        test_list_user_data_free_cb));
+    ASSERT_EQ(freed_user_data_count, 1U);
+    ASSERT_STREQ(test_list.head->key, "replacement");
+    ASSERT_STREQ(test_list.head->value_p, "new");
+    ASSERT_EQ(test_list.head->value_i, 2);
+    ASSERT_TRUE(test_list.head->user_data == &user_data);
+    list_clear(&test_list);
+
+    struct t_list *callback_list = list_new();
+    ASSERT_TRUE(list_push(callback_list, "callback", 0, NULL, &user_data));
+    freed_user_data_count = 0;
+    list_free_user_data(callback_list, test_list_user_data_free_cb);
+    ASSERT_EQ(freed_user_data_count, 1U);
+}
+
 UTEST(list, test_list_crop_zero_calls_user_data_callback) {
     struct t_list test_list;
     list_init(&test_list);

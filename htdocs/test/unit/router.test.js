@@ -31,7 +31,7 @@ const context = vm.createContext({
         return value !== null && value !== undefined;
     }
 });
-for (const filename of ['utility.js', 'router.js']) {
+for (const filename of ['utils/utility.js', 'app/router.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

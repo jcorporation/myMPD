@@ -4,15 +4,17 @@
  https://github.com/jcorporation/mympd
 */
 
-#include "compile_time.h"
 #include "utility.h"
 
 #include <dirent.h>
 #include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 
 #include "dist/utest/utest.h"
 #include "src/lib/filehandler.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 
 UTEST(filehandler, test_cleanup_rm_directory) {
@@ -263,6 +265,86 @@ UTEST(filehandler, test_clean_directory) {
     }
     closedir(dir);
     ASSERT_EQ(found, 0);
+
+    clean_testenv();
+}
+
+UTEST(filehandler, tmp_file_publish_and_discard) {
+    init_testenv();
+
+    const char *destination = "/tmp/mympd-test/state/published";
+    sds tmp_file = sdscatfmt(sdsempty(), "%s.XXXXXX", destination);
+    FILE *fp = open_tmp_file(tmp_file);
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_TRUE(fputs("published data", fp) >= 0);
+    ASSERT_TRUE(rename_tmp_file(fp, tmp_file, true));
+    ASSERT_TRUE(is_file(destination, false));
+
+    int nread = 0;
+    sds data = sds_getfile(sdsempty(), destination, 1000, false, true, &nread);
+    ASSERT_EQ(nread, (int)strlen("published data"));
+    ASSERT_STREQ(data, "published data");
+    FREE_SDS(data);
+    FREE_SDS(tmp_file);
+
+    tmp_file = sdscatfmt(sdsempty(), "%s.discard.XXXXXX", destination);
+    fp = open_tmp_file(tmp_file);
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_FALSE(rename_tmp_file(fp, tmp_file, false));
+    ASSERT_FALSE(is_file(tmp_file, false));
+    FREE_SDS(tmp_file);
+
+    sds missing_dir = sdsnew("/tmp/mympd-test/missing/file.XXXXXX");
+    ASSERT_TRUE(open_tmp_file(missing_dir) == NULL);
+    FREE_SDS(missing_dir);
+
+    clean_testenv();
+}
+
+UTEST(filehandler, create_remove_rename_and_remove_at) {
+    init_testenv();
+
+    const char *created = "/tmp/mympd-test/state/created";
+    ASSERT_TRUE(create_tmp_file(created));
+    ASSERT_FALSE(create_tmp_file(created));
+    ASSERT_TRUE(is_file(created, false));
+
+    ASSERT_EQ(try_rm_file(created), RM_FILE_OK);
+    ASSERT_EQ(try_rm_file(created), RM_FILE_ENOENT);
+    ASSERT_FALSE(rm_file(created));
+
+    const char *source = "/tmp/mympd-test/state/source";
+    const char *destination = "/tmp/mympd-test/state/destination";
+    ASSERT_TRUE(write_data_to_file(source, "rename", 6));
+    ASSERT_TRUE(rename_file(source, destination));
+    ASSERT_FALSE(is_file(source, false));
+    ASSERT_TRUE(is_file(destination, false));
+    ASSERT_FALSE(rename_file(source, destination));
+
+    DIR *dir = opendir("/tmp/mympd-test/state");
+    ASSERT_TRUE(dir != NULL);
+    ASSERT_TRUE(rm_file_at(dirfd(dir), "destination"));
+    ASSERT_FALSE(is_file(destination, false));
+    closedir(dir);
+
+    clean_testenv();
+}
+
+UTEST(filehandler, clean_directory_except_keeps_allowed_and_non_regular_entries) {
+    init_testenv();
+    ASSERT_TRUE(create_testfile());
+    ASSERT_TRUE(write_data_to_file("/tmp/mympd-test/state/remove", "remove", 6));
+    ASSERT_EQ(mkdir("/tmp/mympd-test/state/subdir", 0770), 0);
+    ASSERT_TRUE(create_symlink("/tmp/mympd-test/state/test", "/tmp/mympd-test/state/link"));
+
+    const char *const allowed_files[] = {"test"};
+    ASSERT_TRUE(clean_directory_except("/tmp/mympd-test/state", allowed_files,
+        sizeof(allowed_files) / sizeof(allowed_files[0])));
+    ASSERT_TRUE(is_file("/tmp/mympd-test/state/test", false));
+    ASSERT_FALSE(is_file("/tmp/mympd-test/state/remove", false));
+    ASSERT_TRUE(is_dir("/tmp/mympd-test/state/subdir", false));
+    ASSERT_FALSE(is_file("/tmp/mympd-test/state/link", false));
+    ASSERT_TRUE(is_file("/tmp/mympd-test/state/link", true));
 
     clean_testenv();
 }

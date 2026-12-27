@@ -20,7 +20,7 @@ const context = vm.createContext({
         return { direction: target.direction ?? 'ltr' };
     }
 });
-for (const filename of ['viewsTables.js', 'viewsList.js', 'viewsGrid.js']) {
+for (const filename of ['views/viewsTables.js', 'views/viewsList.js', 'views/viewsGrid.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

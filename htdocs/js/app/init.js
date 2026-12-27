@@ -233,7 +233,8 @@ function appInit() {
     initModalTrigger();
     initNavs();
     initOutputs();
-    initViewBrowseDatabase();
+    initViewBrowseDatabaseAlbum();
+    initViewBrowseDatabaseTag();
     initViewBrowseFilesystem();
     initViewBrowseRadioFavorites();
     initViewBrowseRadioWebradiodb();

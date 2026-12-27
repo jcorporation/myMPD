@@ -88,7 +88,7 @@ const context = vm.createContext({
         return { nodeName: 'TR', empty: true, columns: columns, type: type };
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/modalNotifications.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalNotifications.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'modalNotifications.js' });
 const showMessages = vm.runInContext('showMessages', context);
 const showLogs = vm.runInContext('showLogs', context);

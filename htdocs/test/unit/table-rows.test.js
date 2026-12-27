@@ -40,7 +40,7 @@ const context = vm.createContext({
         return element;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/viewsTables.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/views/viewsTables.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'viewsTables.js' });
 const tableRow = vm.runInContext('tableRow', context);
 

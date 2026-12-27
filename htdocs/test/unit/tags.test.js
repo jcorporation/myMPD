@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const context = vm.createContext({});
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/tags.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/tags.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'tags.js' });
 const tagHelpers = vm.runInContext('({ isEmptyTag, getDisplayTitle })', context);
 

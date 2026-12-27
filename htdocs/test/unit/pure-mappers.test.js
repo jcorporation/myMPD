@@ -39,7 +39,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-for (const filename of ['globalesState.js', 'utility.js', 'validate.js', 'playlists.js']) {
+for (const filename of ['app/globalesState.js', 'utils/utility.js', 'utils/validate.js', 'features/playlists.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

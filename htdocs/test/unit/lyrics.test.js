@@ -26,7 +26,7 @@ const context = vm.createContext({
         return 'duration:' + seconds;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/lyrics.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/lyrics.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'lyrics.js' });
 const parseUnsyncedLyrics = vm.runInContext('parseUnsyncedLyrics', context);
 const parseSyncedLyrics = vm.runInContext('parseSyncedLyrics', context);

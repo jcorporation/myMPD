@@ -28,7 +28,7 @@ const context = vm.createContext({
         return key === 'default' ? input.defaultValue : undefined;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/customElements.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/customElements.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'customElements.js' });
 const setInputReset = vm.runInContext('setInputReset', context);
 

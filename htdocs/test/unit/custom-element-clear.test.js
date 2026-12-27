@@ -36,7 +36,7 @@ const context = vm.createContext({
         }
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/customElements.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/customElements.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'customElements.js' });
 const setInputClear = vm.runInContext('setInputClear', context);
 

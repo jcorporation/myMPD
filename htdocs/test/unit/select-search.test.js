@@ -73,7 +73,7 @@ const context = vm.createContext({
     userAgentData: { isMobile: false },
     domCache: { body: { style: {} } }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/customElements.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/customElements.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'customElements.js' });
 const setSelectSearch = vm.runInContext('setSelectSearch', context);
 

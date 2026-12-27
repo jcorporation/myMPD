@@ -21,7 +21,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-for (const filename of ['utility.js', 'searchExpression.js']) {
+for (const filename of ['utils/utility.js', 'views/searchExpression.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

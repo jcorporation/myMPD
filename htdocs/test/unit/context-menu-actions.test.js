@@ -30,7 +30,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/contextMenuActions.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/contextMenuActions.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'contextMenuActions.js' });
 const addMenuItemsSongActions = vm.runInContext('addMenuItemsSongActions', context);
 

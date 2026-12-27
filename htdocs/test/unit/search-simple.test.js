@@ -29,7 +29,7 @@ const context = vm.createContext({
         return timerId;
     }
 });
-for (const filename of ['searchExpression.js', 'searchSimple.js']) {
+for (const filename of ['views/searchExpression.js', 'views/searchSimple.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

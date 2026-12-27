@@ -4,13 +4,12 @@
  https://github.com/jcorporation/mympd
 */
 
-#include "compile_time.h"
 #include "dist/utest/utest.h"
+
 
 #include "src/lib/album.h"
 #include "src/lib/cache/cache_rax_album.h"
-#include "src/config/config_def.h"
-#include "src/lib/mpdclient.h"
+#include "src/lib/sds/sds_extras.h"
 #include "utility.h"
 
 #define PCRE2_CODE_UNIT_WIDTH 8
@@ -125,5 +124,77 @@ UTEST(album_cache, test_album_cache_set_uri) {
     struct t_album *album = new_test_album();
     album_set_uri(album, "/newuri");
     ASSERT_STREQ("/newuri", album_get_uri(album));
+    album_free(album);
+}
+
+UTEST(album_cache, test_album_append_tag_deduplicates_and_checks_type) {
+    struct t_album *album = album_new();
+
+    ASSERT_TRUE(album_append_tag(album, MPD_TAG_ARTIST, "Artist"));
+    ASSERT_TRUE(album_append_tag(album, MPD_TAG_ARTIST, "Artist"));
+    ASSERT_TRUE(album_append_tag(album, MPD_TAG_ARTIST, "Guest"));
+    ASSERT_STREQ("Artist", album_get_tag(album, MPD_TAG_ARTIST, 0));
+    ASSERT_STREQ("Guest", album_get_tag(album, MPD_TAG_ARTIST, 1));
+    ASSERT_TRUE(album_get_tag(album, MPD_TAG_ARTIST, 2) == NULL);
+    ASSERT_FALSE(album_append_tag(album, (enum mpd_tag_type)-1, "Invalid"));
+    ASSERT_FALSE(album_append_tag(album, MPD_TAG_COUNT, "Invalid"));
+    ASSERT_TRUE(album_get_tag(album, (enum mpd_tag_type)-1, 0) == NULL);
+    ASSERT_TRUE(album_get_tag(album, MPD_TAG_COUNT, 0) == NULL);
+
+    album_free(album);
+}
+
+UTEST(album_cache, test_album_append_tags_only_copies_multivalue_tags) {
+    struct mpd_song *song = new_test_song();
+    struct t_mympd_mpd_tags tags = {
+        .len = 2,
+        .tags = {MPD_TAG_ARTIST, MPD_TAG_TITLE}
+    };
+    struct t_album *album = album_new();
+
+    ASSERT_TRUE(album_append_tags(album, song, &tags));
+    ASSERT_STREQ("Einstürzende Neubauten", album_get_tag(album, MPD_TAG_ARTIST, 0));
+    ASSERT_STREQ("Blixa Bargeld", album_get_tag(album, MPD_TAG_ARTIST, 1));
+    ASSERT_TRUE(album_get_tag(album, MPD_TAG_ARTIST, 2) == NULL);
+    ASSERT_TRUE(album_get_tag(album, MPD_TAG_TITLE, 0) == NULL);
+
+    album_free(album);
+    mpd_song_free(song);
+}
+
+UTEST(album_cache, test_album_tag_value_formatting) {
+    struct t_album *album = new_test_album();
+    sds values = album_get_tag_value_string(album, MPD_TAG_ARTIST, sdsempty());
+    ASSERT_STREQ("Einstürzende Neubauten, Blixa Bargeld", values);
+    FREE_SDS(values);
+
+    values = album_get_tag_value_string(album, MPD_TAG_TITLE, sdsempty());
+    ASSERT_STREQ("test.mp3", values);
+    FREE_SDS(values);
+
+    ASSERT_TRUE(album_append_tag(album, MPD_TAG_NAME, "Fallback name"));
+    values = album_get_tag_value_string(album, MPD_TAG_TITLE, sdsempty());
+    ASSERT_STREQ("Fallback name", values);
+    FREE_SDS(values);
+
+    values = album_get_tag_values(album, MPD_TAG_ARTIST, sdsempty());
+    ASSERT_STREQ("[\"Einstürzende Neubauten\",\"Blixa Bargeld\"]", values);
+    FREE_SDS(values);
+
+    values = album_get_tag_values(album, MPD_TAG_TITLE, sdsempty());
+    ASSERT_STREQ("\"\"", values);
+    FREE_SDS(values);
+
+    values = album_get_tag_value_padded(album, MPD_TAG_ALBUM, '.', 14, sdsempty());
+    ASSERT_STREQ("...Tabula Rasa", values);
+    FREE_SDS(values);
+
+    album_set_total_time(album, 42);
+    ASSERT_EQ(album_get_total_time(album), 42U);
+    album_set_unknown(album, true);
+    ASSERT_TRUE(album_get_unknown(album));
+    album_set_unknown(album, false);
+    ASSERT_FALSE(album_get_unknown(album));
+
     album_free(album);
 }

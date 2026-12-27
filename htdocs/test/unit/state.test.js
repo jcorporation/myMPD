@@ -35,7 +35,7 @@ const context = vm.createContext({
     },
     logDebug() {}
 });
-for (const filename of ['utility.js', 'state.js']) {
+for (const filename of ['utils/utility.js', 'app/state.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

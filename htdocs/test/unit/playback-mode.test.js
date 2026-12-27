@@ -36,7 +36,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/modalPlayback.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalPlayback.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'modalPlayback.js' });
 const togglePlaymode = vm.runInContext('togglePlaymode', context);
 

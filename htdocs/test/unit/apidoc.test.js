@@ -21,7 +21,7 @@ const context = vm.createContext({
         }
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/apidoc.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api/apidoc.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'apidoc.js' });
 const resolveDescriptor = vm.runInContext('resolveOpenRPCParameterDescriptor', context);
 

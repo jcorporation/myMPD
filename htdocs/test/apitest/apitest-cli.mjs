@@ -119,7 +119,7 @@ async function createTestContext() {
     });
     await loadClassicScript(context, path.join(apiTestDir, 'apitest-init.js'));
     await loadClassicScript(context, path.join(repoRoot, 'htdocs/test/openrpc.js'));
-    await loadClassicScript(context, path.join(repoRoot, 'htdocs/js/apidoc.js'));
+    await loadClassicScript(context, path.join(repoRoot, 'htdocs/js/api/apidoc.js'));
     await loadClassicScript(context, path.join(apiTestDir, 'apitest.js'));
     await loadClassicScript(context, path.join(apiTestDir, 'helpers/apiMethodsHelpers.js'));
     await loadClassicScript(context, path.join(apiTestDir, 'helpers/playlistsHelpers.js'));

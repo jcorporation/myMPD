@@ -36,7 +36,7 @@ const context = vm.createContext({
         }
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/log.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/log.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'log.js' });
 const logger = vm.runInContext('({ logLog, logSeverity, logError, logWarn, logInfo, logDebug })', context);
 

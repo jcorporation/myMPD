@@ -42,7 +42,7 @@ const context = vm.createContext({
         debugMessages.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/locale.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/locale.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'locale.js' });
 const setLocale = vm.runInContext('setLocale', context);
 context.i18nHtml = (root) => translatedRoots.push(root);

@@ -31,7 +31,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/queue.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/queue.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'queue.js' });
 const queue = vm.runInContext(`({
     appendQueue,

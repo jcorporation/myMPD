@@ -26,7 +26,7 @@ const context = vm.createContext({
         }
     }
 });
-for (const filename of ['htdocs/js/locale.js', 'htdocs/js/i18n.js']) {
+for (const filename of ['htdocs/js/app/locale.js', 'htdocs/js/i18n.js']) {
     const source = fs.readFileSync(path.join(projectRoot, filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

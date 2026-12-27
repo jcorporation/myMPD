@@ -50,7 +50,7 @@ const context = vm.createContext({
         return typeof fn === 'function';
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api/api.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'api.js' });
 context.sendAPI = (...args) => viewRequests.push(args);
 const createApiRequestOptions = vm.runInContext('createApiRequestOptions', context);

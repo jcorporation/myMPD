@@ -45,7 +45,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/forms.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/utils/forms.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'forms.js' });
 const formToJson = vm.runInContext('formToJson', context);
 const jsonToForm = vm.runInContext('jsonToForm', context);

@@ -121,6 +121,7 @@ set(TEST_SOURCES
   tests/test_datetime.c
   tests/test_env.c
   tests/test_filehandler.c
+  tests/test_fields.c
   tests/test_http_client.c
   tests/test_http_client_cache.c
   tests/test_int_array.c
@@ -226,6 +227,7 @@ list(APPEND test_categories
   "datetime"
   "env"
   "filehandler"
+  "fields"
   "http_client"
   "int_array"
   "jsonprint"

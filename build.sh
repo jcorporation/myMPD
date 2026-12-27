@@ -1699,7 +1699,7 @@ case "$ACTION" in
     fi
     cp -v contrib/openrpc/openrpc.json "$2/html/assets/openrpc.json"
     cp -v htdocs/test/apidoc/create-apidoc.js "$2/html/assets/"
-    cp -v htdocs/js/apidoc.js "$2/html/assets/"
+    cp -v htdocs/js/api/apidoc.js "$2/html/assets/"
     cp -v htdocs/test/openrpc.js "$2/html/assets/"
     cp -v dist/bootstrap/js/bootstrap.bundle.min.js "$2/html/assets/"
   ;;

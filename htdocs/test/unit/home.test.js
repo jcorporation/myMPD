@@ -33,7 +33,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/home.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/home.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'home.js' });
 const homeIconGoto = vm.runInContext('homeIconGoto', context);
 

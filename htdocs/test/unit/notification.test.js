@@ -27,7 +27,7 @@ const context = vm.createContext({
         messagesRefreshes++;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/notification.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/notification.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'notification.js' });
 const logNotification = vm.runInContext('logNotification', context);
 

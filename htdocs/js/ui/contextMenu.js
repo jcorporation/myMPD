@@ -46,7 +46,7 @@ function showContextMenu(event) {
         case 'NavbarQueue':
         case 'NavbarBrowse':
             //use popover style context menu
-            showPopover(target, contextMenuType);
+            showContextMenuPopover(target);
             break;
         default:
             //all other context menus are displayed in an offcanvas

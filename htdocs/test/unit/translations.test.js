@@ -30,7 +30,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/locale.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/locale.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'locale.js' });
 const translations = vm.runInContext('({ checkSmartCount, tn, fmtDuration, i18nHtml })', context);
 

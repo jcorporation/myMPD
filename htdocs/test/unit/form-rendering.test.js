@@ -51,7 +51,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/forms.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/utils/forms.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'forms.js' });
 const createForm = vm.runInContext('createForm', context);
 

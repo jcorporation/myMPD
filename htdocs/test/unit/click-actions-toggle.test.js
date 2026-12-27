@@ -28,7 +28,7 @@ const context = vm.createContext({
     logDebug() {},
     logError() {}
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/clickActions.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/clickActions.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'clickActions.js' });
 const togglePlay = vm.runInContext('togglePlay', context);
 const clickPlay = vm.runInContext('clickPlay', context);

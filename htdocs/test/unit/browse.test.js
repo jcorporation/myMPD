@@ -48,7 +48,7 @@ const context = vm.createContext({
         controlCalls.push(['hide', id]);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/browse.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/browse.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'browse.js' });
 const createRadioBrowseParams = vm.runInContext('createRadioBrowseParams', context);
 const handleRadioBrowseSearch = vm.runInContext('handleRadioBrowseSearch', context);

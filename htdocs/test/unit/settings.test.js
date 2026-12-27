@@ -33,7 +33,7 @@ const context = vm.createContext({
         element['myMPD-' + attribute] = value;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/modalSettings.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalSettings.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'modalSettings.js' });
 const getBgImageText = vm.runInContext('getBgImageText', context);
 const eventChangeTheme = vm.runInContext('eventChangeTheme', context);

@@ -28,7 +28,7 @@ const context = vm.createContext({
     window: { caches: true },
     caches: cacheStorage
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/init.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/init.js'), 'utf8');
 const startupMarker = source.lastIndexOf('\n//Start app');
 assert.notEqual(startupMarker, -1, 'init.js startup marker must be present');
 vm.runInContext(source.slice(0, startupMarker), context, { filename: 'init.js' });

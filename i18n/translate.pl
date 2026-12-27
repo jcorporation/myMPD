@@ -5,6 +5,8 @@
 # writes the i18n.json and reports the differences
 
 use strict;
+use File::Basename qw(basename);
+use File::Find qw(find);
 
 my $verbose = defined($ARGV[0]) ? 1 : 0;
 
@@ -50,8 +52,7 @@ my @dirs = ("src/",
             "src/mympd_api/queue/",
             "src/mympd_api/settings/",
             "src/scripts/",
-            "src/webserver/",
-            "htdocs/js/"
+            "src/webserver/"
 );
 my @files = ("htdocs/index.html");
 for my $dirname (@dirs) {
@@ -64,6 +65,20 @@ for my $dirname (@dirs) {
     }
     closedir $dir;
 }
+
+#JavaScript sources, including view, dialog, API, and utility modules
+find({
+    no_chdir => 1,
+    wanted => sub {
+        my $filename = $File::Find::name;
+        return if not -f $filename or $filename !~ /\.js$/;
+        my $entry = basename($filename);
+        return if $entry eq "mympd-bootstrap.js";
+        return if $entry eq "i18n.js";
+        return if $entry eq "apidoc.js";
+        push @files, $filename;
+    }
+}, "htdocs/js");
 
 #add a phrase
 sub add_phrase {

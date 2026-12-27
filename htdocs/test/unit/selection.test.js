@@ -55,7 +55,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/selection.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/selection.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'selection.js' });
 const showSelectionCount = vm.runInContext('showSelectionCount', context);
 

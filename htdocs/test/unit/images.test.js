@@ -36,7 +36,7 @@ const context = vm.createContext({
         imageNamesLg: 'front-large'
     }
 });
-for (const filename of ['utility.js', 'validate.js', 'images.js']) {
+for (const filename of ['utils/utility.js', 'utils/validate.js', 'features/images.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

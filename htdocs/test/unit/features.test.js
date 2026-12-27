@@ -16,7 +16,7 @@ const context = vm.createContext({
     HTMLAudioElement: function() {},
     logDebug() {}
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/features.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'features.js' });
 const featureDetectors = vm.runInContext(`({
     detectFeatureMediaSession,

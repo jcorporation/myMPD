@@ -122,7 +122,7 @@ const context = vm.createContext({
 });
 context.app = { current: { view: 'Test' } };
 context.userAgentData = { isMobile: false };
-for (const filename of ['utility.js', 'elements.js', 'validate.js']) {
+for (const filename of ['utils/utility.js', 'utils/elements.js', 'utils/validate.js']) {
     const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }

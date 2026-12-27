@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const projectRoot = path.resolve(__dirname, '../../..');
 const context = vm.createContext({});
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/feedback.js'), 'utf8');
+const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/feedback.js'), 'utf8');
 vm.runInContext(source, context, { filename: 'feedback.js' });
 const getRatingStarStates = vm.runInContext('getRatingStarStates', context);
 
