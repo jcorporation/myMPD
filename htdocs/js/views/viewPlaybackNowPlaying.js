@@ -53,7 +53,7 @@ function refreshPlaybackOverviewQueue() {
         "sort": "Priority",
         "sortdesc": false,
         "expression": "",
-        "fields": ["Title", "Artist", "Album"]
+        "fields": ["Title", "Artist", "Album", "uri"]
     }, function(obj) {
         renderPlaybackOverviewList('PlaybackOverviewQueue', obj.result?.data);
     }, false);
@@ -67,7 +67,7 @@ function refreshPlaybackOverviewLastPlayed() {
     sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
         "offset": 0,
         "limit": 4,
-        "fields": ["Title", "Artist", "Album"],
+        "fields": ["Title", "Artist", "Album", "uri"],
         "expression": ""
     }, function(obj) {
         renderPlaybackOverviewList('PlaybackOverviewLastPlayed', obj.result?.data);
@@ -90,7 +90,7 @@ function refreshPlaybackOverviewJukebox() {
     sendAPIview('MYMPD_API_JUKEBOX_LIST', {
         "offset": 0,
         "limit": 4,
-        "fields": ["Title", "Artist", "Album", "AlbumArtist"],
+        "fields": ["Title", "Artist", "Album", "AlbumArtist", "uri", "AlbumId"],
         "expression": ""
     }, function(obj) {
         renderPlaybackOverviewList('PlaybackOverviewJukebox', obj.result?.data, settings.partition.jukeboxMode);
@@ -125,10 +125,29 @@ function renderPlaybackOverviewList(listId, songs, jukeboxMode) {
                 : getDisplayTitle(song.Name, song.Title);
         const artist = joinArray(song.Artist || song.AlbumArtist);
         const row = elCreateEmpty('li', {"class": ["list-group-item", "list-group-item-action", "px-4"]});
-        row.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, title || ''));
+        const albumMode = jukeboxMode === 'album';
+        const linkable = albumMode === true
+            ? isDefined(song.AlbumId)
+            : isDefined(song.uri);
+        const entry = linkable === true
+            ? elCreateEmpty('a', {"href": "#", "class": ["d-block", "text-decoration-none"]})
+            : elCreateEmpty('div', {"class": ["d-block"]});
+        entry.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, title || ''));
         if (artist !== '') {
-            row.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary", "text-break"]}, artist));
+            entry.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary", "text-break"]}, artist));
         }
+        if (linkable === true) {
+            entry.addEventListener('click', function(event) {
+                event.preventDefault();
+                if (albumMode === true) {
+                    gotoAlbum(song.AlbumId);
+                }
+                else {
+                    songDetails(song.uri);
+                }
+            }, false);
+        }
+        row.appendChild(entry);
         list.appendChild(row);
     }
 }

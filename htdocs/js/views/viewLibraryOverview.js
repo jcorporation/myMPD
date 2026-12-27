@@ -24,6 +24,9 @@ function renderLibraryOverviewTags() {
     const container = elGetById('LibraryOverviewTags');
     elClear(container);
     for (const tag of settings.tagListBrowse) {
+        if (tag === 'Album') {
+            continue;
+        }
         const item = elCreateEmpty('li', {"class": ["list-group-item", "list-group-item-action", "p-0"]});
         item.appendChild(elCreateTextTn('a', {
             "class": ["d-block", "px-4", "py-3", "text-decoration-none"],
