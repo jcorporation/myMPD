@@ -1,5 +1,5 @@
 <div class="container-fluid myMPDappView d-none" id="PlaybackOverview">
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-soundwave me-3" aria-hidden="true"></span><span data-phrase="Playback"></span></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-soundwave me-6" aria-hidden="true"></span><span data-phrase="Playback"></span></h1>
     <div class="myMPDscrollContainer row row-cols-1 xl:row-cols-2 g-4">
         <div class="card">
             <div class="card-body">
@@ -37,8 +37,9 @@
             </div>
         </div>
         <div class="card" aria-labelledby="PlaybackOverviewQueueHeading">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="card-header">
                 <h2 class="h4 mb-0" id="PlaybackOverviewQueueHeading">
+                    <span class="myMPDicon bi bi-music-note-list me-3" aria-hidden="true"></span>
                     <a href="#" class="text-decoration-none" data-phrase="Queue" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></a>
                 </h2>
             </div>
@@ -50,15 +51,13 @@
                     <button id="PlaybackOverviewQueueClearBtn" type="button" class="btn-solid theme-secondary myMPDicon bi bi-x-lg" data-title-phrase="Clear queue" data-href='{"cmd": "clearQueue", "options": []}'></button>
                     <button id="PlaybackOverviewQueueCropBtn" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-title-phrase="Crop queue" data-href='{"cmd": "cropQueue", "options": []}'></button>
                     <button id="PlaybackOverviewQueueShuffleBtn" type="button" class="btn-solid theme-secondary myMPDicon bi bi-shuffle" data-title-phrase="Shuffle queue" data-href='{"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}'></button>
-                    <button id="PlaybackOverviewQueueConsumeBtn" type="button" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-circle" data-title-phrase="Toggle consume" data-href='{"cmd": "togglePlaymode", "options": ["consume"]}' aria-pressed="false">
-                        <span class="visually-hidden" data-phrase="Consume"></span>
-                    </button>
                 </div>
             </div>
         </div>
         <div id="PlaybackOverviewJukeboxSection" class="card d-none" aria-labelledby="PlaybackOverviewJukeboxHeading">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header">
                 <h2 class="h4 mb-0" id="PlaybackOverviewJukeboxHeading">
+                    <span class="myMPDicon bi bi-boombox-fill me-3" aria-hidden="true"></span>
                     <a href="#" class="text-decoration-none" data-phrase="Jukebox" data-href='{"cmd": "gotoJukebox", "options": []}'></a>
                 </h2>
             </div>
@@ -67,8 +66,9 @@
             </div>
         </div>
         <div class="card" aria-labelledby="PlaybackOverviewLastPlayedHeading">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header">
                 <h2 class="h4 mb-0" id="PlaybackOverviewLastPlayedHeading">
+                    <span class="myMPDicon bi bi-clock-history me-3" aria-hidden="true"></span>
                     <a href="#" class="text-decoration-none" data-phrase="Last played" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></a>
                 </h2>
             </div>

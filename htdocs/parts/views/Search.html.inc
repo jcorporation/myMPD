@@ -101,7 +101,7 @@
         <div id="SearchPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="SearchSearchCrumb"></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-search me-3" aria-hidden="true"></span><span data-phrase="Search songs"></span></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-search me-6" aria-hidden="true"></span><span data-phrase="Search songs"></span></h1>
     <div id="SearchContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="SearchButtonsBottom"></div>
 </div>

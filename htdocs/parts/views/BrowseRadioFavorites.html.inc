@@ -65,7 +65,7 @@
         <div id="BrowseRadioFavoritesPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseRadioFavoritesSearchCrumb"></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-star me-3" aria-hidden="true"></span><span data-phrase="Webradio favorites"></span></h1>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-star me-6" aria-hidden="true"></span><span data-phrase="Webradio favorites"></span></h1>
     <div id="BrowseRadioFavoritesContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="BrowseRadioFavoritesButtonsBottom"></div>
 </div>

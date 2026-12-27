@@ -1,6 +1,6 @@
 <div class="container-fluid myMPDappView d-none" id="LibraryOverview">
     <div class="myMPDscrollContainer">
-        <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-collection me-3" aria-hidden="true"></span><span data-phrase="Library"></span></h1>
+        <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-collection me-6" aria-hidden="true"></span><span data-phrase="Library"></span></h1>
         <form class="input-group mb-5" id="LibraryOverviewSearchForm" role="search">
             <input
                 type="search"
