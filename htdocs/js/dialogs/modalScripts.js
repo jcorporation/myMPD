@@ -554,7 +554,7 @@ function parseEditScript(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function showModalScriptAPItab() {
-    const lastActiveTab = document.querySelector('#modalScripts > div > div > div > .tab-content > .tab-pane.active').id;
+    const lastActiveTab = document.querySelector('#modalScripts > .dialog-body > .tab-content > .tab-pane.active').id;
     setDataId('modalScripts', 'lastActiveTab', lastActiveTab);
     cleanupModalId('modalScripts');
     showModalTab('modalScriptAPItab', 'modalScriptAPIfooter');
