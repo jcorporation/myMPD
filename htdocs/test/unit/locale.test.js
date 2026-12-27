@@ -18,7 +18,9 @@ const vm = require('node:vm');
  */
 
 const projectRoot = path.resolve(__dirname, '../../..');
+const localeMetadata = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/json/i18n.json'), 'utf8'));
 const context = vm.createContext({
+    i18n: localeMetadata,
     locale: 'en-US',
     settings: {
         webuiSettings: {
@@ -26,7 +28,7 @@ const context = vm.createContext({
         }
     }
 });
-for (const filename of ['htdocs/js/app/locale.js', 'htdocs/js/i18n.js']) {
+for (const filename of ['htdocs/js/app/locale.js']) {
     const source = fs.readFileSync(path.join(projectRoot, filename), 'utf8');
     vm.runInContext(source, context, { filename: filename });
 }
