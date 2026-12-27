@@ -199,7 +199,7 @@ function addTagListSelect(elId, list) {
             );
         }
     }
-    else if (elId === 'modalSettingsLibraryDatabaseAlbumListSortInput') {
+    else if (elId === 'modalSettingsBrowseDatabaseAlbumListSortInput') {
         for (let i = 0, j = settings[list].length; i < j; i++) {
             select.appendChild(
                 elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])

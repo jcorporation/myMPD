@@ -117,7 +117,7 @@ function getBgImageList() {
  * @returns {void}
  */
 function populateSettingsFrm() {
-    addTagListSelect('modalSettingsLibraryDatabaseAlbumListSortInput', 'tagListAlbum');
+    addTagListSelect('modalSettingsBrowseDatabaseAlbumListSortInput', 'tagListAlbum');
 
     jsonToForm(settings, settingsFields, 'modalSettings');
     jsonToForm(settings.webuiSettings, settingsWebuiFields, 'modalSettings');
