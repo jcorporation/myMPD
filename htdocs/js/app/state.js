@@ -71,7 +71,7 @@ function setCounter() {
 
         //synced lyrics
         if (showSyncedLyrics === true &&
-            settings.viewPlayback.fields.includes('Lyrics'))
+            settings.viewPlaybackNowPlaying.fields.includes('Lyrics'))
         {
             const sl = elGetById('currentLyrics');
             const toHighlight = sl.querySelector('[data-sec="' + currentState.elapsedTime + '"]');
@@ -166,7 +166,7 @@ function parseState(obj) {
     // set state of playback controls
     updatePlaybackControls();
     // update playing row in current queue view
-    if (app.current.view === 'QueueCurrent') {
+    if (app.current.view === 'PlaybackQueueCurrent') {
         setPlayingRow();
     }
     //media session
@@ -184,7 +184,7 @@ function parseState(obj) {
     //clear playback card if no current song
     if (obj.result.songPos === -1) {
         document.title = 'myMPD';
-        const playbackTitleEl = elGetById('PlaybackTitle');
+        const playbackTitleEl = elGetById('PlaybackNowPlayingTitle');
         const footerTitleEl = elGetById('footerTitle');
         playbackTitleEl.textContent = tn('Not playing');
         footerTitleEl.textContent = tn('Not playing');
@@ -192,9 +192,9 @@ function parseState(obj) {
         footerTitleEl.classList.remove("myMPDclickable");
         playbackTitleEl.classList.remove("myMPDclickable");
         elGetById('footerCover').classList.remove("myMPDclickable");
-        elGetById('PlaybackCover').classList.remove("myMPDclickable");
+        elGetById('PlaybackNowPlayingCover').classList.remove("myMPDclickable");
         clearCurrentCover();
-        const pb = document.querySelectorAll('#PlaybackListTags p');
+        const pb = document.querySelectorAll('#PlaybackNowPlayingListTags p');
         for (let i = 0, j = pb.length; i < j; i++) {
             elClear(pb[i]);
         }
@@ -203,7 +203,7 @@ function parseState(obj) {
         elClearId('PlaybackOverviewAudioFormat');
     }
     else {
-        // Audioformat in Playback card
+        // Audioformat in PlaybackNowPlaying card
         const cff = elGetById('currentAudioFormat');
         if (cff) {
             elReplaceChild(
@@ -422,7 +422,7 @@ function clearBackgroundImage(el) {
  * @returns {void}
  */
 function setCurrentCover(url) {
-    setBackgroundImage(elGetById('PlaybackCover'), url);
+    setBackgroundImage(elGetById('PlaybackNowPlayingCover'), url);
     setBackgroundImage(elGetById('footerCover'), url);
     if (settings.webuiSettings.dynamicBackground !== 'off') {
         setBackgroundImage(domCache.body, url);
@@ -434,7 +434,7 @@ function setCurrentCover(url) {
  * @returns {void}
  */
 function clearCurrentCover() {
-    clearBackgroundImage(elGetById('PlaybackCover'));
+    clearBackgroundImage(elGetById('PlaybackNowPlayingCover'));
     clearBackgroundImage(elGetById('footerCover'));
     if (settings.webuiSettings.dynamicBackground !== 'off') {
         clearBackgroundImage(domCache.body);

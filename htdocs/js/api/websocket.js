@@ -123,10 +123,10 @@ function webSocketConnect() {
                 const previousSongId = currentState.currentSongId;
                 const previousSongPos = currentState.songPos;
                 const previousQueueVersion = currentState.queueVersion;
-                if (app.current.view === 'QueueCurrent' &&
+                if (app.current.view === 'PlaybackQueueCurrent' &&
                     obj.method === 'update_queue')
                 {
-                    handleQueueCurrent();
+                    handlePlaybackQueueCurrent();
                 }
                 parseState(obj);
                 if (app.current.view === 'PlaybackOverview' &&
@@ -178,7 +178,7 @@ function webSocketConnect() {
                 parseVolume(obj);
                 break;
             case 'update_stored_playlist':
-                if (app.current.view === 'BrowsePlaylistList') {
+                if (app.current.view === 'LibraryPlaylistList') {
                     sendAPIview('MYMPD_API_PLAYLIST_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
@@ -186,25 +186,25 @@ function webSocketConnect() {
                         "type": 0,
                         "sort": app.current.sort.tag,
                         "sortdesc": app.current.sort.desc,
-                        "fields": settings.viewBrowsePlaylistList.fields
+                        "fields": settings.viewLibraryPlaylistList.fields
                     }, parsePlaylistList, false);
                 }
-                else if (app.current.view === 'BrowsePlaylistDetail') {
+                else if (app.current.view === 'LibraryPlaylistDetail') {
                     sendAPIview('MYMPD_API_PLAYLIST_CONTENT_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "expression": app.current.search,
                         "plist": app.current.tag,
-                        "fields": settings.viewBrowsePlaylistDetailFetch.fields
+                        "fields": settings.viewLibraryPlaylistDetailFetch.fields
                     }, parsePlaylistDetail, false);
                 }
                 break;
             case 'update_last_played':
-                if (app.current.view === 'QueueLastPlayed') {
+                if (app.current.view === 'PlaybackQueueLastPlayed') {
                     sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
-                        "fields": settings.viewQueueLastPlayedFetch.fields,
+                        "fields": settings.viewPlaybackQueueLastPlayedFetch.fields,
                         "expression": app.current.search
                     }, parseLastPlayed, false);
                 }
@@ -221,8 +221,8 @@ function webSocketConnect() {
                 }
                 break;
             case 'update_jukebox':
-                if (app.current.view === 'QueueJukeboxSong' ||
-                    app.current.view === 'QueueJukeboxAlbum')
+                if (app.current.view === 'PlaybackQueueJukeboxSong' ||
+                    app.current.view === 'PlaybackQueueJukeboxAlbum')
                 {
                     getJukeboxList(app.current.view);
                 }
@@ -235,14 +235,14 @@ function webSocketConnect() {
                 toggleAlert('alertUpdateCacheState', true, tn('Updating caches'));
                 break;
             case 'update_cache_finished':
-                if (app.current.view === 'BrowseDatabaseAlbumList') {
+                if (app.current.view === 'LibraryDatabaseAlbumList') {
                     sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {
                         "offset": app.current.offset,
                         "limit": app.current.limit,
                         "expression": app.current.search,
                         "sort": app.current.sort.tag,
                         "sortdesc": app.current.sort.desc,
-                        "fields": settings.viewBrowseDatabaseAlbumListFetch.fields
+                        "fields": settings.viewLibraryDatabaseAlbumListFetch.fields
                     }, parseDatabaseAlbumList, true);
                 }
                 toggleAlert('alertUpdateCacheState', false, '');

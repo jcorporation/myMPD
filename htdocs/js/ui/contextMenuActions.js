@@ -137,7 +137,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
     if (contextMenuTitle !== null) {
         contextMenuTitle.textContent = tn('Album');
     }
-    if (app.current.view !== 'QueueCurrent') {
+    if (app.current.view !== 'PlaybackQueueCurrent') {
         addMenuItem(contextMenuBody, {"cmd": "appendQueue", "options": ["album", [albumId]]}, 'Append to queue');
         addMenuItem(contextMenuBody, {"cmd": "appendPlayQueue", "options": ["album", [albumId]]}, 'Append to queue and play');
         if (currentState.currentSongId !== -1) {
@@ -160,7 +160,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
         addMenuItem(contextMenuBody, {"cmd": "addAlbumToHome", "options": [albumId, name, image]}, 'Add to homescreen');
     }
     addDivider(contextMenuBody);
-    if (app.current.view !== 'BrowseDatabaseAlbumDetail') {
+    if (app.current.view !== 'LibraryDatabaseAlbumDetail') {
         addMenuItem(contextMenuBody, {"cmd": "gotoAlbum", "options": [albumId]}, 'Album details');
     }
     if (features.featStickerAdv === true) {
@@ -190,7 +190,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
  * @returns {void}
  */
 function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
-    if (app.current.view !== 'QueueCurrent') {
+    if (app.current.view !== 'PlaybackQueueCurrent') {
         addMenuItem(contextMenuBody, {"cmd": "appendQueue", "options": [type, [uri]]}, 'Append to queue');
         addMenuItem(contextMenuBody, {"cmd": "appendPlayQueue", "options": [type, [uri]]}, 'Append to queue and play');
         if ( currentState.currentSongId !== -1) {
@@ -202,7 +202,7 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
     addDivider(contextMenuBody);
     if (features.featPlaylists === true) {
         addMenuItem(contextMenuBody, {"cmd": "showAddToPlaylist", "options": [type, [uri]]}, 'Add to playlist');
-        if (app.current.view === 'BrowsePlaylistDetail' &&
+        if (app.current.view === 'LibraryPlaylistDetail' &&
             getData(dataNode.parentNode.parentNode, 'type') === 'plist')
         {
             const plist = getData(dataNode.parentNode.parentNode, 'uri');
@@ -211,7 +211,7 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
         }
     }
     if (app.current.view !== 'Home') {
-        if (app.current.view === 'BrowseRadioWebradiodb') {
+        if (app.current.view === 'RadioWebradiodb') {
             const image = getData(dataNode, 'image');
             addMenuItem(contextMenuBody, {"cmd": "addWebRadiodbToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
         }
@@ -228,12 +228,12 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
             addMenuItem(contextMenuBody, {"cmd": "resetStickerPlayed", "options": [uri]}, 'Reset playback stickers');
         }
     }
-    if (app.current.view === 'BrowseRadioWebradiodb') {
+    if (app.current.view === 'RadioWebradiodb') {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "showWebradiodbDetails", "options": [uri]}, 'Webradio details');
         addMenuItem(contextMenuBody, {"cmd": "saveAsRadioFavorite", "options": [uri]}, 'Add to favorites');
     }
-    else if (app.current.view === 'QueueCurrent' &&
+    else if (app.current.view === 'PlaybackQueueCurrent' &&
         type === 'webradio')
     {
         addDivider(contextMenuBody);
@@ -270,7 +270,7 @@ function addMenuItemsSearchActions(contextMenuBody, expression, sort, sortdesc) 
         addMenuItem(contextMenuBody, {"cmd": "showAddToPlaylist", "options": ["search", [expression, sort, sortdesc]]}, 'Add to playlist');
     }
     addDivider(contextMenuBody);
-    addMenuItem(contextMenuBody, {"cmd": "appGoto", "options": [{"view": "Search", "offset": 0,
+    addMenuItem(contextMenuBody, {"cmd": "appGoto", "options": [{"view": "LibrarySearch", "offset": 0,
             "filter": "any", "sort": {"tag": "Title", "desc": false}, "tag": "", "search": expression}]}, 'Show search');
 }
 
@@ -295,7 +295,7 @@ function addMenuItemsDirectoryActions(contextMenuBody, baseuri) {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "showAddToPlaylist", "options": ["dir", [baseuri]]}, 'Add to playlist');
     }
-    if (app.current.view === 'BrowseFilesystem') {
+    if (app.current.view === 'LibraryFilesystem') {
         addDivider(contextMenuBody);
         addMenuItem(contextMenuBody, {"cmd": "updateDB", "options": [baseuri, false]}, 'Update directory');
         addMenuItem(contextMenuBody, {"cmd": "updateDB", "options": [baseuri, true]}, 'Rescan directory');
@@ -358,7 +358,7 @@ function addMenuItemsPlaylistActions(dataNode, contextMenuBody, type, uri, name)
     addMenuItem(contextMenuBody, {"cmd": "replacePlayQueue", "options": [type, [uri]]}, 'Replace queue and play');
     if (app.current.view !== 'Home') {
         addDivider(contextMenuBody);
-        if (app.current.view === 'BrowseRadioFavorites') {
+        if (app.current.view === 'RadioFavorites') {
             let image = getData(dataNode, 'image');
             if (isHttpUri(image) === false) {
                 image = basename(image, false);
@@ -369,7 +369,7 @@ function addMenuItemsPlaylistActions(dataNode, contextMenuBody, type, uri, name)
             addMenuItem(contextMenuBody, {"cmd": "addPlistToHome", "options": [uri, type, name]}, 'Add to homescreen');
         }
     }
-    if (app.current.view !== 'BrowsePlaylistList') {
+    if (app.current.view !== 'LibraryPlaylistList') {
         if (type === 'plist' ||
             type === 'smartpls')
         {
@@ -403,13 +403,13 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
     contextMenuTitle.textContent = tn(typeFriendly[type]);
 
     switch(app.current.view) {
-        case 'BrowseDatabaseAlbumList':
+        case 'LibraryDatabaseAlbumList':
             addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody);
             return true;
-        case 'BrowseFilesystem':
-        case 'Search':
-        case 'BrowseRadioWebradiodb':
-        case 'BrowseDatabaseAlbumDetail': {
+        case 'LibraryFilesystem':
+        case 'LibrarySearch':
+        case 'RadioWebradiodb':
+        case 'LibraryDatabaseAlbumDetail': {
             switch(type) {
                 case 'song':
                 case 'stream':
@@ -428,10 +428,10 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
             }
             return true;
         }
-        case 'BrowseRadioFavorites':
+        case 'RadioFavorites':
             addMenuItemsWebradioFavoritesActions(dataNode, contextMenuTitle, contextMenuBody);
             return true;
-        case 'BrowsePlaylistList': {
+        case 'LibraryPlaylistList': {
             const smartplsOnly = getData(dataNode, 'smartpls-only');
             if (smartplsOnly === false ||
                 type !== 'smartpls')
@@ -464,8 +464,8 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
             }
             return true;
         }
-        case 'BrowsePlaylistDetail': {
-            const table = elGetById('BrowsePlaylistDetailList');
+        case 'LibraryPlaylistDetail': {
+            const table = elGetById('LibraryPlaylistDetailList');
             addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name);
             if (getData(table, 'ro') === false) {
                 addDivider(contextMenuBody);
@@ -483,7 +483,7 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
             }
             return true;
         }
-        case 'QueueCurrent': {
+        case 'PlaybackQueueCurrent': {
             const songid = getData(dataNode, 'songid');
             const pos = getData(dataNode, 'pos');
             addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name);
@@ -513,12 +513,12 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
             }
             return true;
         }
-        case 'QueueLastPlayed': {
+        case 'PlaybackQueueLastPlayed': {
             addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name);
             return true;
         }
-        case 'QueueJukeboxSong':
-        case 'QueueJukeboxAlbum': {
+        case 'PlaybackQueueJukeboxSong':
+        case 'PlaybackQueueJukeboxAlbum': {
             const pos = Number(getData(dataNode, 'pos'));
             if (settings.partition.jukeboxMode === 'song') {
                 addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name);
@@ -544,14 +544,14 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
  */
 function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
     switch(app.current.view) {
-        case 'Search':
-        case 'QueueCurrent':
-        case 'QueueLastPlayed':
-        case 'QueueJukeboxSong':
-        case 'QueueJukeboxAlbum':
-        case 'BrowseFilesystem':
-        case 'BrowseDatabaseAlbumDetail':
-        case 'BrowsePlaylistDetail': {
+        case 'LibrarySearch':
+        case 'PlaybackQueueCurrent':
+        case 'PlaybackQueueLastPlayed':
+        case 'PlaybackQueueJukeboxSong':
+        case 'PlaybackQueueJukeboxAlbum':
+        case 'LibraryFilesystem':
+        case 'LibraryDatabaseAlbumDetail':
+        case 'LibraryPlaylistDetail': {
             const dataNode = settings['view' + app.current.view].mode === 'table'
                 ? target.closest('tr')
                 : target;
@@ -559,10 +559,10 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
             const uri = getData(dataNode, 'uri');
 
             if (isStreamUri(uri) === true ||
-                (app.current.view === 'BrowseFilesystem' && type === 'dir') ||
-                (app.current.view === 'BrowseFilesystem' && type === 'plist') ||
-                (app.current.view === 'BrowseFilesystem' && type === 'smartpls') ||
-                (app.current.view === 'QueueJukeboxAlbum'))
+                (app.current.view === 'LibraryFilesystem' && type === 'dir') ||
+                (app.current.view === 'LibraryFilesystem' && type === 'plist') ||
+                (app.current.view === 'LibraryFilesystem' && type === 'smartpls') ||
+                (app.current.view === 'PlaybackQueueJukeboxAlbum'))
             {
                 return false;
             }

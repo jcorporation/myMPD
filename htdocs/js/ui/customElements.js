@@ -41,18 +41,18 @@ function createPreGeneratedElements() {
         pEl.actionsBtn,
         pEl.selectBtn
     ];
-    pEl.actionMenuBrowseDatabaseTagSongs = [
+    pEl.actionMenuLibraryDatabaseTagSongs = [
         pEl.showSongsBtn
     ];
-    pEl.actionMenuBrowseDatabaseTagSongsStickers = [
+    pEl.actionMenuLibraryDatabaseTagSongsStickers = [
         pEl.showSongsBtn,
         pEl.showStickersBtn
     ];
-    pEl.actionMenuBrowseDatabaseTagSongsAlbums = [
+    pEl.actionMenuLibraryDatabaseTagSongsAlbums = [
         pEl.showSongsBtn,
         pEl.showAlbumsBtn
     ];
-    pEl.actionMenuBrowseDatabaseTagSongsAlbumsStickers = [
+    pEl.actionMenuLibraryDatabaseTagSongsAlbumsStickers = [
         pEl.showSongsBtn,
         pEl.showAlbumsBtn,
         pEl.showStickersBtn

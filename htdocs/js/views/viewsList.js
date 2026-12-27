@@ -137,11 +137,11 @@ function dragAndDropList(listId) {
         elHide(dragEl);
         setUpdateViewId(listId);
         switch(app.current.view) {
-            case 'QueueCurrent': {
+            case 'PlaybackQueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
             }
-            case 'BrowsePlaylistDetail': {
+            case 'LibraryPlaylistDetail': {
                 currentPlaylistMoveSong(oldPos, newPos);
                 break;
             }

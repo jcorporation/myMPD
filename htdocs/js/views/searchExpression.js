@@ -311,7 +311,7 @@ function createSearchChip(filter, op, value) {
  */
 function formatSearchExpressionComponent(tag, op, value, view, supportsStartsWith, supportsRegex) {
     if (op === 'starts_with' &&
-        view !== 'BrowseDatabaseList' &&
+        view !== 'LibraryDatabaseAlbumList' &&
         supportsStartsWith === false)
     {
         // MPD does not support starts_with, convert it to regex

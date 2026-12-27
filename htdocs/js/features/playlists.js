@@ -13,7 +13,7 @@
  */
 //eslint-disable-next-line no-unused-vars
 function playlistValidate(plist, remove) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_VALIDATE", {
         "plist": plist,
         "remove": remove
@@ -27,7 +27,7 @@ function playlistValidate(plist, remove) {
  * @returns {void}
  */
 function playlistDedup(plist, remove) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_DEDUP", {
         "plist": plist,
         "remove": remove
@@ -41,7 +41,7 @@ function playlistDedup(plist, remove) {
  * @returns {void}
  */
 function playlistValidateDedup(plist, remove) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_VALIDATE_DEDUP", {
         "plist": plist,
         "remove": remove
@@ -58,7 +58,7 @@ function playlistValidateDedup(plist, remove) {
  */
 function playlistValidateDedupCheckError(obj) {
     const alertEl = elGetById('playlistDetailAlert');
-    unsetUpdateViewId('BrowsePlaylistDetailList');
+    unsetUpdateViewId('LibraryPlaylistDetailList');
     if (obj.error) {
         alertEl.firstElementChild.textContent = tn(obj.error.message, obj.error.data);
         elShow(alertEl);
@@ -76,7 +76,7 @@ function playlistValidateDedupCheckError(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function removeFromPlaylistPositions(plist, positions) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_RM_POSITIONS", {
         "plist": plist,
         "positions": positions
@@ -92,7 +92,7 @@ function removeFromPlaylistPositions(plist, positions) {
  */
 //eslint-disable-next-line no-unused-vars
 function removeFromPlaylistRange(plist, start, end) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_RM_RANGE", {
         "plist": plist,
         "start": start,
@@ -119,7 +119,7 @@ function filterPlaylistsSelect(type, elId, searchstr, selectedPlaylist) {
         "type": type,
         "sort": "Name",
         "sortdesc": false,
-        "fields": settings.viewBrowsePlaylistList.fields
+        "fields": settings.viewLibraryPlaylistList.fields
     }, function(obj) {
         populatePlaylistSelect(obj, elId, selectedPlaylist);
     }, false);
@@ -356,12 +356,12 @@ function showDelPlaylist(plists) {
  */
 //eslint-disable-next-line no-unused-vars
 function showClearPlaylist() {
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
+    const plist = getDataId('LibraryPlaylistDetailList', 'uri');
     showConfirm(tn('Do you really want to clear the playlist?', {"playlist": plist}), tn('Yes, clear it'), function() {
         sendAPI("MYMPD_API_PLAYLIST_CONTENT_CLEAR", {
             "plist": plist
         }, null, false);
-        setUpdateViewId('BrowsePlaylistDetailList');
+        setUpdateViewId('LibraryPlaylistDetailList');
     });
 }
 

@@ -17,7 +17,7 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
     const viewName = app.current.view;
     app.viewProfileDraft = createViewProfileDraft(viewName, app.current.profile);
     createViewProfileControls(contextMenuBody, contextMenuFooter, viewName);
-    if (viewName !== 'Playback' && viewName !== 'BrowseDatabaseAlbumDetail') {
+    if (viewName !== 'PlaybackNowPlaying' && viewName !== 'LibraryDatabaseAlbumDetail') {
         contextMenuBody.appendChild(
             elCreateNodes('div', {'class': ["row"]}, [
                 elCreateTextTn('label', {'class': ["col-4", "col-form-label"]}, 'Mode'),
@@ -42,8 +42,8 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
     }
 
     contextMenuBody.classList.add("px-5");
-    if (viewName === 'BrowseDatabaseAlbumDetail') {
-        createMenuColumnsAppid('BrowseDatabaseAlbumDetailInfo', contextMenuBody);
+    if (viewName === 'LibraryDatabaseAlbumDetail') {
+        createMenuColumnsAppid('LibraryDatabaseAlbumDetailInfo', contextMenuBody);
         contextMenuBody.appendChild(elCreateTextTn('h3', {"class": ["drawer-title", "mt-9", "mb-3"]}, 'Song list'));
         createViewSortControls(contextMenuBody, app.viewProfileDraft['view' + viewName].sort);
     }
@@ -269,8 +269,8 @@ function createMenuColumnsAppid(appid, contextMenuBody) {
  * @returns {Array<string>} setting view IDs
  */
 function getViewProfileTargets(viewName) {
-    return viewName === 'BrowseDatabaseAlbumDetail'
-        ? ['BrowseDatabaseAlbumDetailInfo', viewName]
+    return viewName === 'LibraryDatabaseAlbumDetail'
+        ? ['LibraryDatabaseAlbumDetailInfo', viewName]
         : [viewName];
 }
 
@@ -334,7 +334,7 @@ function collectViewProfileSettings(viewName) {
             if (mode !== null) {
                 config.mode = getBtnGroupValueId('viewSettingsMode');
             }
-            if (viewName === 'BrowseDatabaseAlbumDetail') {
+            if (viewName === 'LibraryDatabaseAlbumDetail') {
                 config.sort = {
                     tag: elGetById('viewSettingsSort').value,
                     desc: getCheckboxValueId('viewSettingsSortDesc')
@@ -362,7 +362,7 @@ function saveView(viewName, profileName) {
                     ...app.current,
                     profile: profileName === 'Default' ? '' : profileName ?? ''
                 };
-                if (viewName === 'BrowseDatabaseAlbumDetail') {
+                if (viewName === 'LibraryDatabaseAlbumDetail') {
                     route.sort = settingsByView['view' + viewName].sort;
                 }
                 appGoto(route);

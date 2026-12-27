@@ -5,13 +5,13 @@
             <div class="card-body">
                 <div class="row g-4 align-items-center">
                     <div class="col-4 sm:col-3 xl:col-2">
-                        <a href="#" data-title-phrase="Now playing" data-href='{"cmd": "appGoto", "options": [{"view": "Playback"}]}'
+                        <a href="#" data-title-phrase="Now playing" data-href='{"cmd": "appGoto", "options": [{"view": "PlaybackNowPlaying"}]}'
                             ><span class="visually-hidden" data-phrase="Now playing"></span
                             ><div id="PlaybackOverviewCover" class="myMPDalbumCover myMPDplaybackOverviewCover"></div
                         ></a>
                     </div>
                     <div class="col-8 sm:col-9 xl:col-10">
-                        <a href="#" id="PlaybackOverviewTitleLink" class="text-decoration-none" data-href='{"cmd": "appGoto", "options": [{"view": "Playback"}]}'
+                        <a href="#" id="PlaybackOverviewTitleLink" class="text-decoration-none" data-href='{"cmd": "appGoto", "options": [{"view": "PlaybackNowPlaying"}]}'
                             ><h3 id="PlaybackOverviewTitle" class="mb-2" data-phrase="Not playing"></h3
                         ></a>
                         <p id="PlaybackOverviewArtist" class="mb-1"></p>
@@ -40,7 +40,7 @@
             <div class="card-header">
                 <h2 class="h4 mb-0" id="PlaybackOverviewQueueHeading">
                     <span class="myMPDicon bi bi-music-note-list me-3" aria-hidden="true"></span>
-                    <a href="#" class="text-decoration-none" data-phrase="Queue" data-href='{"cmd": "appGoto", "options": [{"view": "QueueCurrent"}]}'></a>
+                    <a href="#" class="text-decoration-none" data-phrase="Queue" data-href='{"cmd": "appGoto", "options": [{"view": "PlaybackQueueCurrent"}]}'></a>
                 </h2>
             </div>
             <div class="card-body p-0">
@@ -69,7 +69,7 @@
             <div class="card-header">
                 <h2 class="h4 mb-0" id="PlaybackOverviewLastPlayedHeading">
                     <span class="myMPDicon bi bi-clock-history me-3" aria-hidden="true"></span>
-                    <a href="#" class="text-decoration-none" data-phrase="Last played" data-href='{"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}'></a>
+                    <a href="#" class="text-decoration-none" data-phrase="Last played" data-href='{"cmd": "appGoto", "options": [{"view": "PlaybackQueueLastPlayed"}]}'></a>
                 </h2>
             </div>
             <div class="card-body p-0">

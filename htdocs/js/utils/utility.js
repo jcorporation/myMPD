@@ -295,7 +295,7 @@ function focusSearch() {
         searchInput.focus();
     }
     else {
-        appGoto({view: 'Search'});
+        appGoto({view: 'LibrarySearch'});
     }
 }
 

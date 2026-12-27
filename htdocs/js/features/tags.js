@@ -40,7 +40,7 @@
 function addTagList(elId, list) {
     const stack = elCreateEmpty('div', {"class": ["d-grid", "gap-3"]});
     if (list === 'tagListSearch' ||
-        elId === 'BrowseDatabaseAlbumListSearchTags')
+        elId === 'LibraryDatabaseAlbumListSearchTags')
     {
         if (features.featTags === true) {
             stack.appendChild(
@@ -48,14 +48,14 @@ function addTagList(elId, list) {
             );
         }
     }
-    if (elId === 'QueueCurrentSortTagsList') {
+    if (elId === 'PlaybackQueueCurrentSortTagsList') {
         stack.appendChild(
             elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Priority"}, 'Priority')
         );
     }
     if (settings[list] !== undefined) {
         for (let i = 0, j = settings[list].length; i < j; i++) {
-            if (elId === 'BrowseDatabaseTagListTagDropdown') {
+            if (elId === 'LibraryDatabaseTagListTagDropdown') {
                 if (settings[list][i] === 'Album') {
                     continue;
                 }
@@ -69,14 +69,14 @@ function addTagList(elId, list) {
         stack.appendChild(
             elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "filename"}, 'Filename')
         );
-        if (elId === 'SearchSearchTags') {
+        if (elId === 'LibrarySearchSearchTags') {
             stack.appendChild(
                 elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "base"}, 'Path')
             );
         }
     }
     if (list === 'tagListSearch' ||
-        elId === 'BrowseDatabaseAlbumListSearchTags')
+        elId === 'LibraryDatabaseAlbumListSearchTags')
     {
         stack.appendChild(
             elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "modified-since"}, 'Modified-Since')
@@ -87,35 +87,35 @@ function addTagList(elId, list) {
             );
         }
     }
-    if (elId === 'BrowseFilesystemNavDropdown' ||
-        elId === 'BrowsePlaylistListNavDropdown' ||
-        elId === 'BrowseRadioFavoritesNavDropdown' ||
-        elId === 'BrowseRadioWebradiodbNavDropdown')
+    if (elId === 'LibraryFilesystemNavDropdown' ||
+        elId === 'LibraryPlaylistListNavDropdown' ||
+        elId === 'RadioFavoritesNavDropdown' ||
+        elId === 'RadioWebradiodbNavDropdown')
     {
         elClear(stack);
         stack.appendChild(
             elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "Database"}, 'Database')
         );
     }
-    if (elId === 'BrowseDatabaseAlbumListSortTagsList') {
-        const tags = setBrowseDatabaseAlbumListSortTags(list);
+    if (elId === 'LibraryDatabaseAlbumListSortTagsList') {
+        const tags = setLibraryDatabaseAlbumListSortTags(list);
         for (let i = 0, j = tags.length; i < j; i++) {
             stack.appendChild(
                 elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": tags[i][0]}, tags[i][1])
             );
         }
     }
-    else if (elId === 'QueueCurrentSearchTags') {
+    else if (elId === 'PlaybackQueueCurrentSearchTags') {
         if (features.featAdvqueue === true) {
             stack.appendChild(
                 elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": "prio"}, 'Priority')
             );
         }
     }
-    else if (elId === 'BrowseRadioFavoritesSearchTags' ||
-             elId === 'BrowseRadioFavoritesSortTagsList' ||
-             elId === 'BrowseRadioWebradiodbSearchTags' ||
-             elId === 'BrowseRadioWebradiodbSortTagsList')
+    else if (elId === 'RadioFavoritesSearchTags' ||
+             elId === 'RadioFavoritesSortTagsList' ||
+             elId === 'RadioWebradiodbSearchTags' ||
+             elId === 'RadioWebradiodbSortTagsList')
     {
         const tags = ["Added", "Bitrate", "Codec", "Country", "Description", "Genres", "Homepage", "Languages", "Last-Modified", "Name", "Region"];
         for (let i = 0, j = tags.length; i < j; i++) {
@@ -124,8 +124,8 @@ function addTagList(elId, list) {
             );
         }
     }
-    else if (elId === 'SearchSortTagsList' ||
-             elId === 'QueueCurrentSortTagsList')
+    else if (elId === 'LibrarySearchSortTagsList' ||
+             elId === 'PlaybackQueueCurrentSortTagsList')
     {
         if (features.featDbAdded === true) {
             stack.appendChild(
@@ -199,13 +199,13 @@ function addTagListSelect(elId, list) {
             );
         }
     }
-    else if (elId === 'modalSettingsBrowseDatabaseAlbumListSortInput') {
+    else if (elId === 'modalSettingsLibraryDatabaseAlbumListSortInput') {
         for (let i = 0, j = settings[list].length; i < j; i++) {
             select.appendChild(
                 elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])
             );
         }
-        const tags = setBrowseDatabaseAlbumListSortTags(list);
+        const tags = setLibraryDatabaseAlbumListSortTags(list);
         for (let i = 0, j = tags.length; i < j; i++) {
             select.appendChild(
                 elCreateTextTn('option', {"value": tags[i][0]}, tags[i][1])
@@ -234,7 +234,7 @@ function addTagListSelect(elId, list) {
  * @param {string} list name of the taglist
  * @returns {Array} array of tags and descriptions
  */
-function setBrowseDatabaseAlbumListSortTags(list) {
+function setLibraryDatabaseAlbumListSortTags(list) {
     const tags = [];
     if (settings.albumMode === 'adv') {
         if (settings.tagList.includes('Date') === true &&

@@ -12,18 +12,18 @@ let sortClickHandler;
 let listUpdateCallback;
 let listFooterCallback;
 const elements = {
-    btnBrowseDatabaseTagListTag: { textContent: '' },
-    BrowseDatabaseTagListTagDropdown: {},
-    BrowseDatabaseTagListSortDesc: {
+    btnLibraryDatabaseTagListTag: { textContent: '' },
+    LibraryDatabaseTagListTagDropdown: {},
+    LibraryDatabaseTagListSortDesc: {
         addEventListener(type, handler) {
             if (type === 'click') sortClickHandler = handler;
         }
     },
-    BrowseDatabaseTagList: {},
-    BrowseDatabaseTagListTitle: { textContent: '' },
-    SearchSearchStr: { value: 'query' },
-    BrowseDatabaseTagSearchStr: { value: 'tag query' },
-    BrowseDatabaseAlbumListSearchStr: { value: 'album query' }
+    LibraryDatabaseTagList: {},
+    LibraryDatabaseTagListTitle: { textContent: '' },
+    LibrarySearchSearchStr: { value: 'query' },
+    LibraryDatabaseTagSearchStr: { value: 'tag query' },
+    LibraryDatabaseAlbumListSearchStr: { value: 'album query' }
 };
 const context = vm.createContext({
     app: {
@@ -32,14 +32,14 @@ const context = vm.createContext({
             limit: 10,
             search: 'Name == "Jazz"',
             tag: 'Genre',
-            view: 'BrowseDatabaseTagList',
+            view: 'LibraryDatabaseTagList',
             sort: { desc: true }
         }
     },
     settings: {
         tagListAlbum: ['Album', 'Artist'],
         webuiSettings: { clickBrowseTag: 'album' },
-        viewBrowseDatabaseTagList: { mode: 'list', fields: ['Value'] }
+        viewLibraryDatabaseTagList: { mode: 'list', fields: ['Value'] }
     },
     handleSearchSimple(view) {
         calls.push(['search', view]);
@@ -102,21 +102,21 @@ const context = vm.createContext({
     elCreateTextTnNr(tag, attributes, phrase, count) { return { tag, attributes, phrase, count }; },
     addTblFooter(footer, node) { calls.push(['tableFooter', footer, node]); }
 });
-loadScript(context, 'views/viewBrowseDatabaseTag.js');
-const handleBrowseDatabaseTagList = vm.runInContext('handleBrowseDatabaseTagList', context);
-const initViewBrowseDatabaseTag = vm.runInContext('initViewBrowseDatabaseTag', context);
-const viewBrowseDatabaseTagListListClickHandler = vm.runInContext('viewBrowseDatabaseTagListListClickHandler', context);
+loadScript(context, 'views/viewLibraryDatabaseTag.js');
+const handleLibraryDatabaseTagList = vm.runInContext('handleLibraryDatabaseTagList', context);
+const initViewLibraryDatabaseTag = vm.runInContext('initViewLibraryDatabaseTag', context);
+const viewLibraryDatabaseTagListListClickHandler = vm.runInContext('viewLibraryDatabaseTagListListClickHandler', context);
 const parseDatabaseTagList = vm.runInContext('parseDatabaseTagList', context);
 const parseDatabaseTagListUpdate = vm.runInContext('parseDatabaseTagListUpdate', context);
 
-test('handleBrowseDatabaseTagList requests the current tag page and filters', () => {
+test('handleLibraryDatabaseTagList requests the current tag page and filters', () => {
     calls.length = 0;
-    handleBrowseDatabaseTagList();
+    handleLibraryDatabaseTagList();
 
     assert.deepEqual(calls.slice(0, 3), [
-        ['search', 'BrowseDatabaseTag'],
-        ['selectTag', 'BrowseDatabaseTagListTagDropdown', 'btnBrowseDatabaseTagListTagDesc', 'Genre'],
-        ['mirror', 'BrowseDatabaseTagListSortDesc', true]
+        ['search', 'LibraryDatabaseTag'],
+        ['selectTag', 'LibraryDatabaseTagListTagDropdown', 'btnLibraryDatabaseTagListTagDesc', 'Genre'],
+        ['mirror', 'LibraryDatabaseTagListSortDesc', true]
     ]);
     assert.deepEqual(calls[3].slice(0, 3), [
         'api',
@@ -124,12 +124,12 @@ test('handleBrowseDatabaseTagList requests the current tag page and filters', ()
         { offset: 20, limit: 10, searchstr: 'Name == "Jazz"', tag: 'Genre', sortdesc: true }
     ]);
     assert.equal(calls[3][4], true);
-    assert.equal(elements.btnBrowseDatabaseTagListTag.textContent, 'Genre');
+    assert.equal(elements.btnLibraryDatabaseTagListTag.textContent, 'Genre');
 });
 
-test('initViewBrowseDatabaseTag configures sorting and resets pagination on sort changes', () => {
+test('initViewLibraryDatabaseTag configures sorting and resets pagination on sort changes', () => {
     calls.length = 0;
-    initViewBrowseDatabaseTag();
+    initViewLibraryDatabaseTag();
     let prevented = false;
     let stopped = false;
     sortClickHandler({
@@ -138,8 +138,8 @@ test('initViewBrowseDatabaseTag configures sorting and resets pagination on sort
     });
 
     assert.deepEqual(calls.slice(0, 2), [
-        ['initSearch', 'BrowseDatabaseTag'],
-        ['setView', 'BrowseDatabaseTagList']
+        ['initSearch', 'LibraryDatabaseTag'],
+        ['setView', 'LibraryDatabaseTagList']
     ]);
     assert.equal(context.app.current.sort.desc, false);
     assert.equal(calls[2][0], 'goto');
@@ -158,15 +158,15 @@ test('tag-list clicks route album tags to browse and other tags to search', () =
 
     calls.length = 0;
     context.settings.webuiSettings.clickBrowseTag = 'album';
-    viewBrowseDatabaseTagListListClickHandler(event, target);
-    assert.equal(elements.BrowseDatabaseTagSearchStr.value, '');
-    assert.equal(elements.BrowseDatabaseAlbumListSearchStr.value, '');
+    viewLibraryDatabaseTagListListClickHandler(event, target);
+    assert.equal(elements.LibraryDatabaseTagSearchStr.value, '');
+    assert.equal(elements.LibraryDatabaseAlbumListSearchStr.value, '');
     assert.equal(calls[0][0], 'gotoBrowse');
 
     calls.length = 0;
     context.settings.webuiSettings.clickBrowseTag = 'song';
-    viewBrowseDatabaseTagListListClickHandler(event, { data: { tag: 'Genre' } });
-    assert.equal(elements.SearchSearchStr.value, '');
+    viewLibraryDatabaseTagListListClickHandler(event, { data: { tag: 'Genre' } });
+    assert.equal(elements.LibrarySearchSearchStr.value, '');
     assert.deepEqual(calls[0], ['gotoSearch', 'Genre', 'Jazz']);
 });
 
@@ -174,8 +174,8 @@ test('parseDatabaseTagList delegates list rendering and adds row actions', () =>
     calls.length = 0;
     parseDatabaseTagList({ result: { tag: 'Genre', totalEntities: 4 } });
 
-    assert.equal(elements.BrowseDatabaseTagListTitle.textContent, 'Genre');
-    assert.deepEqual(calls[0], ['updateList', 'BrowseDatabaseTagList']);
+    assert.equal(elements.LibraryDatabaseTagListTitle.textContent, 'Genre');
+    assert.deepEqual(calls[0], ['updateList', 'LibraryDatabaseTagList']);
     assert.equal(typeof listUpdateCallback, 'function');
     assert.equal(typeof listFooterCallback, 'function');
     const card = { attributes: {}, classList: { add() {} }, setAttribute(name, value) { this.attributes[name] = value; } };

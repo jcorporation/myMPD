@@ -181,11 +181,11 @@ function dragAndDropGrid(gridId) {
                 homeMoveIcon(oldPos, newPos);
                 break;
             }
-            case 'QueueCurrent': {
+            case 'PlaybackQueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
             }
-            case 'BrowsePlaylistDetail': {
+            case 'LibraryPlaylistDetail': {
                 currentPlaylistMoveSong(oldPos, newPos);
                 break;
             }

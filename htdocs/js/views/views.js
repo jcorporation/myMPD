@@ -43,8 +43,8 @@ function setView(viewName) {
     //init drag and drop
     switch(viewName) {
         case 'Home':
-        case 'QueueCurrent':
-        case 'BrowsePlaylistDetail':
+        case 'PlaybackQueueCurrent':
+        case 'LibraryPlaylistDetail':
             if (mode === 'table') {
                 dragAndDropTable(viewName + 'List');
             }
@@ -154,45 +154,45 @@ function viewClickHandler(event) {
     event.preventDefault();
     event.stopPropagation();
     switch(app.current.view) {
-        case 'BrowseDatabaseTagList':
-            viewBrowseDatabaseTagListListClickHandler(event, target);
+        case 'LibraryDatabaseTagList':
+            viewLibraryDatabaseTagListListClickHandler(event, target);
             break;
-        case 'BrowseDatabaseAlbumList':
-            viewBrowseDatabaseAlbumListListClickHandler(event, target);
+        case 'LibraryDatabaseAlbumList':
+            viewLibraryDatabaseAlbumListListClickHandler(event, target);
             break;
-        case 'BrowseDatabaseAlbumDetail':
-            viewBrowseDatabaseAlbumDetailListClickHandler(event, target);
+        case 'LibraryDatabaseAlbumDetail':
+            viewLibraryDatabaseAlbumDetailListClickHandler(event, target);
             break;
-        case 'BrowseFilesystem':
-            viewBrowseFilesystemListClickHandler(event, target);
+        case 'LibraryFilesystem':
+            viewLibraryFilesystemListClickHandler(event, target);
             break;
-        case 'BrowsePlaylistList':
+        case 'LibraryPlaylistList':
             viewPlaylistListListClickHandler(event, target);
             break;
-        case 'BrowsePlaylistDetail':
+        case 'LibraryPlaylistDetail':
             viewPlaylistDetailListClickHandler(event, target);
             break;
-        case 'BrowseRadioFavorites':
-            viewBrowseRadioFavoritesListClickHandler(event, target);
+        case 'RadioFavorites':
+            viewRadioFavoritesListClickHandler(event, target);
             break;
-        case 'BrowseRadioWebradiodb':
-            viewBrowseRadioWebradiodbListClickHandler(event, target);
+        case 'RadioWebradiodb':
+            viewRadioWebradiodbListClickHandler(event, target);
             break;
         case 'Home':
             viewHomeClickHandler(event, target);
             break;
-        case 'QueueCurrent':
-            viewQueueCurrentListClickHandler(event, target);
+        case 'PlaybackQueueCurrent':
+            viewPlaybackQueueCurrentListClickHandler(event, target);
             break;
-        case 'QueueJukeboxAlbum':
-        case 'QueueJukeboxSong':
-            viewQueueJukeboxListClickHandler(event, target);
+        case 'PlaybackQueueJukeboxAlbum':
+        case 'PlaybackQueueJukeboxSong':
+            viewPlaybackQueueJukeboxListClickHandler(event, target);
             break;
-        case 'QueueLastPlayed':
-            viewQueueLastPlayedListClickHandler(event, target);
+        case 'PlaybackQueueLastPlayed':
+            viewPlaybackQueueLastPlayedListClickHandler(event, target);
             break;
-        case 'Search':
-            viewSearchListClickHandler(event, target);
+        case 'LibrarySearch':
+            viewLibrarySearchListClickHandler(event, target);
             break;
         // No default
     }
@@ -259,16 +259,16 @@ function handleViewActionClick(event) {
             clickQuickRemove(event.target);
             break;
         case 'showSongsByTag': {
-            elGetById('SearchSearchStr').value = '';
+            elGetById('LibrarySearchSearchStr').value = '';
             const tag = findData(event.target, 'tag', 3);
             const value = findData(event.target, 'name', 3);
             gotoSearch(tag, value);
             break;
         }
         case 'showAlbumsByTag':
-            elGetById('BrowseDatabaseTagSearchStr').value = '';
+            elGetById('LibraryDatabaseTagSearchStr').value = '';
             // clear album search input
-            elGetById('BrowseDatabaseAlbumListSearchStr').value = '';
+            elGetById('LibraryDatabaseAlbumListSearchStr').value = '';
             gotoBrowse(event);
             break;
         case 'showStickersByTag': {
@@ -292,23 +292,23 @@ function handleViewActionClick(event) {
  */
 function getActionLinks(userData) {
     switch(app.current.view) {
-        case 'BrowsePlaylistDetail':
+        case 'LibraryPlaylistDetail':
             return pEl.actionPlaylistDetailIcons;
-        case 'QueueCurrent':
+        case 'PlaybackQueueCurrent':
             return pEl.actionQueueIcons;
-        case 'QueueJukeboxSong':
-        case 'QueueJukeboxAlbum':
+        case 'PlaybackQueueJukeboxSong':
+        case 'PlaybackQueueJukeboxAlbum':
             return pEl.actionJukeboxIcons;
-        case 'BrowseDatabaseTagList':
+        case 'LibraryDatabaseTagList':
             if (settings.tagListAlbum.includes(userData)) {
                 return features.featStickerAdv === true
-                    ? pEl.actionMenuBrowseDatabaseTagSongsAlbumsStickers
-                    : pEl.actionMenuBrowseDatabaseTagSongsAlbums;
+                    ? pEl.actionMenuLibraryDatabaseTagSongsAlbumsStickers
+                    : pEl.actionMenuLibraryDatabaseTagSongsAlbums;
             }
             return features.featStickerAdv === true
-                ? pEl.actionMenuBrowseDatabaseTagSongsStickers
-                : pEl.actionMenuBrowseDatabaseTagSongs;
-        case 'BrowseDatabaseAlbumDetail':
+                ? pEl.actionMenuLibraryDatabaseTagSongsStickers
+                : pEl.actionMenuLibraryDatabaseTagSongs;
+        case 'LibraryDatabaseAlbumDetail':
             if (userData === 'disc') {
                 return pEl.actionDiscIcons;
             }

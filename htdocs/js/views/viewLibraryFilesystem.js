@@ -3,14 +3,14 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowseFilesystem_js */
+/** @module viewLibraryFilesystem_js */
 
 /**
- * Handles BrowseFilesystem
+ * Handles LibraryFilesystem
  * @returns {void}
  */
-function handleBrowseFilesystem() {
-    handleSearchSimple('BrowseFilesystem');
+function handleLibraryFilesystem() {
+    handleSearchSimple('LibraryFilesystem');
     if (app.current.tag === '') {
         //default type is dir
         app.current.tag = 'dir';
@@ -21,11 +21,11 @@ function handleBrowseFilesystem() {
         "path": app.current.filter,
         "searchstr": app.current.search,
         "type": app.current.tag,
-        "fields": settings.viewBrowseFilesystemFetch.fields
+        "fields": settings.viewLibraryFilesystemFetch.fields
     }, parseFilesystem, true);
 
     //Create breadcrumb
-    const crumbEl = elGetById('BrowseFilesystemBreadcrumb');
+    const crumbEl = elGetById('LibraryFilesystemBreadcrumb');
     elClear(crumbEl);
     const home = elCreateIcon('a', {"class": ["myMPDicon"], "href": "#"}, 'house');
     setData(home, 'uri', '/');
@@ -61,10 +61,10 @@ function handleBrowseFilesystem() {
  * Initialization function for the browse filesystem view
  * @returns {void}
  */
-function initViewBrowseFilesystem() {
-    initSearchSimple('BrowseFilesystem');
+function initViewLibraryFilesystem() {
+    initSearchSimple('LibraryFilesystem');
 
-    elGetById('BrowseFilesystemBreadcrumb').addEventListener('click', function(event) {
+    elGetById('LibraryFilesystemBreadcrumb').addEventListener('click', function(event) {
         if (event.target.nodeName === 'A') {
             event.preventDefault();
             const uri = getData(event.target, 'uri');
@@ -74,12 +74,12 @@ function initViewBrowseFilesystem() {
             const scrollPos = browseFilesystemHistory[uri] !== undefined
                 ? browseFilesystemHistory[uri].scrollPos
                 : 0;
-            appGoto({...app.current, view: 'BrowseFilesystem', offset: offset,
+            appGoto({...app.current, view: 'LibraryFilesystem', offset: offset,
                             filter: uri, tag: 'dir', search: '', scrollPos: scrollPos});
         }
     }, false);
 
-    setView('BrowseFilesystem');
+    setView('LibraryFilesystem');
 }
 
 /**
@@ -88,7 +88,7 @@ function initViewBrowseFilesystem() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseFilesystemListClickHandler(event, target) {
+function viewLibraryFilesystemListClickHandler(event, target) {
     const uri = getData(target, 'uri');
     const dataType = getData(target, 'type');
     switch(dataType) {
@@ -113,10 +113,10 @@ function viewBrowseFilesystemListClickHandler(event, target) {
  */
  function parseFilesystem(obj) {
     //show images in folder
-    const imageList = elGetById('BrowseFilesystemImages');
+    const imageList = elGetById('LibraryFilesystemImages');
     elClear(imageList);
 
-    const table = elGetById('BrowseFilesystemList');
+    const table = elGetById('LibraryFilesystemList');
 
     if (checkResult(obj, table, undefined) === false) {
         elHide(imageList);

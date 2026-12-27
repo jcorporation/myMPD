@@ -1,11 +1,11 @@
-<div class="myMPDappView d-none" id="BrowsePlaylistDetail">
+<div class="myMPDappView d-none" id="LibraryPlaylistDetail">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group me-3">
                 <button
                     data-title-phrase="Playlists"
-                    data-href='{"cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}]}'
-                    id="btnBrowsePlaylistAll"
+                    data-href='{"cmd": "appGoto", "options": [{"view": "LibraryPlaylistList"}]}'
+                    id="btnLibraryPlaylistAll"
                     type="button"
                     class="btn-solid theme-secondary myMPDicon bi bi-view-list"
                 ></button>
@@ -13,11 +13,11 @@
             <div class="btn-group">
                 <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
-                    <span data-phrase="Any Tag" id="BrowsePlaylistDetailSearchTagsDesc" class="me-3"></span>
+                    <span data-phrase="Any Tag" id="LibraryPlaylistDetailSearchTagsDesc" class="me-3"></span>
                 </button>
-                <div class="menu p-3" id="BrowsePlaylistDetailSearchTags"></div>
+                <div class="menu p-3" id="LibraryPlaylistDetailSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="BrowsePlaylistDetailSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibraryPlaylistDetailSearchMatch">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with"></option>
                 <option value="==">==</option>
@@ -25,9 +25,9 @@
                 <option value="!=">!=</option>
                 <option value="!~" class="myMPDfeatPcre">!~</option>
             </select>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowsePlaylistDetailSearchStr" />
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibraryPlaylistDetailSearchStr" />
         </div>
-        <div id="BrowsePlaylistDetailContentBtns">
+        <div id="LibraryPlaylistDetailContentBtns">
             <div class="btn-group me-2">
                 <button
                     data-title-phrase="Validate and deduplicate playlist"
@@ -52,17 +52,17 @@
                 <button data-title-phrase="Sort playlist" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
                 <div class="menu p-3">
                     <h2 class="menu-header" data-phrase="Sort playlist"></h2>
-                    <div id="BrowsePlaylistDetailSortTagsDropdown"></div>
+                    <div id="LibraryPlaylistDetailSortTagsDropdown"></div>
                     <hr class="menu-divider"/>
                     <form>
                         <div class="form-field d-flex align-items-center">
-                            <input class="check theme-secondary" type="checkbox" id="BrowsePlaylistDetailSortDesc" /> <label class="" for="BrowsePlaylistDetailSortDesc" data-phrase="Descending"></label>
+                            <input class="check theme-secondary" type="checkbox" id="LibraryPlaylistDetailSortDesc" /> <label class="" for="LibraryPlaylistDetailSortDesc" data-phrase="Descending"></label>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-        <div class="d-none" id="BrowsePlaylistDetailSmartPlaylistContentBtns">
+        <div class="d-none" id="LibraryPlaylistDetailSmartPlaylistContentBtns">
             <div class="btn-group me-2">
                 <button data-title-phrase="Edit smart playlist" type="button" class="btn-solid theme-secondary myMPDicon bi bi-pencil" data-href='{"cmd": "editSmartPlaylistClick", "options": []}'></button>
             </div>
@@ -117,20 +117,20 @@
         <div class="btn-group">
             <button
                 data-title-phrase="Select"
-                id="BrowsePlaylistDetailSelectModeBtn"
+                id="LibraryPlaylistDetailSelectModeBtn"
                 data-href='{"cmd": "switchListMode", "options": ["target"]}'
                 type="button"
                 class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
             ></button>
             <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="BrowsePlaylistDetailSelectionDropdown">
+            <div class="menu p-3" id="LibraryPlaylistDetailSelectionDropdown">
                 <h2 data-phrase="Action for selection" class="menu-header"></h2>
                 <div class="d-grid gap-3"></div>
                 <hr class="menu-divider"/>
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
-        <div id="BrowsePlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
+        <div id="LibraryPlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div class="input-group myMPDfeatStickerAdv">
             <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
         </div>
@@ -143,23 +143,23 @@
                 type="button"
             ></button>
         </div>
-        <div id="BrowsePlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
+        <div id="LibraryPlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowsePlaylistDetailSearchCrumb"></div>
+    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="LibraryPlaylistDetailSearchCrumb"></div>
     <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none bi bi-exclamation-triangle">
         <span></span>
         <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
     </div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span id="BrowsePlaylistDetailTitle"></span></h1>
-    <small id="BrowsePlaylistDetailType"></small>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span id="LibraryPlaylistDetailTitle"></span></h1>
+    <small id="LibraryPlaylistDetailType"></small>
     <div class="row my-5">
-        <div id="BrowsePlaylistDetailImage" class="col"></div>
-        <div id="BrowsePlaylistDetailInfoCol" class="col">
-            <div id="BrowsePlaylistDetailInfo"></div>
-            <div id="BrowsePlaylistDetailSticker" class="myMPDfeatStickerAdv"></div>
+        <div id="LibraryPlaylistDetailImage" class="col"></div>
+        <div id="LibraryPlaylistDetailInfoCol" class="col">
+            <div id="LibraryPlaylistDetailInfo"></div>
+            <div id="LibraryPlaylistDetailSticker" class="myMPDfeatStickerAdv"></div>
         </div>
     </div>
     <div id="PlaylistDetailScriptOutput" class="my-5"></div>
-    <div id="BrowsePlaylistDetailContainer"></div>
-    <div class="btn-toolbar d-none justify-content-between" id="BrowsePlaylistDetailButtonsBottom"></div>
+    <div id="LibraryPlaylistDetailContainer"></div>
+    <div class="btn-toolbar d-none justify-content-between" id="LibraryPlaylistDetailButtonsBottom"></div>
 </div>

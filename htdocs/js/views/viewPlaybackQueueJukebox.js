@@ -3,30 +3,30 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewQueueJukebox_js */
+/** @module viewPlaybackQueueJukebox_js */
 
 /**
- * QueueJukeboxSong handler
+ * PlaybackQueueJukeboxSong handler
  * @returns {void}
  */
-function handleQueueJukeboxSong() {
-    handleQueueJukebox('QueueJukeboxSong');
+function handlePlaybackQueueJukeboxSong() {
+    handlePlaybackQueueJukebox('PlaybackQueueJukeboxSong');
 }
 
 /**
- * QueueJukeboxAlbum handler
+ * PlaybackQueueJukeboxAlbum handler
  * @returns {void}
  */
-function handleQueueJukeboxAlbum() {
-    handleQueueJukebox('QueueJukeboxAlbum');
+function handlePlaybackQueueJukeboxAlbum() {
+    handlePlaybackQueueJukebox('PlaybackQueueJukeboxAlbum');
 }
 
 /**
- * QueueJukeboxAlbum handler
+ * PlaybackQueueJukeboxAlbum handler
  * @param {string} view jukebox view to display (song or album)
  * @returns {void}
  */
-function handleQueueJukebox(view) {
+function handlePlaybackQueueJukebox(view) {
     handleSearchExpression(view);
     getJukeboxList(view);
 }
@@ -36,11 +36,11 @@ function handleQueueJukebox(view) {
  * @param {string} view jukebox view to display (song or album)
  * @returns {void}
  */
-function initViewQueueJukebox(view) {
+function initViewPlaybackQueueJukebox(view) {
     initSearchExpression(view);
 
-    setView('QueueJukeboxAlbum');
-    setView('QueueJukeboxSong');
+    setView('PlaybackQueueJukeboxAlbum');
+    setView('PlaybackQueueJukeboxSong');
 }
 
 /**
@@ -49,7 +49,7 @@ function initViewQueueJukebox(view) {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewQueueJukeboxListClickHandler(event, target) {
+function viewPlaybackQueueJukeboxListClickHandler(event, target) {
     if (settings.partition.jukeboxMode === 'song') {
         clickSong(getData(target, 'uri'), event);
     }
@@ -101,16 +101,16 @@ function parseJukeboxList(obj) {
         ? 'Album'
         : 'Song';
     if (app.current.view !== 'QueueJukebox' + view) {
-        appGoto({view: view === 'Album' ? 'QueueJukeboxAlbum' : 'QueueJukeboxSong'});
+        appGoto({view: view === 'Album' ? 'PlaybackQueueJukeboxAlbum' : 'PlaybackQueueJukeboxSong'});
     }
 
     if (settings.partition.jukeboxMode === 'off') {
-        elDisableId('QueueJukeboxAlbumRefillBtn');
-        elDisableId('QueueJukeboxSongRefillBtn');
+        elDisableId('PlaybackQueueJukeboxAlbumRefillBtn');
+        elDisableId('PlaybackQueueJukeboxSongRefillBtn');
     }
     else {
-        elEnableId('QueueJukeboxAlbumRefillBtn');
-        elEnableId('QueueJukeboxSongRefillBtn');
+        elEnableId('PlaybackQueueJukeboxAlbumRefillBtn');
+        elEnableId('PlaybackQueueJukeboxSongRefillBtn');
     }
 
     const table = elGetById(app.current.view + 'List');
@@ -173,7 +173,7 @@ function gotoJukebox() {
     const view = settings.partition.jukeboxMode === 'album'
         ? 'Album'
         : 'Song';
-    appGoto({view: view === 'Album' ? 'QueueJukeboxAlbum' : 'QueueJukeboxSong'});
+    appGoto({view: view === 'Album' ? 'PlaybackQueueJukeboxAlbum' : 'PlaybackQueueJukeboxSong'});
 }
 
 /**

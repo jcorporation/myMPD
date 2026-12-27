@@ -3,14 +3,14 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowseRadioFavorites_js */
+/** @module viewRadioFavorites_js */
 
 /**
  * Browse RadioFavorites handler
  * @returns {void}
  */
-function handleBrowseRadioFavorites() {
-    handleRadioBrowseSearch('BrowseRadioFavorites',
+function handleRadioFavorites() {
+    handleRadioBrowseSearch('RadioFavorites',
         'MYMPD_API_WEBRADIO_FAVORITE_SEARCH', parseRadioFavoritesList);
 }
 
@@ -18,9 +18,9 @@ function handleBrowseRadioFavorites() {
  * Initialization function for radio favorites elements
  * @returns {void}
  */
-function initViewBrowseRadioFavorites() {
-    initSearchExpression('BrowseRadioFavorites');
-    setView('BrowseRadioFavorites');
+function initViewRadioFavorites() {
+    initSearchExpression('RadioFavorites');
+    setView('RadioFavorites');
 }
 
 /**
@@ -29,7 +29,7 @@ function initViewBrowseRadioFavorites() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseRadioFavoritesListClickHandler(event, target) {
+function viewRadioFavoritesListClickHandler(event, target) {
     const uri = getData(target, 'uri');
     clickRadioFavorites(uri, event);
 }
@@ -40,7 +40,7 @@ function viewBrowseRadioFavoritesListClickHandler(event, target) {
  * @returns {void}
  */
 function parseRadioFavoritesList(obj) {
-    const table = elGetById('BrowseRadioFavoritesList');
+    const table = elGetById('RadioFavoritesList');
     if (checkResult(obj, table, undefined) === false) {
         return;
     }

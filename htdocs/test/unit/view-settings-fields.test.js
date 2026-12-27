@@ -21,7 +21,7 @@ const context = vm.createContext({
         tagList: ['Artist', 'Album'],
         tagListAlbum: ['Album', 'Artist', 'Disc'],
         albumMode: 'simple',
-        viewBrowseDatabaseTagList: { fields: ['Value', 'Missing'] }
+        viewLibraryDatabaseTagList: { fields: ['Value', 'Missing'] }
     },
     features: {
         featTags: false,
@@ -145,11 +145,11 @@ class FieldList {
 }
 
 test('setFields returns the database tag fields without adding unrelated columns', () => {
-    assert.deepEqual(Array.from(setFields('BrowseDatabaseTagList')), ['Value', 'Thumbnail']);
+    assert.deepEqual(Array.from(setFields('LibraryDatabaseTagList')), ['Value', 'Thumbnail']);
 });
 
 test('setFields adds view-specific columns and sorts the song-field list', () => {
-    assert.deepEqual(Array.from(setFields('QueueCurrent')), [
+    assert.deepEqual(Array.from(setFields('PlaybackQueueCurrent')), [
         'Added', 'Album', 'Artist', 'AudioFormat', 'Duration', 'Filetype', 'Last-Modified',
         'Pos', 'Priority', 'Thumbnail', 'Title'
     ]);
@@ -181,8 +181,8 @@ test('createFieldItem carries the field name and translated action labels', () =
 });
 
 test('filterFields removes stored fields that are no longer available', () => {
-    filterFields('BrowseDatabaseTagList');
-    assert.deepEqual(Array.from(context.settings.viewBrowseDatabaseTagList.fields), ['Value']);
+    filterFields('LibraryDatabaseTagList');
+    assert.deepEqual(Array.from(context.settings.viewLibraryDatabaseTagList.fields), ['Value']);
 });
 
 test('setViewOptions adds available fields and updates options after selection', () => {
@@ -195,7 +195,7 @@ test('setViewOptions adds available fields and updates options after selection',
         Array.from(child.attributes.class ?? []).includes(selector.slice(1))
     ) ?? null;
 
-    setViewOptions('BrowseDatabaseTagList', form, { fields: ['Value'] });
+    setViewOptions('LibraryDatabaseTagList', form, { fields: ['Value'] });
 
     const enabledList = form.children.find(child => Array.from(child.attributes.class ?? []).includes('myMPDfieldsEnabled'));
     const available = form.querySelector('.myMPDfieldsAvailable');
@@ -206,7 +206,7 @@ test('setViewOptions adds available fields and updates options after selection',
     available.listeners.change();
     assert.deepEqual(enabledList.children.map(item => item.attributes['data-field']), ['Value', 'Thumbnail']);
     assert.deepEqual(available.children.map(option => option.attributes.value), ['']);
-    updateAvailableFieldOptions('BrowseDatabaseTagList', form);
+    updateAvailableFieldOptions('LibraryDatabaseTagList', form);
     assert.deepEqual(available.children.map(option => option.attributes.value), ['']);
 });
 
@@ -276,10 +276,10 @@ test('fieldClick moves selected fields up and down in their list', () => {
         stopPropagation() {}
     };
 
-    fieldClick(event, 'QueueCurrent');
+    fieldClick(event, 'PlaybackQueueCurrent');
     assert.deepEqual(list.items.map(entry => entry.name), ['Album', 'Artist', 'Title']);
 
     button.getAttribute = () => 'down';
-    fieldClick(event, 'QueueCurrent');
+    fieldClick(event, 'PlaybackQueueCurrent');
     assert.deepEqual(list.items.map(entry => entry.name), ['Artist', 'Album', 'Title']);
 });

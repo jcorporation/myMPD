@@ -6808,7 +6808,7 @@
                     }
                   }
                 },
-                "viewSearch": {
+                "viewLibrarySearch": {
                   "description": "Saved view settings for search results.",
                   "type": "object",
                   "properties": {
@@ -6830,7 +6830,7 @@
                     }
                   }
                 },
-                "viewBrowseDatabaseAlbumDetailInfo": {
+                "viewLibraryDatabaseAlbumDetailInfo": {
                   "description": "Saved display settings for additional album-detail information.",
                   "type": "object",
                   "properties": {
@@ -6852,7 +6852,7 @@
                     }
                   }
                 },
-                "viewBrowseDatabaseAlbumDetail": {
+                "viewLibraryDatabaseAlbumDetail": {
                   "description": "Saved view settings for the database album-detail page.",
                   "type": "object",
                   "properties": {
@@ -6874,7 +6874,7 @@
                     }
                   }
                 },
-                "viewBrowseDatabaseAlbumList": {
+                "viewLibraryDatabaseAlbumList": {
                   "description": "Saved view settings for the database album list.",
                   "type": "object",
                   "properties": {
@@ -6896,7 +6896,7 @@
                     }
                   }
                 },
-                "viewBrowseDatabaseTagList": {
+                "viewLibraryDatabaseTagList": {
                   "description": "Saved view settings for the database tag list.",
                   "type": "object",
                   "properties": {
@@ -6918,7 +6918,7 @@
                     }
                   }
                 },
-                "viewBrowsePlaylistList": {
+                "viewLibraryPlaylistList": {
                   "description": "Saved view settings for the playlist list.",
                   "type": "object",
                   "properties": {
@@ -6940,7 +6940,7 @@
                     }
                   }
                 },
-                "viewBrowsePlaylistDetail": {
+                "viewLibraryPlaylistDetail": {
                   "description": "Saved view settings for playlist details.",
                   "type": "object",
                   "properties": {
@@ -6962,7 +6962,7 @@
                     }
                   }
                 },
-                "viewBrowseFilesystem": {
+                "viewLibraryFilesystem": {
                   "description": "Saved view settings for filesystem browsing.",
                   "type": "object",
                   "properties": {
@@ -6984,7 +6984,7 @@
                     }
                   }
                 },
-                "viewPlayback": {
+                "viewPlaybackNowPlaying": {
                   "description": "Saved view settings for the playback page.",
                   "type": "object",
                   "properties": {
@@ -7004,7 +7004,7 @@
                     }
                   }
                 },
-                "viewQueueCurrent": {
+                "viewPlaybackQueueCurrent": {
                   "description": "Saved view settings for the current queue.",
                   "type": "object",
                   "properties": {
@@ -7026,7 +7026,7 @@
                     }
                   }
                 },
-                "viewQueueLastPlayed": {
+                "viewPlaybackQueueLastPlayed": {
                   "description": "Saved view settings for the last-played queue.",
                   "type": "object",
                   "properties": {
@@ -7048,7 +7048,7 @@
                     }
                   }
                 },
-                "viewQueueJukeboxSong": {
+                "viewPlaybackQueueJukeboxSong": {
                   "description": "Saved view settings for the jukebox song queue.",
                   "type": "object",
                   "properties": {
@@ -7070,7 +7070,7 @@
                     }
                   }
                 },
-                "viewQueueJukeboxAlbum": {
+                "viewPlaybackQueueJukeboxAlbum": {
                   "description": "Saved view settings for the jukebox album queue.",
                   "type": "object",
                   "properties": {
@@ -7092,7 +7092,7 @@
                     }
                   }
                 },
-                "viewBrowseRadioWebradiodb": {
+                "viewRadioWebradiodb": {
                   "description": "Saved view settings for the Webradio directory.",
                   "type": "object",
                   "properties": {
@@ -7114,7 +7114,7 @@
                     }
                   }
                 },
-                "viewBrowseRadioFavorites": {
+                "viewRadioFavorites": {
                   "description": "Saved view settings for favorite radio stations.",
                   "type": "object",
                   "properties": {
@@ -7518,18 +7518,19 @@
                       "type": "string",
                       "enum": [
                         "Home",
-                        "Playback",
-                        "QueueCurrent",
-                        "QueueLastPlayed",
-                        "QueueJukeboxSong",
-                        "QueueJukeboxAlbum",
-                        "BrowseDatabaseAlbumList",
-                        "BrowsePlaylistList",
-                        "BrowseFilesystem",
-                        "BrowseRadioFavorites",
-                        "BrowseRadioWebradiodb",
-
-                        "Search"
+                        "LibraryOverview",
+                        "LibrarySearch",
+                        "LibraryDatabaseAlbumList",
+                        "LibraryPlaylistList",
+                        "LibraryFilesystem",
+                        "PlaybackOverview",
+                        "PlaybackNowPlaying",
+                        "PlaybackQueueCurrent",
+                        "PlaybackQueueLastPlayed",
+                        "PlaybackQueueJukeboxSong",
+                        "PlaybackQueueJukeboxAlbum",
+                        "RadioFavorites",
+                        "RadioWebradiodb"
                       ],
                       "examples": [
                         "Home"
@@ -8425,18 +8426,19 @@
                 "type": "string",
                 "enum": [
                   "Home",
-                  "Playback",
-                  "QueueCurrent",
-                  "QueueLastPlayed",
-                  "QueueJukeboxSong",
-                  "QueueJukeboxAlbum",
-                  "BrowseDatabaseAlbumList",
-                  "BrowsePlaylistList",
-                  "BrowseFilesystem",
-                  "BrowseRadioFavorites",
-                  "BrowseRadioWebradiodb",
-
-                  "Search"
+                  "LibraryOverview",
+                  "LibrarySearch",
+                  "LibraryDatabaseAlbumList",
+                  "LibraryPlaylistList",
+                  "LibraryFilesystem",
+                  "PlaybackOverview",
+                  "PlaybackNowPlaying",
+                  "PlaybackQueueCurrent",
+                  "PlaybackQueueLastPlayed",
+                  "PlaybackQueueJukeboxSong",
+                  "PlaybackQueueJukeboxAlbum",
+                  "RadioFavorites",
+                  "RadioWebradiodb"
                 ],
                 "examples": [
                   "Home"
@@ -8933,7 +8935,7 @@
         {
           "name": "view",
           "description": "Route view ID that owns the profile.",
-          "schema": {"type": "string", "examples": ["viewBrowseDatabaseAlbumList"]},
+          "schema": {"type": "string", "examples": ["viewLibraryDatabaseAlbumList"]},
           "required": true
         },
         {
@@ -8964,7 +8966,7 @@
         {
           "name": "view",
           "description": "View ID that owns the profile; any alphanumeric view ID is accepted.",
-          "schema": {"type": "string", "examples": ["viewBrowseDatabaseAlbumList", "viewFutureView"]},
+          "schema": {"type": "string", "examples": ["viewLibraryDatabaseAlbumList", "viewFutureView"]},
           "required": true
         },
         {

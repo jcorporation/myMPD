@@ -10,9 +10,9 @@
  * @returns {void}
  */
 function initBrowse() {
-    elGetById('BrowseDatabaseTagListTagDropdown').addEventListener('click', function (event) {
+    elGetById('LibraryDatabaseTagListTagDropdown').addEventListener('click', function (event) {
         const tag = getData(event.target, 'tag');
-        appGoto({view: 'BrowseDatabaseTagList', offset: 0,
+        appGoto({view: 'LibraryDatabaseTagList', offset: 0,
             filter: tag, sort: {'tag': tag, 'desc': false}, tag: tag, search: ''});
     }, false);
 }
@@ -126,7 +126,7 @@ function gotoBrowse(event) {
  */
 //eslint-disable-next-line no-unused-vars
 function gotoAlbum(albumId) {
-    appGoto({view: 'BrowseDatabaseAlbumDetail', offset: 0, filter: albumId});
+    appGoto({view: 'LibraryDatabaseAlbumDetail', offset: 0, filter: albumId});
 }
 
 /**
@@ -141,7 +141,7 @@ function gotoAlbumList(tag, value) {
         //convert string to array
         value = [value];
     }
-    elGetById('BrowseDatabaseAlbumListSearchStr').value = '';
+    elGetById('LibraryDatabaseAlbumListSearchStr').value = '';
     let expression = '(';
     for (let i = 0, j = value.length; i < j; i++) {
         if (i > 0) {
@@ -150,7 +150,7 @@ function gotoAlbumList(tag, value) {
         expression += '(' + tag + ' == \'' + escapeMPD(value[i]) + '\')';
     }
     expression += ')';
-    appGoto({view: 'BrowseDatabaseAlbumList', offset: 0, filter: 'any',
+    appGoto({view: 'LibraryDatabaseAlbumList', offset: 0, filter: 'any',
             sort: {'tag': settings.webuiSettings.browseDatabaseAlbumListSort, 'desc': false},
             tag: 'Album', search: expression});
 }
@@ -163,8 +163,8 @@ function gotoAlbumList(tag, value) {
  */
 //eslint-disable-next-line no-unused-vars
 function gotoFilesystem(uri, type) {
-    elGetById('BrowseFilesystemSearchStr').value = '';
-    appGoto({view: 'BrowseFilesystem', offset: 0, filter: uri,
+    elGetById('LibraryFilesystemSearchStr').value = '';
+    appGoto({view: 'LibraryFilesystem', offset: 0, filter: uri,
             sort: {'tag': '', 'desc': false}, tag: type, search: ''});
 }
 
@@ -185,6 +185,6 @@ function gotoSearch(tag, value) {
         }
     }
     const expression = '(' + filters.join(' AND ') + ')';
-    appGoto({view: 'Search', offset: 0, filter: tag,
-            sort: {'tag': app.views.Search.sort.tag, 'desc': false}, tag: tag, search: expression});
+    appGoto({view: 'LibrarySearch', offset: 0, filter: tag,
+            sort: {'tag': app.views.LibrarySearch.sort.tag, 'desc': false}, tag: tag, search: expression});
 }

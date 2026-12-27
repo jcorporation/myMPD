@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({
-    app: { current: { view: 'Search' } },
+    app: { current: { view: 'LibrarySearch' } },
     currentState: { currentSongId: 7 },
     features: { featPlaylists: true, featStickerAdv: true },
     getData(element, key) {
@@ -75,7 +75,7 @@ function getCommands(body) {
 }
 
 test('song menu includes eligible playback, playlist, home, and song-detail actions', () => {
-    context.app.current.view = 'Search';
+    context.app.current.view = 'LibrarySearch';
     context.currentState.currentSongId = 7;
     context.features.featPlaylists = true;
     context.features.featStickerAdv = true;
@@ -104,7 +104,7 @@ test('song menu includes eligible playback, playlist, home, and song-detail acti
 });
 
 test('queue song menu omits queue mutations and offers favorite radio actions', () => {
-    context.app.current.view = 'QueueCurrent';
+    context.app.current.view = 'PlaybackQueueCurrent';
     context.currentState.currentSongId = -1;
     context.features.featPlaylists = true;
     context.features.featStickerAdv = false;

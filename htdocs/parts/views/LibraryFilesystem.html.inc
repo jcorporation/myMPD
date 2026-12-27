@@ -1,18 +1,18 @@
-<div class="myMPDappView d-none" id="BrowseFilesystem">
+<div class="myMPDappView d-none" id="LibraryFilesystem">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseFilesystemSearchStr" />
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibraryFilesystemSearchStr" />
         </div>
-        <div class="btn-group" id="BrowseFilesystemAddAllSongsGrp">
+        <div class="btn-group" id="LibraryFilesystemAddAllSongsGrp">
             <button
                 data-title-phrase="Append to queue"
                 data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
-                id="BrowseFilesystemAddAllSongs"
+                id="LibraryFilesystemAddAllSongs"
                 class="btn-solid theme-secondary myMPDicon bi bi-plus-circle"
             ></button>
-            <button id="BrowseFilesystemAddAllSongsBtn" data-title-phrase="Actions" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu" id="BrowseFilesystemAddAllSongsDropdown">
+            <button id="LibraryFilesystemAddAllSongsBtn" data-title-phrase="Actions" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+            <div class="menu" id="LibraryFilesystemAddAllSongsDropdown">
                 <div class="d-grid gap-3">
                     <button
                         data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
@@ -57,13 +57,13 @@
         <div class="btn-group">
             <button
                 data-title-phrase="Select"
-                id="BrowseFilesystemSelectModeBtn"
+                id="LibraryFilesystemSelectModeBtn"
                 data-href='{"cmd": "switchListMode", "options": ["target"]}'
                 type="button"
                 class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
             ></button>
             <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="BrowseFilesystemSelectionDropdown">
+            <div class="menu p-3" id="LibraryFilesystemSelectionDropdown">
                 <h2 data-phrase="Action for selection" class="menu-header"></h2>
                 <div class="d-grid gap-3"></div>
                 <hr class="menu-divider"/>
@@ -79,11 +79,11 @@
                 type="button"
             ></button>
         </div>
-        <div id="BrowseFilesystemPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
+        <div id="LibraryFilesystemPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <ol id="BrowseFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto bg-secondary"></ol>
-    <div id="BrowseFilesystemImages" class="myMPDfeatLibrary myMPDnotClickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
+    <ol id="LibraryFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto bg-secondary"></ol>
+    <div id="LibraryFilesystemImages" class="myMPDfeatLibrary myMPDnotClickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-folder me-6" aria-hidden="true"></span><span data-phrase="Filesystem"></span></h1>
-    <div id="BrowseFilesystemContainer"></div>
-    <div class="btn-toolbar d-none justify-content-between" id="BrowseFilesystemButtonsBottom"></div>
+    <div id="LibraryFilesystemContainer"></div>
+    <div class="btn-toolbar d-none justify-content-between" id="LibraryFilesystemButtonsBottom"></div>
 </div>

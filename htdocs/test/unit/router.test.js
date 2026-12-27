@@ -19,9 +19,29 @@ const context = vm.createContext({
                 tag: '',
                 search: '',
                 sort: defaultSort
+            },
+            LibraryFilesystem: {
+                offset: 0,
+                limit: 20,
+                filter: 'dir',
+                tag: '',
+                search: '',
+                sort: defaultSort
+            },
+            PlaybackNowPlaying: {
+                offset: 0,
+                limit: 20,
+                filter: '',
+                tag: '',
+                search: '',
+                sort: defaultSort
             }
         },
-        defaultViews: { Home: { sort: defaultSort } }
+        defaultViews: {
+            Home: { sort: defaultSort },
+            LibraryFilesystem: { sort: defaultSort },
+            PlaybackNowPlaying: { sort: defaultSort }
+        }
     },
     settings: { viewProfiles: [] },
     isDefined(value) {
@@ -37,7 +57,7 @@ const normalizeRoute = vm.runInContext('normalizeRoute', context);
 
 test('encodes persistent route fields and omits transient navigation state', () => {
     const route = {
-        view: 'BrowseDatabaseAlbumList',
+        view: 'LibraryDatabaseAlbumList',
         profile: 'Jazz Picks',
         offset: 25,
         limit: 50,
@@ -52,7 +72,7 @@ test('encodes persistent route fields and omits transient navigation state', () 
     const decoded = decodeRouteState('#' + encoded);
 
     assert.deepEqual(JSON.parse(JSON.stringify(decoded)), {
-        view: 'BrowseDatabaseAlbumList',
+        view: 'LibraryDatabaseAlbumList',
         profile: 'Jazz Picks',
         offset: 25,
         limit: 50,
@@ -88,6 +108,11 @@ test('normalizes route defaults and numeric paging fields', () => {
         profile: '',
         sort: defaultSort
     });
+});
+
+test('rejects view IDs that are no longer defined', () => {
+    assert.equal(normalizeRoute({ view: 'BrowseFilesystem' }), undefined);
+    assert.equal(normalizeRoute({ view: 'Playback' }), undefined);
 });
 
 test('normalizes invalid route fields and rejects unknown views', () => {

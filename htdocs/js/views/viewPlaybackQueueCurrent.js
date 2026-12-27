@@ -3,16 +3,16 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewQueueCurrent_js */
+/** @module viewPlaybackQueueCurrent_js */
 
 /**
  * Current queue handler
  * @returns {void}
  */
-function handleQueueCurrent() {
-    handleSearchExpression('QueueCurrent');
-    setCheckboxValueId('QueueCurrentSortDesc', app.current.sort.desc);
-    selectTag('QueueCurrentSortTagsList', undefined, app.current.sort.tag);
+function handlePlaybackQueueCurrent() {
+    handleSearchExpression('PlaybackQueueCurrent');
+    setCheckboxValueId('PlaybackQueueCurrentSortDesc', app.current.sort.desc);
+    selectTag('PlaybackQueueCurrentSortTagsList', undefined, app.current.sort.tag);
     const searchMatchEl = elGetById(app.current.view + 'SearchMatch');
 
     sendAPIview("MYMPD_API_QUEUE_SEARCH", {
@@ -21,18 +21,18 @@ function handleQueueCurrent() {
         "sort": app.current.sort.tag,
         "sortdesc": app.current.sort.desc,
         "expression": app.current.search,
-        "fields": settings.viewQueueCurrentFetch.fields
+        "fields": settings.viewPlaybackQueueCurrentFetch.fields
     }, parseQueue, true);
 
     if (app.current.filter === 'prio') {
-        elShowId('QueueCurrentSearchPriorityMatch');
+        elShowId('PlaybackQueueCurrentSearchPriorityMatch');
         searchMatchEl.value = '>=';
     }
     else {
         if (getSelectValue(searchMatchEl) === '>=') {
             searchMatchEl.value = 'contains';
         }
-        elHideId('QueueCurrentSearchPriorityMatch');
+        elHideId('PlaybackQueueCurrentSearchPriorityMatch');
     }
 }
 
@@ -40,11 +40,11 @@ function handleQueueCurrent() {
  * Initializes the current queue elements
  * @returns {void}
  */
-function initViewQueueCurrent() {
-    initSortBtns('QueueCurrent');
-    initSearchExpression('QueueCurrent');
+function initViewPlaybackQueueCurrent() {
+    initSortBtns('PlaybackQueueCurrent');
+    initSearchExpression('PlaybackQueueCurrent');
 
-    setView('QueueCurrent');
+    setView('PlaybackQueueCurrent');
 }
 
 /**
@@ -53,7 +53,7 @@ function initViewQueueCurrent() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewQueueCurrentListClickHandler(event, target) {
+function viewPlaybackQueueCurrentListClickHandler(event, target) {
     clickQueueSong(getData(target, 'songid'), getData(target, 'uri'), event);
 }
 
@@ -67,13 +67,13 @@ function parseQueue(obj) {
     if (obj.result &&
         obj.result.totalEntities > 1)
     {
-        elEnableId('QueueCurrentGotoPlayingSongBtn');
+        elEnableId('PlaybackQueueCurrentGotoPlayingSongBtn');
     }
     else {
-        elDisableId('QueueCurrentGotoPlayingSongBtn');
+        elDisableId('PlaybackQueueCurrentGotoPlayingSongBtn');
     }
 
-    const table = elGetById('QueueCurrentList');
+    const table = elGetById('PlaybackQueueCurrentList');
     if (checkResult(obj, table, undefined) === false) {
         return;
     }
@@ -86,7 +86,7 @@ function parseQueue(obj) {
     }
 
     if (settings['view' + app.current.view].mode === 'table') {
-        const colspan = settings['viewQueueCurrent'].fields.length;
+        const colspan = settings['viewPlaybackQueueCurrent'].fields.length;
         const smallWidth = uiSmallWidthTagRows();
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
@@ -318,7 +318,7 @@ function setPlayingRow(playingRow) {
 //eslint-disable-next-line no-unused-vars
 function gotoPlayingSong() {
     if (currentState.songPos === -1) {
-        elDisableId('QueueCurrentGotoPlayingSongBtn');
+        elDisableId('PlaybackQueueCurrentGotoPlayingSongBtn');
         return;
     }
 

@@ -23,8 +23,8 @@ function updateSmartPlaylist(plist) {
  */
 //eslint-disable-next-line no-unused-vars
 function updateSmartPlaylistClick() {
-    setUpdateViewId('BrowsePlaylistDetailList');
-    updateSmartPlaylist(getDataId('BrowsePlaylistDetailList', 'uri'));
+    setUpdateViewId('LibraryPlaylistDetailList');
+    updateSmartPlaylist(getDataId('LibraryPlaylistDetailList', 'uri'));
 }
 
 /**
@@ -33,5 +33,5 @@ function updateSmartPlaylistClick() {
  */
 //eslint-disable-next-line no-unused-vars
 function editSmartPlaylistClick() {
-    showSmartPlaylist(getDataId('BrowsePlaylistDetailList', 'uri'));
+    showSmartPlaylist(getDataId('LibraryPlaylistDetailList', 'uri'));
 }

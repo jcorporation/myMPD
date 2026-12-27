@@ -36,7 +36,7 @@ function deleteRadioFavorites(names) {
     sendAPI("MYMPD_API_WEBRADIO_FAVORITE_RM", {
         "names": names
     }, function() {
-        handleBrowseRadioFavorites();
+        handleRadioFavorites();
     }, false);
 }
 

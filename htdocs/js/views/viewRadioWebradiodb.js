@@ -3,14 +3,14 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowseRadioWebradiodb_js */
+/** @module viewRadioWebradiodb_js */
 
 /**
  * WebradioDB Browse handler
  * @returns {void}
  */
-function handleBrowseRadioWebradiodb() {
-    handleRadioBrowseSearch('BrowseRadioWebradiodb',
+function handleRadioWebradiodb() {
+    handleRadioBrowseSearch('RadioWebradiodb',
         'MYMPD_API_WEBRADIODB_SEARCH', parseSearchWebradiodb);
 }
 
@@ -18,10 +18,10 @@ function handleBrowseRadioWebradiodb() {
  * Initialization function for webradioDB elements
  * @returns {void}
  */
-function initViewBrowseRadioWebradiodb() {
-    initSearchExpression('BrowseRadioWebradiodb');
-    initSortBtns('BrowseRadioWebradiodb');
-    setView('BrowseRadioWebradiodb');
+function initViewRadioWebradiodb() {
+    initSearchExpression('RadioWebradiodb');
+    initSortBtns('RadioWebradiodb');
+    setView('RadioWebradiodb');
 }
 
 /**
@@ -30,7 +30,7 @@ function initViewBrowseRadioWebradiodb() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseRadioWebradiodbListClickHandler(event, target) {
+function viewRadioWebradiodbListClickHandler(event, target) {
     const uri = getData(target, 'uri');
     if (settings.webuiSettings.clickWebradiodb === 'add') {
         showEditRadioFavorite({
@@ -51,7 +51,7 @@ function viewBrowseRadioWebradiodbListClickHandler(event, target) {
  * @returns {void}
  */
 function parseSearchWebradiodb(obj) {
-    const table = elGetById('BrowseRadioWebradiodbList');
+    const table = elGetById('RadioWebradiodbList');
 
     if (checkResult(obj, table, undefined) === false) {
         return;

@@ -5,23 +5,24 @@
 
 /** @module settings_js */
 
+
 const builtinViewSettings = {
     "viewHome": {"mode": "grid", "fields": ["Name"]},
-    "viewQueueCurrent": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
-    "viewSearch": {"mode": "table", "fields": ["Title", "Artist", "Album", "Duration"]},
-    "viewBrowseDatabaseAlbumDetailInfo": {"mode": "table", "fields": ["Album", "AlbumArtist", "Genre"]},
-    "viewBrowseDatabaseAlbumDetail": {"mode": "table", "fields": ["Track", "Title", "Duration"]},
-    "viewBrowseDatabaseAlbumList": {"mode": "grid", "fields": ["Album", "AlbumArtist", "Thumbnail"]},
-    "viewBrowseDatabaseTagList": {"mode": "grid", "fields": ["Value"]},
-    "viewBrowsePlaylistDetail": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
-    "viewBrowsePlaylistList": {"mode": "table", "fields": ["Type", "Name", "Last-Modified"]},
-    "viewBrowseFilesystem": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
-    "viewPlayback": {"mode": "table", "fields": ["Artist", "Album"]},
-    "viewQueueLastPlayed": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "LastPlayed"]},
-    "viewQueueJukeboxSong": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album"]},
-    "viewQueueJukeboxAlbum": {"mode": "table", "fields": ["Pos", "Album", "AlbumArtist"]},
-    "viewBrowseRadioWebradiodb": {"mode": "table", "fields": ["Name", "Country", "Language", "Genre"]},
-    "viewBrowseRadioFavorites": {"mode": "grid", "fields": ["Name", "Genre", "Country"]}
+    "viewPlaybackQueueCurrent": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewLibrarySearch": {"mode": "table", "fields": ["Title", "Artist", "Album", "Duration"]},
+    "viewLibraryDatabaseAlbumDetailInfo": {"mode": "table", "fields": ["Album", "AlbumArtist", "Genre"]},
+    "viewLibraryDatabaseAlbumDetail": {"mode": "table", "fields": ["Track", "Title", "Duration"]},
+    "viewLibraryDatabaseAlbumList": {"mode": "grid", "fields": ["Album", "AlbumArtist", "Thumbnail"]},
+    "viewLibraryDatabaseTagList": {"mode": "grid", "fields": ["Value"]},
+    "viewLibraryPlaylistDetail": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewLibraryPlaylistList": {"mode": "table", "fields": ["Type", "Name", "Last-Modified"]},
+    "viewLibraryFilesystem": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "Duration"]},
+    "viewPlaybackNowPlaying": {"mode": "table", "fields": ["Artist", "Album"]},
+    "viewPlaybackQueueLastPlayed": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album", "LastPlayed"]},
+    "viewPlaybackQueueJukeboxSong": {"mode": "table", "fields": ["Pos", "Title", "Artist", "Album"]},
+    "viewPlaybackQueueJukeboxAlbum": {"mode": "table", "fields": ["Pos", "Album", "AlbumArtist"]},
+    "viewRadioWebradiodb": {"mode": "table", "fields": ["Name", "Country", "Language", "Genre"]},
+    "viewRadioFavorites": {"mode": "grid", "fields": ["Name", "Genre", "Country"]}
 };
 
 /**
@@ -81,8 +82,7 @@ function parseSettings(obj) {
     settings.viewProfiles = settings.viewProfiles ?? [];
     settings.viewDefaults = {};
     for (const key in builtinViewSettings) {
-        const legacy = settings[key];
-        const config = Array.isArray(legacy?.fields) ? legacy : builtinViewSettings[key];
+        const config = Array.isArray(settings[key]?.fields) ? settings[key] : builtinViewSettings[key];
         settings.viewDefaults[key] = {...config, fields: config.fields.slice()};
     }
     for (const profile of settings.viewProfiles) {
@@ -188,13 +188,13 @@ function parseSettings(obj) {
 
     if (settings.webuiSettings.footerSettingsPlayback === true) {
         elShowId('footerSettingsPlayback');
-        elHideId('PlaybackSettingsPlayback');
-        elHideId('QueueCurrentSettingsPlayback');
+        elHideId('PlaybackNowPlayingSettingsPlayback');
+        elHideId('PlaybackQueueCurrentSettingsPlayback');
     }
     else {
         elHideId('footerSettingsPlayback');
-        elShowId('PlaybackSettingsPlayback');
-        elShowId('QueueCurrentSettingsPlayback');
+        elShowId('PlaybackNowPlayingSettingsPlayback');
+        elShowId('PlaybackQueueCurrentSettingsPlayback');
     }
 
     if (settings.webuiSettings.footerPlaybackControls === 'both') {
@@ -251,8 +251,8 @@ function parseSettings(obj) {
         app.views[view].limit = limit;
     }
 
-    if (app.views.BrowseDatabaseAlbumList.sort.tag === '') {
-        app.views.BrowseDatabaseAlbumList.sort.tag = settings.webuiSettings.browseDatabaseAlbumListSort;
+    if (app.views.LibraryDatabaseAlbumList.sort.tag === '') {
+        app.views.LibraryDatabaseAlbumList.sort.tag = settings.webuiSettings.browseDatabaseAlbumListSort;
     }
 
     //scripts
@@ -369,9 +369,9 @@ function parseSettings(obj) {
     //finished parse setting, set ui state
     toggleUI();
     applyFeatures();
-    setFeedbacktypeId('PlaybackSongFeedback', 'song');
-    setFeedbacktypeId('BrowsePlaylistDetailFeedback', 'playlist');
-    setFeedbacktypeId('BrowseDatabaseAlbumDetailFeedback', 'mympd_album');
+    setFeedbacktypeId('PlaybackNowPlayingSongFeedback', 'song');
+    setFeedbacktypeId('LibraryPlaylistDetailFeedback', 'playlist');
+    setFeedbacktypeId('LibraryDatabaseAlbumDetailFeedback', 'mympd_album');
     settingsParsed = 'parsed';
     myMPDready = true;
     return true;
@@ -430,9 +430,9 @@ function updateViewFetchSettings(viewName) {
     }
 
     const fields = config.fields.slice();
-    if (['Search', 'QueueCurrent', 'QueueLastPlayed', 'QueueJukeboxSong', 'QueueJukeboxAlbum',
-            'BrowsePlaylistDetail', 'BrowseFilesystem', 'BrowseDatabaseTagList', 'BrowseDatabaseAlbumList',
-            'BrowseDatabaseAlbumDetail'].includes(viewName))
+    if (['LibrarySearch', 'PlaybackQueueCurrent', 'PlaybackQueueLastPlayed', 'PlaybackQueueJukeboxSong', 'PlaybackQueueJukeboxAlbum',
+            'LibraryPlaylistDetail', 'LibraryFilesystem', 'LibraryDatabaseTagList', 'LibraryDatabaseAlbumList',
+            'LibraryDatabaseAlbumDetail'].includes(viewName))
     {
         for (const tag of settings.tagListBrowse ?? []) {
             if (fields.includes(tag) === false) {
@@ -440,17 +440,17 @@ function updateViewFetchSettings(viewName) {
             }
         }
     }
-    if (viewName === 'QueueCurrent' && settings.tagList.includes('Name') && fields.includes('Name') === false) {
+    if (viewName === 'PlaybackQueueCurrent' && settings.tagList.includes('Name') && fields.includes('Name') === false) {
         fields.push('Name');
     }
-    if (viewName === 'BrowseDatabaseAlbumList') {
+    if (viewName === 'LibraryDatabaseAlbumList') {
         for (const tag of ['Album', tagAlbumArtist]) {
             if (fields.includes(tag) === false) {
                 fields.push(tag);
             }
         }
     }
-    if (viewName === 'BrowseDatabaseAlbumDetail') {
+    if (viewName === 'LibraryDatabaseAlbumDetail') {
         for (const tag of ['Disc', 'Work']) {
             if (settings.tagList.includes(tag) && fields.includes(tag) === false) {
                 fields.push(tag);
@@ -487,12 +487,12 @@ function parseMPDSettings() {
     settings.tagListSearch.sort();
     settings.tagListBrowse.sort();
 
-    filterFields('Playback');
+    filterFields('PlaybackNowPlaying');
 
-    for (const table of ['Search', 'QueueCurrent', 'QueueLastPlayed',
-            'QueueJukeboxSong', 'QueueJukeboxAlbum',
-            'BrowsePlaylistDetail', 'BrowseFilesystem', 'BrowseDatabaseTagList',
-            'BrowseDatabaseAlbumList', 'BrowseDatabaseAlbumDetail'])
+    for (const table of ['LibrarySearch', 'PlaybackQueueCurrent', 'PlaybackQueueLastPlayed',
+            'PlaybackQueueJukeboxSong', 'PlaybackQueueJukeboxAlbum',
+            'LibraryPlaylistDetail', 'LibraryFilesystem', 'LibraryDatabaseTagList',
+            'LibraryDatabaseAlbumList', 'LibraryDatabaseAlbumDetail'])
     {
         setView(table);
         filterFields(table);
@@ -510,7 +510,7 @@ function parseMPDSettings() {
             }
         }
     }
-    for (const table of ['Home', 'BrowseRadioFavorites', 'BrowseRadioWebradiodb', 'BrowsePlaylistList']) {
+    for (const table of ['Home', 'RadioFavorites', 'RadioWebradiodb', 'LibraryPlaylistList']) {
         setView(table);
         if (settings['view' + table].mode === 'table') {
             setCols(table);
@@ -518,67 +518,67 @@ function parseMPDSettings() {
     }
 
     //enforce name for current queue view
-    if (settings.viewQueueCurrent.fields.includes('Name') === false &&
+    if (settings.viewPlaybackQueueCurrent.fields.includes('Name') === false &&
         settings.tagList.includes('Name') === true)
     {
-        settings.viewQueueCurrentFetch.fields.push('Name');
+        settings.viewPlaybackQueueCurrentFetch.fields.push('Name');
     }
 
     //enforce album and albumartist for album list view
-    settings['viewBrowseDatabaseAlbumListFetch'] = {};
-    settings['viewBrowseDatabaseAlbumListFetch'].mode = settings['viewBrowseDatabaseAlbumList'].mode;
-    settings['viewBrowseDatabaseAlbumListFetch'].fields = settings['viewBrowseDatabaseAlbumList'].fields.slice();
-    if (settings.viewBrowseDatabaseAlbumListFetch.fields.includes('Album') === false) {
-        settings.viewBrowseDatabaseAlbumListFetch.fields.push('Album');
+    settings['viewLibraryDatabaseAlbumListFetch'] = {};
+    settings['viewLibraryDatabaseAlbumListFetch'].mode = settings['viewLibraryDatabaseAlbumList'].mode;
+    settings['viewLibraryDatabaseAlbumListFetch'].fields = settings['viewLibraryDatabaseAlbumList'].fields.slice();
+    if (settings.viewLibraryDatabaseAlbumListFetch.fields.includes('Album') === false) {
+        settings.viewLibraryDatabaseAlbumListFetch.fields.push('Album');
     }
-    if (settings.viewBrowseDatabaseAlbumListFetch.fields.includes(tagAlbumArtist) === false) {
-        settings.viewBrowseDatabaseAlbumListFetch.fields.push(tagAlbumArtist);
+    if (settings.viewLibraryDatabaseAlbumListFetch.fields.includes(tagAlbumArtist) === false) {
+        settings.viewLibraryDatabaseAlbumListFetch.fields.push(tagAlbumArtist);
     }
 
     //enforce disc for album detail list view
-    if (settings.viewBrowseDatabaseAlbumDetailFetch.fields.includes('Disc') === false &&
+    if (settings.viewLibraryDatabaseAlbumDetailFetch.fields.includes('Disc') === false &&
         settings.tagList.includes('Disc'))
     {
-        settings.viewBrowseDatabaseAlbumDetailFetch.fields.push('Disc');
+        settings.viewLibraryDatabaseAlbumDetailFetch.fields.push('Disc');
     }
 
-    if (settings.viewBrowseDatabaseAlbumDetailFetch.fields.includes('Work') === false &&
+    if (settings.viewLibraryDatabaseAlbumDetailFetch.fields.includes('Work') === false &&
         settings.tagList.includes('Work'))
     {
-        settings.viewBrowseDatabaseAlbumDetailFetch.fields.push('Work');
+        settings.viewLibraryDatabaseAlbumDetailFetch.fields.push('Work');
     }
 
     if (features.featTags === false) {
 
-        app.views.Search.sort.tag = 'filename';
-        app.views.Search.filter = 'filename';
-        app.views.QueueCurrent.filter = 'filename';
-        settings.viewQueueCurrent.fields = ["Pos", "Title", "Duration"];
-        settings.viewQueueLastPlayed.fields = ["Pos", "Title", "LastPlayed"];
-        settings.viewQueueJukeboxSong.fields = ["Pos", "Title"];
-        settings.viewQueueJukeboxAlbum.fields = ["Pos", "Title"];
-        settings.viewSearch.fields = ["Title", "Duration"];
-        settings.viewBrowseFilesystem.fields = ["Type", "Title", "Duration"];
-        settings.viewPlayback.fields = [];
+        app.views.LibrarySearch.sort.tag = 'filename';
+        app.views.LibrarySearch.filter = 'filename';
+        app.views.PlaybackQueueCurrent.filter = 'filename';
+        settings.viewPlaybackQueueCurrent.fields = ["Pos", "Title", "Duration"];
+        settings.viewPlaybackQueueLastPlayed.fields = ["Pos", "Title", "LastPlayed"];
+        settings.viewPlaybackQueueJukeboxSong.fields = ["Pos", "Title"];
+        settings.viewPlaybackQueueJukeboxAlbum.fields = ["Pos", "Title"];
+        settings.viewLibrarySearch.fields = ["Title", "Duration"];
+        settings.viewLibraryFilesystem.fields = ["Type", "Title", "Duration"];
+        settings.viewPlaybackNowPlaying.fields = [];
     }
     else {
         //construct playback view
-        const pbtl = elGetById('PlaybackListTags');
+        const pbtl = elGetById('PlaybackNowPlayingListTags');
         elClear(pbtl);
-        for (let i = 0, j = settings.viewPlayback.fields.length; i < j; i++) {
+        for (let i = 0, j = settings.viewPlaybackNowPlaying.fields.length; i < j; i++) {
             let colWidth;
-            switch(settings.viewPlayback.fields[i]) {
+            switch(settings.viewPlaybackNowPlaying.fields[i]) {
                 case 'Lyrics':
                     colWidth = "xl:col-12";
                     break;
                 default:
                     colWidth = "xl:col-6";
             }
-            const div = elCreateNodes('div', {"id": "current" + settings.viewPlayback.fields[i],"class": [colWidth]}, [
-                elCreateTextTn('small', {}, settings.viewPlayback.fields[i]),
+            const div = elCreateNodes('div', {"id": "current" + settings.viewPlaybackNowPlaying.fields[i],"class": [colWidth]}, [
+                elCreateTextTn('small', {}, settings.viewPlaybackNowPlaying.fields[i]),
                 elCreateEmpty('p', {})
             ]);
-            setData(div, 'tag', settings.viewPlayback.fields[i]);
+            setData(div, 'tag', settings.viewPlaybackNowPlaying.fields[i]);
             pbtl.appendChild(div);
         }
         //musicbrainz
@@ -592,7 +592,7 @@ function parseMPDSettings() {
     }
 
     if (settings.tagList.includes('Title')) {
-        app.views.Search.sort.tag = 'Title';
+        app.views.LibrarySearch.sort.tag = 'Title';
     }
 
     //fallback from AlbumArtist to Artist
@@ -601,31 +601,31 @@ function parseMPDSettings() {
     }
     else if (settings.tagList.includes('Artist')) {
         tagAlbumArtist = 'Artist';
-        if (app.views.BrowseDatabaseAlbumList.filter === 'AlbumArtist') {
-            app.views.BrowseDatabaseAlbumList.filter = tagAlbumArtist;
+        if (app.views.LibraryDatabaseAlbumList.filter === 'AlbumArtist') {
+            app.views.LibraryDatabaseAlbumList.filter = tagAlbumArtist;
         }
-        if (app.views.BrowseDatabaseAlbumList.sort.tag === 'AlbumArtist') {
-            app.views.BrowseDatabaseAlbumList.sort.tag = tagAlbumArtist;
+        if (app.views.LibraryDatabaseAlbumList.sort.tag === 'AlbumArtist') {
+            app.views.LibraryDatabaseAlbumList.sort.tag = tagAlbumArtist;
         }
     }
 
-    addTagList('BrowseDatabaseTagListTagDropdown', 'tagListBrowse');
+    addTagList('LibraryDatabaseTagListTagDropdown', 'tagListBrowse');
 
-    addTagList('QueueCurrentSearchTags', 'tagListSearch');
-    addTagList('QueueCurrentSortTagsList', 'tagList');
-    addTagList('QueueLastPlayedSearchTags', 'tagListSearch');
-    addTagList('QueueJukeboxSongSearchTags', 'tagListSearch');
-    addTagList('QueueJukeboxAlbumSearchTags', 'tagListSearch');
-    addTagList('BrowsePlaylistDetailSearchTags', 'tagListSearch');
-    addTagList('BrowseDatabaseAlbumListSearchTags', 'tagListAlbum');
-    addTagList('BrowseDatabaseAlbumListSortTagsList', 'tagListAlbum');
-    addTagList('BrowsePlaylistDetailSortTagsDropdown', 'tagList');
-    addTagList('BrowseRadioFavoritesSearchTags', '');
-    addTagList('BrowseRadioFavoritesSortTagsList', '');
-    addTagList('BrowseRadioWebradiodbSearchTags', '');
-    addTagList('BrowseRadioWebradiodbSortTagsList', '');
-    addTagList('SearchSearchTags', 'tagListSearch');
-    addTagList('SearchSortTagsList', 'tagList');
+    addTagList('PlaybackQueueCurrentSearchTags', 'tagListSearch');
+    addTagList('PlaybackQueueCurrentSortTagsList', 'tagList');
+    addTagList('PlaybackQueueLastPlayedSearchTags', 'tagListSearch');
+    addTagList('PlaybackQueueJukeboxSongSearchTags', 'tagListSearch');
+    addTagList('PlaybackQueueJukeboxAlbumSearchTags', 'tagListSearch');
+    addTagList('LibraryPlaylistDetailSearchTags', 'tagListSearch');
+    addTagList('LibraryDatabaseAlbumListSearchTags', 'tagListAlbum');
+    addTagList('LibraryDatabaseAlbumListSortTagsList', 'tagListAlbum');
+    addTagList('LibraryPlaylistDetailSortTagsDropdown', 'tagList');
+    addTagList('RadioFavoritesSearchTags', '');
+    addTagList('RadioFavoritesSortTagsList', '');
+    addTagList('RadioWebradiodbSearchTags', '');
+    addTagList('RadioWebradiodbSortTagsList', '');
+    addTagList('LibrarySearchSearchTags', 'tagListSearch');
+    addTagList('LibrarySearchSortTagsList', 'tagList');
 
     addTagListSelect('modalSmartPlaylistEditSortInput', 'tagList');
 }
@@ -671,29 +671,29 @@ function setNavbarIcons() {
         {
             id: 'PlaybackGroup', icon: 'soundwave', title: 'Playback', badgeQueueItems: true, view: 'PlaybackOverview',
             links: [
-                {id: 'NowPlaying', title: 'Now playing', view: 'Playback', icon: 'soundwave'},
-                {id: 'CurrentQueue', title: 'Queue', view: 'QueueCurrent', icon: 'music-note-list'},
-                {id: 'RecentlyPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
+                {id: 'NowPlaying', title: 'Now playing', view: 'PlaybackNowPlaying', icon: 'soundwave'},
+                {id: 'CurrentQueue', title: 'Queue', view: 'PlaybackQueueCurrent', icon: 'music-note-list'},
+                {id: 'RecentlyPlayed', title: 'Last played', view: 'PlaybackQueueLastPlayed', icon: 'clock-history'},
                 {id: 'Jukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'boombox-fill'}
             ]
         },
         {
             id: 'Library', icon: 'collection', title: 'Library', view: 'LibraryOverview',
             links: [
-                {id: 'SearchSongs', title: 'Search songs', view: 'Search', icon: 'search'},
+                {id: 'LibrarySearchSongs', title: 'Search songs', view: 'LibrarySearch', icon: 'search'},
                 ...(features.featTags ? [
-                    {id: 'Albums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'},
-                    {id: 'Tags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}
+                    {id: 'Albums', title: 'Albums', view: 'LibraryDatabaseAlbumList', icon: 'journal-album'},
+                    {id: 'Tags', title: 'Tags', view: 'LibraryDatabaseTagList', icon: 'tags'}
                 ] : []),
-                {id: 'Files', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
-                ...(features.featPlaylists ? [{id: 'Playlists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : [])
+                {id: 'Files', title: 'Filesystem', view: 'LibraryFilesystem', icon: 'folder'},
+                ...(features.featPlaylists ? [{id: 'Playlists', title: 'Playlists', view: 'LibraryPlaylistList', icon: 'card-list'}] : [])
             ]
         },
         {
-            id: 'Radio', icon: 'broadcast', title: 'Webradio', view: 'BrowseRadioFavorites',
+            id: 'Radio', icon: 'broadcast', title: 'Webradio', view: 'RadioFavorites',
             links: [
-                {id: 'RadioFavorites', title: 'Favorites', view: 'BrowseRadioFavorites', icon: 'star'},
-                {id: 'RadioDirectory', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
+                {id: 'RadioFavorites', title: 'Favorites', view: 'RadioFavorites', icon: 'star'},
+                {id: 'RadioDirectory', title: 'WebradioDB', view: 'RadioWebradiodb', icon: 'globe'}
             ]
         }
     ];
@@ -822,15 +822,15 @@ function setSearchOperators(op) {
     if (appInited === true) {
         return;
     }
-    const selectElIds = ["QueueCurrentSearchMatch",
-        "QueueLastPlayedSearchMatch",
-        "QueueJukeboxSongSearchMatch",
-        "QueueJukeboxAlbumSearchMatch",
-        "BrowsePlaylistDetailSearchMatch",
-        "BrowseDatabaseAlbumListSearchMatch",
-        "BrowseRadioFavoritesSearchMatch",
-        "BrowseRadioWebradiodbSearchMatch",
-        "SearchSearchMatch"];
+    const selectElIds = ["PlaybackQueueCurrentSearchMatch",
+        "PlaybackQueueLastPlayedSearchMatch",
+        "PlaybackQueueJukeboxSongSearchMatch",
+        "PlaybackQueueJukeboxAlbumSearchMatch",
+        "LibraryPlaylistDetailSearchMatch",
+        "LibraryDatabaseAlbumListSearchMatch",
+        "RadioFavoritesSearchMatch",
+        "RadioWebradiodbSearchMatch",
+        "LibrarySearchSearchMatch"];
     for (const id of selectElIds) {
         const selectEl = elGetById(id);
         if (selectElHasOptionValue(selectEl, op) === true) {

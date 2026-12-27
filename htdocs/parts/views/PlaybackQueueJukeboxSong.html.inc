@@ -1,45 +1,46 @@
-<div class="myMPDappView d-none" id="BrowseDatabaseAlbumList">
+<div class="myMPDappView d-none" id="PlaybackQueueJukeboxSong">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group">
                 <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
-                    <span data-phrase="AlbumArtist" id="BrowseDatabaseAlbumListSearchTagsDesc" class="me-3"></span>
+                    <span data-phrase="Any Tag" id="PlaybackQueueJukeboxSongSearchTagsDesc" class="me-3"></span>
                 </button>
-                <div class="menu p-3" id="BrowseDatabaseAlbumListSearchTags"></div>
+                <div class="menu p-3" id="PlaybackQueueJukeboxSongSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="BrowseDatabaseAlbumListSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="PlaybackQueueJukeboxSongSearchMatch">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with"></option>
                 <option value="==">==</option>
-                <option value="~~">~~</option>
                 <option value="=~" class="myMPDfeatPcre">=~</option>
+                <option value="~~">~~</option>
                 <option value="!=">!=</option>
                 <option value="!~" class="myMPDfeatPcre">!~</option>
             </select>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="BrowseDatabaseAlbumListSearchStr" />
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="PlaybackQueueJukeboxSongSearchStr" />
         </div>
         <div class="btn-group">
-            <button id="btnDatabaseAlbumListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="BrowseDatabaseAlbumListSortTags">
-                <div id="BrowseDatabaseAlbumListSortTagsList"></div>
-                <hr class="menu-divider"/>
-                <div class="form-field d-flex align-items-center">
-                    <input class="check theme-secondary" type="checkbox" id="BrowseDatabaseAlbumListSortDesc" />
-                    <label class="" for="BrowseDatabaseAlbumListSortDesc" data-phrase="Descending"></label>
-                </div>
-            </div>
+            <button data-title-phrase="Clear jukebox queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "clearJukeboxQueue", "options": []}'></button>
+        </div>
+        <div class="btn-group myMPDfeatTags">
+            <button
+                id="PlaybackQueueJukeboxSongRefillBtn"
+                data-title-phrase="Refill jukebox queue"
+                type="button"
+                class="btn-solid theme-secondary myMPDicon bi bi-list-ul"
+                data-href='{"cmd": "refillJukeboxQueue", "options": []}'
+            ></button>
         </div>
         <div class="btn-group">
             <button
                 data-title-phrase="Select"
-                id="BrowseDatabaseAlbumListSelectModeBtn"
+                id="PlaybackQueueJukeboxSongSelectModeBtn"
                 data-href='{"cmd": "switchListMode", "options": ["target"]}'
                 type="button"
                 class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
             ></button>
             <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="BrowseDatabaseAlbumListSelectionDropdown">
+            <div class="menu p-3" id="PlaybackQueueJukeboxSongSelectionDropdown">
                 <h2 data-phrase="Action for selection" class="menu-header"></h2>
                 <div class="d-grid gap-3"></div>
                 <hr class="menu-divider"/>
@@ -55,10 +56,11 @@
                 type="button"
             ></button>
         </div>
-        <div id="BrowseDatabaseAlbumListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
+        <div id="PlaybackQueueJukeboxSongPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="BrowseDatabaseAlbumListSearchCrumb"></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-journal-album me-6" aria-hidden="true"></span><span data-phrase="Albums"></span></h1>
-    <div id="BrowseDatabaseAlbumListContainer"></div>
-    <div class="btn-toolbar d-none justify-content-between" id="BrowseDatabaseAlbumListButtonsBottom"></div>
+    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="PlaybackQueueJukeboxSongSearchCrumb"></div>
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-boombox-fill me-6" aria-hidden="true"></span><span data-phrase="Jukebox"></span></h1>
+    <div id="PlaybackQueueJukeboxSongStatus"></div>
+    <div id="PlaybackQueueJukeboxSongContainer"></div>
+    <div class="btn-toolbar d-none justify-content-between" id="PlaybackQueueJukeboxSongButtonsBottom"></div>
 </div>

@@ -3,17 +3,17 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowseDatabase_js */
+/** @module viewLibraryDatabase_js */
 
 /**
- * BrowseDatabaseTagList handler
+ * LibraryDatabaseTagList handler
  * @returns {void}
  */
-function handleBrowseDatabaseTagList() {
-    handleSearchSimple('BrowseDatabaseTag');
-    elGetById('btnBrowseDatabaseTagListTag').textContent = tn(app.current.tag);
-    selectTag('BrowseDatabaseTagListTagDropdown', 'btnBrowseDatabaseTagListTagDesc', app.current.tag);
-    mirrorBtnId('BrowseDatabaseTagListSortDesc', app.current.sort.desc);
+function handleLibraryDatabaseTagList() {
+    handleSearchSimple('LibraryDatabaseTag');
+    elGetById('btnLibraryDatabaseTagListTag').textContent = tn(app.current.tag);
+    selectTag('LibraryDatabaseTagListTagDropdown', 'btnLibraryDatabaseTagListTagDesc', app.current.tag);
+    mirrorBtnId('LibraryDatabaseTagListSortDesc', app.current.sort.desc);
     sendAPIview("MYMPD_API_DATABASE_TAG_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
@@ -27,17 +27,17 @@ function handleBrowseDatabaseTagList() {
  * Initializes the browse database elements
  * @returns {void}
  */
-function initViewBrowseDatabaseTag() {
-    initSearchSimple('BrowseDatabaseTag');
+function initViewLibraryDatabaseTag() {
+    initSearchSimple('LibraryDatabaseTag');
 
-    elGetById('BrowseDatabaseTagListSortDesc').addEventListener('click', function(event) {
+    elGetById('LibraryDatabaseTagListSortDesc').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
         app.current.sort.desc = app.current.sort.desc === true ? false : true;
         appGoto({...app.current, offset: 0});
     }, false);
 
-    setView('BrowseDatabaseTagList');
+    setView('LibraryDatabaseTagList');
 }
 
 /**
@@ -46,7 +46,7 @@ function initViewBrowseDatabaseTag() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseDatabaseTagListListClickHandler(event, target) {
+function viewLibraryDatabaseTagListListClickHandler(event, target) {
     event.preventDefault();
     event.stopPropagation();
     app.current.search = '';
@@ -54,14 +54,14 @@ function viewBrowseDatabaseTagListListClickHandler(event, target) {
     if (settings.webuiSettings.clickBrowseTag === 'song' ||
         settings.tagListAlbum.includes(tag) === false)
     {
-        elGetById('SearchSearchStr').value = '';
+        elGetById('LibrarySearchSearchStr').value = '';
         const value = findData(event.target, 'name', 5);
         gotoSearch(tag, value);
     }
     else {
-        elGetById('BrowseDatabaseTagSearchStr').value = '';
+        elGetById('LibraryDatabaseTagSearchStr').value = '';
         // clear album search input
-        elGetById('BrowseDatabaseAlbumListSearchStr').value = '';
+        elGetById('LibraryDatabaseAlbumListSearchStr').value = '';
         gotoBrowse(event);
     }
 }
@@ -72,11 +72,11 @@ function viewBrowseDatabaseTagListListClickHandler(event, target) {
  * @returns {void}
  */
  function parseDatabaseTagList(obj) {
-    const cardContainer = elGetById('BrowseDatabaseTagListList');
+    const cardContainer = elGetById('LibraryDatabaseTagListList');
     if (checkResult(obj, cardContainer, undefined) === false) {
         return;
     }
-    elGetById('BrowseDatabaseTagListTitle').textContent = tn(obj.result.tag);
+    elGetById('LibraryDatabaseTagListTitle').textContent = tn(obj.result.tag);
 
     if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = cardContainer.querySelector('tfoot');

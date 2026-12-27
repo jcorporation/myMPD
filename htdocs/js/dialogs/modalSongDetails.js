@@ -43,7 +43,7 @@ function initModalSongDetails() {
                 case 'gotoContainingFolder': {
                     uiElements.modalSongDetails.hide();
                     event.preventDefault();
-                    appGoto({view: 'BrowseFilesystem', offset: 0,
+                    appGoto({view: 'LibraryFilesystem', offset: 0,
                                             filter: getData(event.target, 'folder'), sort: {'tag': '', 'desc': false},
                                             tag: '', search: '', scrollPos: 0});
                     break;

@@ -84,11 +84,11 @@ function dragAndDropTable(tableId) {
         elHide(dragEl);
         setUpdateViewId(tableId);
         switch(app.current.view) {
-            case 'QueueCurrent': {
+            case 'PlaybackQueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
             }
-            case 'BrowsePlaylistDetail': {
+            case 'LibraryPlaylistDetail': {
                 currentPlaylistMoveSong(oldPos, newPos);
                 break;
             }
@@ -280,7 +280,7 @@ function updateTable(obj, list, perRowCallback, createRowCellsCallback) {
     let lastWork = '';
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        if (list === 'BrowseDatabaseAlbumDetail') {
+        if (list === 'LibraryDatabaseAlbumDetail') {
             // Disc divider
             if (obj.result.DiscCount > 1 &&
                 obj.result.data[0].Disc !== undefined &&

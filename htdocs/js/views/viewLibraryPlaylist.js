@@ -3,32 +3,32 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowsePlaylists_js */
+/** @module viewLibraryPlaylists_js */
 
 /**
- * Handles BrowsePlaylistDetail
+ * Handles LibraryPlaylistDetail
  * @returns {void}
  */
-function handleBrowsePlaylistDetail() {
-    handleSearchExpression('BrowsePlaylistDetail');
+function handleLibraryPlaylistDetail() {
+    handleSearchExpression('LibraryPlaylistDetail');
 
     sendAPIview("MYMPD_API_PLAYLIST_CONTENT_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
         "expression": app.current.search,
         "plist": app.current.tag,
-        "fields": settings.viewBrowsePlaylistDetailFetch.fields
+        "fields": settings.viewLibraryPlaylistDetailFetch.fields
     }, parsePlaylistDetail, true);
 }
 
 /**
- * Handles BrowsePlaylistList
+ * Handles LibraryPlaylistList
  * @returns {void}
  */
-function handleBrowsePlaylistList() {
-    handleSearchSimple('BrowsePlaylistList');
-    setCheckboxValueId('BrowsePlaylistListSortDesc', app.current.sort.desc);
-    selectTag('BrowsePlaylistListSortTagsList', undefined, app.current.sort.tag);
+function handleLibraryPlaylistList() {
+    handleSearchSimple('LibraryPlaylistList');
+    setCheckboxValueId('LibraryPlaylistListSortDesc', app.current.sort.desc);
+    selectTag('LibraryPlaylistListSortTagsList', undefined, app.current.sort.tag);
 
     sendAPIview("MYMPD_API_PLAYLIST_LIST", {
         "offset": app.current.offset,
@@ -37,7 +37,7 @@ function handleBrowsePlaylistList() {
         "type": 0,
         "sort": app.current.sort.tag,
         "sortdesc": app.current.sort.desc,
-        "fields": settings.viewBrowsePlaylistList.fields
+        "fields": settings.viewLibraryPlaylistList.fields
     }, parsePlaylistList, true);
     elHideId('playlistDetailAlert');
 }
@@ -47,22 +47,22 @@ function handleBrowsePlaylistList() {
  * @returns {void}
  */
 function initViewPlaylist() {
-    elGetById('BrowsePlaylistDetailSortDesc').addEventListener('click', function(event) {
+    elGetById('LibraryPlaylistDetailSortDesc').addEventListener('click', function(event) {
         event.stopPropagation();
     }, false);
-    elGetById('BrowsePlaylistDetailSortTagsDropdown').addEventListener('click', function(event) {
+    elGetById('LibraryPlaylistDetailSortTagsDropdown').addEventListener('click', function(event) {
         if (event.target instanceof HTMLButtonElement) {
             event.preventDefault();
-            currentPlaylistSort(getData(event.target, 'tag'), getCheckboxValueId('BrowsePlaylistDetailSortDesc'));
+            currentPlaylistSort(getData(event.target, 'tag'), getCheckboxValueId('LibraryPlaylistDetailSortDesc'));
         }
     }, false);
 
-    initSearchSimple('BrowsePlaylistList');
-    initSearchExpression('BrowsePlaylistDetail');
-    initSortBtns('BrowsePlaylistList');
+    initSearchSimple('LibraryPlaylistList');
+    initSearchExpression('LibraryPlaylistDetail');
+    initSortBtns('LibraryPlaylistList');
 
-    setView('BrowsePlaylistList');
-    setView('BrowsePlaylistDetail');
+    setView('LibraryPlaylistList');
+    setView('LibraryPlaylistDetail');
 }
 
 /**
@@ -73,7 +73,7 @@ function initViewPlaylist() {
 //eslint-disable-next-line no-unused-vars
 function showPlaylistSticker(event) {
     event.preventDefault();
-    const uri = getDataId('BrowsePlaylistDetailList', 'uri');
+    const uri = getDataId('LibraryPlaylistDetailList', 'uri');
     showStickerModal(uri, 'playlist');
 }
 
@@ -108,7 +108,7 @@ function viewPlaylistDetailListClickHandler(event, target) {
  * @returns {void}
  */
 function parsePlaylistList(obj) {
-    const table = elGetById('BrowsePlaylistListList');
+    const table = elGetById('LibraryPlaylistListList');
     if (checkResult(obj, table, undefined) === false) {
         return;
     }
@@ -116,7 +116,7 @@ function parsePlaylistList(obj) {
     if (settings['view' + app.current.view].mode === 'table') {
         const tfoot = table.querySelector('tfoot');
         elClear(tfoot);
-        updateTable(obj, 'BrowsePlaylistList', function(row, data) {
+        updateTable(obj, 'LibraryPlaylistList', function(row, data) {
             parsePlaylistListUpdate(row, data);
         });
         addTblFooter(tfoot,
@@ -156,12 +156,12 @@ function parsePlaylistListUpdate(card, data) {
  * @returns {void}
  */
 function parsePlaylistDetail(obj) {
-    const table = elGetById('BrowsePlaylistDetailList');
-    const imageEl = elGetById('BrowsePlaylistDetailImage');
-    const stickerEl = elGetById('BrowsePlaylistDetailSticker');
+    const table = elGetById('LibraryPlaylistDetailList');
+    const imageEl = elGetById('LibraryPlaylistDetailImage');
+    const stickerEl = elGetById('LibraryPlaylistDetailSticker');
     elClear(imageEl);
     elClear(stickerEl);
-    elClearId('BrowsePlaylistDetailInfo');
+    elClearId('LibraryPlaylistDetailInfo');
     elClearId('PlaylistDetailScriptOutput');
 
     if (checkResult(obj, table, undefined) === false){
@@ -173,22 +173,22 @@ function parsePlaylistDetail(obj) {
     if (isMPDplaylist(obj.result.plist) === false) {
         // playlist in music directory
         setData(table, 'ro', true);
-        elHideId('BrowsePlaylistDetailContentBtns');
-        elHideId('BrowsePlaylistDetailSmartPlaylistContentBtns');
+        elHideId('LibraryPlaylistDetailContentBtns');
+        elHideId('LibraryPlaylistDetailSmartPlaylistContentBtns');
         table.setAttribute('data-rw', 'false');
     }
     else if (obj.result.smartpls === true) {
         // smart playlist
         setData(table, 'ro', true);
-        elHideId('BrowsePlaylistDetailContentBtns');
-        elShowId('BrowsePlaylistDetailSmartPlaylistContentBtns');
+        elHideId('LibraryPlaylistDetailContentBtns');
+        elShowId('LibraryPlaylistDetailSmartPlaylistContentBtns');
         table.setAttribute('data-rw', 'false');
     }
     else {
         // mpd playlist
         setData(table, 'ro', false);
-        elShowId('BrowsePlaylistDetailContentBtns');
-        elHideId('BrowsePlaylistDetailSmartPlaylistContentBtns');
+        elShowId('LibraryPlaylistDetailContentBtns');
+        elHideId('LibraryPlaylistDetailSmartPlaylistContentBtns');
         table.setAttribute('data-rw', 'true');
         rw = true;
     }
@@ -249,11 +249,11 @@ function parsePlaylistDetail(obj) {
     setData(table, 'playlistlength', obj.result.totalEntities);
     setData(table, 'uri', obj.result.plist);
     setData(table, 'type', obj.result.smartpls === true ? 'smartpls' : 'plist');
-    elGetById('BrowsePlaylistDetailTitle').textContent = obj.result.plist;
-    elGetById('BrowsePlaylistDetailType').textContent = obj.result.smartpls === true ? tn('Smart playlist') : tn('Playlist');
+    elGetById('LibraryPlaylistDetailTitle').textContent = obj.result.plist;
+    elGetById('LibraryPlaylistDetailType').textContent = obj.result.smartpls === true ? tn('Smart playlist') : tn('Playlist');
 
     if (features.featStickers === true) {
-        const feedbackGrp = elGetById('BrowsePlaylistDetailFeedback').firstElementChild;
+        const feedbackGrp = elGetById('LibraryPlaylistDetailFeedback').firstElementChild;
         setData(feedbackGrp, 'uri', obj.result.plist);
         setFeedback(feedbackGrp, obj.result.like, obj.result.rating);
     }
@@ -332,14 +332,14 @@ function parsePlaylistDetailUpdate(card, data) {
 function setPlaylistDetailListInfo(entities, playtime) {
     const playlistLengthEl = entities === -1
         ? elCreateNode('small', {},
-              elCreateIcon('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "BrowsePlaylistDetailEnumerateBtn", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon"]}, 'graph-up')
+              elCreateIcon('button', {"data-title-phrase": "Enumerate", "title": "Enumerate", "id": "LibraryPlaylistDetailEnumerateBtn", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon"]}, 'graph-up')
           )
         : elCreateNodes('small', {}, [
               elCreateTextTnNr('span', {}, 'Num songs', entities),
               elCreateText('span', {}, smallSpace + nDash + smallSpace + fmtDuration(playtime))
           ]);
 
-    elReplaceChildId('BrowsePlaylistDetailInfo', playlistLengthEl);
+    elReplaceChildId('LibraryPlaylistDetailInfo', playlistLengthEl);
 
     if (entities === -1) {
         playlistLengthEl.addEventListener('click', function() {
@@ -353,9 +353,9 @@ function setPlaylistDetailListInfo(entities, playtime) {
  * @returns {void}
  */
 function currentPlaylistEnumerate() {
-    btnWaitingId('BrowsePlaylistDetailEnumerateBtn', true);
+    btnWaitingId('LibraryPlaylistDetailEnumerateBtn', true);
     sendAPIview("MYMPD_API_PLAYLIST_CONTENT_ENUMERATE", {
-        "plist": getDataId('BrowsePlaylistDetailList', 'uri')
+        "plist": getDataId('LibraryPlaylistDetailList', 'uri')
     }, function(obj) {
         if (obj.result) {
             setPlaylistDetailListInfo(obj.result.entities, obj.result.playtime);
@@ -373,8 +373,8 @@ function currentPlaylistEnumerate() {
  */
 //eslint-disable-next-line no-unused-vars
 function gotoPlaylist(uri) {
-    setUpdateViewId('BrowsePlaylistDetailList');
-    appGoto({view: 'BrowsePlaylistDetail', offset: 0,
+    setUpdateViewId('LibraryPlaylistDetailList');
+    appGoto({view: 'LibraryPlaylistDetail', offset: 0,
             sort: {'tag': '', 'desc': false}, tag: uri, search: ''});
 }
 
@@ -384,11 +384,11 @@ function gotoPlaylist(uri) {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistShuffle() {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_SHUFFLE", {
-        "plist": getDataId('BrowsePlaylistDetailList', 'uri')
+        "plist": getDataId('LibraryPlaylistDetailList', 'uri')
     }, function() {
-        unsetUpdateViewId('BrowsePlaylistDetailList');
+        unsetUpdateViewId('LibraryPlaylistDetailList');
     }, true);
 }
 
@@ -399,8 +399,8 @@ function currentPlaylistShuffle() {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistValidate(remove) {
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
-    setUpdateViewId('BrowsePlaylistDetailList');
+    const plist = getDataId('LibraryPlaylistDetailList', 'uri');
+    setUpdateViewId('LibraryPlaylistDetailList');
     playlistValidate(plist, remove);
 }
 
@@ -411,8 +411,8 @@ function currentPlaylistValidate(remove) {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistDedup(remove) {
-    setUpdateViewId('BrowsePlaylistDetailList');
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
+    setUpdateViewId('LibraryPlaylistDetailList');
+    const plist = getDataId('LibraryPlaylistDetailList', 'uri');
     playlistDedup(plist, remove);
 }
 
@@ -423,8 +423,8 @@ function currentPlaylistDedup(remove) {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistValidateDedup(remove) {
-    setUpdateViewId('BrowsePlaylistDetailList');
-    const plist = getDataId('BrowsePlaylistDetailList', 'uri');
+    setUpdateViewId('LibraryPlaylistDetailList');
+    const plist = getDataId('LibraryPlaylistDetailList', 'uri');
     playlistValidateDedup(plist, remove);
 }
 
@@ -436,13 +436,13 @@ function currentPlaylistValidateDedup(remove) {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistSort(tag, sortdesc) {
-    setUpdateViewId('BrowsePlaylistDetailList');
+    setUpdateViewId('LibraryPlaylistDetailList');
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_SORT", {
-        "plist": getDataId('BrowsePlaylistDetailList', 'uri'),
+        "plist": getDataId('LibraryPlaylistDetailList', 'uri'),
         "tag": tag,
         "sortdesc": sortdesc
     }, function() {
-        unsetUpdateViewId('BrowsePlaylistDetailList');
+        unsetUpdateViewId('LibraryPlaylistDetailList');
     }, true);
 }
 
@@ -454,7 +454,7 @@ function currentPlaylistSort(tag, sortdesc) {
  */
 function currentPlaylistMoveSong(from, to) {
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_MOVE_POSITION", {
-        "plist": getDataId('BrowsePlaylistDetailList', 'uri'),
+        "plist": getDataId('LibraryPlaylistDetailList', 'uri'),
         "from": from,
         "to": to
     }, null, false);
@@ -469,8 +469,8 @@ function currentPlaylistMoveSong(from, to) {
  */
 //eslint-disable-next-line no-unused-vars
 function currentPlaylistAddTo(action) {
-    const uri = getDataId('BrowsePlaylistDetailList', 'uri');
-    const type = getDataId('BrowsePlaylistDetailList', 'type');
+    const uri = getDataId('LibraryPlaylistDetailList', 'uri');
+    const type = getDataId('LibraryPlaylistDetailList', 'type');
     switch(action) {
         case 'appendQueue':
             appendQueue(type, [uri]);

@@ -3,17 +3,17 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewBrowseDatabase_js */
+/** @module viewLibraryDatabase_js */
 
 /**
- * BrowseDatabaseAlbumList handler
+ * LibraryDatabaseAlbumList handler
  * @returns {void}
  */
-function handleBrowseDatabaseAlbumList() {
-    handleSearchExpression('BrowseDatabaseAlbumList');
+function handleLibraryDatabaseAlbumList() {
+    handleSearchExpression('LibraryDatabaseAlbumList');
 
-    setCheckboxValueId('BrowseDatabaseAlbumListSortDesc', app.current.sort.desc);
-    selectTag('BrowseDatabaseAlbumListSortTags', undefined, app.current.sort.tag);
+    setCheckboxValueId('LibraryDatabaseAlbumListSortDesc', app.current.sort.desc);
+    selectTag('LibraryDatabaseAlbumListSortTags', undefined, app.current.sort.tag);
 
     sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {
         "offset": app.current.offset,
@@ -21,20 +21,20 @@ function handleBrowseDatabaseAlbumList() {
         "expression": app.current.search,
         "sort": app.current.sort.tag,
         "sortdesc": app.current.sort.desc,
-        "fields": settings.viewBrowseDatabaseAlbumListFetch.fields
+        "fields": settings.viewLibraryDatabaseAlbumListFetch.fields
     }, parseDatabaseAlbumList, true);
 }
 
 /**
- * Handles BrowseDatabaseAlbumDetail
+ * Handles LibraryDatabaseAlbumDetail
  * @returns {void}
  */
-function handleBrowseDatabaseAlbumDetail() {
+function handleLibraryDatabaseAlbumDetail() {
     sendAPIview("MYMPD_API_DATABASE_ALBUM_DETAIL", {
         "albumid": app.current.filter,
         "sort": app.current.sort.tag,
         "sortdesc": app.current.sort.desc,
-        "fields": settings.viewBrowseDatabaseAlbumDetailFetch.fields
+        "fields": settings.viewLibraryDatabaseAlbumDetailFetch.fields
     }, parseAlbumDetails, true);
 }
 
@@ -42,12 +42,12 @@ function handleBrowseDatabaseAlbumDetail() {
  * Initializes the browse database elements
  * @returns {void}
  */
-function initViewBrowseDatabaseAlbum() {
-    initSortBtns('BrowseDatabaseAlbumList');
-    initSearchExpression('BrowseDatabaseAlbumList');
+function initViewLibraryDatabaseAlbum() {
+    initSortBtns('LibraryDatabaseAlbumList');
+    initSearchExpression('LibraryDatabaseAlbumList');
 
-    setView('BrowseDatabaseAlbumList');
-    setView('BrowseDatabaseAlbumDetail');
+    setView('LibraryDatabaseAlbumList');
+    setView('LibraryDatabaseAlbumDetail');
 }
 
 /**
@@ -56,8 +56,8 @@ function initViewBrowseDatabaseAlbum() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseDatabaseAlbumListListClickHandler(event, target) {
-    appGoto({view: 'BrowseDatabaseAlbumDetail',
+function viewLibraryDatabaseAlbumListListClickHandler(event, target) {
+    appGoto({view: 'LibraryDatabaseAlbumDetail',
             offset: 0, filter: getData(target, 'AlbumId')});
 }
 
@@ -67,7 +67,7 @@ function viewBrowseDatabaseAlbumListListClickHandler(event, target) {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewBrowseDatabaseAlbumDetailListClickHandler(event, target) {
+function viewLibraryDatabaseAlbumDetailListClickHandler(event, target) {
     clickSong(getData(target, 'uri'), event);
 }
 
@@ -77,7 +77,7 @@ function viewBrowseDatabaseAlbumDetailListClickHandler(event, target) {
  * @returns {void}
  */
 function parseDatabaseAlbumList(obj) {
-    const cardContainer = elGetById('BrowseDatabaseAlbumListList');
+    const cardContainer = elGetById('LibraryDatabaseAlbumListList');
     if (checkResult(obj, cardContainer, undefined) === false) {
         return;
     }
@@ -137,9 +137,9 @@ function showAlbumSticker(event) {
  * @returns {void}
  */
 function parseAlbumDetails(obj) {
-    const table = elGetById('BrowseDatabaseAlbumDetailList');
+    const table = elGetById('LibraryDatabaseAlbumDetailList');
     const tfoot = table.querySelector('tfoot');
-    const colspan = settings.viewBrowseDatabaseAlbumDetail.fields.length;
+    const colspan = settings.viewLibraryDatabaseAlbumDetail.fields.length;
     const infoEl = elGetById('viewDatabaseAlbumDetailInfoTags');
     const coverEl = elGetById('viewDatabaseAlbumDetailCover');
 
@@ -155,7 +155,7 @@ function parseAlbumDetails(obj) {
         setData(coverEl, 'uri', '');
         setData(coverEl, 'AlbumId', '');
         // Handle song list
-        checkResultId(obj, 'BrowseDatabaseAlbumDetailList', 'table');
+        checkResultId(obj, 'LibraryDatabaseAlbumDetailList', 'table');
         return;
     }
 
@@ -175,7 +175,7 @@ function parseAlbumDetails(obj) {
     }
 
     if (features.featStickers === true) {
-        const feedbackGrp = elGetById('BrowseDatabaseAlbumDetailFeedback').firstElementChild;
+        const feedbackGrp = elGetById('LibraryDatabaseAlbumDetailFeedback').firstElementChild;
         setData(feedbackGrp, 'uri', obj.result.AlbumId);
         setFeedback(feedbackGrp, obj.result.like, obj.result.rating);
     }
@@ -183,7 +183,7 @@ function parseAlbumDetails(obj) {
     infoEl.appendChild(
         elCreateText('h1', {}, obj.result.Album)
     );
-    for (const col of settings.viewBrowseDatabaseAlbumDetailInfo.fields) {
+    for (const col of settings.viewLibraryDatabaseAlbumDetailInfo.fields) {
         infoEl.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, col),
@@ -241,12 +241,12 @@ function parseAlbumDetails(obj) {
         );
     }
 
-    if (checkResultId(obj, 'BrowseDatabaseAlbumDetailList', 'table') === false) {
+    if (checkResultId(obj, 'LibraryDatabaseAlbumDetailList', 'table') === false) {
         return;
     }
 
     const rowTitle = tn(settingsWebuiFields.clickSong.validValues[settings.webuiSettings.clickSong]);
-    updateTable(obj, 'BrowseDatabaseAlbumDetail', function(row, data) {
+    updateTable(obj, 'LibraryDatabaseAlbumDetail', function(row, data) {
         setData(row, 'type', 'song');
         setData(row, 'name', data.Title);
         setData(row, 'uri', data.uri);
@@ -289,7 +289,7 @@ function parseAlbumDetails(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function backToAlbumGrid() {
-    appGoto({view: 'BrowseDatabaseAlbumList'});
+    appGoto({view: 'LibraryDatabaseAlbumList'});
 }
 
 /**

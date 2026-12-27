@@ -202,23 +202,23 @@ function dragAndDropFieldList(list) {
  */
 function setFields(tableName) {
     switch(tableName) {
-        case 'BrowsePlaylistList': {
+        case 'LibraryPlaylistList': {
             const tags = ["Type", "Name", "Last-Modified", "Thumbnail"];
             setFieldsStickers(tags, stickerListAll);
             return tags;
         }
-        case 'BrowseRadioFavorites':
-        case 'BrowseRadioWebradiodb':
+        case 'RadioFavorites':
+        case 'RadioWebradiodb':
             return webradioFields.concat([
                 "Name",
                 "Thumbnail"
             ]);
-        case 'BrowseDatabaseTagList':
+        case 'LibraryDatabaseTagList':
             return ["Value", "Thumbnail"];
-        case 'BrowseDatabaseAlbumList':
-        case 'QueueJukeboxAlbum': {
+        case 'LibraryDatabaseAlbumList':
+        case 'PlaybackQueueJukeboxAlbum': {
             const tags = settings.tagListAlbum.slice();
-            if (tableName === 'QueueJukeboxAlbum') {
+            if (tableName === 'PlaybackQueueJukeboxAlbum') {
                 tags.push('Pos');
             }
             tags.push('Thumbnail');
@@ -233,7 +233,7 @@ function setFields(tableName) {
                 return value !== 'Disc';
             });
         }
-        case 'BrowseDatabaseAlbumDetailInfo': {
+        case 'LibraryDatabaseAlbumDetailInfo': {
             if (settings.albumMode === 'adv') {
                 const tags = settings.tagListAlbum.slice();
                 tags.push(...albumFields);
@@ -260,7 +260,7 @@ function setFields(tableName) {
         tags.push('Title');
     }
     tags.push('Duration', 'Last-Modified', 'Filetype');
-    if (tableName !== 'Playback') {
+    if (tableName !== 'PlaybackNowPlaying') {
         tags.push('Thumbnail');
     }
     if (features.featDbAdded === true) {
@@ -268,23 +268,23 @@ function setFields(tableName) {
     }
 
     switch(tableName) {
-        case 'QueueCurrent':
+        case 'PlaybackQueueCurrent':
             tags.push('AudioFormat', 'Priority');
             //fall through
-        case 'BrowsePlaylistDetail':
-        case 'QueueJukeboxSong':
+        case 'LibraryPlaylistDetail':
+        case 'PlaybackQueueJukeboxSong':
             tags.push('Pos');
             break;
-        case 'BrowseFilesystem':
+        case 'LibraryFilesystem':
             tags.push('Type', 'Filename');
             break;
-        case 'Playback':
+        case 'PlaybackNowPlaying':
             tags.push('AudioFormat');
             if (features.featLyrics === true) {
                 tags.push('Lyrics');
             }
             break;
-        case 'QueueLastPlayed':
+        case 'PlaybackQueueLastPlayed':
             tags.push('Pos', 'LastPlayed');
             break;
         // No Default

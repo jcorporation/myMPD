@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const loggedErrors = [];
 const context = vm.createContext({
-    app: { current: { view: 'Search' } },
+    app: { current: { view: 'LibrarySearch' } },
     features: { featStartsWith: false, featPcre: false },
     getData(element, name) {
         return element.data[name];
@@ -37,37 +37,37 @@ test('formats regular, operator-free, numeric, and escaped search components', (
         String.raw`(artist contains 'AC/DC\'s')`
     );
     assert.equal(
-        searchApi.formatSearchExpressionComponent('base', '', 'music/album', 'Search', true, true),
+        searchApi.formatSearchExpressionComponent('base', '', 'music/album', 'LibrarySearch', true, true),
         "(base 'music/album')"
     );
     assert.equal(
-        searchApi.formatSearchExpressionComponent('added-since', '', '2024-01-01', 'Search', true, true),
+        searchApi.formatSearchExpressionComponent('added-since', '', '2024-01-01', 'LibrarySearch', true, true),
         "(added-since '2024-01-01')"
     );
     assert.equal(
-        searchApi.formatSearchExpressionComponent('date-added', '>=', '1700000000', 'Search', true, true),
+        searchApi.formatSearchExpressionComponent('date-added', '>=', '1700000000', 'LibrarySearch', true, true),
         '(date-added >= 1700000000)'
     );
 });
 
 test('uses regex or contains when starts_with is unsupported', () => {
     assert.equal(
-        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'Search', false, true),
+        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'LibrarySearch', false, true),
         "(Title =~ '^A')"
     );
     assert.equal(
-        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'Search', false, false),
+        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'LibrarySearch', false, false),
         "(Title contains 'A')"
     );
 });
 
 test('preserves starts_with when supported or in the database list view', () => {
     assert.equal(
-        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'Search', true, true),
+        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'LibrarySearch', true, true),
         "(Title starts_with 'A')"
     );
     assert.equal(
-        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'BrowseDatabaseList', false, false),
+        searchApi.formatSearchExpressionComponent('Title', 'starts_with', 'A', 'LibraryDatabaseAlbumList', false, false),
         "(Title starts_with 'A')"
     );
 });
@@ -109,7 +109,7 @@ test('pure expression formatter combines crumb and current-input components', ()
 });
 
 test('DOM-facing expression builder reads chip data and delegates to the pure formatter', () => {
-    context.app.current.view = 'Search';
+    context.app.current.view = 'LibrarySearch';
     context.features.featStartsWith = false;
     context.features.featPcre = false;
     const crumbs = {

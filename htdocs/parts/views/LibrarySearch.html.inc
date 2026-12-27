@@ -1,14 +1,14 @@
-<div class="myMPDappView d-none" id="Search">
+<div class="myMPDappView d-none" id="LibrarySearch">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group">
                 <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
-                    <span data-phrase="Any Tag" id="SearchSearchTagsDesc" class="me-3"></span>
+                    <span data-phrase="Any Tag" id="LibrarySearchSearchTagsDesc" class="me-3"></span>
                 </button>
-                <div class="menu p-3" id="SearchSearchTags"></div>
+                <div class="menu p-3" id="LibrarySearchSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="SearchSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibrarySearchSearchMatch">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with" class="myMPDfeatPcreOrStartsWith"></option>
                 <option value="==">==</option>
@@ -16,11 +16,11 @@
                 <option value="!=">!=</option>
                 <option value="!~" class="myMPDfeatPcre">!~</option>
             </select>
-            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="SearchSearchStr" />
+            <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibrarySearchSearchStr" />
         </div>
         <div class="btn-group">
-            <button data-title-phrase="Append to queue" id="SearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
-            <button id="SearchAddAllSongsDropdownBtn" data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+            <button data-title-phrase="Append to queue" id="LibrarySearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
+            <button id="LibrarySearchAddAllSongsDropdownBtn" data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
             <div class="menu p-3 gap-3">
                 <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>
                 <button
@@ -63,26 +63,26 @@
             </div>
         </div>
         <div class="btn-group">
-            <button id="SearchSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="SearchSortTags">
-                <div id="SearchSortTagsList"></div>
+            <button id="LibrarySearchSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
+            <div class="menu p-3" id="LibrarySearchSortTags">
+                <div id="LibrarySearchSortTagsList"></div>
                 <hr class="menu-divider"/>
                 <div class="form-field d-flex align-items-center">
-                    <input class="check theme-secondary" type="checkbox" id="SearchSortDesc" />
-                    <label class="" for="SearchSortDesc" data-phrase="Descending"></label>
+                    <input class="check theme-secondary" type="checkbox" id="LibrarySearchSortDesc" />
+                    <label class="" for="LibrarySearchSortDesc" data-phrase="Descending"></label>
                 </div>
             </div>
         </div>
         <div class="btn-group">
             <button
                 data-title-phrase="Select"
-                id="SearchSelectModeBtn"
+                id="LibrarySearchSelectModeBtn"
                 data-href='{"cmd": "switchListMode", "options": ["target"]}'
                 type="button"
                 class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
             ></button>
             <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="SearchSelectionDropdown">
+            <div class="menu p-3" id="LibrarySearchSelectionDropdown">
                 <h2 data-phrase="Action for selection" class="menu-header"></h2>
                 <div class="d-grid gap-3"></div>
                 <hr class="menu-divider"/>
@@ -98,10 +98,10 @@
                 type="button"
             ></button>
         </div>
-        <div id="SearchPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
+        <div id="LibrarySearchPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="SearchSearchCrumb"></div>
+    <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="LibrarySearchSearchCrumb"></div>
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-search me-6" aria-hidden="true"></span><span data-phrase="Search songs"></span></h1>
-    <div id="SearchContainer"></div>
-    <div class="btn-toolbar d-none justify-content-between" id="SearchButtonsBottom"></div>
+    <div id="LibrarySearchContainer"></div>
+    <div class="btn-toolbar d-none justify-content-between" id="LibrarySearchButtonsBottom"></div>
 </div>

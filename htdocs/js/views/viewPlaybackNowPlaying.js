@@ -22,10 +22,10 @@ function requestCurrentSong() {
 }
 
 /**
- * Handles Playback
+ * Handles PlaybackNowPlaying
  * @returns {void}
  */
-function handlePlayback() {
+function handlePlaybackNowPlaying() {
     requestCurrentSong();
 }
 
@@ -192,8 +192,8 @@ function updatePlaybackOverviewProgress() {
  * Initializes the playback html elements
  * @returns {void}
  */
- function initViewPlayback() {
-    elGetById('PlaybackListTags').addEventListener('click', function(event) {
+ function initViewPlaybackNowPlaying() {
+    elGetById('PlaybackNowPlayingListTags').addEventListener('click', function(event) {
         if ((event.target.nodeName === 'P' && event.target.classList.contains("myMPDclickable") === true) ||
             (event.target.nodeName === 'SPAN' && event.target.parentNode.classList.contains("myMPDclickable") === true)
         ) {
@@ -208,7 +208,7 @@ function updatePlaybackOverviewProgress() {
  * @returns {void}
  */
 function parseCurrentSong(obj) {
-    const list = elGetById('PlaybackList');
+    const list = elGetById('PlaybackNowPlayingList');
     unsetUpdateView(list);
 
     const textNotification = [];
@@ -227,8 +227,8 @@ function parseCurrentSong(obj) {
     const footerTitleEl = elGetById('footerTitle');
     const footerCoverEl = elGetById('footerCover');
     const footerDividerEl = elGetById('footerDivider');
-    const PlaybackTitleEl = elGetById('PlaybackTitle');
-    const PlaybackCoverEl = elGetById('PlaybackCover');
+    const PlaybackTitleEl = elGetById('PlaybackNowPlayingTitle');
+    const PlaybackCoverEl = elGetById('PlaybackNowPlayingCover');
 
     for (const el of [footerTitleEl, footerArtistEl, footerAlbumEl, footerCoverEl,
                       PlaybackTitleEl, PlaybackCoverEl])
@@ -306,16 +306,16 @@ function parseCurrentSong(obj) {
 
     if (obj.result.uri !== undefined) {
         obj.result['Filetype'] = filetype(obj.result.uri, true);
-        elEnableId('PlaybackAddToPlaylist');
+        elEnableId('PlaybackNowPlayingAddToPlaylist');
     }
     else {
         obj.result['Filetype'] = '';
-        elDisableId('PlaybackAddToPlaylist');
+        elDisableId('PlaybackNowPlayingAddToPlaylist');
     }
 
     if (features.featStickers === true) {
-        const PlaybackSongFeedbackEl = elGetById('PlaybackSongFeedback').firstElementChild;
-        const PlaybackSongStickerEl = elGetById('PlaybackSongSticker');
+        const PlaybackSongFeedbackEl = elGetById('PlaybackNowPlayingSongFeedback').firstElementChild;
+        const PlaybackSongStickerEl = elGetById('PlaybackNowPlayingSongSticker');
         setData(PlaybackSongFeedbackEl, 'uri', obj.result.uri);
         if (isValidUri(obj.result.uri) === false ||
             isStreamUri(obj.result.uri) === true)
@@ -332,7 +332,7 @@ function parseCurrentSong(obj) {
 
     setPlaybackCardTags(obj.result);
 
-    const bookletEl = elGetById('PlaybackBooklet');
+    const bookletEl = elGetById('PlaybackNowPlayingBooklet');
     elClear(bookletEl);
     if (isEmptyTag(obj.result.bookletPath) === false) {
         bookletEl.appendChild(
@@ -343,7 +343,7 @@ function parseCurrentSong(obj) {
         );
     }
 
-    const infoTxtEl = elGetById('PlaybackInfoTxt');
+    const infoTxtEl = elGetById('PlaybackNowPlayingInfoTxt');
     elClear(infoTxtEl);
     if (isEmptyTag(obj.result.infoTxtPath) === false) {
         infoTxtEl.appendChild(
@@ -394,9 +394,9 @@ function parseCurrentSong(obj) {
  */
 function setPlaybackCardTags(songObj) {
     if (songObj.webradio === undefined) {
-        elHideId('PlaybackListWebradio');
-        elShowId('PlaybackListTags');
-        for (const col of settings.viewPlayback.fields) {
+        elHideId('PlaybackNowPlayingListWebradio');
+        elShowId('PlaybackNowPlayingListTags');
+        for (const col of settings.viewPlaybackNowPlaying.fields) {
             const c = elGetById('current' + col);
             if (c === null) {
                 continue;
@@ -438,9 +438,9 @@ function setPlaybackCardTags(songObj) {
     }
     else {
         //webradio info
-        const PlaybackListWebradio = elGetById('PlaybackListWebradio');
-        elShow(PlaybackListWebradio);
-        elHideId('PlaybackListTags');
+        const PlaybackNowPlayingListWebradio = elGetById('PlaybackNowPlayingListWebradio');
+        elShow(PlaybackNowPlayingListWebradio);
+        elHideId('PlaybackNowPlayingListTags');
 
         const webradioName = elCreateText('p', {"class": ["myMPDclickable"]}, songObj.webradio.Name);
         if (songObj.webradio.Type === 'webradiodb') {
@@ -452,33 +452,33 @@ function setPlaybackCardTags(songObj) {
         webradioName.addEventListener('click', function(event) {
             parseCmd(event, getData(event.target, 'href'));
         }, false);
-        elReplaceChild(PlaybackListWebradio,
+        elReplaceChild(PlaybackNowPlayingListWebradio,
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Webradio'),
                 webradioName
             ])
         );
-        PlaybackListWebradio.appendChild(
+        PlaybackNowPlayingListWebradio.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Genres'),
                 elCreateText('p', {}, joinArray(songObj.webradio.Genres))
             ])
         );
-        PlaybackListWebradio.appendChild(
+        PlaybackNowPlayingListWebradio.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Country'),
                 elCreateText('p', {}, songObj.webradio.Country +
                     (songObj.webradio.State !== '' && songObj.webradio.State !== undefined ? smallSpace + nDash + smallSpace + songObj.webradio.State : ''))
             ])
         );
-        PlaybackListWebradio.appendChild(
+        PlaybackNowPlayingListWebradio.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
                 elCreateTextTn('small', {}, 'Languages'),
                 elCreateText('p', {}, joinArray(songObj.webradio.Languages))
             ])
         );
         if (songObj.webradio.Homepage !== '') {
-            PlaybackListWebradio.appendChild(
+            PlaybackNowPlayingListWebradio.appendChild(
                 elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Homepage'),
                     elCreateNode('p', {},
@@ -490,7 +490,7 @@ function setPlaybackCardTags(songObj) {
         if (songObj.webradio.Codec !== '' &&
             songObj.webradio.Codec !== undefined)
         {
-            PlaybackListWebradio.appendChild(
+            PlaybackNowPlayingListWebradio.appendChild(
                 elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Format'),
                     elCreateText('p', {}, songObj.webradio.Codec +
@@ -503,7 +503,7 @@ function setPlaybackCardTags(songObj) {
             );
         }
         if (songObj.webradio.Description !== '') {
-            PlaybackListWebradio.appendChild(
+            PlaybackNowPlayingListWebradio.appendChild(
                 elCreateNodes('div', {"class": ["xl:col-6"]}, [
                     elCreateTextTn('small', {}, 'Description'),
                     elCreateText('p', {}, songObj.webradio.Description)
@@ -513,12 +513,12 @@ function setPlaybackCardTags(songObj) {
     }
     // Handle widget for playback
     if (settings.webuiSettings.scriptWidgetPlayback === '') {
-        elClearId('PlaybackScriptOutput');
-        elHideId('PlaybackScriptOutput');
+        elClearId('PlaybackNowPlayingScriptOutput');
+        elHideId('PlaybackNowPlayingScriptOutput');
     }
     else {
-        elShowId('PlaybackScriptOutput');
-        updateScriptWidget(document.querySelector('#PlaybackScriptOutput'), {
+        elShowId('PlaybackNowPlayingScriptOutput');
+        updateScriptWidget(document.querySelector('#PlaybackNowPlayingScriptOutput'), {
             'script': settings.webuiSettings.scriptWidgetPlayback,
             'arguments':{}
         });
@@ -526,12 +526,12 @@ function setPlaybackCardTags(songObj) {
 }
 
 /**
- * Handler for the PlaybackTitle element click event
+ * Handler for the PlaybackNowPlayingTitle element click event
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function clickTitle() {
-    const uri = getDataId('PlaybackTitle', 'uri');
+    const uri = getDataId('PlaybackNowPlayingTitle', 'uri');
     if (isValidUri(uri) === true &&
         isStreamUri(uri) === false)
     {
@@ -545,7 +545,7 @@ function clickTitle() {
  */
 //eslint-disable-next-line no-unused-vars
 function showAddToPlaylistCurrentSong() {
-    const uri = getDataId('PlaybackTitle', 'uri');
+    const uri = getDataId('PlaybackNowPlayingTitle', 'uri');
     if (uri !== '') {
         showAddToPlaylist('song', [uri]);
     }

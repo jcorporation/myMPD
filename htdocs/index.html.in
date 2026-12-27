@@ -123,24 +123,24 @@
         <!-- Alerts end -->
         <!-- Main content start-->
         <main>
-            <!-- Flat application view roots -->
+            <!-- Application view roots -->
             <!-- @include: parts/views/Home.html.inc -->
             <!-- @include: parts/views/LibraryOverview.html.inc -->
             <!-- @include: parts/views/PlaybackOverview.html.inc -->
-            <!-- @include: parts/views/Playback.html.inc -->
-            <!-- @include: parts/views/Search.html.inc -->
-            <!-- @include: parts/views/QueueCurrent.html.inc -->
-            <!-- @include: parts/views/QueueLastPlayed.html.inc -->
-            <!-- @include: parts/views/QueueJukeboxSong.html.inc -->
-            <!-- @include: parts/views/QueueJukeboxAlbum.html.inc -->
-            <!-- @include: parts/views/BrowseFilesystem.html.inc -->
-            <!-- @include: parts/views/BrowsePlaylistList.html.inc -->
-            <!-- @include: parts/views/BrowsePlaylistDetail.html.inc -->
-            <!-- @include: parts/views/BrowseDatabaseTagList.html.inc -->
-            <!-- @include: parts/views/BrowseDatabaseAlbumList.html.inc -->
-            <!-- @include: parts/views/BrowseDatabaseAlbumDetail.html.inc -->
-            <!-- @include: parts/views/BrowseRadioFavorites.html.inc -->
-            <!-- @include: parts/views/BrowseRadioWebradiodb.html.inc -->
+            <!-- @include: parts/views/PlaybackNowPlaying.html.inc -->
+            <!-- @include: parts/views/LibrarySearch.html.inc -->
+            <!-- @include: parts/views/PlaybackQueueCurrent.html.inc -->
+            <!-- @include: parts/views/PlaybackQueueLastPlayed.html.inc -->
+            <!-- @include: parts/views/PlaybackQueueJukeboxSong.html.inc -->
+            <!-- @include: parts/views/PlaybackQueueJukeboxAlbum.html.inc -->
+            <!-- @include: parts/views/LibraryFilesystem.html.inc -->
+            <!-- @include: parts/views/LibraryPlaylistList.html.inc -->
+            <!-- @include: parts/views/LibraryPlaylistDetail.html.inc -->
+            <!-- @include: parts/views/LibraryDatabaseTagList.html.inc -->
+            <!-- @include: parts/views/LibraryDatabaseAlbumList.html.inc -->
+            <!-- @include: parts/views/LibraryDatabaseAlbumDetail.html.inc -->
+            <!-- @include: parts/views/RadioFavorites.html.inc -->
+            <!-- @include: parts/views/RadioWebradiodb.html.inc -->
             <div id="alertBox"></div>
         </main>
         <!-- Main content end -->
@@ -547,29 +547,29 @@
         <!--debug-->
         <script src="js/version.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowseDatabaseAlbum.js"></script>
+        <script src="js/views/viewLibraryDatabaseAlbum.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowseDatabaseTag.js"></script>
+        <script src="js/views/viewLibraryDatabaseTag.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowseFilesystem.js"></script>
+        <script src="js/views/viewLibraryFilesystem.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowsePlaylist.js"></script>
+        <script src="js/views/viewLibraryPlaylist.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowseRadioFavorites.js"></script>
+        <script src="js/views/viewRadioFavorites.js"></script>
         <!--debug-->
-        <script src="js/views/viewBrowseRadioWebradiodb.js"></script>
+        <script src="js/views/viewRadioWebradiodb.js"></script>
         <!--debug-->
         <script src="js/views/viewHome.js"></script>
         <!--debug-->
-        <script src="js/views/viewPlayback.js"></script>
+        <script src="js/views/viewPlaybackNowPlaying.js"></script>
         <!--debug-->
-        <script src="js/views/viewQueueCurrent.js"></script>
+        <script src="js/views/viewPlaybackQueueCurrent.js"></script>
         <!--debug-->
-        <script src="js/views/viewQueueJukebox.js"></script>
+        <script src="js/views/viewPlaybackQueueJukebox.js"></script>
         <!--debug-->
-        <script src="js/views/viewQueueLastPlayed.js"></script>
+        <script src="js/views/viewPlaybackQueueLastPlayed.js"></script>
         <!--debug-->
-        <script src="js/views/viewSearch.js"></script>
+        <script src="js/views/viewLibrarySearch.js"></script>
         <!--debug-->
         <script src="js/api/websocket.js"></script>
         <script src="custom.js"></script>

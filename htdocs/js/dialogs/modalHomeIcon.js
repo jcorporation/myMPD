@@ -506,21 +506,21 @@ function createHomeIconCmdOptionEl(name, value) {
             const viewLabels = {
                 "Home": 'Home',
                 "LibraryOverview": 'Library',
-                "Search": 'Search songs',
-                "BrowseFilesystem": 'Filesystem',
-                "BrowsePlaylistList": 'Playlists',
-                "BrowsePlaylistDetail": 'Playlist',
-                "BrowseDatabaseTagList": 'Tags',
-                "BrowseDatabaseAlbumList": 'Albums',
-                "BrowseDatabaseAlbumDetail": 'Album details',
+                "LibrarySearch": 'Search songs',
+                "LibraryFilesystem": 'Filesystem',
+                "LibraryPlaylistList": 'Playlists',
+                "LibraryPlaylistDetail": 'Playlist',
+                "LibraryDatabaseTagList": 'Tags',
+                "LibraryDatabaseAlbumList": 'Albums',
+                "LibraryDatabaseAlbumDetail": 'Album details',
                 "PlaybackOverview": 'Playback',
-                "Playback": 'Now playing',
-                "QueueCurrent": 'Current queue',
-                "QueueLastPlayed": 'Last played',
-                "QueueJukeboxSong": 'Jukebox Queue (songs)',
-                "QueueJukeboxAlbum": 'Jukebox Queue (albums)',
-                "BrowseRadioFavorites": 'Radio favorites',
-                "BrowseRadioWebradiodb": 'WebradioDB'
+                "PlaybackNowPlaying": 'Now playing',
+                "PlaybackQueueCurrent": 'Current queue',
+                "PlaybackQueueLastPlayed": 'Last played',
+                "PlaybackQueueJukeboxSong": 'Jukebox Queue (songs)',
+                "PlaybackQueueJukeboxAlbum": 'Jukebox Queue (albums)',
+                "RadioFavorites": 'Radio favorites',
+                "RadioWebradiodb": 'WebradioDB'
             };
             const select = elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
             for (const view of Object.keys(viewLabels)) {

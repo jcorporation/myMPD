@@ -43,7 +43,7 @@ async function testHomeIcons() {
             "color": "#f8f9fa",
             "image": "",
             "cmd": "appGoto",
-            "route": {"view":"BrowseDatabaseAlbumList","profile":"RecentlyAdded","offset":0,"limit":100,"filter":"any","sort":{"tag":"Added","desc":false},"tag":"Album","search":""},
+            "route": {"view":"LibraryDatabaseAlbumList","profile":"RecentlyAdded","offset":0,"limit":100,"filter":"any","sort":{"tag":"Added","desc":false},"tag":"Album","search":""},
             "options": [],
             "customData": {"key":"preserved"}
         }
@@ -53,7 +53,7 @@ async function testHomeIcons() {
         "pos": 0
     }, 'Verify saved home icon', function(obj) {
         return obj.result.data.name === 'Test-Icon' &&
-            obj.result.data.route.view === 'BrowseDatabaseAlbumList' &&
+            obj.result.data.route.view === 'LibraryDatabaseAlbumList' &&
             obj.result.data.route.profile === 'RecentlyAdded' &&
             obj.result.data.options.length === 0 &&
             obj.result.data.customData.key === 'preserved';

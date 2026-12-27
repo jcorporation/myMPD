@@ -1080,20 +1080,20 @@ div#modalPictureImg {
   width: 100%;
 }
 
-div#BrowseFilesystemImages {
+div#LibraryFilesystemImages {
   height: calc(var(--mympd-grid-thumbnail-size, 175px) + 1rem);
   margin-bottom: 1rem;
   overflow: auto hidden;
   white-space: nowrap;
 }
 
-div#BrowsePlaylistDetailImage {
+div#LibraryPlaylistDetailImage {
   height: calc(var(--mympd-grid-thumbnail-size, 175px) + 1rem);
   margin-bottom: 1rem;
 }
 
-div#BrowseFilesystemImages > div,
-div#BrowsePlaylistDetailImage > div {
+div#LibraryFilesystemImages > div,
+div#LibraryPlaylistDetailImage > div {
   height: var(--mympd-grid-thumbnail-size, 175px);
   width: var(--mympd-grid-thumbnail-size, 175px);
   background-position: center center;
@@ -1103,7 +1103,7 @@ div#BrowsePlaylistDetailImage > div {
   cursor: pointer;
 }
 
-div#BrowsePlaylistDetailSticker > table {
+div#LibraryPlaylistDetailSticker > table {
   width: unset;
 }
 

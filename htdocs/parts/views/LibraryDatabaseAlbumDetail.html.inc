@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="BrowseDatabaseAlbumDetail">
+<div class="myMPDappView d-none" id="LibraryDatabaseAlbumDetail">
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group">
             <button class="btn-solid theme-secondary myMPDicon bi bi-view-list" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'></button>
@@ -51,20 +51,20 @@
         <div class="btn-group">
             <button
                 data-title-phrase="Select"
-                id="BrowseDatabaseAlbumDetailSelectModeBtn"
+                id="LibraryDatabaseAlbumDetailSelectModeBtn"
                 data-href='{"cmd": "switchListMode", "options": ["target"]}'
                 type="button"
                 class="btn-solid theme-secondary myMPDicon rounded-end bi bi-list-check"
             ></button>
             <button data-title-phrase="Action for selection" class="btn-solid theme-secondary d-none bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
-            <div class="menu p-3" id="BrowseDatabaseAlbumDetailSelectionDropdown">
+            <div class="menu p-3" id="LibraryDatabaseAlbumDetailSelectionDropdown">
                 <h2 data-phrase="Action for selection" class="menu-header"></h2>
                 <div class="d-grid gap-3"></div>
                 <hr class="menu-divider"/>
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
-        <div id="BrowseDatabaseAlbumDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
+        <div id="LibraryDatabaseAlbumDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div class="input-group myMPDfeatStickerAdv">
             <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
         </div>
@@ -92,8 +92,8 @@
                 <div id="AlbumDetailScriptOutput" class="mt-5"></div>
             </div>
         </div>
-        <div id="BrowseDatabaseAlbumDetailContainer">
-            <table id="BrowseDatabaseAlbumDetailList" class="table table-hover">
+        <div id="LibraryDatabaseAlbumDetailContainer">
+            <table id="LibraryDatabaseAlbumDetailList" class="table table-hover">
                 <thead>
                     <tr></tr>
                 </thead>

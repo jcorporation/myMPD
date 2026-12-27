@@ -16,24 +16,24 @@ function clickQuickRemove(target) {
         dataNode = dataNode.parentNode;
     }
     switch(app.current.view) {
-        case 'QueueCurrent': {
+        case 'PlaybackQueueCurrent': {
             const songId = getData(dataNode, 'songid');
             removeFromQueueIDs([songId]);
             break;
         }
-        case 'BrowsePlaylistList': {
+        case 'LibraryPlaylistList': {
             const plist = getData(dataNode, 'uri');
             showDelPlaylist([plist]);
             break;
         }
-        case 'BrowsePlaylistDetail': {
+        case 'LibraryPlaylistDetail': {
             const pos = getData(dataNode, 'pos');
-            const plist = getDataId('BrowsePlaylistDetailList', 'uri');
+            const plist = getDataId('LibraryPlaylistDetailList', 'uri');
             removeFromPlaylistPositions(plist, [pos]);
             break;
         }
-        case 'QueueJukeboxSong':
-        case 'QueueJukeboxAlbum': {
+        case 'PlaybackQueueJukeboxSong':
+        case 'PlaybackQueueJukeboxAlbum': {
             const pos = getData(dataNode, 'pos');
             delQueueJukeboxEntries([pos]);
             break;
@@ -214,7 +214,7 @@ function clickFilesystemPlaylist(uri, event) {
                 "scrollPos": document.body.scrollTop ? document.body.scrollTop : document.documentElement.scrollTop
             };
             //reset search and show playlist
-            appGoto({...app.current, view: 'BrowseFilesystem', offset: 0,
+            appGoto({...app.current, view: 'LibraryFilesystem', offset: 0,
                             filter: uri, tag: 'plist', search: '', scrollPos: 0});
             break;
         case 'context': return showContextMenu(event);
@@ -234,7 +234,7 @@ function clickFolder(uri) {
         "scrollPos": getScrollPosY()
     };
     //reset search and open folder
-    appGoto({...app.current, view: 'BrowseFilesystem', offset: 0,
+    appGoto({...app.current, view: 'LibraryFilesystem', offset: 0,
             filter: uri, tag: 'dir', search: '', scrollPos: 0});
 }
 
@@ -475,7 +475,7 @@ function clickResumePlist(event) {
     }
     const dataNode = event.target.closest('.btn-group');
     const pos = getData(dataNode, 'pos');
-    const uri = getDataId('BrowsePlaylistDetailList', 'uri');
+    const uri = getDataId('LibraryPlaylistDetailList', 'uri');
     const action = event.target.getAttribute('data-action');
     resumePlist(uri, pos, action);
 }

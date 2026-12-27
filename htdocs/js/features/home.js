@@ -259,8 +259,8 @@ function homeIconGoto(type, options) {
             gotoFilesystem(options[0], type);
             break;
         case 'search':
-            elGetById('SearchSearchStr').value = '';
-            appGoto({view: 'Search', offset: 0, filter: 'any',
+            elGetById('LibrarySearchSearchStr').value = '';
+            appGoto({view: 'LibrarySearch', offset: 0, filter: 'any',
                             sort: {'tag': options[1], 'desc': options[2]}, tag: '', search: options[0]});
             break;
         case 'album':

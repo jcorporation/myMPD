@@ -3,18 +3,18 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewQueueLastPlayed_js */
+/** @module viewPlaybackQueueLastPlayed_js */
 
 /**
- * QueueLastPlayed handler
+ * PlaybackQueueLastPlayed handler
  * @returns {void}
  */
-function handleQueueLastPlayed() {
-    handleSearchExpression('QueueLastPlayed');
+function handlePlaybackQueueLastPlayed() {
+    handleSearchExpression('PlaybackQueueLastPlayed');
     sendAPIview("MYMPD_API_LAST_PLAYED_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
-        "fields": settings.viewQueueLastPlayedFetch.fields,
+        "fields": settings.viewPlaybackQueueLastPlayedFetch.fields,
         "expression": app.current.search
     }, parseLastPlayed, true);
 }
@@ -23,10 +23,10 @@ function handleQueueLastPlayed() {
  * Initialization function for last played elements
  * @returns {void}
  */
-function initViewQueueLastPlayed() {
-    initSearchExpression('QueueLastPlayed');
+function initViewPlaybackQueueLastPlayed() {
+    initSearchExpression('PlaybackQueueLastPlayed');
 
-    setView('QueueLastPlayed');
+    setView('PlaybackQueueLastPlayed');
 }
 
 /**
@@ -35,7 +35,7 @@ function initViewQueueLastPlayed() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewQueueLastPlayedListClickHandler(event, target) {
+function viewPlaybackQueueLastPlayedListClickHandler(event, target) {
     clickSong(getData(target, 'uri'), event);
 }
 
@@ -45,7 +45,7 @@ function viewQueueLastPlayedListClickHandler(event, target) {
  * @returns {void}
  */
 function parseLastPlayed(obj) {
-    const table = elGetById('QueueLastPlayedList');
+    const table = elGetById('PlaybackQueueLastPlayedList');
     if (checkResult(obj, table, undefined) === false) {
         return;
     }

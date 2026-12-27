@@ -11,18 +11,18 @@
  */
 function initSelectActions() {
     for (const dropdownId of [
-        'QueueCurrentSelectionDropdown',
-        'QueueLastPlayedSelectionDropdown',
-        'QueueJukeboxSongSelectionDropdown',
-        'QueueJukeboxAlbumSelectionDropdown',
-        'BrowseDatabaseAlbumListSelectionDropdown',
-        'BrowseDatabaseAlbumDetailSelectionDropdown',
-        'BrowseFilesystemSelectionDropdown',
-        'BrowsePlaylistListSelectionDropdown',
-        'BrowsePlaylistDetailSelectionDropdown',
-        'BrowseRadioFavoritesSelectionDropdown',
-        'BrowseRadioWebradiodbSelectionDropdown',
-        'SearchSelectionDropdown'
+        'PlaybackQueueCurrentSelectionDropdown',
+        'PlaybackQueueLastPlayedSelectionDropdown',
+        'PlaybackQueueJukeboxSongSelectionDropdown',
+        'PlaybackQueueJukeboxAlbumSelectionDropdown',
+        'LibraryDatabaseAlbumListSelectionDropdown',
+        'LibraryDatabaseAlbumDetailSelectionDropdown',
+        'LibraryFilesystemSelectionDropdown',
+        'LibraryPlaylistListSelectionDropdown',
+        'LibraryPlaylistDetailSelectionDropdown',
+        'RadioFavoritesSelectionDropdown',
+        'RadioWebradiodbSelectionDropdown',
+        'LibrarySearchSelectionDropdown'
     ]) {
         const el = document.querySelector('#' + dropdownId + '> div');
         elGetById(dropdownId).parentNode.addEventListener('show.bs.menu', function() {
@@ -51,7 +51,7 @@ function addSelectActionButtons(el, dropdownId) {
         ? getData(firstSelection, 'type')
         : 'song';
 
-    if (dropdownId !== 'QueueCurrentSelectionDropdown') {
+    if (dropdownId !== 'PlaybackQueueCurrentSelectionDropdown') {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "appendQueue"]}, 'Append to queue');
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "appendPlayQueue"]}, 'Append to queue and play');
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "insertAfterCurrentQueue"]}, 'Insert after current playing song');
@@ -62,21 +62,21 @@ function addSelectActionButtons(el, dropdownId) {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "playAfterCurrent"]}, 'Play after current playing song');
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "removeFromQueueIDs"]}, 'Remove');
     }
-    if (dropdownId === 'QueueJukeboxSongSelectionDropdown' ||
-        dropdownId === 'QueueJukeboxAlbumSelectionDropdown')
+    if (dropdownId === 'PlaybackQueueJukeboxSongSelectionDropdown' ||
+        dropdownId === 'PlaybackQueueJukeboxAlbumSelectionDropdown')
     {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "delQueueJukeboxEntry"]}, 'Remove');
     }
-    if (dropdownId === 'BrowseRadioFavoritesSelectionDropdown') {
+    if (dropdownId === 'RadioFavoritesSelectionDropdown') {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "delRadioFavorites"]}, 'Delete');
     }
-    if (dropdownId === 'BrowsePlaylistDetailSelectionDropdown') {
+    if (dropdownId === 'LibraryPlaylistDetailSelectionDropdown') {
         const ro = getData(parent, 'ro');
         if (ro === false) {
             addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "removeFromPlaylistPositions"]}, 'Remove');
         }
     }
-    if (dropdownId === 'BrowsePlaylistListSelectionDropdown') {
+    if (dropdownId === 'LibraryPlaylistListSelectionDropdown') {
         addDivider(el);
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "showDelPlaylist"]}, 'Delete');
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "showCopyPlaylist"]}, 'Copy');
@@ -84,11 +84,11 @@ function addSelectActionButtons(el, dropdownId) {
     if (features.featPlaylists === true &&
         type !== 'plist' &&
         type !== 'smartpls' &&
-        dropdownId !== 'BrowsePlaylistListSelectionDropdown')
+        dropdownId !== 'LibraryPlaylistListSelectionDropdown')
     {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "showAddToPlaylist"]}, 'Add to playlist');
     }
-    if (dropdownId === 'BrowsePlaylistDetailSelectionDropdown' &&
+    if (dropdownId === 'LibraryPlaylistDetailSelectionDropdown' &&
         getData(parent, 'type') !== 'smartpls')
     {
         addSelectActionButton(el, {"cmd": "execSelectAction", "options": [type, "showMoveToPlaylist"]}, 'Move to playlist');

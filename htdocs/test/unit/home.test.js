@@ -12,7 +12,7 @@ const errors = [];
 const searchInput = { value: 'previous search' };
 const context = vm.createContext({
     elGetById(id) {
-        return id === 'SearchSearchStr' ? searchInput : null;
+        return id === 'LibrarySearchSearchStr' ? searchInput : null;
     },
     gotoFilesystem(uri, type) {
         navigationCalls.push({ type: 'filesystem', uri: uri, browseType: type });
@@ -57,7 +57,7 @@ test('home search shortcut clears the form and restores query and sort state', (
 
     assert.equal(searchInput.value, '');
     assert.deepEqual(navigationCalls, [{
-        view: 'Search',
+        view: 'LibrarySearch',
         offset: 0,
         filter: 'any',
         sort: { tag: 'Artist', desc: true },

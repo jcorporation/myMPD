@@ -86,9 +86,11 @@ function updateNavigationState() {
 function normalizeRoute(route) {
     if (route === null ||
         typeof route !== 'object' ||
-        typeof route.view !== 'string' ||
-        Object.prototype.hasOwnProperty.call(app.views, route.view) === false)
+        typeof route.view !== 'string')
     {
+        return undefined;
+    }
+    if (Object.prototype.hasOwnProperty.call(app.views, route.view) === false) {
         return undefined;
     }
     const normalized = {...route};
@@ -117,7 +119,7 @@ function normalizeRoute(route) {
         ? profileSort
         : (options.sort?.tag ? options.sort : app.defaultViews[normalized.view].sort);
     if (isDefined(normalized.sort) === false ||
-        (normalized.view === 'BrowseDatabaseAlbumDetail' &&
+        (normalized.view === 'LibraryDatabaseAlbumDetail' &&
             (typeof normalized.sort?.tag !== 'string' || normalized.sort.tag === '')))
     {
         normalized.sort = defaultSort;
@@ -216,20 +218,20 @@ const routeHandlers = {
     'Home': () => handleHome(),
     'LibraryOverview': () => {},
     'PlaybackOverview': () => handlePlaybackOverview(),
-    'Playback': () => handlePlayback(),
-    'QueueCurrent': () => handleQueueCurrent(),
-    'QueueLastPlayed': () => handleQueueLastPlayed(),
-    'QueueJukeboxSong': () => handleQueueJukeboxSong(),
-    'QueueJukeboxAlbum': () => handleQueueJukeboxAlbum(),
-    'BrowsePlaylistList': () => handleBrowsePlaylistList(),
-    'BrowsePlaylistDetail': () => handleBrowsePlaylistDetail(),
-    'BrowseFilesystem': () => handleBrowseFilesystem(),
-    'BrowseDatabaseTagList': () => handleBrowseDatabaseTagList(),
-    'BrowseDatabaseAlbumList': () => handleBrowseDatabaseAlbumList(),
-    'BrowseDatabaseAlbumDetail': () => handleBrowseDatabaseAlbumDetail(),
-    'BrowseRadioFavorites': () => handleBrowseRadioFavorites(),
-    'BrowseRadioWebradiodb': () => handleBrowseRadioWebradiodb(),
-    'Search': () => handleSearch()
+    'PlaybackNowPlaying': () => handlePlaybackNowPlaying(),
+    'PlaybackQueueCurrent': () => handlePlaybackQueueCurrent(),
+    'PlaybackQueueLastPlayed': () => handlePlaybackQueueLastPlayed(),
+    'PlaybackQueueJukeboxSong': () => handlePlaybackQueueJukeboxSong(),
+    'PlaybackQueueJukeboxAlbum': () => handlePlaybackQueueJukeboxAlbum(),
+    'LibraryPlaylistList': () => handleLibraryPlaylistList(),
+    'LibraryPlaylistDetail': () => handleLibraryPlaylistDetail(),
+    'LibraryFilesystem': () => handleLibraryFilesystem(),
+    'LibraryDatabaseTagList': () => handleLibraryDatabaseTagList(),
+    'LibraryDatabaseAlbumList': () => handleLibraryDatabaseAlbumList(),
+    'LibraryDatabaseAlbumDetail': () => handleLibraryDatabaseAlbumDetail(),
+    'RadioFavorites': () => handleRadioFavorites(),
+    'RadioWebradiodb': () => handleRadioWebradiodb(),
+    'LibrarySearch': () => handleSearch()
 };
 
 /**
@@ -271,7 +273,7 @@ function appApplyRoute(route) {
     {
         applyViewProfile(route.view, route.profile);
         settings.appliedViewProfile = profileKey;
-        if (route.view !== 'Playback') {
+        if (route.view !== 'PlaybackNowPlaying') {
             setView(route.view);
             if (settings['view' + route.view].mode === 'table') {
                 setCols(route.view);
@@ -280,10 +282,6 @@ function appApplyRoute(route) {
     }
     app.current.view = route.view;
     app.current.profile = route.profile;
-
-    if (route.view.indexOf('BrowseDatabase') === 0) {
-        app.lastBrowseDatabaseView = route.view;
-    }
 
     if (route.append === true) {
         // In append mode, fetch only the newly requested page while preserving the total limit.

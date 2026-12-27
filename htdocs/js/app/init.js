@@ -231,20 +231,20 @@ function appInit() {
     initModalTrigger();
     initNavs();
     initOutputs();
-    initViewBrowseDatabaseAlbum();
-    initViewBrowseDatabaseTag();
-    initViewBrowseFilesystem();
-    initViewBrowseRadioFavorites();
-    initViewBrowseRadioWebradiodb();
-    initViewPlayback();
+    initViewLibraryDatabaseAlbum();
+    initViewLibraryDatabaseTag();
+    initViewLibraryFilesystem();
+    initViewRadioFavorites();
+    initViewRadioWebradiodb();
+    initViewPlaybackNowPlaying();
     initViewPlaylist();
     initPresets();
     initSelectActions();
-    initViewQueueCurrent();
-    initViewQueueJukebox('QueueJukeboxSong');
-    initViewQueueJukebox('QueueJukeboxAlbum');
-    initViewQueueLastPlayed();
-    initViewSearch();
+    initViewPlaybackQueueCurrent();
+    initViewPlaybackQueueJukebox('PlaybackQueueJukeboxSong');
+    initViewPlaybackQueueJukebox('PlaybackQueueJukeboxAlbum');
+    initViewPlaybackQueueLastPlayed();
+    initViewLibrarySearch();
     //init custom elements
     initElements(domCache.body);
 
@@ -298,8 +298,8 @@ function onShow(eventName) {
         logDebug(eventName + ': update player state');
         websocketKeepAlive();
         getState();
-        if (app.current.view === 'QueueCurrent') {
-            execSearchExpression(elGetById('QueueCurrentSearchStr').value, 0);
+        if (app.current.view === 'PlaybackQueueCurrent') {
+            execSearchExpression(elGetById('PlaybackQueueCurrentSearchStr').value, 0);
         }
     }
 }

@@ -3,16 +3,16 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module viewSearch_js */
+/** @module viewLibrarySearch_js */
 
 /**
  * Handler for song search
  * @returns {void}
  */
 function handleSearch() {
-    handleSearchExpression('Search');
-    setCheckboxValueId('SearchSortDesc', app.current.sort.desc);
-    selectTag('SearchSortTagsList', undefined, app.current.sort.tag);
+    handleSearchExpression('LibrarySearch');
+    setCheckboxValueId('LibrarySearchSortDesc', app.current.sort.desc);
+    selectTag('LibrarySearchSortTagsList', undefined, app.current.sort.tag);
     const searchStrEl = elGetById(app.current.view + 'SearchStr');
     const searchCrumbEl = elGetById(app.current.view + 'SearchCrumb');
     if (searchStrEl.value.length >= 2 ||
@@ -29,22 +29,22 @@ function handleSearch() {
             "sort": app.current.sort.tag,
             "sortdesc": app.current.sort.desc,
             "expression": app.current.search,
-            "fields": settings.viewSearchFetch.fields
+            "fields": settings.viewLibrarySearchFetch.fields
         }, parseSearch, true);
     }
     else {
         // clear list if no search is defined
-        const SearchListEl = elGetById('SearchList');
+        const LibrarySearchListEl = elGetById('LibrarySearchList');
         if (settings['view' + app.current.view].mode === 'table') {
-            elClear(SearchListEl.querySelector('tbody'));
-            elClear(SearchListEl.querySelector('tfoot'));
+            elClear(LibrarySearchListEl.querySelector('tbody'));
+            elClear(LibrarySearchListEl.querySelector('tfoot'));
         }
         else {
-            elClear(SearchListEl);
+            elClear(LibrarySearchListEl);
         }
-        elDisableId('SearchAddAllSongsBtn');
-        elDisableId('SearchAddAllSongsDropdownBtn');
-        unsetUpdateViewId('SearchList');
+        elDisableId('LibrarySearchAddAllSongsBtn');
+        elDisableId('LibrarySearchAddAllSongsDropdownBtn');
+        unsetUpdateViewId('LibrarySearchList');
         setPagination(0, 0);
     }
 }
@@ -53,22 +53,22 @@ function handleSearch() {
  * Initialization function for the search elements
  * @returns {void}
  */
-function initViewSearch() {
-    initSortBtns('Search');
-    initSearchExpression('Search');
-    setView('Search');
+function initViewLibrarySearch() {
+    initSortBtns('LibrarySearch');
+    initSearchExpression('LibrarySearch');
+    setView('LibrarySearch');
     elGetById('LibraryOverviewSearchForm').addEventListener('submit', function(event) {
         event.preventDefault();
         const query = elGetById('LibraryOverviewSearch').value.trim();
-        const searchInput = elGetById('SearchSearchStr');
+        const searchInput = elGetById('LibrarySearchSearchStr');
         searchInput.value = query;
         searchInput.updateBtn();
-        elClear(elGetById('SearchSearchCrumb'));
+        elClear(elGetById('LibrarySearchSearchCrumb'));
         const search = query === ''
             ? ''
             : createSearchExpression(document.createElement('div'), 'any', 'contains', query);
         appGoto({
-            view: 'Search',
+            view: 'LibrarySearch',
             filter: 'any',
             search: search
         });
@@ -81,7 +81,7 @@ function initViewSearch() {
  * @param {HTMLElement} target calculated target
  * @returns {void}
  */
-function viewSearchListClickHandler(event, target) {
+function viewLibrarySearchListClickHandler(event, target) {
     clickSong(getData(target, 'uri'), event);
 }
 
@@ -91,18 +91,18 @@ function viewSearchListClickHandler(event, target) {
  * @returns {void}
  */
 function parseSearch(obj) {
-    const table = elGetById('SearchList');
+    const table = elGetById('LibrarySearchList');
     if (checkResult(obj, table, undefined) === false) {
         return;
     }
 
     if (obj.result.returnedEntities > 0) {
-        elEnableId('SearchAddAllSongsBtn');
-        elEnableId('SearchAddAllSongsDropdownBtn');
+        elEnableId('LibrarySearchAddAllSongsBtn');
+        elEnableId('LibrarySearchAddAllSongsDropdownBtn');
     }
     else {
-        elDisableId('SearchAddAllSongsBtn');
-        elDisableId('SearchAddAllSongsDropdownBtn');
+        elDisableId('LibrarySearchAddAllSongsBtn');
+        elDisableId('LibrarySearchAddAllSongsDropdownBtn');
     }
 
     if (settings['view' + app.current.view].mode === 'table') {
