@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Report source-level function references in the JavaScript and C unit tests.
+"""Report source-level references in unit and API test sources.
 
 This is a lightweight inventory, not runtime coverage: it does not measure
 execution paths or branches. JavaScript references include names extracted by
-the Node VM tests; C references are direct calls found in unit-test sources.
+the Node VM tests; C references are direct calls found in unit-test sources;
+API references are method names found in API integration-test sources.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -19,6 +21,10 @@ JS_SOURCE_DIR = ROOT / "htdocs" / "js"
 JS_TEST_DIR = ROOT / "htdocs" / "test" / "unit"
 CMAKE_TEST_FILE = ROOT / "test" / "CMakeLists.txt"
 C_TEST_DIR = ROOT / "test" / "tests"
+API_TEST_ROOT = ROOT / "htdocs" / "test" / "apitest"
+API_TEST_DIR = API_TEST_ROOT / "tests"
+API_HELPER_DIR = API_TEST_ROOT / "helpers"
+OPENRPC_FILE = ROOT / "contrib" / "openrpc" / "openrpc.json"
 
 JS_FUNCTION_PATTERNS = (
     re.compile(r"(?m)^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\("),
@@ -54,6 +60,7 @@ C_COMMENT_AND_LITERAL_PATTERN = re.compile(
     r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'",
     re.DOTALL,
 )
+API_METHOD_PATTERN = re.compile(r"\bMYMPD_API_[A-Z0-9_]+\b")
 
 
 def read_text(path: Path) -> str:
@@ -130,6 +137,41 @@ def function_references(
     return references
 
 
+def find_api_method_references() -> tuple[set[str], set[str], int, int]:
+    openrpc = json.loads(read_text(OPENRPC_FILE))
+    methods = {method["name"] for method in openrpc["methods"]}
+    test_paths = sorted(API_TEST_DIR.glob("*.js"))
+    helper_paths = sorted(API_HELPER_DIR.glob("*.js"))
+    source = "\n".join(read_text(path) for path in test_paths + helper_paths)
+    references = methods.intersection(API_METHOD_PATTERN.findall(source))
+    return methods, references, len(test_paths), len(helper_paths)
+
+
+def print_api_summary(
+    methods: set[str],
+    references: set[str],
+    test_count: int,
+    helper_count: int,
+) -> None:
+    total = len(methods)
+    referenced = len(references)
+    percentage = 100 * referenced / total if total else 0
+    print(
+        f"API: {referenced}/{total} OpenRPC methods referenced "
+        f"({percentage:.1f}%); {test_count} test files, {helper_count} helper files"
+    )
+
+
+def print_unreferenced_api_methods(methods: set[str], references: set[str]) -> None:
+    missing = sorted(methods - references)
+    print("\nAPI methods not referenced by integration-test or helper source:")
+    if missing:
+        for method in missing:
+            print(f"  {method}")
+    else:
+        print("  none")
+
+
 def print_summary(
     language: str,
     functions: dict[str, set[str]],
@@ -168,7 +210,7 @@ def main() -> None:
     parser.add_argument(
         "--details",
         action="store_true",
-        help="list function names with no matching unit-test reference",
+        help="list functions and API methods with no matching test-source reference",
     )
     args = parser.parse_args()
 
@@ -179,15 +221,18 @@ def main() -> None:
     c_functions = find_c_functions()
     c_tests = sorted(C_TEST_DIR.glob("*.c"))
     c_references = function_references(c_functions, c_tests, direct_calls=True)
+    api_methods, api_references, api_test_count, api_helper_count = find_api_method_references()
 
-    print("Static function-reference report (not runtime or branch coverage)")
+    print("Static source-reference report (not runtime or branch coverage)")
     print_summary("JavaScript", js_functions, js_references, len(js_tests))
     print_summary("C", c_functions, c_references, len(c_tests))
+    print_api_summary(api_methods, api_references, api_test_count, api_helper_count)
     print("C source scope: production files listed in test/CMakeLists.txt")
 
     if args.details:
         print_details("JavaScript", js_functions, js_references)
         print_details("C", c_functions, c_references)
+        print_unreferenced_api_methods(api_methods, api_references)
 
 
 if __name__ == "__main__":
