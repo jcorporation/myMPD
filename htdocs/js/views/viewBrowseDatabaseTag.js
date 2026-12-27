@@ -91,7 +91,7 @@ function viewBrowseDatabaseTagListListClickHandler(event, target) {
             tableRow(row, data, app.current.view, colspan, smallWidth, actionTd);
         });
         addTblFooter(tfoot,
-            elCreateTextTnNr('span', {}, 'Num entries', obj.result.totalEntities)
+            elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
         );
         return;
     }

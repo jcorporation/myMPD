@@ -44,7 +44,18 @@ function parseRadioFavoritesList(obj) {
     if (checkResult(obj, table, undefined) === false) {
         return;
     }
+    if (settings['view' + app.current.view].mode === 'table') {
+        const tfoot = table.querySelector('tfoot');
+        elClear(tfoot);
+        updateViewItems(obj, app.current.view, parseSearchWebradiodbUpdate);
 
+        if (obj.result.totalEntities > 0) {
+            addTblFooter(tfoot,
+                elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
+            );
+        }
+        return;
+    }
     updateViewItems(obj, app.current.view, parseRadioFavoritesListUpdate);
 }
 

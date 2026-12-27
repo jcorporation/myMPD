@@ -253,7 +253,7 @@ function updateTable(obj, list, perRowCallback, createRowCellsCallback) {
         return;
     }
     const table = elGetById(list + 'List');
-    const mode = table.getAttribute('data-mode') === 'select' 
+    const mode = table.getAttribute('data-mode') === 'select'
         ? true
         : false;
     const tbody = table.querySelector('tbody');
@@ -427,7 +427,7 @@ function uiSmallWidthTagRows() {
 function addTblFooter(tfoot, content) {
     const colspan = settings['view' + app.current.view].fields.length + 1;
     tfoot.appendChild(
-        elCreateNode('tr', {"class": ["myMPDnotClickable"]},
+        elCreateNode('tr', {"class": ["myMPDnotClickable", "text-end"]},
             elCreateNode('td', {"colspan": colspan}, content)
         )
     );

@@ -131,7 +131,7 @@ function parseJukeboxList(obj) {
         });
         if (obj.result.totalEntities > 0) {
             addTblFooter(tfoot,
-                elCreateTextTnNr('span', {}, 'Num entries', obj.result.totalEntities)
+                elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
             );
         }
         return;

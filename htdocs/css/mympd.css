@@ -112,7 +112,17 @@ footer > nav > div > div > .btn-solid {
   margin-bottom: 1rem;
 }
 
+tfoot > tr {
+  border-bottom: 1px solid transparent;
+  background: none;
+}
+
 .table {
+    --bs-table-bg: transparent;
+}
+
+.table > tbody,
+.table > thead {
   --bs-table-bg: color-mix(in srgb, var(--bs-bg-body) 50%, transparent);
 }
 

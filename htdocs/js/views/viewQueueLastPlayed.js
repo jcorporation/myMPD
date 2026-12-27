@@ -58,7 +58,7 @@ function parseLastPlayed(obj) {
         });
         if (obj.result.totalEntities > 0) {
             addTblFooter(tfoot,
-                elCreateTextTnNr('span', {}, 'Num songs', obj.result.totalEntities)
+                elCreateTextTnNr('small', {}, 'Num songs', obj.result.totalEntities)
             );
         }
         return;
