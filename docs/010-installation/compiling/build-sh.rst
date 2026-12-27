@@ -37,6 +37,8 @@ Debug
   - Plain assets in htdocs directory
   - Use this to debug mympd with valgrind or gdb
 
+- ``./build.sh debugassets`` updates the plain assets in ``debug/htdocs`` without compiling the binaries.
+
 Sanitizers
 ~~~~~~~~~~
 

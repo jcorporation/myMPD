@@ -1679,7 +1679,7 @@ case "$ACTION" in
   createassets)
     createassets
   ;;
-  copyassets)
+  copyassets|debugassets)
     copyassets
   ;;
   sbuild_chroots)
