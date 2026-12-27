@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const viewRequests = [];
 const apiEffects = {
     notifications: [],
@@ -50,8 +47,7 @@ const context = vm.createContext({
         return typeof fn === 'function';
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api/api.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'api.js' });
+loadScript(context, 'api/api.js');
 context.sendAPI = (...args) => viewRequests.push(args);
 const createApiRequestOptions = vm.runInContext('createApiRequestOptions', context);
 const getApiResponseKind = vm.runInContext('getApiResponseKind', context);

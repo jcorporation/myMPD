@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({
     dragEl: undefined,
     document: { createTextNode(text) { return { textContent: text }; } },
@@ -41,8 +38,7 @@ const context = vm.createContext({
     webradioFields: ['Bitrate'],
     Element: class Element {}
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/views/viewSettingsFields.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'viewSettingsFields.js' });
+loadScript(context, 'views/viewSettingsFields.js');
 const setFields = vm.runInContext('setFields', context);
 const filterFields = vm.runInContext('filterFields', context);
 const fieldClick = vm.runInContext('fieldClick', context);

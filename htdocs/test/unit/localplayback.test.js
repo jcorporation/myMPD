@@ -4,15 +4,11 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/localplayback.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'localplayback.js' });
+loadScript(context, 'features/localplayback.js');
 const calculateLocalPlaybackVolume = vm.runInContext('calculateLocalPlaybackVolume', context);
 
 test('adjusts local playback volume by ten percent and clamps its boundaries', () => {

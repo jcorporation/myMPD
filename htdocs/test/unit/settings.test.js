@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const settingsElements = Object.create(null);
 const context = vm.createContext({
     bgImageValues: [
@@ -33,8 +30,7 @@ const context = vm.createContext({
         element['myMPD-' + attribute] = value;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalSettings.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'modalSettings.js' });
+loadScript(context, 'dialogs/modalSettings.js');
 const getBgImageText = vm.runInContext('getBgImageText', context);
 const eventChangeTheme = vm.runInContext('eventChangeTheme', context);
 

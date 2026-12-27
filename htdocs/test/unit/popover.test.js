@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const instances = new Map();
 const calls = [];
 const popoverBodies = [];
@@ -47,8 +44,7 @@ const context = vm.createContext({
     parseCmd(...args) { calls.push(['parseCmd', ...args]); },
     parseCmdFromJSON(...args) { calls.push(['parseCmdFromJSON', ...args]); }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/popover.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'popover.js' });
+loadScript(context, 'ui/popover.js');
 const showPopover = vm.runInContext('showPopover', context);
 const createPopoverInit = vm.runInContext('createPopoverInit', context);
 const createPopoverSimple = vm.runInContext('createPopoverSimple', context);

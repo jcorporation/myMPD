@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { loadScript } = require('./helpers/load-script.js');
 
 /**
  * @typedef {object} LocaleTestApi
@@ -28,10 +29,7 @@ const context = vm.createContext({
         }
     }
 });
-for (const filename of ['htdocs/js/app/locale.js']) {
-    const source = fs.readFileSync(path.join(projectRoot, filename), 'utf8');
-    vm.runInContext(source, context, { filename: filename });
-}
+loadScript(context, 'app/locale.js');
 /** @type {LocaleTestApi} */
 const localeApi = vm.runInContext(`({
     formatDateForLocale,

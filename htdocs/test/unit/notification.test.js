@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const messages = [];
 const modal = { open: false };
 let timestamp = 100;
@@ -27,8 +24,7 @@ const context = vm.createContext({
         messagesRefreshes++;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/notification.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'notification.js' });
+loadScript(context, 'ui/notification.js');
 const logNotification = vm.runInContext('logNotification', context);
 
 test('logNotification coalesces adjacent duplicate messages and refreshes their timestamp', () => {

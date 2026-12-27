@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const calls = [];
 let sortClickHandler;
 let listUpdateCallback;
@@ -105,8 +102,7 @@ const context = vm.createContext({
     elCreateTextTnNr(tag, attributes, phrase, count) { return { tag, attributes, phrase, count }; },
     addTblFooter(footer, node) { calls.push(['tableFooter', footer, node]); }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/views/viewBrowseDatabaseTag.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'viewBrowseDatabaseTag.js' });
+loadScript(context, 'views/viewBrowseDatabaseTag.js');
 const handleBrowseDatabaseTagList = vm.runInContext('handleBrowseDatabaseTagList', context);
 const initViewBrowseDatabaseTag = vm.runInContext('initViewBrowseDatabaseTag', context);
 const viewBrowseDatabaseTagListListClickHandler = vm.runInContext('viewBrowseDatabaseTagListListClickHandler', context);

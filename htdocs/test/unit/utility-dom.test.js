@@ -4,10 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { loadScript } = require('./helpers/load-script.js');
 
 /**
  * @typedef {object} UnitTestNode
@@ -98,7 +97,6 @@ function createElement(tagName) {
     };
 }
 
-const projectRoot = path.resolve(__dirname, '../../..');
 let scrollContainer = null;
 const context = vm.createContext({
     window: {},
@@ -123,8 +121,7 @@ const context = vm.createContext({
 context.app = { current: { view: 'Test' } };
 context.userAgentData = { isMobile: false };
 for (const filename of ['utils/utility.js', 'utils/elements.js', 'utils/validate.js']) {
-    const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js', filename), 'utf8');
-    vm.runInContext(source, context, { filename: filename });
+    loadScript(context, filename);
 }
 const helpers = vm.runInContext(`({
     myEncodeURI,

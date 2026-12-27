@@ -4,15 +4,11 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/views/pagination.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'pagination.js' });
+loadScript(context, 'views/pagination.js');
 const calculatePagination = vm.runInContext('calculatePagination', context);
 
 test('calculates page counts for empty, partial, exact, and unknown totals', () => {

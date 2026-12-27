@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 let stateCallback;
 const errors = [];
 const queueCalls = [];
@@ -48,8 +45,7 @@ const context = vm.createContext({
         queueCalls.push({ method: 'replacePlayQueue', type: type, uris: uris });
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/clickActions.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'clickActions.js' });
+loadScript(context, 'ui/clickActions.js');
 const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
 const dispatchQueueAction = vm.runInContext('dispatchQueueAction', context);
 const clickQuickPlay = vm.runInContext('clickQuickPlay', context);

@@ -4,20 +4,16 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({
     navigator: {},
     window: { isSecureContext: false },
     HTMLAudioElement: function() {},
     logDebug() {}
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/features.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'features.js' });
+loadScript(context, 'app/features.js');
 const featureDetectors = vm.runInContext(`({
     detectFeatureMediaSession,
     detectFeatureMediaSessionSetPositionState,

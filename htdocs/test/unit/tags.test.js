@@ -4,15 +4,11 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/tags.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'tags.js' });
+loadScript(context, 'features/tags.js');
 const tagHelpers = vm.runInContext('({ isEmptyTag, getDisplayTitle })', context);
 
 test('isEmptyTag handles absent, empty, and populated tag values', () => {

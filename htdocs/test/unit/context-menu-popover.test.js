@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const calls = [];
 const context = vm.createContext({
     features: { featTags: true },
@@ -21,8 +18,7 @@ const context = vm.createContext({
     addMenuItemsConsumeActions() { calls.push(['consume']); },
     logError(message) { calls.push(['error', message]); }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/contextMenuPopover.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'contextMenuPopover.js' });
+loadScript(context, 'ui/contextMenuPopover.js');
 const showContextMenuPopover = vm.runInContext('showContextMenuPopover', context);
 const addMenuItemsNavbarActions = vm.runInContext('addMenuItemsNavbarActions', context);
 

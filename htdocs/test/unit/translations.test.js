@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const loggedErrors = [];
 const context = vm.createContext({
     locale: 'en-US',
@@ -30,8 +27,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/locale.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'locale.js' });
+loadScript(context, 'app/locale.js');
 const translations = vm.runInContext('({ checkSmartCount, tn, fmtDuration, i18nHtml })', context);
 
 /**

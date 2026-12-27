@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const controlCalls = [];
 const apiRequests = [];
 const searchMatch = { value: 'contains' };
@@ -48,8 +45,7 @@ const context = vm.createContext({
         controlCalls.push(['hide', id]);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/browse.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'browse.js' });
+loadScript(context, 'features/browse.js');
 const createRadioBrowseParams = vm.runInContext('createRadioBrowseParams', context);
 const handleRadioBrowseSearch = vm.runInContext('handleRadioBrowseSearch', context);
 

@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const apiCalls = [];
 const notifications = [];
 const errors = [];
@@ -36,8 +33,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalPlayback.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'modalPlayback.js' });
+loadScript(context, 'dialogs/modalPlayback.js');
 const togglePlaymode = vm.runInContext('togglePlaymode', context);
 
 test('togglePlaymode toggles random and repeat boolean values', () => {

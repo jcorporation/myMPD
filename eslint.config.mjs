@@ -180,7 +180,8 @@ export default [
     },
     {
         files: [
-            "htdocs/test/unit/**/*.test.js"
+            "htdocs/test/unit/**/*.test.js",
+            "htdocs/test/unit/helpers/**/*.js"
         ],
         languageOptions: {
             sourceType: "commonjs",

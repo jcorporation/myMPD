@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const messages = [];
 const logs = [];
 let loglevel = 4;
@@ -88,8 +85,7 @@ const context = vm.createContext({
         return { nodeName: 'TR', empty: true, columns: columns, type: type };
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/dialogs/modalNotifications.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'modalNotifications.js' });
+loadScript(context, 'dialogs/modalNotifications.js');
 const showMessages = vm.runInContext('showMessages', context);
 const showLogs = vm.runInContext('showLogs', context);
 

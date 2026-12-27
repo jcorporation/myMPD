@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const listeners = Object.create(null);
 const calls = [];
 const footer = {
@@ -40,8 +37,7 @@ const context = vm.createContext({
     elCreateTextTn(tag, attributes, text) { return { tag, attributes, text }; },
     elCreateEmpty(tag, attributes) { return { tag, attributes }; }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/ui/playbackPopover.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'playbackPopover.js' });
+loadScript(context, 'ui/playbackPopover.js');
 const toggleAdvPlaycontrolsPopover = vm.runInContext('toggleAdvPlaycontrolsPopover', context);
 const addActionsPopoverFooter = vm.runInContext('addActionsPopoverFooter', context);
 

@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({
     openRPCschema: {
         components: {
@@ -21,8 +18,7 @@ const context = vm.createContext({
         }
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/api/apidoc.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'apidoc.js' });
+loadScript(context, 'api/apidoc.js');
 const resolveDescriptor = vm.runInContext('resolveOpenRPCParameterDescriptor', context);
 
 test('resolves inline OpenRPC descriptors and content descriptor references', () => {

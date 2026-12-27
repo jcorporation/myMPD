@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const elements = new Map();
 const context = vm.createContext({
     ucFirst(value) {
@@ -51,8 +48,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/utils/forms.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'forms.js' });
+loadScript(context, 'utils/forms.js');
 const createForm = vm.runInContext('createForm', context);
 
 /**

@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({
     document: {
         createTextNode(text) {
@@ -26,8 +23,7 @@ const context = vm.createContext({
         return 'duration:' + seconds;
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/features/lyrics.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'lyrics.js' });
+loadScript(context, 'features/lyrics.js');
 const parseUnsyncedLyrics = vm.runInContext('parseUnsyncedLyrics', context);
 const parseSyncedLyrics = vm.runInContext('parseSyncedLyrics', context);
 

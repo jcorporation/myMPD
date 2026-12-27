@@ -4,12 +4,9 @@
 // https://github.com/jcorporation/mympd
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
-
-const projectRoot = path.resolve(__dirname, '../../..');
+const { loadScript } = require('./helpers/load-script.js');
 const consoleCalls = [];
 const logs = [];
 let timestamp = 100;
@@ -36,8 +33,7 @@ const context = vm.createContext({
         }
     }
 });
-const source = fs.readFileSync(path.join(projectRoot, 'htdocs/js/app/log.js'), 'utf8');
-vm.runInContext(source, context, { filename: 'log.js' });
+loadScript(context, 'app/log.js');
 const logger = vm.runInContext('({ logLog, logSeverity, logError, logWarn, logInfo, logDebug })', context);
 
 test('severity logging selects console methods and stores timestamped records', () => {
