@@ -674,29 +674,35 @@ function setNavbarIcons() {
         ...(features.featBackButton === true
             ? [{id: 'HistoryBack', icon: 'chevron-left', title: 'History back', cmd: 'historyBack'}]
             : []),
-        {id: 'Home', icon: 'house', title: 'Home', view: 'Home'},
-        {id: 'Playback', icon: 'soundwave', title: 'Playback', contextMenu: 'Playback', view: 'Playback'},
+        { id: 'Home', icon: 'house', title: 'Home', view: 'Home' },
         {
-            id: 'Queue', icon: 'music-note-list', title: 'Queue', contextMenu: 'Queue', badgeQueueItems: true, view: 'QueueCurrent',
+            id: 'PlaybackGroup', icon: 'soundwave', title: 'Playback', contextMenu: 'PlaybackGroup', badgeQueueItems: true, view: 'PlaybackOverview',
             links: [
-                {id: 'QueueCurrent', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
-                {id: 'QueueLastPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
-                {id: 'QueueJukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
+                {id: 'NowPlaying', title: 'Now playing', view: 'Playback', icon: 'soundwave'},
+                {id: 'CurrentQueue', title: 'Current queue', view: 'QueueCurrent', icon: 'music-note-list'},
+                {id: 'RecentlyPlayed', title: 'Last played', view: 'QueueLastPlayed', icon: 'clock-history'},
+                {id: 'Jukebox', title: 'Jukebox', cmd: 'gotoJukebox', icon: 'music-note-list'}
             ]
         },
         {
-            id: 'Browse', icon: 'collection', title: 'Browse', contextMenu: 'Browse', view: 'BrowseDatabaseAlbumList',
+            id: 'Library', icon: 'collection', title: 'Library', contextMenu: 'Library', view: 'LibraryOverview',
             links: [
+                {id: 'SearchSongs', title: 'Search songs', view: 'Search', icon: 'search'},
                 ...(features.featTags ? [
-                    {id: 'BrowseDatabaseAlbums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'},
-                    {id: 'BrowseDatabaseTags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}
+                    {id: 'Albums', title: 'Albums', view: 'BrowseDatabaseAlbumList', icon: 'journal-album'},
+                    {id: 'Tags', title: 'Tags', view: 'BrowseDatabaseTagList', icon: 'tags'}
                 ] : []),
-                {id: 'BrowseFilesystem', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
-                ...(features.featPlaylists ? [{id: 'BrowsePlaylists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : []),
-                {id: 'BrowseRadioFavorites', title: 'Webradios', view: 'BrowseRadioFavorites', icon: 'broadcast'}
+                {id: 'Files', title: 'Filesystem', view: 'BrowseFilesystem', icon: 'folder'},
+                ...(features.featPlaylists ? [{id: 'Playlists', title: 'Playlists', view: 'BrowsePlaylistList', icon: 'card-list'}] : [])
             ]
         },
-        {id: 'Search', icon: 'search', title: 'Search', view: 'Search'}
+        {
+            id: 'Radio', icon: 'broadcast', title: 'Webradio', contextMenu: 'Radio', view: 'BrowseRadioFavorites',
+            links: [
+                {id: 'RadioFavorites', title: 'Favorites', view: 'BrowseRadioFavorites', icon: 'star'},
+                {id: 'RadioDirectory', title: 'WebradioDB', view: 'BrowseRadioWebradiodb', icon: 'globe'}
+            ]
+        }
     ];
 
     const createRouteLink = (link, id, className, navStateId) => {

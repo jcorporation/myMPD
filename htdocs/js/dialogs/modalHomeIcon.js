@@ -505,20 +505,22 @@ function createHomeIconCmdOptionEl(name, value) {
         case 'View': {
             const viewLabels = {
                 "Home": 'Home',
-                "Playback": 'Playback',
-                "Search": 'Search',
-                "QueueCurrent": 'Queue',
-                "QueueLastPlayed": 'Last played',
-                "QueueJukeboxSong": 'Jukebox Queue (songs)',
-                "QueueJukeboxAlbum": 'Jukebox Queue (albums)',
+                "LibraryOverview": 'Library',
+                "Search": 'Search songs',
                 "BrowseFilesystem": 'Filesystem',
                 "BrowsePlaylistList": 'Playlists',
                 "BrowsePlaylistDetail": 'Playlist',
                 "BrowseDatabaseTagList": 'Tags',
                 "BrowseDatabaseAlbumList": 'Albums',
                 "BrowseDatabaseAlbumDetail": 'Album details',
-                "BrowseRadioFavorites": 'Webradio favorites',
-                "BrowseRadioWebradiodb": 'Webradio'
+                "PlaybackOverview": 'Playback',
+                "Playback": 'Now playing',
+                "QueueCurrent": 'Current queue',
+                "QueueLastPlayed": 'Last played',
+                "QueueJukeboxSong": 'Jukebox Queue (songs)',
+                "QueueJukeboxAlbum": 'Jukebox Queue (albums)',
+                "BrowseRadioFavorites": 'Radio favorites',
+                "BrowseRadioWebradiodb": 'WebradioDB'
             };
             const select = elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
             for (const view of Object.keys(viewLabels)) {

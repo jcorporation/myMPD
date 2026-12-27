@@ -396,7 +396,7 @@ body.myMPDnavCollapsed #badgeQueueItems {
     padding-right: 0.5rem;
   }
 
-  body.myMPDnavCollapsed #navQueue > a {
+  body.myMPDnavCollapsed #navPlaybackGroup > a {
     position: relative;
   }
 }

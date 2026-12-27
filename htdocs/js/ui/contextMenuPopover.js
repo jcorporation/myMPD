@@ -30,6 +30,16 @@ function addMenuItemsNavbarActions(target, popoverBody) {
             addMenuItemsSingleActions(popoverBody);
             addMenuItemsConsumeActions(popoverBody);
             break;
+        case 'NavbarPlaybackGroup':
+            addMenuItem(popoverBody, {"cmd": "openModal", "options": ["modalPlayback"]}, 'Playback settings');
+            addDivider(popoverBody);
+            addMenuItemsSingleActions(popoverBody);
+            addMenuItemsConsumeActions(popoverBody);
+            addDivider(popoverBody);
+            addMenuItem(popoverBody, {"cmd": "clearQueue", "options": []}, 'Clear');
+            addMenuItem(popoverBody, {"cmd": "cropQueue", "options": []}, 'Crop');
+            addMenuItem(popoverBody, {"cmd": "sendAPI", "options": [{"cmd": "MYMPD_API_QUEUE_SHUFFLE"}]}, 'Shuffle');
+            break;
         case 'NavbarQueue':
             addMenuItem(popoverBody, {"cmd": "clearQueue", "options": []}, 'Clear');
             addMenuItem(popoverBody, {"cmd": "cropQueue", "options": []}, 'Crop');
@@ -39,6 +49,7 @@ function addMenuItemsNavbarActions(target, popoverBody) {
             addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}]}, 'Last played');
             addMenuItem(popoverBody, {"cmd": "gotoJukebox", "options": []}, 'Jukebox queue');
             break;
+        case 'NavbarLibrary':
         case 'NavbarBrowse':
             addMenuItem(popoverBody, {"cmd": "updateDB", "options": ["", false]}, 'Update database');
             addMenuItem(popoverBody, {"cmd": "updateDB", "options": ["", true]}, 'Rescan database');
@@ -49,7 +60,10 @@ function addMenuItemsNavbarActions(target, popoverBody) {
             }
             addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseFilesystem"}]}, 'Filesystem');
             addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}]}, 'Playlists');
-            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}]}, 'Webradio favorites');
+            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "Search"}]}, 'Search songs');
+            break;
+        case 'NavbarRadio':
+            addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}]}, 'Radio favorites');
             addMenuItem(popoverBody, {"cmd": "appGoto", "options": [{"view": "BrowseRadioWebradiodb"}]}, 'WebradioDB');
             break;
         default:

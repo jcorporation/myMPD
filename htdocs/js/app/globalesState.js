@@ -109,20 +109,22 @@ const createViewState = (filter, sortTag, tag) => ({
 });
 app.views = {
     "Home": {...createViewState("", "", ""), "navIds": ["navHome"]},
-    "Playback": {...createViewState("", "", ""), "navIds": ["navPlayback"]},
-    "Search": {...createViewState("any", "Title", ""), "navIds": ["navSearch"]},
-    "QueueCurrent": {...createViewState("any", "Priority", ""), "navIds": ["navSubviewQueueCurrent", "navQueue"]},
-    "QueueLastPlayed": {...createViewState("any", "", ""), "navIds": ["navSubviewQueueLastPlayed", "navQueue"]},
-    "QueueJukeboxSong": {...createViewState("any", "", ""), "navIds": ["navSubviewQueueJukebox", "navQueue"]},
-    "QueueJukeboxAlbum": {...createViewState("any", "", ""), "navIds": ["navSubviewQueueJukebox", "navQueue"]},
-    "BrowseFilesystem": {...createViewState("/", "", "dir"), "navIds": ["navSubviewBrowseFilesystem", "navBrowse"]},
-    "BrowsePlaylistList": {...createViewState("", "Name", ""), "navIds": ["navSubviewBrowsePlaylists", "navBrowse"]},
-    "BrowsePlaylistDetail": {...createViewState("any", "", ""), "navIds": ["navSubviewBrowsePlaylists", "navBrowse"]},
-    "BrowseDatabaseTagList": {...createViewState("any", "", "Artist"), "navIds": ["navSubviewBrowseDatabaseTags", "navBrowse"]},
-    "BrowseDatabaseAlbumList": {...createViewState("any", "", "Album"), "navIds": ["navSubviewBrowseDatabaseAlbums", "navBrowse"]},
-    "BrowseDatabaseAlbumDetail": {...createViewState("", "Track", ""), "navIds": ["navSubviewBrowseDatabaseAlbums", "navBrowse"]},
-    "BrowseRadioFavorites": {...createViewState("any", "Name", ""), "navIds": ["navSubviewBrowseRadioFavorites", "navBrowse"]},
-    "BrowseRadioWebradiodb": {...createViewState("any", "Name", ""), "navIds": ["navSubviewBrowseRadioWebradiodb", "navBrowse"]}
+    "LibraryOverview": {...createViewState("", "", ""), "navIds": ["navLibrary"], "static": true},
+    "Search": {...createViewState("any", "Title", ""), "navIds": ["navSubviewSearchSongs", "navLibrary"]},
+    "BrowseFilesystem": {...createViewState("/", "", "dir"), "navIds": ["navSubviewFiles", "navLibrary"]},
+    "BrowsePlaylistList": {...createViewState("", "Name", ""), "navIds": ["navSubviewPlaylists", "navLibrary"]},
+    "BrowsePlaylistDetail": {...createViewState("any", "", ""), "navIds": ["navSubviewPlaylists", "navLibrary"]},
+    "BrowseDatabaseTagList": {...createViewState("any", "", "Artist"), "navIds": ["navSubviewTags", "navLibrary"]},
+    "BrowseDatabaseAlbumList": {...createViewState("any", "", "Album"), "navIds": ["navSubviewAlbums", "navLibrary"]},
+    "BrowseDatabaseAlbumDetail": {...createViewState("", "Track", ""), "navIds": ["navSubviewAlbums", "navLibrary"]},
+    "PlaybackOverview": {...createViewState("", "", ""), "navIds": ["navPlaybackGroup"], "static": true},
+    "Playback": {...createViewState("", "", ""), "navIds": ["navSubviewNowPlaying", "navPlaybackGroup"]},
+    "QueueCurrent": {...createViewState("any", "Priority", ""), "navIds": ["navSubviewCurrentQueue", "navPlaybackGroup"]},
+    "QueueLastPlayed": {...createViewState("any", "", ""), "navIds": ["navSubviewRecentlyPlayed", "navPlaybackGroup"]},
+    "QueueJukeboxSong": {...createViewState("any", "", ""), "navIds": ["navSubviewJukebox", "navPlaybackGroup"]},
+    "QueueJukeboxAlbum": {...createViewState("any", "", ""), "navIds": ["navSubviewJukebox", "navPlaybackGroup"]},
+    "BrowseRadioFavorites": {...createViewState("any", "Name", ""), "navIds": ["navSubviewRadioFavorites", "navRadio"]},
+    "BrowseRadioWebradiodb": {...createViewState("any", "Name", ""), "navIds": ["navSubviewRadioDirectory", "navRadio"]}
 };
 app.defaultViews = Object.fromEntries(Object.entries(app.views).map(([view, state]) => [view, {
     ...state,
@@ -193,11 +195,11 @@ const keymap = {
         "2": {"order": 303, "cmd": "appGoto", "options": [{"view": "QueueCurrent"}], "desc": "Show queue"},
         "3": {"order": 304, "cmd": "appGoto", "options": [{"view": "QueueLastPlayed"}], "desc": "Show last played"},
         "4": {"order": 305, "cmd": "gotoJukebox", "options": [], "desc": "Show jukebox queue"},
-        "5": {"order": 306, "cmd": "appGoto", "options": [{"view": "BrowseDatabaseAlbumList"}], "desc": "Show browse database", "feature": "featTags"},
+        "5": {"order": 306, "cmd": "appGoto", "options": [{"view": "LibraryOverview"}], "desc": "Show library"},
         "6": {"order": 307, "cmd": "appGoto", "options": [{"view": "BrowsePlaylistList"}], "desc": "Show browse playlists", "feature": "featPlaylists"},
         "7": {"order": 308, "cmd": "appGoto", "options": [{"view": "BrowseFilesystem"}], "desc": "Show browse filesystem"},
-        "8": {"order": 308, "cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}], "desc": "Show browse webradio"},
-        "9": {"order": 309, "cmd": "appGoto", "options": [{"view": "Search"}], "desc": "Show search"},
+        "8": {"order": 308, "cmd": "appGoto", "options": [{"view": "BrowseRadioFavorites"}], "desc": "Show radio favorites"},
+        "9": {"order": 309, "cmd": "appGoto", "options": [{"view": "Search"}], "desc": "Show song search", "feature": "featTags"},
         "/": {"order": 310, "cmd": "focusSearch", "options": [], "desc": "Focus search"}
 };
 

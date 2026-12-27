@@ -60,9 +60,11 @@ function updateNavigationState() {
             }
         });
     }
-    const isBrowse = view.navIds.includes('navBrowse');
-    const isQueue = view.navIds.includes('navQueue');
-    for (const [group, expanded] of [['Browse', isBrowse], ['Queue', isQueue]]) {
+    for (const [group, expanded] of [
+        ['Library', view.navIds.includes('navLibrary')],
+        ['PlaybackGroup', view.navIds.includes('navPlaybackGroup')],
+        ['Radio', view.navIds.includes('navRadio')]
+    ]) {
         for (const navId of ['nav' + group, 'moreNav' + group]) {
             const subnav = elGetById(navId + 'Subnav');
             if (subnav) {
@@ -212,6 +214,8 @@ app.routeGeneration = 0;
 
 const routeHandlers = {
     'Home': () => handleHome(),
+    'LibraryOverview': () => {},
+    'PlaybackOverview': () => {},
     'Playback': () => handlePlayback(),
     'QueueCurrent': () => handleQueueCurrent(),
     'QueueLastPlayed': () => handleQueueLastPlayed(),
@@ -262,7 +266,9 @@ function appRoute(route) {
 function appApplyRoute(route) {
     app.routeGeneration++;
     const profileKey = route.view + ':' + route.profile;
-    if (settings.appliedViewProfile !== profileKey) {
+    if (app.views[route.view].static !== true &&
+        settings.appliedViewProfile !== profileKey)
+    {
         applyViewProfile(route.view, route.profile);
         settings.appliedViewProfile = profileKey;
         if (route.view !== 'Playback') {

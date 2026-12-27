@@ -43,8 +43,11 @@ function showContextMenu(event) {
     logDebug('Create new context menu of type ' + contextMenuType);
     switch (contextMenuType) {
         case 'NavbarPlayback':
+        case 'NavbarPlaybackGroup':
         case 'NavbarQueue':
         case 'NavbarBrowse':
+        case 'NavbarLibrary':
+        case 'NavbarRadio':
             //use popover style context menu
             showContextMenuPopover(target);
             break;

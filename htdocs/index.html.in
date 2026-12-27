@@ -125,6 +125,8 @@
         <main>
             <!-- Flat application view roots -->
             <!-- @include: parts/views/Home.html.inc -->
+            <!-- @include: parts/views/LibraryOverview.html.inc -->
+            <!-- @include: parts/views/PlaybackOverview.html.inc -->
             <!-- @include: parts/views/Playback.html.inc -->
             <!-- @include: parts/views/Search.html.inc -->
             <!-- @include: parts/views/QueueCurrent.html.inc -->
