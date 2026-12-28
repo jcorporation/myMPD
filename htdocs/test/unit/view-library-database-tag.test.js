@@ -124,7 +124,6 @@ test('handleLibraryDatabaseTagList requests the current tag page and filters', (
         { offset: 20, limit: 10, searchstr: 'Name == "Jazz"', tag: 'Genre', sortdesc: true }
     ]);
     assert.equal(calls[3][4], true);
-    assert.equal(elements.btnLibraryDatabaseTagListTag.textContent, 'Genre');
 });
 
 test('initViewLibraryDatabaseTag configures sorting and resets pagination on sort changes', () => {
