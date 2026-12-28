@@ -17,16 +17,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-UTEST(overview, page_id_validation) {
-    sds page_id = sdsnew("library-overview_2");
-    ASSERT_TRUE(vcb_isoverviewpageid(page_id));
-    page_id = sds_replace(page_id, "../library");
-    ASSERT_FALSE(vcb_isoverviewpageid(page_id));
-    page_id = sds_replace(page_id, "-library");
-    ASSERT_FALSE(vcb_isoverviewpageid(page_id));
-    FREE_SDS(page_id);
-}
-
 UTEST(overview, items_are_scoped_ordered_and_keep_request_id) {
     struct t_list pages;
     list_init(&pages);

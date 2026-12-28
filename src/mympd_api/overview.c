@@ -25,33 +25,6 @@
 #include <errno.h>
 
 /**
- * Validates a page id used to scope overview item collections.
- * @param page_id page id
- * @return true if it is a valid page id
- */
-bool vcb_isoverviewpageid(sds page_id) {
-    size_t len = sdslen(page_id);
-    if (len == 0 || len > OVERVIEW_PAGE_ID_MAX) {
-        return false;
-    }
-    char first = page_id[0];
-    if ((first < 'A' || first > 'Z') && (first < 'a' || first > 'z') &&
-        (first < '0' || first > '9'))
-    {
-        return false;
-    }
-    for (size_t i = 0; i < len; i++) {
-        char c = page_id[i];
-        if ((c < 'A' || c > 'Z') && (c < 'a' || c > 'z') &&
-            (c < '0' || c > '9') && c != '-' && c != '_')
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-/**
  * Gets an overview collection by page id and optionally creates it.
  * @param pages list of page collections
  * @param page_id page id
@@ -335,7 +308,7 @@ bool mympd_api_overview_file_read(struct t_list *pages, sds workdir) {
         json_parse_error_init(&error);
         bool valid = validate_json_object(line) == true &&
             json_get_string(line, "$.pageId", 1, OVERVIEW_PAGE_ID_MAX, &page_id,
-                vcb_isoverviewpageid, &error) == true;
+                vcb_isalnum, &error) == true;
         if (valid == true) {
             item = json_get_key_as_sds(line, "$.item");
             valid = item != NULL && overview_item_valid(item);

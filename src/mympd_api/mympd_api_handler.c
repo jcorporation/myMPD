@@ -346,7 +346,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
     // Overview items
         case MYMPD_API_OVERVIEW_ITEM_LIST:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                    &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
                 response->data = mympd_api_overview_item_list(&mympd_state->overview_pages,
@@ -355,7 +355,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_OVERVIEW_PAGE_INIT:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true)
+                    &sds_buf1, vcb_isalnum, &parse_error) == true)
             {
                 bool created = false;
                 rc = mympd_api_overview_page_init(&mympd_state->overview_pages, sds_buf1,
@@ -375,7 +375,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_OVERVIEW_ITEM_GET:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                    &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
                     &uint_buf1, &parse_error) == true)
             {
@@ -385,7 +385,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_OVERVIEW_ITEM_SAVE:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                    &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
                     &uint_buf1, &parse_error) == true)
@@ -408,7 +408,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_OVERVIEW_ITEM_MOVE:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                    &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.from", 0, OVERVIEW_ITEMS_MAX - 1,
                     &uint_buf1, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.to", 0, OVERVIEW_ITEMS_MAX - 1,
@@ -424,7 +424,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_OVERVIEW_ITEM_RM:
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
-                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                    &sds_buf1, vcb_isalnum, &parse_error) == true &&
                 json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
                     &uint_buf1, &parse_error) == true)
             {

@@ -24,7 +24,6 @@ enum overview_limits {
     OVERVIEW_ITEMS_MAX = 99,   //!< Maximum number of generic items stored for one page.
 };
 
-bool vcb_isoverviewpageid(sds page_id);
 void mympd_api_overview_pages_clear(struct t_list *pages);
 struct t_list *mympd_api_overview_page_get(struct t_list *pages, const char *page_id, bool create);
 bool mympd_api_overview_item_save(struct t_list *pages, const char *page_id, bool replace,
