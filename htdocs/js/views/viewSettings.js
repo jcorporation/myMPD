@@ -358,7 +358,6 @@ function collectViewProfileSettings(viewName) {
  * @param {string} [profileName] profile name, or empty for the reserved default profile
  * @returns {void}
  */
-//eslint-disable-next-line no-unused-vars
 function saveView(viewName, profileName) {
     const settingsByView = collectViewProfileSettings(viewName);
     const applySavedView = function() {
