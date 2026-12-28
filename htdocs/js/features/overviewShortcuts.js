@@ -250,7 +250,6 @@ function refreshOverviewWidgetAtPosition(pos, pageId) {
  */
 //eslint-disable-next-line no-unused-vars
 function openExternalLink(link, options) {
-    console.log(options[0]);
     if (options[0] === false) {
         window.location.href = link;
     }
