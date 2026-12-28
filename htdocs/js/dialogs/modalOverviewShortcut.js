@@ -216,6 +216,31 @@ function saveOverviewShortcut(target) {
     if (cmd === 'appGoto') {
         const viewSelect = /** @type {HTMLSelectElement} */ (elGetById('modalOverviewShortcutCmdOptions').querySelector('[name="View"]'));
         route = {...getData(viewSelect, 'route'), "view": viewSelect.value, "profile": options[1] ?? ''};
+        for (const name of ['Filter', 'Sort', 'Offset', 'Limit', 'Tag', 'Search']) {
+            const optionEl = elGetById('modalOverviewShortcutCmdOptions').querySelector('[name="' + name + '"]');
+            const key = name.toLowerCase();
+            const value = optionEl.value;
+            if ((name === 'Offset' || name === 'Limit') && value === '') {
+                delete route[key];
+            }
+            else if (name === 'Offset' || name === 'Limit') {
+                route[key] = Number(value);
+            }
+            else if (name === 'Sort' && value === '') {
+                delete route[key];
+            }
+            else if (name === 'Sort' || ((name === 'Tag' || name === 'Search') && value.startsWith('['))) {
+                try {
+                    route[key] = JSON.parse(value);
+                }
+                catch {
+                    route[key] = value;
+                }
+            }
+            else {
+                route[key] = value;
+            }
+        }
     }
     const item = {
         "type": "icon",
@@ -317,7 +342,7 @@ function populateOverviewShortcutCommandSelect(cmd, type) {
             modalOverviewShortcutCmdInput.appendChild(
                 elCreateTextTn('option', {"value": "appGoto"}, 'Goto view')
             );
-            setData(modalOverviewShortcutCmdInput.lastChild, 'options', {"options": ["View", "Profile"]});
+            setData(modalOverviewShortcutCmdInput.lastChild, 'options', {"options": ["View", "Profile", "Filter", "Sort", "Offset", "Limit", "Tag", "Search"]});
             break;
         }
         case 'openExternalLink': {
@@ -426,6 +451,9 @@ function showOverviewShortcutCommandOptions(values) {
             else if (options.options[i] === 'Profile') {
                 value = route.profile || 'Default';
             }
+            else if (['Filter', 'Sort', 'Offset', 'Limit', 'Tag', 'Search'].includes(options.options[i])) {
+                value = route[options.options[i].toLowerCase()] ?? '';
+            }
             else if (value === '' && oldValues[options.options[i]] !== undefined) {
                 value = oldValues[options.options[i]];
             }
@@ -449,7 +477,15 @@ function showOverviewShortcutCommandOptions(values) {
     if (viewSelect !== null && profileSelect !== null) {
         updateOverviewShortcutProfileSelect(viewSelect, profileSelect);
         viewSelect.addEventListener('change', function() {
-            setData(viewSelect, 'route', {"view": viewSelect.value});
+            const viewRoute = normalizeRoute({"view": viewSelect.value});
+            setData(viewSelect, 'route', viewRoute);
+            for (const name of ['Filter', 'Sort', 'Offset', 'Limit', 'Tag', 'Search']) {
+                const optionEl = modalOverviewShortcutCmdOptions.querySelector('[name="' + name + '"]');
+                const value = viewRoute[name.toLowerCase()];
+                optionEl.value = typeof value === 'object'
+                    ? JSON.stringify(value)
+                    : String(value ?? '');
+            }
             updateOverviewShortcutProfileSelect(viewSelect, profileSelect, 'Default');
         });
     }
@@ -475,9 +511,9 @@ function getOverviewShortcutRoute(value) {
     if (route === null || typeof route !== 'object' || Array.isArray(route) ||
         typeof route.view !== 'string' || Object.prototype.hasOwnProperty.call(app.views, route.view) === false)
     {
-        return {"view": app.current.view};
+        return normalizeRoute({"view": app.current.view});
     }
-    return {...route};
+    return normalizeRoute(route);
 }
 
 /**
@@ -544,6 +580,13 @@ function createOverviewShortcutCommandOptionElement(name, value) {
         }
         case 'Profile':
             return elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
+        case 'Offset':
+        case 'Limit': {
+            const input = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {"class": ["form-control", "border-secondary"], "name": name, "value": value}));
+            input.type = 'number';
+            input.min = '0';
+            return input;
+        }
         case 'Modal': {
             const sel = elCreateEmpty('select', {"class": ["form-control", "border-secondary"], "name": name});
             for (const v of ["modalConnection", "modalSettings", "modalMaintenance", "modalScripts",
