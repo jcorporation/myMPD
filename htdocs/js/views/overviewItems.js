@@ -176,7 +176,7 @@ function createOverviewShortcut(data, pos) {
         // convert array to [opt0, [opt1,...]] and parse
         if (data.options[1] !== undefined) {
             for (let j = 1; j < data.options.length; j++) {
-                opt1.push(convertType(data.options[j]));
+                opt1.push(data.cmd === 'openExternalLink' ? convertType(data.options[j]) : data.options[j]);
             }
         }
         data.options = [opt0, opt1];
