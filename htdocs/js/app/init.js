@@ -197,10 +197,66 @@ async function appInitStart() {
 }
 
 /**
+ * Registers app-level websocket notification handlers.
+ * @returns {void}
+ */
+function initAppWebsocketNotifications() {
+    registerWebsocketNotification('welcome', handleWelcomeNotification);
+    registerWebsocketNotification('notify', handleNotifyNotification);
+    registerWebsocketNotification('script_dialog', handleScriptDialogNotification);
+    registerWebsocketNotification('update_neighbor', ignoreWebsocketNotification);
+    registerWebsocketNotification('update_mount', ignoreWebsocketNotification);
+}
+
+/**
+ * Shows the initial connection notification and refreshes app state.
+ * @returns {void}
+ */
+function handleWelcomeNotification() {
+    showNotification(tn('Connected to myMPD') + ': ' +
+        tn('Partition') + ' ' + localSettings.partition, 'general', 'info');
+    getState();
+    if (session.token !== '') {
+        validateSession();
+    }
+    toggleUI();
+}
+
+/**
+ * Displays a notification received from the backend.
+ * @param {object} obj JSON-RPC notification
+ * @returns {void}
+ */
+function handleNotifyNotification(obj) {
+    showNotification(tn(obj.params.message, obj.params.data), obj.params.facility, obj.params.severity);
+}
+
+/**
+ * Opens the script dialog requested by the backend.
+ * @param {object} obj JSON-RPC notification
+ * @returns {void}
+ */
+function handleScriptDialogNotification(obj) {
+    showScriptDialog(obj.params);
+}
+
+/**
+ * Keeps intentionally ignored backend notifications from being logged as unknown.
+ * @returns {void}
+ */
+function ignoreWebsocketNotification() {
+    // These notifications are intentionally ignored by the current frontend.
+}
+
+/**
  * Initializes the html elements
  * @returns {void}
  */
 function appInit() {
+    initStateWebsocketNotifications();
+    initSettingsWebsocketNotifications();
+    initAppWebsocketNotifications();
+    initViewHomeWebsocketNotifications();
     //init links
     initLinks(document);
     //init modules

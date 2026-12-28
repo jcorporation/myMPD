@@ -19,6 +19,27 @@ function handleHome() {
 }
 
 /**
+ * Registers homescreen notification handlers.
+ * @returns {void}
+ */
+function initViewHomeWebsocketNotifications() {
+    registerWebsocketNotification('update_home', handleHomeUpdatedNotification);
+}
+
+/**
+ * Reloads home icons after a homescreen change.
+ * @returns {void}
+ */
+function handleHomeUpdatedNotification() {
+    if (app.current.view === 'Home') {
+        sendAPIview("MYMPD_API_HOME_ICON_LIST", {
+            "offset": 0,
+            "limit": 100
+        }, parseHomeIcons, false);
+    }
+}
+
+/**
  * Moves a home icon
  * @param {number} oldPos Old icon pos
  * @param {number} newPos New icon pos

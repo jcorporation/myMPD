@@ -21,6 +21,9 @@ function initOutputs() {
         }, parseOutputs, true);
     });
 
+    registerWebsocketNotification('update_outputs', handleOutputsUpdatedNotification);
+    registerWebsocketNotification('update_volume', handleVolumeUpdatedNotification);
+
     elGetById('outputs').addEventListener('click', function(event) {
         if (event.target.nodeName === 'A') {
             event.preventDefault();
@@ -37,6 +40,28 @@ function initOutputs() {
             toggleBtn(target, undefined);
         }
     }, false);
+}
+
+/**
+ * Refreshes the output list after an output notification.
+ * @returns {void}
+ */
+function handleOutputsUpdatedNotification() {
+    sendAPI('MYMPD_API_PLAYER_OUTPUT_LIST', {
+        "offset": 0,
+        "limit": 100
+    }, parseOutputs, false);
+}
+
+/**
+ * Handles a volume update notification.
+ * @param {object} obj JSON-RPC notification
+ * @returns {void}
+ */
+function handleVolumeUpdatedNotification(obj) {
+    obj.result = obj.params;
+    delete obj.params;
+    parseVolume(obj);
 }
 
 /**

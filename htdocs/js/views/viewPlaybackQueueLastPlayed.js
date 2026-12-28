@@ -24,9 +24,25 @@ function handlePlaybackQueueLastPlayed() {
  * @returns {void}
  */
 function initViewPlaybackQueueLastPlayed() {
+    registerWebsocketNotification('update_last_played', handleLastPlayedUpdatedNotification);
     initSearchExpression('PlaybackQueueLastPlayed');
 
     setView('PlaybackQueueLastPlayed');
+}
+
+/**
+ * Refreshes the last played view after a last played notification.
+ * @returns {void}
+ */
+function handleLastPlayedUpdatedNotification() {
+    if (app.current.view === 'PlaybackQueueLastPlayed') {
+        sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
+            "offset": app.current.offset,
+            "limit": app.current.limit,
+            "fields": settings.viewPlaybackQueueLastPlayedFetch.fields,
+            "expression": app.current.search
+        }, parseLastPlayed, false);
+    }
 }
 
 /**

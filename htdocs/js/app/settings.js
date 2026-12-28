@@ -46,6 +46,47 @@ function validateWebuiSettings(obj) {
 }
 
 /**
+ * Registers settings and MPD connection notification handlers.
+ * @returns {void}
+ */
+function initSettingsWebsocketNotifications() {
+    registerWebsocketNotification('mpd_disconnected', handleMpdDisconnectedNotification);
+    registerWebsocketNotification('mpd_connected', handleMpdConnectedNotification);
+    registerWebsocketNotification('update_options', handleOptionsUpdatedNotification);
+}
+
+/**
+ * Updates the frontend state after MPD disconnects.
+ * @returns {void}
+ */
+function handleMpdDisconnectedNotification() {
+    if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+    }
+    settings.partition.mpdConnected = false;
+    toggleUI();
+}
+
+/**
+ * Refreshes player state and settings after MPD reconnects.
+ * @returns {void}
+ */
+function handleMpdConnectedNotification() {
+    showNotification(tn('Connected to MPD'), 'general', 'info');
+    getState();
+    getSettings(parseSettings);
+}
+
+/**
+ * Refreshes settings after an MPD options notification.
+ * @returns {void}
+ */
+function handleOptionsUpdatedNotification() {
+    getSettings(parseSettings);
+}
+
+/**
  * Fetches all myMPD and MPD settings
  * @param {Function} [callback] callback function to execute
  * @returns {void}

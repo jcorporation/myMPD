@@ -6,6 +6,23 @@
 /** @module viewLibraryDatabase_js */
 
 /**
+ * Refreshes the album list after a cache update.
+ * @returns {void}
+ */
+function handleDatabaseCacheUpdatedNotification() {
+    if (app.current.view === 'LibraryDatabaseAlbumList') {
+        sendAPIview('MYMPD_API_DATABASE_ALBUM_LIST', {
+            "offset": app.current.offset,
+            "limit": app.current.limit,
+            "expression": app.current.search,
+            "sort": app.current.sort.tag,
+            "sortdesc": app.current.sort.desc,
+            "fields": settings.viewLibraryDatabaseAlbumListFetch.fields
+        }, parseDatabaseAlbumList, true);
+    }
+}
+
+/**
  * LibraryDatabaseAlbumList handler
  * @returns {void}
  */
@@ -43,6 +60,7 @@ function handleLibraryDatabaseAlbumDetail() {
  * @returns {void}
  */
 function initViewLibraryDatabaseAlbum() {
+    registerWebsocketNotification('update_cache_finished', handleDatabaseCacheUpdatedNotification);
     initSortBtns('LibraryDatabaseAlbumList');
     initSearchExpression('LibraryDatabaseAlbumList');
 

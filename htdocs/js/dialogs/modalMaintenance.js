@@ -10,6 +10,12 @@
  * @returns {void}
  */
 function initModalMaintenance() {
+    registerWebsocketNotification('update_started', handleDatabaseUpdateStartedNotification);
+    registerWebsocketNotification('update_database', handleDatabaseUpdateFinishedNotification);
+    registerWebsocketNotification('update_finished', handleDatabaseUpdateFinishedNotification);
+    registerWebsocketNotification('update_cache_started', handleCacheUpdateStartedNotification);
+    registerWebsocketNotification('update_cache_finished', handleCacheUpdateFinishedNotification);
+
     elGetById('modalMaintenance').addEventListener('show.bs.dialog', function () {
         elGetById('modalMaintenanceLoglevelInput').value = settings.loglevel;
         cleanupModalId('modalMaintenance');
@@ -224,6 +230,42 @@ function updateDB(uri, rescan, target) {
             btnWaiting(target, false);
         }
     }, true); 
+}
+
+/**
+ * Handles the database update started notification.
+ * @returns {void}
+ */
+function handleDatabaseUpdateStartedNotification() {
+    showNotification(tn('Database update started'), 'database', 'info');
+    toggleAlert('alertUpdateDBState', true, tn('Updating MPD database'));
+}
+
+/**
+ * Handles the database update finished notification.
+ * @param {object} obj JSON-RPC notification
+ * @returns {void}
+ */
+function handleDatabaseUpdateFinishedNotification(obj) {
+    updateDBfinished(obj.method);
+    toggleAlert('alertUpdateDBState', false, '');
+}
+
+/**
+ * Displays the cache update started state.
+ * @returns {void}
+ */
+function handleCacheUpdateStartedNotification() {
+    showNotification(tn('Cache update started'), 'database', 'info');
+    toggleAlert('alertUpdateCacheState', true, tn('Updating caches'));
+}
+
+/**
+ * Clears the cache update state when the cache update finishes.
+ * @returns {void}
+ */
+function handleCacheUpdateFinishedNotification() {
+    toggleAlert('alertUpdateCacheState', false, '');
 }
 
 /**

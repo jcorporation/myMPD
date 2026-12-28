@@ -142,6 +142,43 @@ function getState(callback) {
 }
 
 /**
+ * Registers player state notification handlers.
+ * @returns {void}
+ */
+function initStateWebsocketNotifications() {
+    registerWebsocketNotification('update_queue', handlePlayerStateNotification);
+    registerWebsocketNotification('update_state', handlePlayerStateNotification);
+}
+
+/**
+ * Handles player state notifications.
+ * @param {object} obj JSON-RPC notification
+ * @returns {void}
+ */
+function handlePlayerStateNotification(obj) {
+    // Normalize the notification params to the response shape expected by parseState.
+    obj.result = obj.params;
+    delete obj.params;
+    const previousSongId = currentState.currentSongId;
+    const previousSongPos = currentState.songPos;
+    const previousQueueVersion = currentState.queueVersion;
+    if (app.current.view === 'PlaybackQueueCurrent' &&
+        obj.method === 'update_queue')
+    {
+        handlePlaybackQueueCurrent();
+    }
+    parseState(obj);
+    if (app.current.view === 'PlaybackOverview' &&
+        (obj.method === 'update_queue' ||
+         currentState.currentSongId !== previousSongId ||
+         currentState.songPos !== previousSongPos ||
+         currentState.queueVersion !== previousQueueVersion))
+    {
+        refreshPlaybackOverviewQueue();
+    }
+}
+
+/**
  * Parses the MYMPD_API_PLAYER_STATE jsonrpc response
  * @param {object} obj jsonrpc response
  * @returns {void}

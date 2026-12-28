@@ -212,6 +212,8 @@ function updatePlaybackOverviewProgress() {
  * @returns {void}
  */
  function initViewPlaybackNowPlaying() {
+    registerWebsocketNotification('update_last_played', handlePlaybackOverviewLastPlayedUpdatedNotification);
+    registerWebsocketNotification('update_jukebox', handlePlaybackOverviewJukeboxUpdatedNotification);
     elGetById('PlaybackNowPlayingListTags').addEventListener('click', function(event) {
         if ((event.target.nodeName === 'P' && event.target.classList.contains("myMPDclickable") === true) ||
             (event.target.nodeName === 'SPAN' && event.target.parentNode.classList.contains("myMPDclickable") === true)
@@ -219,6 +221,26 @@ function updatePlaybackOverviewProgress() {
             gotoBrowse(event);
         }
     }, false);
+}
+
+/**
+ * Refreshes last played data in the playback overview.
+ * @returns {void}
+ */
+function handlePlaybackOverviewLastPlayedUpdatedNotification() {
+    if (app.current.view === 'PlaybackOverview') {
+        refreshPlaybackOverviewLastPlayed();
+    }
+}
+
+/**
+ * Refreshes jukebox data in the playback overview.
+ * @returns {void}
+ */
+function handlePlaybackOverviewJukeboxUpdatedNotification() {
+    if (app.current.view === 'PlaybackOverview') {
+        refreshPlaybackOverviewJukebox();
+    }
 }
 
 /**

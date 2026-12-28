@@ -5,6 +5,57 @@
 
 /** @module websocket_js */
 
+const websocketNotificationHandlers = new Map();
+
+/**
+ * Registers a callback for a JSON-RPC notification method.
+ * @param {string} method notification method
+ * @param {Function} callback handler callback
+ * @returns {Function} function to unregister the callback
+ */
+function registerWebsocketNotification(method, callback) {
+    let handlers = websocketNotificationHandlers.get(method);
+    if (handlers === undefined) {
+        handlers = new Set();
+        websocketNotificationHandlers.set(method, handlers);
+    }
+    handlers.add(callback);
+    let subscribed = true;
+    return function() {
+        if (subscribed === false) {
+            return;
+        }
+        subscribed = false;
+        handlers.delete(callback);
+        if (handlers.size === 0 &&
+            websocketNotificationHandlers.get(method) === handlers)
+        {
+            websocketNotificationHandlers.delete(method);
+        }
+    };
+}
+
+/**
+ * Dispatches a JSON-RPC notification to its registered handlers.
+ * @param {object} obj parsed notification
+ * @returns {void}
+ */
+function dispatchWebsocketNotification(obj) {
+    const handlers = websocketNotificationHandlers.get(obj.method);
+    if (handlers === undefined) {
+        logDebug('Unknown websocket notification: ' + obj.method);
+        return;
+    }
+    for (const handler of Array.from(handlers)) {
+        try {
+            handler(obj);
+        }
+        catch(error) {
+            logError('Error handling websocket notification: ' + obj.method, error);
+        }
+    }
+}
+
 /**
  * Checks if the websocket is connected
  * @returns {boolean} true if websocket is connected, else false
@@ -104,165 +155,7 @@ function webSocketConnect() {
         // Fix issues: 1478, 1534
         app.current.scrollPos = getScrollPosY();
 
-        // notification
-        switch (obj.method) {
-            case 'welcome':
-                showNotification(tn('Connected to myMPD') + ': ' +
-                    tn('Partition') + ' ' + localSettings.partition, 'general', 'info');
-                getState();
-                if (session.token !== '') {
-                    validateSession();
-                }
-                toggleUI();
-                break;
-            case 'update_queue':
-            case 'update_state': {
-                //rename param to result
-                obj.result = obj.params;
-                delete obj.params;
-                const previousSongId = currentState.currentSongId;
-                const previousSongPos = currentState.songPos;
-                const previousQueueVersion = currentState.queueVersion;
-                if (app.current.view === 'PlaybackQueueCurrent' &&
-                    obj.method === 'update_queue')
-                {
-                    handlePlaybackQueueCurrent();
-                }
-                parseState(obj);
-                if (app.current.view === 'PlaybackOverview' &&
-                    (obj.method === 'update_queue' ||
-                     currentState.currentSongId !== previousSongId ||
-                     currentState.songPos !== previousSongPos ||
-                     currentState.queueVersion !== previousQueueVersion))
-                {
-                    refreshPlaybackOverviewQueue();
-                }
-                break;
-            }
-            case 'mpd_disconnected':
-                if (progressTimer) {
-                    clearInterval(progressTimer);
-                    progressTimer = null;
-                }
-                settings.partition.mpdConnected = false;
-                toggleUI();
-                break;
-            case 'mpd_connected':
-                //MPD connection established get state and settings
-                showNotification(tn('Connected to MPD'), 'general', 'info');
-                getState();
-                getSettings(parseSettings);
-                break;
-            case 'update_options':
-                getSettings(parseSettings);
-                break;
-            case 'update_outputs':
-                sendAPI('MYMPD_API_PLAYER_OUTPUT_LIST', {
-                    "offset": 0,
-                    "limit": 100
-                }, parseOutputs, false);
-                break;
-            case 'update_started':
-                showNotification(tn('Database update started'), 'database', 'info');
-                toggleAlert('alertUpdateDBState', true, tn('Updating MPD database'));
-                break;
-            case 'update_database':
-            case 'update_finished':
-                updateDBfinished(obj.method);
-                toggleAlert('alertUpdateDBState', false, '');
-                break;
-            case 'update_volume':
-                //rename param to result
-                obj.result = obj.params;
-                delete obj.params;
-                parseVolume(obj);
-                break;
-            case 'update_stored_playlist':
-                if (app.current.view === 'LibraryPlaylistList') {
-                    sendAPIview('MYMPD_API_PLAYLIST_LIST', {
-                        "offset": app.current.offset,
-                        "limit": app.current.limit,
-                        "searchstr": app.current.search,
-                        "type": 0,
-                        "sort": app.current.sort.tag,
-                        "sortdesc": app.current.sort.desc,
-                        "fields": settings.viewLibraryPlaylistList.fields
-                    }, parsePlaylistList, false);
-                }
-                else if (app.current.view === 'LibraryPlaylistDetail') {
-                    sendAPIview('MYMPD_API_PLAYLIST_CONTENT_LIST', {
-                        "offset": app.current.offset,
-                        "limit": app.current.limit,
-                        "expression": app.current.search,
-                        "plist": app.current.tag,
-                        "fields": settings.viewLibraryPlaylistDetailFetch.fields
-                    }, parsePlaylistDetail, false);
-                }
-                break;
-            case 'update_last_played':
-                if (app.current.view === 'PlaybackQueueLastPlayed') {
-                    sendAPIview('MYMPD_API_LAST_PLAYED_LIST', {
-                        "offset": app.current.offset,
-                        "limit": app.current.limit,
-                        "fields": settings.viewPlaybackQueueLastPlayedFetch.fields,
-                        "expression": app.current.search
-                    }, parseLastPlayed, false);
-                }
-                else if (app.current.view === 'PlaybackOverview') {
-                    refreshPlaybackOverviewLastPlayed();
-                }
-                break;
-            case 'update_home':
-                if (app.current.view === 'Home') {
-                    sendAPIview("MYMPD_API_HOME_ICON_LIST", {
-                        "offset": 0,
-                        "limit": 100
-                    }, parseHomeIcons, false);
-                }
-                break;
-            case 'update_jukebox':
-                if (app.current.view === 'PlaybackQueueJukeboxSong' ||
-                    app.current.view === 'PlaybackQueueJukeboxAlbum')
-                {
-                    getJukeboxList(app.current.view);
-                }
-                else if (app.current.view === 'PlaybackOverview') {
-                    refreshPlaybackOverviewJukebox();
-                }
-                break;
-            case 'update_cache_started':
-                showNotification(tn('Cache update started'), 'database', 'info');
-                toggleAlert('alertUpdateCacheState', true, tn('Updating caches'));
-                break;
-            case 'update_cache_finished':
-                if (app.current.view === 'LibraryDatabaseAlbumList') {
-                    sendAPIview("MYMPD_API_DATABASE_ALBUM_LIST", {
-                        "offset": app.current.offset,
-                        "limit": app.current.limit,
-                        "expression": app.current.search,
-                        "sort": app.current.sort.tag,
-                        "sortdesc": app.current.sort.desc,
-                        "fields": settings.viewLibraryDatabaseAlbumListFetch.fields
-                    }, parseDatabaseAlbumList, true);
-                }
-                toggleAlert('alertUpdateCacheState', false, '');
-                break;
-            case 'notify':
-                showNotification(tn(obj.params.message, obj.params.data), obj.params.facility, obj.params.severity);
-                break;
-            case 'script_dialog':
-                showScriptDialog(obj.params);
-                break;
-            case 'update_neighbor':
-                // Do nothing
-                break;
-            case 'update_mount':
-                // Do nothing
-                break;
-            default:
-                logDebug('Unknown websocket notification: ' + obj.method);
-                break;
-        }
+        dispatchWebsocketNotification(obj);
     };
 
     socket.onclose = function() {

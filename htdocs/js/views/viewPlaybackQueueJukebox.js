@@ -37,10 +37,25 @@ function handlePlaybackQueueJukebox(view) {
  * @returns {void}
  */
 function initViewPlaybackQueueJukebox(view) {
+    if (view === 'PlaybackQueueJukeboxSong') {
+        registerWebsocketNotification('update_jukebox', handleJukeboxUpdatedNotification);
+    }
     initSearchExpression(view);
 
     setView('PlaybackQueueJukeboxAlbum');
     setView('PlaybackQueueJukeboxSong');
+}
+
+/**
+ * Refreshes the jukebox view after a jukebox notification.
+ * @returns {void}
+ */
+function handleJukeboxUpdatedNotification() {
+    if (app.current.view === 'PlaybackQueueJukeboxSong' ||
+        app.current.view === 'PlaybackQueueJukeboxAlbum')
+    {
+        getJukeboxList(app.current.view);
+    }
 }
 
 /**

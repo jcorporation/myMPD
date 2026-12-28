@@ -47,6 +47,7 @@ function handleLibraryPlaylistList() {
  * @returns {void}
  */
 function initViewPlaylist() {
+    registerWebsocketNotification('update_stored_playlist', handleStoredPlaylistUpdatedNotification);
     elGetById('LibraryPlaylistDetailSortDesc').addEventListener('click', function(event) {
         event.stopPropagation();
     }, false);
@@ -63,6 +64,33 @@ function initViewPlaylist() {
 
     setView('LibraryPlaylistList');
     setView('LibraryPlaylistDetail');
+}
+
+/**
+ * Refreshes the current playlist view after a stored playlist changes.
+ * @returns {void}
+ */
+function handleStoredPlaylistUpdatedNotification() {
+    if (app.current.view === 'LibraryPlaylistList') {
+        sendAPIview('MYMPD_API_PLAYLIST_LIST', {
+            "offset": app.current.offset,
+            "limit": app.current.limit,
+            "searchstr": app.current.search,
+            "type": 0,
+            "sort": app.current.sort.tag,
+            "sortdesc": app.current.sort.desc,
+            "fields": settings.viewLibraryPlaylistList.fields
+        }, parsePlaylistList, false);
+    }
+    else if (app.current.view === 'LibraryPlaylistDetail') {
+        sendAPIview('MYMPD_API_PLAYLIST_CONTENT_LIST', {
+            "offset": app.current.offset,
+            "limit": app.current.limit,
+            "expression": app.current.search,
+            "plist": app.current.tag,
+            "fields": settings.viewLibraryPlaylistDetailFetch.fields
+        }, parsePlaylistDetail, false);
+    }
 }
 
 /**
