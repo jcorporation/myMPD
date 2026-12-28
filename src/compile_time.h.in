@@ -58,7 +58,8 @@
 
 //standard file names and folders
 #define FILENAME_ALBUMCACHE "album_cache.mpack"
-#define FILENAME_OVERVIEW "overview_items"
+#define FILENAME_OVERVIEW "overview_items.jsonl"
+#define FILENAME_VIEW_PROFILES "view_profiles.jsonl"
 #define FILENAME_LAST_PLAYED "last_played_list.mpack"
 #define FILENAME_PRESETS "preset_list"
 #define FILENAME_TIMER "timer_list"

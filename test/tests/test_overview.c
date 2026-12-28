@@ -146,7 +146,7 @@ UTEST(overview, state_file_roundtrip_keeps_pages_and_order) {
     ASSERT_TRUE(strstr(response, "playback") == NULL);
     FREE_SDS(response);
 
-    sds filepath = sdscatfmt(sdsempty(), "%S/state/overview_items", workdir);
+    sds filepath = sdscatfmt(sdsempty(), "%S/state/%s", workdir, FILENAME_OVERVIEW);
     ASSERT_EQ(unlink(filepath), 0);
     FREE_SDS(filepath);
     sds state_dir = sdscatfmt(sdsempty(), "%S/state", workdir);

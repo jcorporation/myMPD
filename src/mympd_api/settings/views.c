@@ -30,8 +30,6 @@
 
 
 enum { VIEW_PROFILE_MAX = 100 };
-/// Consolidated profile state file.
-#define VIEW_PROFILES_FILE "view_profiles.jsonl"
 
 /**
  * Appends a profile's JSON representation to a buffer.
@@ -64,7 +62,7 @@ bool mympd_api_settings_view_profiles_save(struct t_mympd_state *mympd_state) {
         node = node->next;
     }
     bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE,
-        VIEW_PROFILES_FILE, data);
+        FILENAME_VIEW_PROFILES, data);
     if (rc == false) {
         MYMPD_LOG_ERROR(NULL, "Could not save view profiles");
     }
@@ -126,7 +124,7 @@ void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
     }
     int dir_fd = dirfd(dir);
     if (dir_fd >= 0) {
-        int fd = openat(dir_fd, VIEW_PROFILES_FILE, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+        int fd = openat(dir_fd, FILENAME_VIEW_PROFILES, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         if (fd >= 0) {
             FILE *fp = fdopen(fd, OPEN_FLAGS_READ);
             if (fp != NULL) {

@@ -5,14 +5,17 @@
 */
 
 #include "compile_time.h"
-#include "utility.h"
 
 #include "dist/utest/utest.h"
 #include "src/config/mympd_state.h"
+#include "src/config/state_files.h"
+#include "src/lib/list/list.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/mympd_api/settings/views.h"
 
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 UTEST(mympd_state, test_copy_tag_types) {
     struct t_mympd_mpd_tags src_taglist;
@@ -43,8 +46,22 @@ UTEST(mympd_state, test_mpd_state_copy) {
     mympd_mpd_state_free(dst);
 }
 
-UTEST(mympd_state, test_view_profile_views_print_alphabetically) {
+UTEST(mympd_state, test_view_profile_persistence_and_sorting) {
+    char tempdir[] = "/tmp/mympd-view-profiles-test-XXXXXX";
+    ASSERT_TRUE(mkdtemp(tempdir) != NULL);
+    sds tempdir_sds = sdsnew(tempdir);
+    sds state_dir = sdscatfmt(sdsempty(), "%S/state", tempdir_sds);
+    sds partitions_dir = sdscatfmt(sdsempty(), "%S/partitions", state_dir);
+    sds default_partition_dir = sdscatfmt(sdsempty(), "%S/default", partitions_dir);
+    ASSERT_EQ(mkdir(state_dir, 0770), 0);
+    ASSERT_EQ(mkdir(partitions_dir, 0770), 0);
+    ASSERT_EQ(mkdir(default_partition_dir, 0770), 0);
+
+    struct t_config config = {0};
+    config.workdir = tempdir_sds;
     struct t_mympd_state state = {0};
+    state.config = &config;
+    list_init(&state.view_profiles);
     sds view_z = sdsnew("zView");
     sds view_a = sdsnew("aView");
     sds name = sdsnew("Profile");
@@ -59,14 +76,37 @@ UTEST(mympd_state, test_view_profile_views_print_alphabetically) {
     char *view_a_json = strstr(response, "\"view\":\"aView\"");
     char *view_z_json = strstr(response, "\"view\":\"zView\"");
     ASSERT_TRUE(view_a_json != NULL && view_z_json != NULL && view_a_json < view_z_json);
-
     FREE_SDS(response);
+
+    ASSERT_TRUE(mympd_api_settings_view_profiles_save(&state));
+    ASSERT_TRUE(state_files_cleanup(tempdir_sds));
+    mympd_api_settings_view_profiles_clear(&state);
+    mympd_api_settings_view_profiles_read(&state);
+    ASSERT_EQ(state.view_profiles.length, 3U);
+    ASSERT_TRUE(mympd_api_settings_view_profile_delete(&state, view_z, name));
+    ASSERT_TRUE(mympd_api_settings_view_profiles_save(&state));
+    mympd_api_settings_view_profiles_clear(&state);
+    mympd_api_settings_view_profiles_read(&state);
+    ASSERT_EQ(state.view_profiles.length, 2U);
+    ASSERT_TRUE(list_get_node_by_key_value_p(&state.view_profiles, view_z, name) == NULL);
+
+    mympd_api_settings_view_profiles_clear(&state);
+    sds profiles_file = sdscatfmt(sdsempty(), "%S/state/%s", tempdir_sds, FILENAME_VIEW_PROFILES);
+    ASSERT_EQ(unlink(profiles_file), 0);
+    FREE_SDS(profiles_file);
+    ASSERT_EQ(rmdir(default_partition_dir), 0);
+    ASSERT_EQ(rmdir(partitions_dir), 0);
+    ASSERT_EQ(rmdir(state_dir), 0);
+    ASSERT_EQ(rmdir(tempdir), 0);
+    FREE_SDS(state_dir);
+    FREE_SDS(default_partition_dir);
+    FREE_SDS(partitions_dir);
     FREE_SDS(view_z);
     FREE_SDS(view_a);
     FREE_SDS(name);
     FREE_SDS(second_name);
     FREE_SDS(settings);
-    mympd_api_settings_view_profiles_clear(&state);
+    FREE_SDS(tempdir_sds);
 }
 
 UTEST(mympd_state, test_mympd_mpd_state_features_copy) {
