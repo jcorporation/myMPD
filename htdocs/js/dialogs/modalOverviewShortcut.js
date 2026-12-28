@@ -405,16 +405,18 @@ function populateOverviewShortcutCommandSelect(cmd, type) {
  * @returns {void}
  */
 function showOverviewShortcutCommandOptions(values) {
-    const oldOptions = [];
+    const oldValues = {};
     const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input, #modalHomeIconCmdOptions select');
     for (const optionEl of optionEls) {
-        oldOptions.push(optionEl.value);
+        oldValues[optionEl.name] = optionEl.type === 'checkbox'
+            ? boolToStr(getCheckboxValue(optionEl))
+            : optionEl.value;
     }
     const modalHomeIconCmdOptions = elGetById('modalHomeIconCmdOptions');
     elClear(modalHomeIconCmdOptions);
     const options = getSelectedOptionDataId('modalHomeIconCmdInput', 'options');
     const route = options?.options.includes('View')
-        ? getOverviewShortcutRoute(values?.[0] ?? oldOptions[0])
+        ? getOverviewShortcutRoute(values?.[0] ?? oldValues.View)
         : undefined;
     if (options !== undefined) {
         for (let i = 0, j = options.options.length; i < j; i++) {
@@ -429,8 +431,8 @@ function showOverviewShortcutCommandOptions(values) {
             else if (options.options[i] === 'Profile') {
                 value = route.profile || 'Default';
             }
-            else if (value === '' && oldOptions[i] !== undefined) {
-                value = oldOptions[i];
+            else if (value === '' && oldValues[options.options[i]] !== undefined) {
+                value = oldValues[options.options[i]];
             }
             if (typeof value === 'object') {
                 value = JSON.stringify(value);
@@ -557,13 +559,13 @@ function createOverviewShortcutCommandOptionElement(name, value) {
                 );
             }
             sel.value = value;
+            if (sel.selectedIndex === -1) {
+                sel.selectedIndex = 0;
+            }
             return sel;
         }
         case 'newWindow': {
-            if (value === 'false') {
-                return elCreateCheckbox(false);
-            }
-            return elCreateCheckbox(true);
+            return elCreateCheckbox(value !== 'false', {"name": name});
         }
         default:
             return elCreateEmpty('input', {"class": ["form-control", "border-secondary"], "name": name, "value": value});
