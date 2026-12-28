@@ -8,13 +8,48 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 
-const cards = [{id: 'old-card'}];
-const grid = {
-    children: cards,
-    cleared: false
-};
 const calls = [];
+const grid = {
+    children: [],
+    cleared: false,
+    append(element) {
+        this.children.push(element);
+    },
+    getAttribute() {
+        return 'list';
+    },
+    querySelectorAll() {
+        return this.children;
+    }
+};
+/**
+ * Creates a minimal DOM element stub for grid rendering tests.
+ * @param {string} tag element tag name
+ * @param {object} attributes element attributes
+ * @param {...object} children child nodes
+ * @returns {object} element stub
+ */
+function createElement(tag, attributes, ...children) {
+    return {
+        tag: tag,
+        attributes: attributes,
+        children: children.filter(child => child !== undefined),
+        appendChild(child) {
+            this.children.push(child);
+        },
+        cloneNode() {
+            return createElement(tag, attributes);
+        }
+    };
+}
 const context = vm.createContext({
+    app: {current: {view: 'PlaybackQueueCurrent', scrollPos: 0}},
+    features: {featPagination: true},
+    settings: {
+        viewLibrarySearch: {fields: ['Thumbnail']},
+        viewPlaybackQueueCurrent: {fields: []},
+        webuiSettings: {gridSize: 100}
+    },
     elGetById(id) {
         assert.equal(id, 'LibrarySearchList');
         return grid;
@@ -23,6 +58,13 @@ const context = vm.createContext({
         element.children.length = 0;
         element.cleared = true;
     },
+    elCreateEmpty: createElement,
+    elCreateNode: createElement,
+    isFunction(value) {
+        return typeof value === 'function';
+    },
+    setEntryData() {},
+    addActionLinks() {},
     unsetUpdateView(element) {
         calls.push(['unsetUpdateView', element]);
     },
@@ -31,7 +73,8 @@ const context = vm.createContext({
     },
     setScrollViewHeight(element) {
         calls.push(['setScrollViewHeight', element]);
-    }
+    },
+    restoreScrollPos() {}
 });
 loadScript(context, 'views/viewsGrid.js');
 const updateGrid = vm.runInContext('updateGrid', context);
@@ -51,4 +94,22 @@ test('empty grid responses clear stale cards and reset view state', () => {
         'setScrollViewHeight'
     ]);
     assert.deepEqual(calls[1].slice(1), [0, 0]);
+});
+
+test('grid thumbnails use the requested list settings, not the active view', () => {
+    grid.children.length = 0;
+
+    updateGrid({
+        result: {
+            returnedEntities: 1,
+            totalEntities: 1,
+            offset: 0,
+            data: [{Thumbnail: '/cover.png'}]
+        }
+    }, 'LibrarySearch', undefined, body => body.appendChild({tag: 'body-content'}), () => {});
+
+    const card = grid.children[0].children[0];
+    assert.equal(card.children[0].tag, 'div');
+    assert.equal(card.children[0].children[0].tag, 'img');
+    assert.equal(card.children[0].children[0].attributes.src, '/cover.png');
 });

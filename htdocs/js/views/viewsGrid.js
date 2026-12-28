@@ -270,7 +270,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             perCardCallback(card, obj.result.data[i], obj.result);
         }
         setEntryData(card, obj.result.data[i]);
-        if (settings['view' + app.current.view].fields.includes('Thumbnail') &&
+        if (settings['view' + list].fields.includes('Thumbnail') &&
             obj.result.data[i].Thumbnail !== undefined)
         {
             card.appendChild(
