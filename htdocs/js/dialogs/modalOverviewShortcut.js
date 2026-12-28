@@ -46,12 +46,7 @@ function initModalOverviewShortcut() {
         const selLig = elGetById('modalHomeIconIconInput').value;
         if (selLig !== '') {
             elGetById('modalHomeIconIconSearch').value = selLig;
-            if (selLig !== '') {
-                elShow(elGetById('modalHomeIconIconSearch').nextElementSibling);
-            }
-            else {
-                elHide(elGetById('modalHomeIconIconSearch').nextElementSibling);
-            }
+            elShow(elGetById('modalHomeIconIconSearch').nextElementSibling);
             filterOverviewShortcutIcons();
         }
     }, false);
