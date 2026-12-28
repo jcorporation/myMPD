@@ -137,7 +137,13 @@ const severityNames = Object.keys(severities);
 /** @type {boolean} */
 let myMPDready = false;
 
-/** @type {boolean} */
+/**
+ * Startup order: settingsParsed becomes 'parsed' or 'error' when the settings
+ * response is handled, then appInited is set to true once appInit() has run.
+ * Code that needs the UI or routing must check appInited; code that needs
+ * the settings must check settingsParsed.
+ * @type {boolean}
+ */
 let appInited = false;
 
 /** @type {boolean} */
@@ -146,7 +152,10 @@ let scriptsInited = false;
 /** @type {boolean} */
 let uiEnabled = true;
 
-/** @type {string} */
+/**
+ * Settings state: 'no' (not requested or pending), 'parsed' or 'error'.
+ * @type {string}
+ */
 let settingsParsed = 'no';
 
 // Reference to dom node for drag & drop
