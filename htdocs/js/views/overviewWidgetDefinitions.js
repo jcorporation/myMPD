@@ -112,8 +112,6 @@ function refreshLibraryOverviewAlbums(card) {
     const sort = features.featAdvAlbum === true
         ? features.featDbAdded === true ? 'Added' : 'Last-Modified'
         : 'Album';
-    const title = card.querySelector('[data-href]');
-    title.textContent = tn(sort === 'Added' ? 'Last added albums' : 'Albums');
     sendAPI('MYMPD_API_DATABASE_ALBUM_LIST', {
         "offset": 0,
         "limit": 4,
