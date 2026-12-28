@@ -63,6 +63,9 @@ const context = vm.createContext({
     elCreateNode: createElement,
     elClear() {},
     elCreateIcon: createElement,
+    getCssImageUri(uri) {
+        return 'url("' + uri + '")';
+    },
     setData(el, key, value) {
         el.data[key] = value;
     },
@@ -116,4 +119,13 @@ test('overview external link shortcut keeps the newWindow flag boolean', () => {
     assert.equal(context.window.location.href, 'https://example.org');
     vm.runInContext('openExternalLink', context)('https://example.com', newWindow.options[1]);
     assert.deepEqual(opened, ['https://example.com']);
+});
+
+test('overview shortcut without image, bgcolor and color is rendered without styles', () => {
+    const col = createOverviewShortcut({ cmd: 'appGoto', name: 'Shortcut', icon: 'music-note', route: '#queue', options: [] }, 0);
+    const cardIcon = col.children[0].children[0].children[0];
+
+    assert.equal(cardIcon.style.backgroundImage, undefined);
+    assert.equal(cardIcon.style.backgroundColor, undefined);
+    assert.equal(cardIcon.style.color, undefined);
 });

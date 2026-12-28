@@ -194,10 +194,10 @@ function createOverviewShortcut(data, pos) {
     setData(card, 'pos', pos);
     const cardBody = elCreateEmpty('div', {"class": ["card-body", "myMPDclickable"]});
     const cardIcon = elCreateIcon('div', {"class": ["myMPDicon", "rounded", "myMPDclickable", "myMPDcardIcon"]}, data.icon);
-    if (data.image !== '') {
+    if ((data.image ?? '') !== '') {
         cardIcon.style.backgroundImage = getCssImageUri(data.image);
     }
-    if (data.bgcolor !== '') {
+    if ((data.bgcolor ?? '') !== '') {
         cardIcon.style.backgroundColor = data.bgcolor;
     }
     if (data.color !== '' &&
