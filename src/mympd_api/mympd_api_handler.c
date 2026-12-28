@@ -400,6 +400,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                         mympd_api_overview_notify(sds_buf1);
                     }
                 }
+                else {
+                    response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
+                        JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Missing overview item");
+                }
             }
             break;
         case MYMPD_API_OVERVIEW_ITEM_MOVE:

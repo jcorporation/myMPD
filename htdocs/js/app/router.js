@@ -192,8 +192,7 @@ function appGoto(route) {
         app.goto = true;
         location.hash = newHash;
     }
-    if (settingsParsed === 'false') {
-        appInitStart();
+    if (appInited === false) {
         return;
     }
     appApplyRoute(target);
@@ -239,8 +238,7 @@ const routeHandlers = {
  * @returns {void}
  */
 function appRoute(route) {
-    if (settingsParsed === 'false') {
-        appInitStart();
+    if (appInited === false) {
         return;
     }
     if (route === undefined) {

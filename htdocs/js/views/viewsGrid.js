@@ -159,7 +159,7 @@ function dragAndDropGrid(gridId) {
             return;
         }
         // set dragged element uri to undefined to force table row replacement
-        setData(dragEl, 'uri', undefined);
+        setData(dragEl.firstElementChild, 'uri', undefined);
         elHide(dragEl);
         setUpdateViewId(gridId);
         switch(app.current.view) {

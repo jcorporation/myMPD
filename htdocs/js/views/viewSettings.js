@@ -157,6 +157,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
                 if (parseSettings(obj) === false) {
                     return;
                 }
+                profileCombobox.remove(profileName);
                 for (const option of profileMenu.querySelectorAll('.menu-item[data-bs-value]')) {
                     if (option.getAttribute('data-bs-value') === profileName) {
                         option.remove();
@@ -165,7 +166,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
                 }
                 profileCombobox.add('Default');
             });
-        }, true);
+        }, false);
     });
     toolbar.appendChild(remove);
     contextMenuFooter.appendChild(toolbar);
@@ -189,9 +190,8 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     });
     const initialProfile = app.current.profile || 'Default';
     profileCombobox.add(initialProfile);
-    if (initialProfile === 'Default') {
-        name.value = '';
-    }
+    remove.disabled = initialProfile === 'Default';
+    name.value = initialProfile === 'Default' ? '' : initialProfile;
 
 }
 
@@ -374,6 +374,6 @@ function saveView(viewName, profileName) {
         "view": 'view' + viewName,
         "name": profileName === undefined || profileName === '' ? 'Default' : profileName,
         "settings": settingsByView
-    }, applySavedView, true);
+    }, applySavedView, false);
 }
 
