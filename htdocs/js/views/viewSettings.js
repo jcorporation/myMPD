@@ -165,6 +165,12 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
                     }
                 }
                 profileCombobox.add('Default');
+                activeProfile = 'Default';
+                app.viewProfileDraft = createViewProfileDraft(viewName, '');
+                name.value = '';
+                name.classList.remove('is-invalid');
+                remove.disabled = true;
+                updateViewSettingsControls(viewName);
             });
         }, false);
     });
