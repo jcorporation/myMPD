@@ -34,7 +34,7 @@
                 </select>
             </div>
         </div>
-        <div class="mb-5 row">
+        <div id="modalHomeWidgetRefresh" class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalHomeWidgetRefreshInput" data-phrase="Refresh interval"></label>
             <div class="sm:col-8">
                 <div class="input-group">
@@ -43,6 +43,12 @@
                 </div>
                 <small class="myMPDhelp" data-phrase="helpHomeWidgetRefresh"></small>
                 <div class="invalid-feedback" data-phrase="Invalid refresh interval"></div>
+            </div>
+        </div>
+        <div id="modalHomeWidgetRefreshEvent" class="mb-5 row">
+            <label class="sm:col-4 col-form-label" for="modalHomeWidgetRefreshEventInput" data-phrase="Refresh on notification"></label>
+            <div class="sm:col-8">
+                <select id="modalHomeWidgetRefreshEventInput" class="form-control"></select>
             </div>
         </div>
         <div id="modalHomeWidgetIframe">
@@ -68,6 +74,6 @@
     </div>
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveHomeWidget","options":["target"]}' data-phrase="Save"></button>
+        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveOverviewCustomWidget","options":["target"]}' data-phrase="Save"></button>
     </div>
 </dialog>

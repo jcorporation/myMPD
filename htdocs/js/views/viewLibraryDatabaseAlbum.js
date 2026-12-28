@@ -160,7 +160,9 @@ function parseAlbumDetails(obj) {
     const colspan = settings.viewLibraryDatabaseAlbumDetail.fields.length;
     const infoEl = elGetById('viewDatabaseAlbumDetailInfoTags');
     const coverEl = elGetById('viewDatabaseAlbumDetailCover');
+    const titleEl = elGetById('LibraryDatabaseAlbumDetailTitle');
 
+    elClear(titleEl);
     elClear(infoEl);
     elClearId('AlbumDetailScriptOutput');
 
@@ -198,9 +200,8 @@ function parseAlbumDetails(obj) {
         setFeedback(feedbackGrp, obj.result.like, obj.result.rating);
     }
 
-    infoEl.appendChild(
-        elCreateText('h1', {}, obj.result.Album)
-    );
+    titleEl.textContent = obj.result.Album;
+
     for (const col of settings.viewLibraryDatabaseAlbumDetailInfo.fields) {
         infoEl.appendChild(
             elCreateNodes('div', {"class": ["xl:col-6"]}, [
@@ -336,10 +337,10 @@ function currentAlbumAdd(action) {
         case 'addPlaylist':
             showAddToPlaylist('album', [app.current.filter]);
             break;
-        case 'addAlbumToHome': {
-            const name = document.querySelector('#viewDatabaseAlbumDetailInfoTags > h1').textContent;
+        case 'addAlbumShortcut': {
+            const name = elGetById('LibraryDatabaseAlbumDetailTitle').textContent;
             const images = getDataId('viewDatabaseAlbumDetailCover', 'images');
-            addAlbumToHome(app.current.filter, name, (images.length > 0 ? images[0]: ''));
+            addAlbumShortcut(app.current.filter, name, (images.length > 0 ? images[0]: ''));
             break;
         }
         default:

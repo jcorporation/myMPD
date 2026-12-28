@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="LibraryPlaylistList">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span data-phrase="Playlists"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
@@ -52,18 +53,9 @@
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="LibraryPlaylistListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span data-phrase="Playlists"></span></h1>
     <div id="LibraryPlaylistListContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="LibraryPlaylistListButtonsBottom"></div>
 </div>

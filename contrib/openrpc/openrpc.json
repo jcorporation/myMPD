@@ -8926,7 +8926,6 @@
       "x-protected": false,
       "x-async": false
     },
-
     {
       "name": "MYMPD_API_VIEW_RM",
       "description": "Deletes a named view layout profile. The reserved Default profile cannot be deleted.",
@@ -10888,10 +10887,82 @@
       "x-async": false
     },
     {
-      "name": "MYMPD_API_HOME_ICON_LIST",
-      "description": "Lists all home icons and widgets.",
+      "name": "MYMPD_API_OVERVIEW_ITEM_GET",
+      "description": "Gets an item from one overview page.",
       "paramStructure": "by-name",
       "params": [
+        {
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "pos",
+          "description": "Zero-based item position.",
+          "schema": {
+            "description": "Zero-based item position.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 98
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/MyMPDResult"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "MYMPD_API_OVERVIEW_ITEM_GET"
+                },
+                "pageId": {
+                  "type": "string",
+                  "description": "Overview page id used for this operation."
+                },
+                "data": {
+                  "$ref": "#/components/schemas/MyMPDOverviewItem"
+                },
+                "returnedEntities": {
+                  "$ref": "#/components/schemas/MyMPDReturnedEntities"
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "x-protected": false,
+      "x-async": false
+    },
+    {
+      "name": "MYMPD_API_OVERVIEW_ITEM_LIST",
+      "description": "Lists ordered items belonging to one overview page.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "required": true
+        },
         {
           "$ref": "#/components/contentDescriptors/Offset"
         },
@@ -10911,14 +10982,21 @@
               "type": "object",
               "properties": {
                 "method": {
-                  "const": "MYMPD_API_HOME_ICON_LIST"
+                  "const": "MYMPD_API_OVERVIEW_ITEM_LIST"
+                },
+                "pageId": {
+                  "type": "string",
+                  "description": "Overview page id used for this operation."
+                },
+                "initialized": {
+                  "type": "boolean",
+                  "description": "Whether this page collection exists in memory; true remains true when the collection is empty."
                 },
                 "data": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MyMPDHomeItem"
-                  },
-                  "description": "Result payload containing home icon or widget definition."
+                    "$ref": "#/components/schemas/MyMPDOverviewItem"
+                  }
                 },
                 "returnedEntities": {
                   "$ref": "#/components/schemas/MyMPDReturnedEntities"
@@ -10939,27 +11017,37 @@
       "x-async": false
     },
     {
-      "name": "MYMPD_API_HOME_ICON_RM",
-      "description": "Deletes a home icon or widget.",
+      "name": "MYMPD_API_OVERVIEW_PAGE_INIT",
+      "description": "Initializes an overview page with default items only when its collection does not yet exist; otherwise returns the existing collection unchanged.",
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "pos",
-          "description": "Icon number to delete.",
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
           "schema": {
-            "description": "Icon number to delete.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "required": true
+        },
+        {
+          "name": "items",
+          "description": "Default generic items to store if the page has not been initialized.",
+          "schema": {
+            "type": "array",
+            "maxItems": 99,
+            "items": {
+              "$ref": "#/components/schemas/MyMPDOverviewItem"
+            }
           },
           "required": true
         }
       ],
       "result": {
         "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "description": "Successful JSON-RPC response containing the authoritative page collection.",
         "schema": {
           "allOf": [
             {
@@ -10969,10 +11057,26 @@
               "type": "object",
               "properties": {
                 "method": {
-                  "const": "MYMPD_API_HOME_ICON_RM"
+                  "const": "MYMPD_API_OVERVIEW_PAGE_INIT"
+                },
+                "pageId": {
+                  "type": "string",
+                  "description": "Overview page id used for this operation."
+                },
+                "initialized": {
+                  "type": "boolean",
+                  "const": true,
+                  "description": "The page collection exists after successful initialization."
                 },
                 "data": {
-                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyMPDOverviewItem"
+                  },
+                  "description": "Current ordered items, whether newly initialized or already present."
+                },
+                "returnedEntities": {
+                  "$ref": "#/components/schemas/MyMPDReturnedEntities"
                 }
               },
               "additionalProperties": true
@@ -10984,10 +11088,21 @@
       "x-async": false
     },
     {
-      "name": "MYMPD_API_HOME_ICON_MOVE",
-      "description": "Move home icon before the icon at the target position.",
+      "name": "MYMPD_API_OVERVIEW_ITEM_MOVE",
+      "description": "Moves an item to a zero-based position within one overview page.",
       "paramStructure": "by-name",
       "params": [
+        {
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "required": true
+        },
         {
           "$ref": "#/components/contentDescriptors/From"
         },
@@ -11007,7 +11122,7 @@
               "type": "object",
               "properties": {
                 "method": {
-                  "const": "MYMPD_API_HOME_ICON_MOVE"
+                  "const": "MYMPD_API_OVERVIEW_ITEM_MOVE"
                 },
                 "data": {
                   "$ref": "#/components/schemas/MyMPDEmptyResultData"
@@ -11022,20 +11137,29 @@
       "x-async": false
     },
     {
-      "name": "MYMPD_API_HOME_ICON_GET",
-      "description": "Gets details for a home icon.",
+      "name": "MYMPD_API_OVERVIEW_ITEM_RM",
+      "description": "Removes an item from one overview page.",
       "paramStructure": "by-name",
       "params": [
+        {
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+          },
+          "required": true
+        },
         {
           "name": "pos",
-          "description": "Zero-based position of the home-screen icon to retrieve.",
+          "description": "Zero-based item position to remove.",
           "schema": {
-            "description": "Zero-based position of the home-screen icon to retrieve.",
+            "description": "Zero-based item position to remove.",
             "type": "integer",
             "minimum": 0,
-            "examples": [
-              0
-            ]
+            "maximum": 98
           },
           "required": true
         }
@@ -11052,76 +11176,7 @@
               "type": "object",
               "properties": {
                 "method": {
-                  "const": "MYMPD_API_HOME_ICON_GET"
-                },
-                "data": {
-                  "$ref": "#/components/schemas/MyMPDHomeItem",
-                  "description": "Result payload containing home icon or widget definition."
-                },
-                "returnedEntities": {
-                  "$ref": "#/components/schemas/MyMPDReturnedEntities"
-                }
-              },
-              "additionalProperties": true
-            }
-          ]
-        }
-      },
-      "x-protected": false,
-      "x-async": false
-    },
-    {
-      "name": "MYMPD_API_HOME_ICON_SAVE",
-      "description": "Saves a home icon",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "name": "replace",
-          "description": "Replace icon at pos oldpos.",
-          "schema": {
-            "description": "Replace icon at pos oldpos.",
-            "type": "boolean",
-            "examples": [
-              false
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "oldpos",
-          "description": "Position of home icon to replace.",
-          "schema": {
-            "description": "Position of home icon to replace.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              0
-            ]
-          },
-          "required": true
-        },
-        {
-          "name": "item",
-          "description": "Opaque home item object. Its type must be icon.",
-          "schema": {
-            "$ref": "#/components/schemas/MyMPDHomeItem"
-          },
-          "required": true
-        }
-      ],
-      "result": {
-        "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
-        "schema": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/MyMPDResult"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "method": {
-                  "const": "MYMPD_API_HOME_ICON_SAVE"
+                  "const": "MYMPD_API_OVERVIEW_ITEM_RM"
                 },
                 "data": {
                   "$ref": "#/components/schemas/MyMPDEmptyResultData"
@@ -11136,77 +11191,21 @@
       "x-async": false
     },
     {
-      "name": "MYMPD_API_HOME_LAYOUT_SAVE",
-      "description": "Saves grid positions for all home icons and widgets.",
+      "name": "MYMPD_API_OVERVIEW_ITEM_SAVE",
+      "description": "Adds or replaces a generic item on one overview page.",
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "positions",
-          "description": "Complete list of item positions, indexed by the current home list positions.",
+          "name": "pageId",
+          "description": "Validated identifier of the overview page collection.",
           "schema": {
-            "type": "array",
-            "maxItems": 99,
-            "items": {
-              "type": "object",
-              "properties": {
-                "pos": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 98
-                },
-                "column": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 99
-                },
-                "row": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 396
-                },
-                "columns": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 99
-                }
-              },
-              "required": ["pos", "column", "row", "columns"]
-            }
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
           },
           "required": true
-        }
-      ],
-      "result": {
-        "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
-        "schema": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/MyMPDResult"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "method": {
-                  "const": "MYMPD_API_HOME_LAYOUT_SAVE"
-                },
-                "data": {
-                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
-                }
-              },
-              "additionalProperties": true
-            }
-          ]
-        }
-      },
-      "x-protected": false,
-      "x-async": false
-    },
-    {
-      "name": "MYMPD_API_HOME_WIDGET_IFRAME_SAVE",
-      "description": "Saves a home iframe widget",
-      "paramStructure": "by-name",
-      "params": [
+        },
         {
           "$ref": "#/components/contentDescriptors/Replace"
         },
@@ -11215,9 +11214,9 @@
         },
         {
           "name": "item",
-          "description": "Opaque home item object. Its type must be widget_iframe.",
+          "description": "Opaque JSON object with a required type discriminator; other fields are generic item payload.",
           "schema": {
-            "$ref": "#/components/schemas/MyMPDHomeItem"
+            "$ref": "#/components/schemas/MyMPDOverviewItem"
           },
           "required": true
         }
@@ -11234,53 +11233,7 @@
               "type": "object",
               "properties": {
                 "method": {
-                  "const": "MYMPD_API_HOME_WIDGET_IFRAME_SAVE"
-                },
-                "data": {
-                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
-                }
-              },
-              "additionalProperties": true
-            }
-          ]
-        }
-      },
-      "x-protected": false,
-      "x-async": false
-    },
-    {
-      "name": "MYMPD_API_HOME_WIDGET_SCRIPT_SAVE",
-      "description": "Saves a home script widget",
-      "paramStructure": "by-name",
-      "params": [
-        {
-          "$ref": "#/components/contentDescriptors/Replace"
-        },
-        {
-          "$ref": "#/components/contentDescriptors/Oldpos"
-        },
-        {
-          "name": "item",
-          "description": "Opaque home item object. Its type must be widget_script.",
-          "schema": {
-            "$ref": "#/components/schemas/MyMPDHomeItem"
-          },
-          "required": true
-        }
-      ],
-      "result": {
-        "name": "result",
-        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
-        "schema": {
-          "allOf": [
-            {
-              "$ref": "#/components/schemas/MyMPDResult"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "method": {
-                  "const": "MYMPD_API_HOME_WIDGET_SCRIPT_SAVE"
+                  "const": "MYMPD_API_OVERVIEW_ITEM_SAVE"
                 },
                 "data": {
                   "$ref": "#/components/schemas/MyMPDEmptyResultData"
@@ -14571,198 +14524,25 @@
         },
         "additionalProperties": true
       },
-      "MyMPDHomeItem": {
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "Opaque home-screen icon object.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "icon",
-                "description": "Home item kind."
-              },
-              "name": {
-                "type": "string",
-                "description": "Display name of the icon."
-              },
-              "ligature": {
-                "type": "string",
-                "description": "Icon glyph or ligature."
-              },
-              "bgcolor": {
-                "type": "string",
-                "description": "Icon background color."
-              },
-              "color": {
-                "type": "string",
-                "description": "Icon foreground color."
-              },
-              "image": {
-                "type": "string",
-                "description": "Image used for the icon."
-              },
-              "cmd": {
-                "type": "string",
-                "description": "Command invoked by the icon."
-              },
-              "route": {
-                "type": "object",
-                "description": "Route opened by the icon when cmd is appGoto.",
-                "properties": {
-                  "profile": {
-                    "type": "string",
-                    "description": "Named layout profile to open; an empty string selects the default layout."
-                  }
-                }
-              },
-              "options": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Arguments/options passed to the icon command."
-              }
-            },
-            "additionalProperties": true
-          },
-          {
-            "type": "object",
-            "description": "Opaque home-screen script widget object.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "widget_script",
-                "description": "Home item kind."
-              },
-              "name": {
-                "type": "string",
-                "description": "Display name of the widget."
-              },
-              "refresh": {
-                "type": "integer",
-                "description": "Widget refresh interval."
-              },
-              "size": {
-                "type": "string",
-                "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
-              },
-              "script": {
-                "type": "string",
-                "description": "Script executed by the widget."
-              },
-              "arguments": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "String arguments passed to the script."
-              }
-            },
-            "additionalProperties": true
-          },
-          {
-            "type": "object",
-            "description": "Opaque home-screen iframe widget object.",
-            "properties": {
-              "type": {
-                "type": "string",
-                "const": "widget_iframe",
-                "description": "Home item kind."
-              },
-              "name": {
-                "type": "string",
-                "description": "Display name of the widget."
-              },
-              "refresh": {
-                "type": "integer",
-                "description": "Widget refresh interval."
-              },
-              "size": {
-                "type": "string",
-                "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
-              },
-              "uri": {
-                "type": "string",
-                "description": "URL loaded by the iframe."
-              }
-            },
-            "additionalProperties": true
-          }
-        ],
+      "MyMPDOverviewItem": {
         "type": "object",
+        "description": "Generic opaque overview item. Page-specific item types and fields are defined by clients.",
         "properties": {
           "type": {
             "type": "string",
-            "description": "Home-screen item kind: icon, script widget, or iframe widget."
+            "minLength": 1,
+            "description": "Item type discriminator."
           },
-          "name": {
-            "type": "string",
-            "description": "User-visible label for the home-screen icon or widget."
-          },
-          "refresh": {
-            "type": "integer",
-            "description": "Widget refresh interval in seconds; zero disables automatic refresh."
-          },
-          "size": {
-            "type": "string",
-            "description": "Widget grid span, formatted as columns x rows (1x1 through 4x4)."
-          },
-          "position": {
+          "layout": {
             "type": "object",
-            "description": "Optional exact position in the home grid.",
-            "properties": {
-              "column": {"type": "integer", "minimum": 1, "maximum": 99},
-              "row": {"type": "integer", "minimum": 1, "maximum": 396},
-              "columns": {"type": "integer", "minimum": 1, "maximum": 99}
-            },
-            "required": ["column", "row", "columns"]
-          },
-          "uri": {
-            "type": "string",
-            "description": "URL loaded by an iframe widget."
-          },
-          "ligature": {
-            "type": "string",
-            "description": "Icon glyph or ligature displayed by a home-screen icon."
-          },
-          "bgcolor": {
-            "type": "string",
-            "description": "Background color of a home-screen icon."
-          },
-          "color": {
-            "type": "string",
-            "description": "Foreground color of a home-screen icon."
-          },
-          "image": {
-            "type": "string",
-            "description": "Image displayed by a home-screen icon instead of its ligature."
-          },
-          "cmd": {
-            "type": "string",
-            "description": "Home-screen icon command invoked when the icon is activated."
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Command-specific options passed to the home-screen icon command."
-          },
-          "script": {
-            "type": "string",
-            "description": "Script executed to render a script widget."
-          },
-          "arguments": {
-            "type": "object",
-            "properties": {},
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Named string arguments passed to a script widget."
+            "additionalProperties": true,
+            "description": "Generic page-specific layout fields."
           }
         },
-        "description": "Home-screen icon or widget definition; available fields depend on the item type."
+        "required": [
+          "type"
+        ],
+        "additionalProperties": true
       },
       "MyMPDTimer": {
         "type": "object",

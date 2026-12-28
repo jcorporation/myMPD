@@ -175,28 +175,3 @@ bool parse_queue_position(sds request, unsigned *to, unsigned *whence,
     return json_get_uint(request, "$.params.to", 0, MPD_QUEUE_LENGTH_MAX, to, parse_error) == true &&
         json_get_uint(request, "$.params.whence", 0, 2, whence, parse_error) == true;
 }
-
-/**
- * Parses the position and type of an opaque home item save request.
- * @param request pointer to the jsonrpc request
- * @param replace pointer to the replace variable
- * @param oldpos pointer to the oldpos variable
- * @param item pointer to the serialized home item
- * @param type expected home item type
- * @param parse_error pointer to the parse error struct
- * @return true on success, false on error
- */
-bool parse_home_item_save_common(sds request, bool *replace, unsigned *oldpos, sds *item,
-        const char *type, struct t_json_parse_error *parse_error)
-{
-    sds item_type = NULL;
-    bool rc = json_get_bool(request, "$.params.replace", replace, parse_error) == true &&
-        json_get_uint(request, "$.params.oldpos", 0, LIST_HOME_ICONS_MAX, oldpos, parse_error) == true &&
-        json_get_string_cmp(request, "$.params.item.type", 1, 20, type, &item_type, parse_error) == true;
-    if (rc == true) {
-        *item = json_get_key_as_sds(request, "$.params.item");
-        rc = *item != NULL;
-    }
-    FREE_SDS(item_type);
-    return rc;
-}

@@ -28,7 +28,7 @@
                             data-href='{"cmd": "toggleAddToPlaylistFrm", "options":["target"]}'
                             data-phrase="Playlist"
                         ></button>
-                        <button type="button" class="btn-solid theme-secondary text-truncate" data-href='{"cmd": "addStreamToHome", "options": []}' data-phrase="Homescreen"></button>
+                        <button type="button" class="btn-solid theme-secondary text-truncate" data-href='{"cmd": "addStreamShortcut", "options": []}' data-phrase="Homescreen"></button>
                     </div>
                 </div>
             </div>

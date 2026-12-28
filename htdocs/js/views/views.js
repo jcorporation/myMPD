@@ -11,6 +11,9 @@
  * @returns {void}
  */
 function setView(viewName) {
+    if (overviewPages.has(viewName)) {
+        return;
+    }
     const mode = settings['view' + viewName].mode;
     const curContainer = elGetById(viewName + 'Container');
     const curMode = getData(curContainer, 'viewMode');
@@ -179,7 +182,7 @@ function viewClickHandler(event) {
             viewRadioWebradiodbListClickHandler(event, target);
             break;
         case 'Home':
-            viewHomeClickHandler(event, target);
+            overviewShortcutClickHandler(event, target);
             break;
         case 'PlaybackQueueCurrent':
             viewPlaybackQueueCurrentListClickHandler(event, target);
@@ -278,7 +281,7 @@ function handleViewActionClick(event) {
             break;
         }
         case 'refreshWidget':
-            updateHomeWidget(event.target.closest('.card'));
+            refreshOverviewWidget(event.target.closest('.card'));
             break;
         default:
             logError('Invalid action: ' + action);

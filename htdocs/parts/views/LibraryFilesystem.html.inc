@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="LibraryFilesystem">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-folder me-6" aria-hidden="true"></span><span data-phrase="Filesystem"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
@@ -46,7 +47,7 @@
                         class="btn-solid theme-secondary btn-sm myMPDfeatPlaylists"
                     ></button>
                     <button
-                        data-href='{"cmd": "addSearchDirToHome", "options": []}'
+                        data-href='{"cmd": "addDirectorySearchShortcut", "options": []}'
                         data-phrase="Add to homescreen"
                         type="button"
                         class="btn-solid theme-secondary btn-sm"
@@ -70,20 +71,11 @@
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="LibraryFilesystemPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <ol id="LibraryFilesystemBreadcrumb" class="breadcrumb p-3 rounded-4 overflow-auto bg-secondary"></ol>
     <div id="LibraryFilesystemImages" class="myMPDfeatLibrary myMPDnotClickable" data-href='{"cmd": "zoomPicture", "options": ["target"]}'></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-folder me-6" aria-hidden="true"></span><span data-phrase="Filesystem"></span></h1>
     <div id="LibraryFilesystemContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="LibraryFilesystemButtonsBottom"></div>
 </div>

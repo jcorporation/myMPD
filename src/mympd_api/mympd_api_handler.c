@@ -34,12 +34,12 @@
 #include "src/mympd_api/database.h"
 #include "src/mympd_api/filesystem.h"
 #include "src/mympd_api/folderart.h"
-#include "src/mympd_api/home.h"
 #include "src/mympd_api/jukebox.h"
 #include "src/mympd_api/last_played.h"
 #include "src/mympd_api/lyrics.h"
 #include "src/mympd_api/mounts.h"
 #include "src/mympd_api/outputs.h"
+#include "src/mympd_api/overview.h"
 #include "src/mympd_api/partitions.h"
 #include "src/mympd_api/pictures.h"
 #include "src/mympd_api/playlistart.h"
@@ -343,81 +343,96 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 response->data = mympd_api_albumart_getcover_by_album_id(partition_state, &mympd_state->album_cache, response->data, request->id, sds_buf1, uint_buf1);
             }
             break;
-    // Home screen
-        case MYMPD_API_HOME_ICON_SAVE:
-        case MYMPD_API_HOME_WIDGET_IFRAME_SAVE:
-        case MYMPD_API_HOME_WIDGET_SCRIPT_SAVE: {
-            bool is_icon = request->cmd_id == MYMPD_API_HOME_ICON_SAVE;
-            const char *item_type = is_icon == true
-                ? "icon"
-                : request->cmd_id == MYMPD_API_HOME_WIDGET_IFRAME_SAVE
-                    ? "widget_iframe"
-                    : "widget_script";
-            const char *error_message = is_icon == true ? "Can not save home icon" : "Can not save widget";
-            if (mympd_state->home_list.length > LIST_HOME_ICONS_MAX) {
-                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                        JSONRPC_FACILITY_HOME, JSONRPC_SEVERITY_ERROR, "Too many home icons");
-                break;
-            }
-            if (parse_home_item_save_common(request->data, &bool_buf1, &uint_buf1, &sds_buf0,
-                    item_type, &parse_error) == true)
+    // Overview items
+        case MYMPD_API_OVERVIEW_ITEM_LIST:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true)
             {
-                rc = mympd_api_home_item_save(&mympd_state->home_list, bool_buf1, uint_buf1, sds_buf0);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, error_message);
-                if (rc == true) {
-                    send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
-                }
+                response->data = mympd_api_overview_item_list(&mympd_state->overview_pages,
+                    sds_buf1, response->data, request->id, uint_buf1, uint_buf2);
             }
             break;
-        }
-        case MYMPD_API_HOME_ICON_MOVE:
-            if (json_get_uint(request->data, "$.params.from", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.to", 0, LIST_HOME_ICONS_MAX, &uint_buf2, &parse_error) == true)
+        case MYMPD_API_OVERVIEW_PAGE_INIT:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true)
             {
-                bool no_move = uint_buf1 < uint_buf2 && uint_buf2 - uint_buf1 == 1;
-                if (uint_buf1 < uint_buf2) {
-                    // Move before the original target position after removing the source.
-                    uint_buf2--;
-                }
-                rc = no_move == true
-                    ? true
-                    : mympd_api_home_icon_move(&mympd_state->home_list, uint_buf1, uint_buf2);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, "Can not move home icon");
-                if (rc == true && no_move == false) {
-                    send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
-                }
-            }
-            break;
-        case MYMPD_API_HOME_LAYOUT_SAVE:
-            rc = mympd_api_home_layout_save(&mympd_state->home_list, request->data, &parse_error);
-            response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
-                request->id, rc, JSONRPC_FACILITY_HOME, "Can not save home layout");
-            if (rc == true) {
-                send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
-            }
-            break;
-        case MYMPD_API_HOME_ICON_RM:
-            if (json_get_uint(request->data, "$.params.pos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true) {
-                rc = mympd_api_home_icon_delete(&mympd_state->home_list, uint_buf1);
-                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_HOME, "Can not delete home icon");
+                bool created = false;
+                rc = mympd_api_overview_page_init(&mympd_state->overview_pages, sds_buf1,
+                    request->data, &parse_error, &created);
                 if (rc == true) {
-                    send_jsonrpc_event(JSONRPC_EVENT_UPDATE_HOME, MPD_PARTITION_ALL);
+                    response->data = mympd_api_overview_page_init_response(&mympd_state->overview_pages,
+                        sds_buf1, response->data, request->id);
+                    if (created == true) {
+                        mympd_api_overview_notify(sds_buf1);
+                    }
+                }
+                else {
+                    response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
+                        request->id, false, JSONRPC_FACILITY_GENERAL, "Can not initialize overview page");
                 }
             }
             break;
-        case MYMPD_API_HOME_ICON_GET:
-            if (json_get_uint(request->data, "$.params.pos", 0, LIST_HOME_ICONS_MAX, &uint_buf1, &parse_error) == true) {
-                response->data = mympd_api_home_icon_get(&mympd_state->home_list, response->data, request->id, uint_buf1);
+        case MYMPD_API_OVERVIEW_ITEM_GET:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
+                    &uint_buf1, &parse_error) == true)
+            {
+                response->data = mympd_api_overview_item_get(&mympd_state->overview_pages,
+                    sds_buf1, response->data, request->id, uint_buf1);
             }
             break;
-        case MYMPD_API_HOME_ICON_LIST:
-            if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
-                response->data = mympd_api_home_icon_list(&mympd_state->home_list, response->data, request->id, uint_buf1, uint_buf2);
+        case MYMPD_API_OVERVIEW_ITEM_SAVE:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
+                json_get_uint(request->data, "$.params.oldpos", 0, OVERVIEW_ITEMS_MAX - 1,
+                    &uint_buf1, &parse_error) == true)
+            {
+                sds_buf0 = json_get_key_as_sds(request->data, "$.params.item");
+                if (sds_buf0 != NULL) {
+                    rc = mympd_api_overview_item_save(&mympd_state->overview_pages,
+                        sds_buf1, bool_buf1, uint_buf1, sds_buf0);
+                    response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
+                        request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not save overview item");
+                    if (rc == true) {
+                        mympd_api_overview_notify(sds_buf1);
+                    }
+                }
             }
             break;
+        case MYMPD_API_OVERVIEW_ITEM_MOVE:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                json_get_uint(request->data, "$.params.from", 0, OVERVIEW_ITEMS_MAX - 1,
+                    &uint_buf1, &parse_error) == true &&
+                json_get_uint(request->data, "$.params.to", 0, OVERVIEW_ITEMS_MAX - 1,
+                    &uint_buf2, &parse_error) == true)
+            {
+                rc = mympd_api_overview_item_move(&mympd_state->overview_pages, sds_buf1, uint_buf1, uint_buf2);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
+                    request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not move overview item");
+                if (rc == true && uint_buf1 != uint_buf2) {
+                    mympd_api_overview_notify(sds_buf1);
+                }
+            }
+            break;
+        case MYMPD_API_OVERVIEW_ITEM_RM:
+            if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
+                    &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
+                json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
+                    &uint_buf1, &parse_error) == true)
+            {
+                rc = mympd_api_overview_item_delete(&mympd_state->overview_pages, sds_buf1, uint_buf1);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
+                    request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not remove overview item");
+                if (rc == true) {
+                    mympd_api_overview_notify(sds_buf1);
+                }
+            }
+            break;
+
     // Scripting
     #ifdef MYMPD_ENABLE_LUA
         case INTERNAL_API_SCRIPT_INIT: {

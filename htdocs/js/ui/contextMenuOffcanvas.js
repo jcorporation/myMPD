@@ -45,13 +45,13 @@ function showContextMenuOffcanvas(target, contextMenuType) {
             //disc and work actions in album details view
             createContextMenuOffcanvas(target, contextMenuEl, contextMenuType, addMenuItemsAlbumTagActions, undefined);
             break;
-        case 'homeIcon':
+        case 'overviewShortcut':
             //home card icon actions
-            createContextMenuOffcanvas(target, contextMenuEl, '', createMenuHomeIcon, createMenuHomeIconSecondary);
+            createContextMenuOffcanvas(target, contextMenuEl, '', createMenuOverviewShortcut, createMenuOverviewShortcutSecondary);
             break;
-        case 'homeWidget':
+        case 'overviewWidget':
             //home card widgets actions
-            createContextMenuOffcanvas(target, contextMenuEl, '', createMenuHomeWidget, undefined);
+            createContextMenuOffcanvas(target, contextMenuEl, '', createMenuOverviewWidget, undefined);
             break;
         default:
             createContextMenuOffcanvas(target, contextMenuEl, '', createMenuLists, createMenuListsSecondary);

@@ -57,22 +57,7 @@ function initViewLibrarySearch() {
     initSortBtns('LibrarySearch');
     initSearchExpression('LibrarySearch');
     setView('LibrarySearch');
-    elGetById('LibraryOverviewSearchForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        const query = elGetById('LibraryOverviewSearch').value.trim();
-        const searchInput = elGetById('LibrarySearchSearchStr');
-        searchInput.value = query;
-        searchInput.updateBtn();
-        elClear(elGetById('LibrarySearchSearchCrumb'));
-        const search = query === ''
-            ? ''
-            : createSearchExpression(document.createElement('div'), 'any', 'contains', query);
-        appGoto({
-            view: 'LibrarySearch',
-            filter: 'any',
-            search: search
-        });
-    }, false);
+
 }
 
 /**

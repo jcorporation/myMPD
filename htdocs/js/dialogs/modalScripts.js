@@ -40,7 +40,7 @@ function initModalScripts() {
                     execScript(getData(target, 'href'));
                     break;
                 case 'add2home':
-                    addScriptToHome(script, getData(target, 'href'));
+                    addScriptShortcut(script, getData(target, 'href'));
                     break;
                 default:
                     logError('Invalid action: ' + action);

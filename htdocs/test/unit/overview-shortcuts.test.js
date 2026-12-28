@@ -30,16 +30,16 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-loadScript(context, 'features/home.js');
-const homeIconGoto = vm.runInContext('homeIconGoto', context);
+loadScript(context, 'features/overviewShortcuts.js');
+const overviewShortcutGoto = vm.runInContext('overviewShortcutGoto', context);
 
-test('home icon routes dispatch directories, albums, and playlists', () => {
+test('overview shortcut routes dispatch directories, albums, and playlists', () => {
     navigationCalls.length = 0;
 
-    homeIconGoto('dir', ['/music/Jazz']);
-    homeIconGoto('album', ['album-42']);
-    homeIconGoto('plist', ['Favorites']);
-    homeIconGoto('smartpls', ['Recently played']);
+    overviewShortcutGoto('dir', ['/music/Jazz']);
+    overviewShortcutGoto('album', ['album-42']);
+    overviewShortcutGoto('plist', ['Favorites']);
+    overviewShortcutGoto('smartpls', ['Recently played']);
 
     assert.deepEqual(navigationCalls, [
         { type: 'filesystem', uri: '/music/Jazz', browseType: 'dir' },
@@ -49,11 +49,11 @@ test('home icon routes dispatch directories, albums, and playlists', () => {
     ]);
 });
 
-test('home search shortcut clears the form and restores query and sort state', () => {
+test('overview search shortcut clears the form and restores query and sort state', () => {
     navigationCalls.length = 0;
     searchInput.value = 'previous search';
 
-    homeIconGoto('search', ['artist:"The Example"', 'Artist', true]);
+    overviewShortcutGoto('search', ['artist:"The Example"', 'Artist', true]);
 
     assert.equal(searchInput.value, '');
     assert.deepEqual(navigationCalls, [{
@@ -66,10 +66,10 @@ test('home search shortcut clears the form and restores query and sort state', (
     }]);
 });
 
-test('home icon route reports unsupported shortcut types', () => {
+test('overview shortcut route reports unsupported shortcut types', () => {
     errors.length = 0;
 
-    homeIconGoto('unknown', []);
+    overviewShortcutGoto('unknown', []);
 
     assert.deepEqual(errors, ['Invalid type: unknown']);
 });

@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="PlaybackQueueCurrent">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-music-note-list me-6" aria-hidden="true"></span><span data-phrase="Queue"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group">
@@ -87,19 +88,10 @@
         <div class="btn-group">
             <button data-title-phrase="Add to queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "showAddRandomToQueue", "options": []}'></button>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="PlaybackQueueCurrentPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="PlaybackQueueCurrentSearchCrumb"></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-music-note-list me-6" aria-hidden="true"></span><span data-phrase="Queue"></span></h1>
     <div id="PlaybackQueueCurrentContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="PlaybackQueueCurrentButtonsBottom"></div>
 </div>

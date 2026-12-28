@@ -3,16 +3,16 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module modalHomeIcon_js */
+/** @module modalOverviewShortcut_js */
 
 /**
  * Initializes the modalHomeIcon
  * @returns {void}
  */
-function initModalHomeIcon() {
+function initModalOverviewShortcut() {
     const modalHomeIconCmdInput = elGetById('modalHomeIconCmdInput');
     modalHomeIconCmdInput.addEventListener('change', function() {
-        showHomeIconCmdOptions(undefined);
+        showOverviewShortcutCommandOptions(undefined);
     }, false);
 
     elGetById('modalHomeIconBgcolorInput').addEventListener('change', function(event) {
@@ -42,7 +42,7 @@ function initModalHomeIcon() {
     setDataId('modalHomeIconImageInput', 'cb-filter-options', ['modalHomeIconImageInput']);
 
     elGetById('modalHomeIconIconBtn').parentNode.addEventListener('show.bs.menu', function () {
-        populateHomeIconIcons();
+        populateOverviewShortcutIcons();
         const selLig = elGetById('modalHomeIconIconInput').value;
         if (selLig !== '') {
             elGetById('modalHomeIconIconSearch').value = selLig;
@@ -52,14 +52,14 @@ function initModalHomeIcon() {
             else {
                 elHide(elGetById('modalHomeIconIconSearch').nextElementSibling);
             }
-            filterHomeIconIcons();
+            filterOverviewShortcutIcons();
         }
     }, false);
 
     elGetById('modalHomeIconIconList').addEventListener('click', function(event) {
         if (event.target.nodeName === 'BUTTON') {
             event.preventDefault();
-            selectHomeIconIcon(event.target);
+            selectOverviewShortcutIcon(event.target);
             uiElements.modalHomeIconIconMenu.hide();
         }
     });
@@ -74,12 +74,12 @@ function initModalHomeIcon() {
     }, false);
 
     modalHomeIconSearchCat.addEventListener('change', function() {
-        filterHomeIconIcons();
+        filterOverviewShortcutIcons();
     }, false);
 
     const modalHomeIconIconSearch = elGetById('modalHomeIconIconSearch');
     modalHomeIconIconSearch.addEventListener('keyup', function() {
-        filterHomeIconIcons();
+        filterOverviewShortcutIcons();
     }, false);
 }
 
@@ -92,20 +92,25 @@ function initModalHomeIcon() {
  * @param {object} options options array
  * @returns {void}
  */
-function _addHomeIcon(cmd, name, icon, image, options) {
+function _addOverviewShortcut(cmd, name, icon, image, options) {
     const modal = elGetById('modalHomeIcon');
     elGetById('modalHomeIconTitle').textContent = tn('Add to homescreen');
+    const pageId = /** @type {Window & {getCurrentOverviewPageId: () => string}} */ (/** @type {unknown} */ (window)).getCurrentOverviewPageId();
     setData(modal, 'replace', false);
     setData(modal, 'oldpos', 0);
+    setData(modal, 'pageId', pageId);
+    const pageSelect = /** @type {HTMLSelectElement} */ (elGetById('modalHomeIconPageInput'));
+    /** @type {Window & {populateOverviewPageSelect: (select: HTMLSelectElement, selectedPageId: string) => void}} */ (/** @type {unknown} */ (window)).populateOverviewPageSelect(pageSelect, pageId);
+    pageSelect.disabled = false;
     elGetById('modalHomeIconNameInput').value = name;
     elGetById('modalHomeIconBgcolorInput').value = defaults.PARTITION_HIGHLIGHT_COLOR;
     elGetById('modalHomeIconColorInput').value = defaults.PARTITION_HIGHLIGHT_COLOR_CONTRAST;
 
-    populateHomeIconCmdSelect(cmd, options[0]);
+    populateOverviewShortcutCommandSelect(cmd, options[0]);
     elGetById('modalHomeIconCmdInput').value = cmd;
     elClearId('modalHomeIconCmdOptions');
-    showHomeIconCmdOptions(options);
-    getHomeIconPictureList();
+    showOverviewShortcutCommandOptions(options);
+    getOverviewShortcutPictureList();
     const modalHomeIconPreviewEl = elGetById('modalHomeIconPreview');
     const homeIconImageInput = elGetById('modalHomeIconImageInput');
     if (image !== '') {
@@ -136,25 +141,30 @@ function _addHomeIcon(cmd, name, icon, image, options) {
  * @param {number} pos home icon position
  * @param {boolean} replace true = replace existing home icon, false = duplicate home icon
  * @param {string} title title for the modal
+ * @param {string} pageId overview page containing the item
  * @returns {void}
  */
-function _editHomeIcon(pos, replace, title) {
+function _editOverviewShortcut(pos, replace, title, pageId) {
     elGetById('modalHomeIconTitle').textContent = tn(title);
-    sendAPI("MYMPD_API_HOME_ICON_GET", {"pos": pos}, function(obj) {
+    sendAPI("MYMPD_API_OVERVIEW_ITEM_GET", {"pageId": pageId, "pos": pos}, function(obj) {
         const modal = elGetById('modalHomeIcon');
         setData(modal, 'replace', replace);
         setData(modal, 'oldpos', pos);
+        setData(modal, 'pageId', pageId);
+        const pageSelect = /** @type {HTMLSelectElement} */ (elGetById('modalHomeIconPageInput'));
+        /** @type {Window & {populateOverviewPageSelect: (select: HTMLSelectElement, selectedPageId: string) => void}} */ (/** @type {unknown} */ (window)).populateOverviewPageSelect(pageSelect, pageId);
+        pageSelect.disabled = replace;
         elGetById('modalHomeIconNameInput').value = obj.result.data.name;
         elGetById('modalHomeIconIconInput').value = obj.result.data.icon;
         elGetById('modalHomeIconBgcolorInput').value = obj.result.data.bgcolor;
         elGetById('modalHomeIconColorInput').value = obj.result.data.color;
 
-        populateHomeIconCmdSelect(obj.result.data.cmd, obj.result.data.options[0]);
+        populateOverviewShortcutCommandSelect(obj.result.data.cmd, obj.result.data.options[0]);
         elGetById('modalHomeIconCmdInput').value = obj.result.data.cmd;
-        showHomeIconCmdOptions(obj.result.data.cmd === 'appGoto'
+        showOverviewShortcutCommandOptions(obj.result.data.cmd === 'appGoto'
             ? [JSON.stringify(obj.result.data.route)]
             : obj.result.data.options);
-        getHomeIconPictureList();
+        getOverviewShortcutPictureList();
         elGetById('modalHomeIconImageInput').value = obj.result.data.image === ''
             ? tn('Use icon')
             : obj.result.data.image;
@@ -175,7 +185,7 @@ function _editHomeIcon(pos, replace, title) {
         //reset icon selection
         elGetById('modalHomeIconIconSearch').value = '';
         elGetById('modalHomeIconSearchCat').value = 'all';
-        filterHomeIconIcons();
+        filterOverviewShortcutIcons();
         //show modal
         cleanupModalId('modalHomeIcon');
         uiElements.modalHomeIcon.show();
@@ -188,7 +198,7 @@ function _editHomeIcon(pos, replace, title) {
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
-function saveHomeIcon(target) {
+function saveOverviewShortcut(target) {
     cleanupModalId('modalHomeIcon');
     btnWaiting(target, true);
     const options = [];
@@ -220,12 +230,16 @@ function saveHomeIcon(target) {
         "color": elGetById('modalHomeIconColorInput').value,
         "image": image,
         "cmd": cmd,
-        "options": cmd === 'appGoto' ? [] : options
+        "options": cmd === 'appGoto' ? [] : options,
+        "layout": {"size": "1x1"}
     };
     if (route !== undefined) {
         item.route = route;
     }
-    sendAPI("MYMPD_API_HOME_ICON_SAVE", {
+    sendAPI("MYMPD_API_OVERVIEW_ITEM_SAVE", {
+        "pageId": getData(modal, 'replace') === true
+            ? getData(modal, 'pageId')
+            : getSelectValueId('modalHomeIconPageInput'),
         "replace": getData(modal, 'replace'),
         "oldpos": getData(modal, 'oldpos'),
         "item": item
@@ -236,7 +250,7 @@ function saveHomeIcon(target) {
  * Populates the icon picker
  * @returns {void}
  */
-function populateHomeIconIcons() {
+function populateOverviewShortcutIcons() {
     const modalHomeIconIconList = elGetById('modalHomeIconIconList');
     const modalHomeIconSearchCat = elGetById('modalHomeIconSearchCat');
     if (modalHomeIconSearchCat.firstChild !== null) {
@@ -259,7 +273,7 @@ function populateHomeIconIcons() {
  * @param {EventTarget} el selected element
  * @returns {void}
  */
-function selectHomeIconIcon(el) {
+function selectOverviewShortcutIcon(el) {
     elGetById('modalHomeIconIconInput').value = el.getAttribute('title');
     setIconClass(elGetById('modalHomeIconPreview'), el.getAttribute('title'));
     elGetById('modalHomeIconPreview').style.backgroundImage = '';
@@ -271,7 +285,7 @@ function selectHomeIconIcon(el) {
  * Event handler for icon search
  * @returns {void}
  */
-function filterHomeIconIcons() {
+function filterOverviewShortcutIcons() {
     const str = elGetById('modalHomeIconIconSearch').value.toLowerCase();
     const cat = getSelectValueId('modalHomeIconSearchCat');
     const els = document.querySelectorAll('#modalHomeIconIconList button');
@@ -300,7 +314,7 @@ function filterHomeIconIcons() {
  * @param {string} type one of album, song, dir, search, plist, smartpls
  * @returns {void}
  */
-function populateHomeIconCmdSelect(cmd, type) {
+function populateOverviewShortcutCommandSelect(cmd, type) {
     const modalHomeIconCmdInput = elGetById('modalHomeIconCmdInput');
     elClear(modalHomeIconCmdInput);
     switch(cmd) {
@@ -377,7 +391,7 @@ function populateHomeIconCmdSelect(cmd, type) {
                             ? 'Album details'
                             : 'View playlist';
                 modalHomeIconCmdInput.appendChild(
-                    elCreateTextTn('option', {"value": "homeIconGoto"}, title)
+                    elCreateTextTn('option', {"value": "overviewShortcutGoto"}, title)
                 );
                 setData(modalHomeIconCmdInput.lastChild, 'options', {"options": options});
             }
@@ -390,7 +404,7 @@ function populateHomeIconCmdSelect(cmd, type) {
  * @param {Array} values values to set for the options
  * @returns {void}
  */
-function showHomeIconCmdOptions(values) {
+function showOverviewShortcutCommandOptions(values) {
     const oldOptions = [];
     const optionEls = document.querySelectorAll('#modalHomeIconCmdOptions input, #modalHomeIconCmdOptions select');
     for (const optionEl of optionEls) {
@@ -400,7 +414,7 @@ function showHomeIconCmdOptions(values) {
     elClear(modalHomeIconCmdOptions);
     const options = getSelectedOptionDataId('modalHomeIconCmdInput', 'options');
     const route = options?.options.includes('View')
-        ? getHomeIconRoute(values?.[0] ?? oldOptions[0])
+        ? getOverviewShortcutRoute(values?.[0] ?? oldOptions[0])
         : undefined;
     if (options !== undefined) {
         for (let i = 0, j = options.options.length; i < j; i++) {
@@ -421,7 +435,7 @@ function showHomeIconCmdOptions(values) {
             if (typeof value === 'object') {
                 value = JSON.stringify(value);
             }
-            const option = createHomeIconCmdOptionEl(options.options[i], value);
+            const option = createOverviewShortcutCommandOptionElement(options.options[i], value);
             if (options.options[i] === 'View') {
                 setData(option, 'route', route);
             }
@@ -436,10 +450,10 @@ function showHomeIconCmdOptions(values) {
     const viewSelect = modalHomeIconCmdOptions.querySelector('[name="View"]');
     const profileSelect = modalHomeIconCmdOptions.querySelector('[name="Profile"]');
     if (viewSelect !== null && profileSelect !== null) {
-        updateHomeIconProfileSelect(viewSelect, profileSelect);
+        updateOverviewShortcutProfileSelect(viewSelect, profileSelect);
         viewSelect.addEventListener('change', function() {
             setData(viewSelect, 'route', {"view": viewSelect.value});
-            updateHomeIconProfileSelect(viewSelect, profileSelect, 'Default');
+            updateOverviewShortcutProfileSelect(viewSelect, profileSelect, 'Default');
         });
     }
 }
@@ -449,7 +463,7 @@ function showHomeIconCmdOptions(values) {
  * @param {object|string|undefined} value route object or serialized route
  * @returns {object} route object
  */
-function getHomeIconRoute(value) {
+function getOverviewShortcutRoute(value) {
     let route = value;
     if (typeof route === 'string') {
         try {
@@ -476,7 +490,7 @@ function getHomeIconRoute(value) {
  * @param {string} [selectedProfile] profile to select, if provided
  * @returns {void}
  */
-function updateHomeIconProfileSelect(viewSelect, profileSelect, selectedProfile) {
+function updateOverviewShortcutProfileSelect(viewSelect, profileSelect, selectedProfile) {
     const route = getData(viewSelect, 'route');
     elClear(profileSelect);
     profileSelect.appendChild(elCreateTextTn('option', {"value": "Default"}, 'Default layout'));
@@ -500,7 +514,7 @@ function updateHomeIconProfileSelect(viewSelect, profileSelect, selectedProfile)
  * @param {string} value value of the element
  * @returns {HTMLElement} the created form element
  */
-function createHomeIconCmdOptionEl(name, value) {
+function createOverviewShortcutCommandOptionElement(name, value) {
     switch(name) {
         case 'View': {
             const viewLabels = {
@@ -560,7 +574,7 @@ function createHomeIconCmdOptionEl(name, value) {
  * Populates the picture list in the home icon edit modal
  * @returns {void}
  */
-function getHomeIconPictureList() {
+function getOverviewShortcutPictureList() {
     const selectHomeIconImage = elGetById('modalHomeIconImageInput');
     getImageList(selectHomeIconImage, [{"value": "", "text": tn('Use icon')}], 'thumbs');
 }

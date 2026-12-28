@@ -157,7 +157,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
         const image = dataNode !== null
             ? getData(dataNode, 'imageUrl')
             : '';
-        addMenuItem(contextMenuBody, {"cmd": "addAlbumToHome", "options": [albumId, name, image]}, 'Add to homescreen');
+        addMenuItem(contextMenuBody, {"cmd": "addAlbumShortcut", "options": [albumId, name, image]}, 'Add to homescreen');
     }
     addDivider(contextMenuBody);
     if (app.current.view !== 'LibraryDatabaseAlbumDetail') {
@@ -213,10 +213,10 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
     if (app.current.view !== 'Home') {
         if (app.current.view === 'RadioWebradiodb') {
             const image = getData(dataNode, 'image');
-            addMenuItem(contextMenuBody, {"cmd": "addWebRadiodbToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addWebradioDbShortcut", "options": [uri, type, name, image]}, 'Add to homescreen');
         }
         else {
-            addMenuItem(contextMenuBody, {"cmd": "addSongToHome", "options": [uri, type, name]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addSongShortcut", "options": [uri, type, name]}, 'Add to homescreen');
         }
     }
     if (type === 'song') {
@@ -306,7 +306,7 @@ function addMenuItemsDirectoryActions(contextMenuBody, baseuri) {
     }
     if (app.current.view !== 'Home') {
         addDivider(contextMenuBody);
-        addMenuItem(contextMenuBody, {"cmd": "addDirToHome", "options": [baseuri, baseuri]}, 'Add to homescreen');
+        addMenuItem(contextMenuBody, {"cmd": "addDirectoryShortcut", "options": [baseuri, baseuri]}, 'Add to homescreen');
     }
 }
 
@@ -329,12 +329,12 @@ function addMenuItemsWebradioFavoritesActions(target, contextMenuTitle, contextM
 }
 
 /**
- * Appends actions for webradio favorites home icon to the context menu
+ * Appends the edit action for a webradio favorite shortcut
  * @param {HTMLElement} contextMenuBody element to append the menu items
  * @param {string} uri webradio favorite uri
  * @returns {void}
  */
-function addMenuItemsWebradioFavoritesHomeActions(contextMenuBody, uri) {
+function addOverviewShortcutWebradioFavoriteAction(contextMenuBody, uri) {
     addDivider(contextMenuBody);
     addMenuItem(contextMenuBody, {"cmd": "editRadioFavorite", "options": [uri]}, 'Edit webradio favorite');
 }
@@ -363,10 +363,10 @@ function addMenuItemsPlaylistActions(dataNode, contextMenuBody, type, uri, name)
             if (isHttpUri(image) === false) {
                 image = basename(image, false);
             }
-            addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteToHome", "options": [uri, type, name, image]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteShortcut", "options": [uri, type, name, image]}, 'Add to homescreen');
         }
         else {
-            addMenuItem(contextMenuBody, {"cmd": "addPlistToHome", "options": [uri, type, name]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addPlaylistShortcut", "options": [uri, type, name]}, 'Add to homescreen');
         }
     }
     if (app.current.view !== 'LibraryPlaylistList') {
@@ -594,8 +594,9 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
  * @param {HTMLElement} contextMenuBody content element
  * @returns {boolean} true on success, else false
  */
-function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
+function createMenuOverviewShortcut(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
+    const pageId = getData(target, 'pageId');
     const href = getData(target, 'href');
     if (href === undefined) {
         return false;
@@ -632,7 +633,7 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
             break;
         case 'webradio':
             addMenuItemsPlaylistActions(target, contextMenuBody, type, href.options[1][0], href.options[1][0]);
-            addMenuItemsWebradioFavoritesHomeActions(contextMenuBody, href.options[1][0]);
+            addOverviewShortcutWebradioFavoriteAction(contextMenuBody, href.options[1][0]);
             break;
         case 'dir':
             addMenuItemsDirectoryActions(contextMenuBody, href.options[1][0]);
@@ -650,10 +651,10 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
         case 'view':
         case 'externalLink':
         case 'modal':
-            addMenuItem(contextMenuBody, {"cmd": "executeHomeIcon", "options": [pos]}, actionDesc);
+            addMenuItem(contextMenuBody, {"cmd": "executeOverviewShortcut", "options": [pos, pageId]}, actionDesc);
             break;
         case 'script':
-            addMenuItem(contextMenuBody, {"cmd": "executeHomeIcon", "options": [pos]}, actionDesc);
+            addMenuItem(contextMenuBody, {"cmd": "executeOverviewShortcut", "options": [pos, pageId]}, actionDesc);
             addMenuItem(contextMenuBody, {"cmd": "showEditScriptModal", "options": [href.options[0]]}, 'Edit script');
             break;
         default:
@@ -669,13 +670,14 @@ function createMenuHomeIcon(target, contextMenuTitle, contextMenuBody) {
  * @param {HTMLElement} contextMenuBody content element
  * @returns {boolean} true on success, else false
  */
-function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) {
+function createMenuOverviewShortcutSecondary(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
+    const pageId = getData(target, 'pageId');
     setIconClass(contextMenuTitle, 'house');
-    contextMenuTitle.textContent = tn('Home icon');
-    addMenuItem(contextMenuBody, {"cmd": "editHomeIcon", "options": [pos]}, 'Edit home icon');
-    addMenuItem(contextMenuBody, {"cmd": "duplicateHomeIcon", "options": [pos]}, 'Duplicate home icon');
-    addMenuItem(contextMenuBody, {"cmd": "deleteHomeIcon", "options": [pos]}, 'Delete home icon');
+    contextMenuTitle.textContent = tn('Shortcut');
+    addMenuItem(contextMenuBody, {"cmd": "editOverviewShortcut", "options": [pos, pageId]}, 'Edit home icon');
+    addMenuItem(contextMenuBody, {"cmd": "duplicateOverviewShortcut", "options": [pos, pageId]}, 'Duplicate home icon');
+    addMenuItem(contextMenuBody, {"cmd": "deleteOverviewItem", "options": [pos, pageId]}, 'Delete home icon');
     return true;
 }
 
@@ -686,13 +688,14 @@ function createMenuHomeIconSecondary(target, contextMenuTitle, contextMenuBody) 
  * @param {HTMLElement} contextMenuBody content element
  * @returns {boolean} true on success, else false
  */
-function createMenuHomeWidget(target, contextMenuTitle, contextMenuBody) {
+function createMenuOverviewWidget(target, contextMenuTitle, contextMenuBody) {
     const pos = getData(target, 'pos');
+    const pageId = getData(target, 'pageId');
     setIconClass(contextMenuTitle, 'grid-3x3-gap');
     contextMenuTitle.textContent = tn('Widget');
-    addMenuItem(contextMenuBody, {"cmd": "refreshHomeWidget", "options": [pos]}, 'Refresh widget');
-    addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, true]}, 'Edit widget');
-    addMenuItem(contextMenuBody, {"cmd": "editHomeWidget", "options": [pos, false]}, 'Duplicate widget');
-    addMenuItem(contextMenuBody, {"cmd": "deleteHomeIcon", "options": [pos]}, 'Delete widget');
+    addMenuItem(contextMenuBody, {"cmd": "refreshOverviewWidgetAtPosition", "options": [pos, pageId]}, 'Refresh widget');
+    addMenuItem(contextMenuBody, {"cmd": "editOverviewWidget", "options": [pos, true, pageId]}, 'Edit widget');
+    addMenuItem(contextMenuBody, {"cmd": "editOverviewWidget", "options": [pos, false, pageId]}, 'Duplicate widget');
+    addMenuItem(contextMenuBody, {"cmd": "deleteOverviewItem", "options": [pos, pageId]}, 'Delete widget');
     return true;
 }

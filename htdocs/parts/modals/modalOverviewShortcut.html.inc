@@ -12,6 +12,12 @@
             </div>
         </div>
         <div class="mb-5 row">
+            <label class="sm:col-4 col-form-label" for="modalHomeIconPageInput" data-phrase="View"></label>
+            <div class="sm:col-8">
+                <select id="modalHomeIconPageInput" class="form-control"></select>
+            </div>
+        </div>
+        <div class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalHomeIconImageInput" data-phrase="Picture"></label>
             <div class="sm:col-8">
                 <div class="btn-group d-flex">
@@ -75,6 +81,6 @@
     </div>
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveHomeIcon","options":["target"]}' data-phrase="Save"></button>
+        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveOverviewShortcut","options":["target"]}' data-phrase="Save"></button>
     </div>
 </dialog>

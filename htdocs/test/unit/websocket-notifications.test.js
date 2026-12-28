@@ -28,11 +28,12 @@ function createDispatcher() {
         debugLogs: debugLogs,
         errors: errors,
         register: vm.runInContext('registerWebsocketNotification', context),
+        getMethods: vm.runInContext('getWebsocketNotificationMethods', context),
         dispatch: vm.runInContext('dispatchWebsocketNotification', context)
     };
 }
 
-test('player state handlers preserve queue refresh behavior when moved out of websocket transport', () => {
+test('player state handlers route queue notifications and parse state notifications', () => {
     const calls = [];
     const context = vm.createContext({
         app: { current: { view: 'PlaybackQueueCurrent' } },
@@ -74,9 +75,9 @@ test('player state handlers preserve queue refresh behavior when moved out of we
         params: { currentSongId: 3, songPos: 2, queueVersion: 5 }
     });
     assert.deepEqual(calls, [
-        ['parse', { currentSongId: 3, songPos: 2, queueVersion: 5 }],
-        'refresh-overview-queue'
+        ['parse', { currentSongId: 3, songPos: 2, queueVersion: 5 }]
     ]);
+    assert.deepEqual({ ...context.currentState }, { currentSongId: 3, songPos: 2, queueVersion: 5 });
 });
 
 test('dispatches a notification to every subscriber for its method', () => {
@@ -94,6 +95,14 @@ test('dispatches a notification to every subscriber for its method', () => {
     assert.strictEqual(received[0][1], notification);
     assert.strictEqual(received[1][1], notification);
     assert.deepEqual(dispatcher.debugLogs, []);
+});
+
+test('lists registered notification methods in stable order', () => {
+    const dispatcher = createDispatcher();
+    dispatcher.register('update_queue', () => {});
+    dispatcher.register('update_state', () => {});
+
+    assert.deepEqual([...dispatcher.getMethods()], ['update_queue', 'update_state']);
 });
 
 test('unsubscribe is idempotent and cannot remove a later registration', () => {

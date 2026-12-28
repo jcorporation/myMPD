@@ -242,14 +242,26 @@ assemblehtml() (
     use warnings;
     my $root = shift @ARGV;
     my $html = do { local $/; <STDIN> };
-    $html =~ s{<!--\s*\@include:\s*(parts/(?:views|modals)/[\w-]+\.html\.inc)\s*-->}{
-      my $path = "$root/$1";
-      open my $part, "<", $path or die "Cannot open HTML partial $path: $!";
-      local $/;
-      <$part>;
-    }gex;
-    die "Unresolved HTML include marker\n" if $html =~ /<!--\s*\@include:/;
-    print $html;
+    my %include_stack;
+    my $expand_includes;
+    $expand_includes = sub {
+      my ($content) = @_;
+      $content =~ s{<!--\s*\@include:\s*(parts/(?:views|modals|shared)/[\w-]+\.html\.inc)\s*-->}{
+        my $relative = $1;
+        my $path = "$root/$relative";
+        die "Circular HTML include $relative\n" if $include_stack{$relative};
+        open my $part, "<", $path or die "Cannot open HTML partial $path: $!";
+        local $/;
+        my $included = <$part>;
+        $include_stack{$relative} = 1;
+        my $expanded = $expand_includes->($included);
+        delete $include_stack{$relative};
+        $expanded;
+      }gex;
+      die "Unresolved HTML include marker\n" if $content =~ /<!--\s*\@include:/;
+      return $content;
+    };
+    print $expand_includes->($html);
   ' "$STARTPATH/htdocs" < "$STARTPATH/htdocs/index.html.in" > "$TEMP_OUTPUT"
   then
     rm -f "$TEMP_OUTPUT"

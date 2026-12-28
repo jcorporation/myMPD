@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="LibraryDatabaseAlbumDetail">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-journal-album me-6" aria-hidden="true"></span><span id="LibraryDatabaseAlbumDetailTitle"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group">
             <button class="btn-solid theme-secondary myMPDicon bi bi-view-list" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'></button>
@@ -41,7 +42,7 @@
                     ></button>
                     <button
                         data-phrase="Add to homescreen"
-                        data-href='{"cmd": "currentAlbumAdd", "options": ["addAlbumToHome"]}'
+                        data-href='{"cmd": "currentAlbumAdd", "options": ["addAlbumShortcut"]}'
                         type="button"
                         class="btn-solid theme-secondary btn-sm"
                     ></button>
@@ -68,15 +69,7 @@
         <div class="input-group myMPDfeatStickerAdv">
             <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
     </div>
     <div class="myMPDscrollContainer table-responsive">
         <div class="row me-0">

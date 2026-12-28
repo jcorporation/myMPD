@@ -279,6 +279,9 @@ function appApplyRoute(route) {
             }
         }
     }
+    if (app.current.view !== route.view && overviewPages.has(app.current.view)) {
+        deactivateOverviewPage(app.current.view);
+    }
     app.current.view = route.view;
     app.current.profile = route.profile;
 

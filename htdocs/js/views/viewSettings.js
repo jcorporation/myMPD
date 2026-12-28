@@ -132,7 +132,7 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     }, 'house-add');
     addHome.addEventListener('click', function(event) {
         event.preventDefault();
-        addViewToHome();
+        addViewShortcut();
     });
     toolbarLeft.appendChild(addHome);
     toolbar.append(toolbarLeft);

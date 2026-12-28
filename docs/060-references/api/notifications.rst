@@ -37,7 +37,7 @@ asynchronous operations and for script dialogs.
 +--------------------------+------------------------+-----------------------------------+
 | n/a                      | notify                 | General notification              |
 +--------------------------+------------------------+-----------------------------------+
-| n/a                      | update_home            | Home icons are changed            |
+| n/a                      | update_overview        | Overview page items are changed   |
 +--------------------------+------------------------+-----------------------------------+
 | n/a                      | update_jukebox         | Jukebox queue was changed         |
 +--------------------------+------------------------+-----------------------------------+

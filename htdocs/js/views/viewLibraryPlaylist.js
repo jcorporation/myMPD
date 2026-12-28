@@ -516,7 +516,7 @@ function currentPlaylistAddTo(action) {
             replacePlayQueue(type, [uri]);
             break;
         case 'addToHome':
-            addPlistToHome(uri, type, uri);
+            addPlaylistShortcut(uri, type, uri);
             break;
         default:
             logError('Invalid action: ' + action);

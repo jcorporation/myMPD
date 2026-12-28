@@ -93,9 +93,6 @@ function dragAndDropGrid(gridId) {
             event.dataTransfer.effectAllowed = 'move';
         }
         dragEl = target;
-        if (gridId === 'HomeList' && settings.webuiSettings.homeExactPositioning === true) {
-            homeGridPlacementStart(gridBody);
-        }
         gridBody.classList.add('myMPDdragging');
     }, false);
 
@@ -104,12 +101,7 @@ function dragAndDropGrid(gridId) {
         if (event.dataTransfer !== null) {
             event.dataTransfer.dropEffect = 'move';
         }
-        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
-            if (dragEl !== undefined) {
-                homeGridPlacementDragOver(gridBody, dragEl, event);
-            }
-            return;
-        }
+
         if (dragEl === undefined) {
             return;
         }
@@ -138,13 +130,7 @@ function dragAndDropGrid(gridId) {
     gridBody.addEventListener('drop', function(event) {
         event.stopPropagation();
         event.preventDefault();
-        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
-            if (dragEl !== undefined) {
-                homeGridPlacementDragOver(gridBody, dragEl, event);
-                homeGridPlacementDrop(gridBody);
-            }
-            return;
-        }
+
         if (dragEl === undefined ||
             dragEl.classList.contains('col') === false)
         {
@@ -177,10 +163,6 @@ function dragAndDropGrid(gridId) {
         elHide(dragEl);
         setUpdateViewId(gridId);
         switch(app.current.view) {
-            case 'Home': {
-                homeMoveIcon(oldPos, newPos);
-                break;
-            }
             case 'PlaybackQueueCurrent': {
                 queueMoveSong(oldPos, newPos);
                 break;
@@ -189,14 +171,15 @@ function dragAndDropGrid(gridId) {
                 currentPlaylistMoveSong(oldPos, newPos);
                 break;
             }
-            // No Default
+            default: {
+                if (overviewPages.has(app.current.view)) {
+                    moveOverviewItem(oldPos, destination, app.current.view);
+                }
+            }
         }
     }, false);
 
     gridBody.addEventListener('dragend', function() {
-        if (gridBody.classList.contains('myMPDhomePlacementDragging')) {
-            homeGridPlacementEnd(gridBody);
-        }
         if (dragEl !== undefined) {
             dragEl.classList.remove('myMPDopacity05');
         }

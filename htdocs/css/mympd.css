@@ -614,93 +614,47 @@ table.myMPDsmallWidth [data-col="Action"] {
 }
 
 
-div#homeActions {
+.myMPDoverviewActions {
   position: absolute;
   right: 1rem;
   top: 0.5rem;
+  z-index: 2;
 }
 
-#HomeContainer {
+#HomeContainer,
+#LibraryOverviewContainer,
+#PlaybackOverviewContainer {
   margin-left: -1rem;
   width: calc(100% + 1rem);
-  container-type: inline-size;
+  overflow-x: auto;
 }
 
-#HomeList {
+.myMPDoverviewGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+  grid-auto-columns: 8rem;
   grid-auto-rows: 8rem;
   gap: 1rem;
   margin-right: 0;
 }
 
-#HomeList > .col {
+.myMPDoverviewGrid > .col {
   min-width: 0;
   padding: 0;
 }
 
-#HomeList.myMPDhomePlacementDragging {
-  padding-bottom: calc(var(--home-grid-row-step) * 4);
-  background-image:
-    linear-gradient(to right, var(--mympd-navbar-bg) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--mympd-navbar-bg) 1px, transparent 1px);
-  background-size: var(--home-grid-column-step) var(--home-grid-row-step);
-}
+.myMPDoverviewGrid > .col[data-overview-columns="1"] { grid-column-end: span 1; }
+.myMPDoverviewGrid > .col[data-overview-columns="2"] { grid-column-end: span 2; }
+.myMPDoverviewGrid > .col[data-overview-columns="3"] { grid-column-end: span 3; }
+.myMPDoverviewGrid > .col[data-overview-columns="4"] { grid-column-end: span 4; }
+.myMPDoverviewGrid > .col[data-overview-rows="1"] { grid-row-end: span 1; }
+.myMPDoverviewGrid > .col[data-overview-rows="2"] { grid-row-end: span 2; }
+.myMPDoverviewGrid > .col[data-overview-rows="3"] { grid-row-end: span 3; }
+.myMPDoverviewGrid > .col[data-overview-rows="4"] { grid-row-end: span 4; }
 
-#HomeList > .col[data-home-columns="1"] {
-  grid-column-end: span 1;
-}
 
-#HomeList > .col[data-home-columns="2"] {
-  grid-column-end: span 2;
-}
-
-#HomeList > .col[data-home-columns="3"] {
-  grid-column-end: span 3;
-}
-
-#HomeList > .col[data-home-columns="4"] {
-  grid-column-end: span 4;
-}
-
-#HomeList > .col[data-home-rows="1"] {
-  grid-row-end: span 1;
-}
-
-#HomeList > .col[data-home-rows="2"] {
-  grid-row-end: span 2;
-}
-
-#HomeList > .col[data-home-rows="3"] {
-  grid-row-end: span 3;
-}
-
-#HomeList > .col[data-home-rows="4"] {
-  grid-row-end: span 4;
-}
-
-@container (max-width: 34rem) {
-  #HomeList > .col[data-home-columns="4"] {
-    grid-column-end: span 3;
-  }
-}
-
-@container (max-width: 25rem) {
-  #HomeList > .col[data-home-columns="3"],
-  #HomeList > .col[data-home-columns="4"] {
-    grid-column-end: span 2;
-  }
-}
-
-@container (max-width: 16rem) {
-  #HomeList > .col[data-home-columns="2"],
-  #HomeList > .col[data-home-columns="3"],
-  #HomeList > .col[data-home-columns="4"] {
-    grid-column-end: span 1;
-  }
-}
-
-.myMPDhomeWidgets {
+.myMPDcustomOverviewWidgets,
+.myMPDoverviewWidget {
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -709,7 +663,12 @@ div#homeActions {
   margin-bottom: 0 !important;
 }
 
-.myMPDhomeIcons {
+.myMPDoverviewWidget > .card-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.myMPDoverviewShortcuts {
   width: 8rem;
   height: 8rem;
   min-height: 0 !important;
@@ -722,7 +681,7 @@ div#homeActions {
   border: none;
 }
 
-.myMPDhomeIcons .myMPDcardIcon {
+.myMPDoverviewShortcuts .myMPDcardIcon {
   font-size: 3rem;
   height: 4.5rem;
   width: 4.5rem;
@@ -735,11 +694,11 @@ div#homeActions {
   text-align: center;
 }
 
-.myMPDhomeIcons .card-body {
+.myMPDoverviewShortcuts .card-body {
   padding: 0;
 }
 
-.myMPDhomeIcons .card-footer {
+.myMPDoverviewShortcuts .card-footer {
   background-color: transparent;
   border-top: none;
 }
@@ -995,7 +954,7 @@ input.check[type="radio"]:checked {
   overflow-y: scroll;
 }
 
-.myMPDhomeIconBadge {
+.myMPDoverviewShortcutBadge {
   position: absolute;
   bottom: 2.0rem;
   right: 0.5rem;

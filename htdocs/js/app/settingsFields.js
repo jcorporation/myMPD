@@ -530,12 +530,6 @@ const settingsWebuiFields = {
         "form": "modalSettingsListsFrm",
         "help": "helpSettingsCompactGrids"
     },
-    "homeExactPositioning": {
-        "defaultValue": false,
-        "inputType": "checkbox",
-        "title": "Enable exact home positioning",
-        "form": "modalSettingsListsFrm"
-    },
     "viewTitles": {
         "defaultValue": true,
         "inputType": "checkbox",

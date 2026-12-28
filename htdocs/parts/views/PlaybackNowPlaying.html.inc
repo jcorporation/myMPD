@@ -1,4 +1,5 @@
 <div class="container-fluid myMPDappView d-none" id="PlaybackNowPlaying">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-soundwave me-6" aria-hidden="true"></span><span data-phrase="Now playing"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div id="PlaybackNowPlayingSongFeedback" class="btn-group myMPDnotClickable myMPDfeatStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div id="PlaybackNowPlayingSongSticker" class="input-group myMPDfeatStickerAdv">
@@ -20,15 +21,7 @@
                 <div class="d-grid gap-3"></div>
             </div>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
     </div>
     <div id="PlaybackNowPlayingContainer" class="myMPDscrollContainer">
         <div id="PlaybackNowPlayingList" class="row">

@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="LibraryPlaylistDetail">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span id="LibraryPlaylistDetailTitle"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group me-3">
@@ -134,15 +135,7 @@
         <div class="input-group myMPDfeatStickerAdv">
             <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="LibraryPlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="LibraryPlaylistDetailSearchCrumb"></div>
@@ -150,7 +143,6 @@
         <span></span>
         <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
     </div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span id="LibraryPlaylistDetailTitle"></span></h1>
     <small id="LibraryPlaylistDetailType"></small>
     <div class="row my-5">
         <div id="LibraryPlaylistDetailImage" class="col"></div>

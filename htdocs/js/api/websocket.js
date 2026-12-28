@@ -8,12 +8,12 @@
 const websocketNotificationHandlers = new Map();
 
 /**
- * Registers a callback for a JSON-RPC notification method.
+ * Subscribes to a JSON-RPC notification method.
  * @param {string} method notification method
  * @param {Function} callback handler callback
- * @returns {Function} function to unregister the callback
+ * @returns {Function} function to unsubscribe
  */
-function registerWebsocketNotification(method, callback) {
+function subscribeWebsocketNotification(method, callback) {
     let handlers = websocketNotificationHandlers.get(method);
     if (handlers === undefined) {
         handlers = new Set();
@@ -33,6 +33,24 @@ function registerWebsocketNotification(method, callback) {
             websocketNotificationHandlers.delete(method);
         }
     };
+}
+
+/**
+ * Registers a long-lived application notification handler.
+ * @param {string} method notification method
+ * @param {Function} callback handler callback
+ * @returns {Function} function to unregister the callback
+ */
+function registerWebsocketNotification(method, callback) {
+    return subscribeWebsocketNotification(method, callback);
+}
+
+/**
+ * Returns notification methods registered by the frontend.
+ * @returns {Array<string>} notification methods
+ */
+function getWebsocketNotificationMethods() {
+    return Array.from(websocketNotificationHandlers.keys()).sort();
 }
 
 /**
@@ -267,12 +285,7 @@ function websocketKeepAlive() {
             websocketReconnect();
             return;
         }
-        // Check if home widgets should be refreshed
-        if (widgetRefresh.length > 0 &&
-            app.current.view === 'Home')
-        {
-            homeWidgetsRefresh();
-        }
+        overviewWidgetsRefresh();
     }
     else {
         // websocket is not connected

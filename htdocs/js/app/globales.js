@@ -173,8 +173,6 @@ const iconNames = {
     'star': 'star'
 };
 
-/** @type {Array} */
-const widgetRefresh = [];
 
 // pre-generated elements
 /** @type {object} */

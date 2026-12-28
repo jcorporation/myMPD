@@ -58,7 +58,7 @@
 
 //standard file names and folders
 #define FILENAME_ALBUMCACHE "album_cache.mpack"
-#define FILENAME_HOME "home_list"
+#define FILENAME_OVERVIEW "overview_items"
 #define FILENAME_LAST_PLAYED "last_played_list.mpack"
 #define FILENAME_PRESETS "preset_list"
 #define FILENAME_TIMER "timer_list"
@@ -351,7 +351,7 @@
 #define WEBRADIO_TAG_VALUES_MAX 100
 
 //limits for lists
-#define LIST_HOME_ICONS_MAX 99
+
 #define LIST_SCRIPT_VARS_MAX 99
 #define LIST_TRIGGER_MAX 99
 #define LIST_TIMER_MAX 99

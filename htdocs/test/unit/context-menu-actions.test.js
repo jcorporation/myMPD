@@ -90,7 +90,7 @@ test('song menu includes eligible playback, playlist, home, and song-detail acti
         'replaceQueue',
         'replacePlayQueue',
         'showAddToPlaylist',
-        'addSongToHome',
+        'addSongShortcut',
         'songDetails',
         'showStickerModal',
         'setStickerPlayed',
@@ -115,7 +115,7 @@ test('queue song menu omits queue mutations and offers favorite radio actions', 
 
     assert.deepEqual(getCommands(body), [
         'showAddToPlaylist',
-        'addSongToHome',
+        'addSongShortcut',
         'showRadioFavoriteDetails',
         'editRadioFavorite'
     ]);

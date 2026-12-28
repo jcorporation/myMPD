@@ -36,7 +36,7 @@ struct t_mympd_state {
     struct t_stickerdb_state *stickerdb;            //!< states for stickerdb connection
     struct mympd_pfds pfds;                         //!< fds to poll in the event loop
     struct t_timer_list timer_list;                 //!< list of timers
-    struct t_list home_list;                        //!< list of home icons
+    struct t_list overview_pages;                   //!< page-scoped overview item collections
     struct t_list trigger_list;                     //!< list of triggers
     struct t_list view_profiles;                    //!< named view layout profiles
     sds tag_list_search;                            //!< comma separated string of tags for search

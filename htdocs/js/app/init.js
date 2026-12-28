@@ -104,17 +104,16 @@ async function appInitStart() {
     }
 
     //update table height on window resize
-    const resizeObserver = new ResizeObserver(function() {
+    window.addEventListener('resize', function() {
         requestAnimationFrame(() => {
             const list = app.current.view === 'PlaybackOverview'
-                ? elGetById('PlaybackOverviewQueue')
+                ? document.querySelector('#PlaybackOverviewList [data-overview-role="queue"]')
                 : elGetById(app.current.view + 'List');
             if (list) {
                 setScrollViewHeight(list);
             }
         });
-    });
-    resizeObserver.observe(document.querySelector('body'));
+    }, false);
 
     setMobileView();
 
@@ -265,8 +264,8 @@ function appInit() {
     initLocalPlayback();
     initModalAbout();
     initModalEnterPin();
-    initModalHomeIcon();
-    initModalHomeWidget();
+    initModalOverviewShortcut();
+    initModalOverviewCustomWidget();
     initModalMaintenance();
     initModalMounts();
     initModalNotifications();

@@ -29,7 +29,7 @@
 #include "src/lib/thread.h"
 #include "src/lib/timer.h"
 #include "src/lib/webradio.h"
-#include "src/mympd_api/home.h"
+#include "src/mympd_api/overview.h"
 #include "src/mympd_api/settings/partitions.h"
 #include "src/mympd_api/settings/settings.h"
 #include "src/mympd_api/timer.h"
@@ -84,8 +84,8 @@ void *mympd_api_loop(void *arg_config) {
     last_played_file_read(mympd_state->partition_state);
     // jukebox queue for default partition
     jukebox_file_read(mympd_state->partition_state);
-    // home icons
-    mympd_api_home_file_read(&mympd_state->home_list, mympd_state->config->workdir);
+    // overview page items
+    mympd_api_overview_file_read(&mympd_state->overview_pages, mympd_state->config->workdir);
     // timer
     mympd_api_timer_file_read(&mympd_state->timer_list, mympd_state->config->workdir);
     // trigger

@@ -1,4 +1,5 @@
 <div class="myMPDappView d-none" id="RadioWebradiodb">
+    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-globe me-6" aria-hidden="true"></span><span data-phrase="WebradioDB"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group me-3">
@@ -50,19 +51,10 @@
                 <small class="mb-0 p-3"></small>
             </div>
         </div>
-        <div class="btn-group myMPDfeatTags">
-            <button
-                data-title-phrase="View settings"
-                data-contextmenu="viewSettings"
-                data-href='{"cmd": "showContextMenu", "options": ["event"]}'
-                class="btn-solid theme-secondary myMPDicon bi bi-gear"
-                type="button"
-            ></button>
-        </div>
+        <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="RadioWebradiodbPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="RadioWebradiodbSearchCrumb"></div>
-    <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-globe me-6" aria-hidden="true"></span><span data-phrase="WebradioDB"></span></h1>
     <div id="RadioWebradiodbContainer"></div>
     <div class="btn-toolbar d-none justify-content-between" id="RadioWebradiodbButtonsBottom"></div>
 </div>

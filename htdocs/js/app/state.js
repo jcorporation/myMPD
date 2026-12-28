@@ -159,23 +159,12 @@ function handlePlayerStateNotification(obj) {
     // Normalize the notification params to the response shape expected by parseState.
     obj.result = obj.params;
     delete obj.params;
-    const previousSongId = currentState.currentSongId;
-    const previousSongPos = currentState.songPos;
-    const previousQueueVersion = currentState.queueVersion;
     if (app.current.view === 'PlaybackQueueCurrent' &&
         obj.method === 'update_queue')
     {
         handlePlaybackQueueCurrent();
     }
     parseState(obj);
-    if (app.current.view === 'PlaybackOverview' &&
-        (obj.method === 'update_queue' ||
-         currentState.currentSongId !== previousSongId ||
-         currentState.songPos !== previousSongPos ||
-         currentState.queueVersion !== previousQueueVersion))
-    {
-        refreshPlaybackOverviewQueue();
-    }
 }
 
 /**
@@ -235,9 +224,11 @@ function parseState(obj) {
         for (let i = 0, j = pb.length; i < j; i++) {
             elClear(pb[i]);
         }
-        // Audioformat in footer and playback overview
+        // Audio format in footer and active overview widgets
         elClearId('footerAudioFormat');
-        elClearId('PlaybackOverviewAudioFormat');
+        for (const audioFormat of document.querySelectorAll('.myMPDoverviewGrid [data-overview-role="audioFormat"]')) {
+            elClear(audioFormat);
+        }
     }
     else {
         // Audioformat in PlaybackNowPlaying card
@@ -248,9 +239,11 @@ function parseState(obj) {
                 printValue('AudioFormat', obj.result.AudioFormat)
             );
         }
-        // Audioformat in footer and playback overview
+        // Audio format in footer and active overview widgets
         elReplaceChildId('footerAudioFormat', printValue('AudioFormat', obj.result.AudioFormat));
-        elReplaceChildId('PlaybackOverviewAudioFormat', printValue('AudioFormat', obj.result.AudioFormat));
+        for (const audioFormat of document.querySelectorAll('.myMPDoverviewGrid [data-overview-role="audioFormat"]')) {
+            elReplaceChild(audioFormat, printValue('AudioFormat', obj.result.AudioFormat));
+        }
     }
 
     //handle error from mpd status response

@@ -127,6 +127,8 @@
             <!-- @include: parts/views/Home.html.inc -->
             <!-- @include: parts/views/LibraryOverview.html.inc -->
             <!-- @include: parts/views/PlaybackOverview.html.inc -->
+            <!-- Predefined overview widget templates -->
+            <!-- @include: parts/views/OverviewWidgets.html.inc -->
             <!-- @include: parts/views/PlaybackNowPlaying.html.inc -->
             <!-- @include: parts/views/LibrarySearch.html.inc -->
             <!-- @include: parts/views/PlaybackQueueCurrent.html.inc -->
@@ -334,12 +336,15 @@
         <!-- Modal trigger start -->
         <!-- @include: parts/modals/modalTrigger.html.inc -->
         <!-- Modal trigger end -->
-        <!-- Modal home icon start -->
-        <!-- @include: parts/modals/modalHomeIcon.html.inc -->
-        <!-- Modal home icon end -->
-        <!-- Modal home widget start -->
-        <!-- @include: parts/modals/modalHomeWidget.html.inc -->
-        <!-- Modal home widget end -->
+        <!-- Modal overview shortcut start -->
+        <!-- @include: parts/modals/modalOverviewShortcut.html.inc -->
+        <!-- Modal overview shortcut end -->
+        <!-- Modal custom overview widget start -->
+        <!-- @include: parts/modals/modalOverviewCustomWidget.html.inc -->
+        <!-- Modal custom overview widget end -->
+        <!-- Modal overview widget start -->
+        <!-- @include: parts/modals/modalOverviewWidget.html.inc -->
+        <!-- Modal overview widget end -->
 
         <!-- Modal enter pin start -->
         <!-- @include: parts/modals/modalEnterPin.html.inc -->
@@ -421,7 +426,7 @@
         <!--debug-->
         <script src="js/app/globalesState.js"></script>
         <!--debug-->
-        <script src="js/features/home.js"></script>
+        <script src="js/features/overviewShortcuts.js"></script>
         <!--debug-->
         <script src="js/i18n.js"></script>
         <!--debug-->
@@ -443,9 +448,9 @@
         <!--debug-->
         <script src="js/dialogs/modalEnterPin.js"></script>
         <!--debug-->
-        <script src="js/dialogs/modalHomeIcon.js"></script>
+        <script src="js/dialogs/modalOverviewShortcut.js"></script>
         <!--debug-->
-        <script src="js/dialogs/modalHomeWidget.js"></script>
+        <script src="js/dialogs/modalOverviewCustomWidget.js"></script>
         <!--debug-->
         <script src="js/dialogs/modalInfoTxt.js"></script>
         <!--debug-->
@@ -551,6 +556,10 @@
         <!--debug-->
         <script src="js/views/viewLibraryDatabaseAlbum.js"></script>
         <!--debug-->
+        <script src="js/views/overview.js"></script>
+        <!--debug-->
+        <script src="js/views/overviewItems.js"></script>
+        <!--debug-->
         <script src="js/views/viewLibraryOverview.js"></script>
         <!--debug-->
         <script src="js/views/viewLibraryDatabaseTag.js"></script>
@@ -574,6 +583,8 @@
         <script src="js/views/viewPlaybackQueueLastPlayed.js"></script>
         <!--debug-->
         <script src="js/views/viewLibrarySearch.js"></script>
+        <!--debug-->
+        <script src="js/views/overviewWidgetDefinitions.js"></script>
         <!--debug-->
         <script src="js/api/websocket.js"></script>
         <script src="custom.js"></script>
