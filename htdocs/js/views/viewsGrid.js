@@ -248,10 +248,14 @@ function copyGridSelection(colCard, elCard) {
  * @returns {void}
  */
 function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCardActionsCallback) {
+    const grid = elGetById(list + 'List');
     if (obj.result.returnedEntities === 0) {
+        elClear(grid);
+        unsetUpdateView(grid);
+        setPagination(obj.result.totalEntities, 0);
+        setScrollViewHeight(grid);
         return;
     }
-    const grid = elGetById(list + 'List');
     let cols = grid.querySelectorAll('.col');
     const mode = grid.getAttribute('data-mode') === 'select'
         ? true
