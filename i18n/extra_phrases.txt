@@ -134,6 +134,7 @@ lastSkipped
 Last skipped
 Light
 like
+Limit
 Location
 Loglevel set to ALERT
 Loglevel set to CRITICAL

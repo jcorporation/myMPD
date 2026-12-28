@@ -1,11 +1,11 @@
 {
     "default": {"desc":"Browser default", "missingPhrases": 0},
-    "de-DE": {"desc":"Deutsch (de-DE)", "missingPhrases": 23},
+    "de-DE": {"desc":"Deutsch (de-DE)", "missingPhrases": 0},
     "en-US": {"desc":"English (en-US)", "missingPhrases": 0},
-    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 61},
-    "fr-FR": {"desc":"Français (fr-FR)", "missingPhrases": 77},
-    "it-IT": {"desc":"Italiano (it-IT)", "missingPhrases": 91},
-    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 52},
-    "nl-NL": {"desc":"Nederlands (nl-NL)", "missingPhrases": 77},
-    "zh-Hans": {"desc":"简体中文 (zh-Hans)", "missingPhrases": 91}
+    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 62},
+    "fr-FR": {"desc":"Français (fr-FR)", "missingPhrases": 78},
+    "it-IT": {"desc":"Italiano (it-IT)", "missingPhrases": 92},
+    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 53},
+    "nl-NL": {"desc":"Nederlands (nl-NL)", "missingPhrases": 78},
+    "zh-Hans": {"desc":"简体中文 (zh-Hans)", "missingPhrases": 92}
 }
