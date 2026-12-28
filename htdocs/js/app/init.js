@@ -101,9 +101,7 @@ async function appInitStart() {
     //update table height on window resize
     window.addEventListener('resize', function() {
         requestAnimationFrame(() => {
-            const list = app.current.view === 'PlaybackOverview'
-                ? document.querySelector('#PlaybackOverviewList [data-overview-role="queue"]')
-                : elGetById(app.current.view + 'List');
+            const list = elGetById(app.current.view + 'List');
             if (list) {
                 setScrollViewHeight(list);
             }
