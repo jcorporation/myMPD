@@ -39,7 +39,7 @@ function initModalScripts() {
                 case 'execute':
                     execScript(getData(target, 'href'));
                     break;
-                case 'add2home':
+                case 'add2overview':
                     addScriptShortcut(script, getData(target, 'href'));
                     break;
                 default:
@@ -638,7 +638,7 @@ function parseScriptList(obj) {
     elClear(mainmenuScripts);
     const scriptSelects = [
         elGetById('modalTriggerScriptInput'),
-        elGetById('modalHomeWidgetScriptInput'),
+        elGetById('modalOverviewCustomWidgetScriptInput'),
         elGetById('modalSettingsScriptWidgetPlaybackInput'),
         elGetById('modalSettingsScriptWidgetAlbumDetailInput'),
         elGetById('modalSettingsScriptWidgetPlaylistDetailInput')
@@ -678,7 +678,7 @@ function parseScriptList(obj) {
                 elCreateNodes('td', {"data-col": "Action"}, [
                     elCreateIcon('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDicon"]}, 'trash3'),
                     elCreateIcon('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDicon"]}, 'play-fill'),
-                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2home", "class": ["me-3", "myMPDicon"]}, 'house-add')
+                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2overview", "class": ["me-3", "myMPDicon"]}, 'house-add')
                 ])
             ]);
             setData(tr, 'script', obj.result.data[i].name);
@@ -686,7 +686,7 @@ function parseScriptList(obj) {
             setData(tr, 'href', {"script": obj.result.data[i].name, "arguments": obj.result.data[i].metadata.arguments});
             tbodyScripts.appendChild(tr);
 
-            //script list select for timers, triggers, home widgets and settings
+            //script list select for timers, triggers, overview widgets and settings
             const option = elCreateText('option', {"value": obj.result.data[i].name}, obj.result.data[i].name);
             addOptionToScriptSelect(timerActions, option, obj.result.data[i].metadata.arguments);
             for (const select of scriptSelects) {

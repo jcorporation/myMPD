@@ -67,7 +67,6 @@ function getOverviewShortcutType(cmd, action) {
  */
 function isCustomOverviewWidget(type) {
     switch(type) {
-        case 'widget':
         case 'widget_script':
         case 'widget_iframe':
             return true;
@@ -104,7 +103,6 @@ function updateCustomOverviewWidget(card) {
     setIconClass(card.querySelector('.card-title a'), 'arrow-repeat');
     const data = getData(card, 'data');
     switch(data.type) {
-        case 'widget':
         case 'widget_script':
             return updateScriptWidget(card, data);
         case 'widget_iframe':

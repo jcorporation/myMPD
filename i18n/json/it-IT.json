@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "Abilita tutte le opzioni di normalizzazione stringa.",
     "helpConnectionTimeout": "Timeout per la connessione MPD.",
     "helpEndlessScroll": "Commuta dalla paginazione allo scorrimento infinito.",
-    "helpHomeWidgetRefresh": "Impostare a 0 per disabilitare l'aggiornamento del widget.",
+    "helpOverviewCustomWidgetRefresh": "Impostare a 0 per disabilitare l'aggiornamento del widget.",
     "helpJukeboxAutostart": "Avvia il jukebox dopo aver stabilito la connessione con MPD.",
     "helpJukeboxFilterExclude": "Espressione di ricerca di MPD che definisce i brani da escludere.",
     "helpJukeboxFilterInclude": "Espressione di ricerca di MPD che definisce i brani da includere.",

@@ -387,7 +387,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.pageId", 1, OVERVIEW_PAGE_ID_MAX,
                     &sds_buf1, vcb_isoverviewpageid, &parse_error) == true &&
                 json_get_bool(request->data, "$.params.replace", &bool_buf1, &parse_error) == true &&
-                json_get_uint(request->data, "$.params.oldpos", 0, OVERVIEW_ITEMS_MAX - 1,
+                json_get_uint(request->data, "$.params.pos", 0, OVERVIEW_ITEMS_MAX - 1,
                     &uint_buf1, &parse_error) == true)
             {
                 sds_buf0 = json_get_key_as_sds(request->data, "$.params.item");

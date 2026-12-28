@@ -263,7 +263,7 @@ function websocketReconnect() {
 /**
  * Sends a ping keepalive message to the websocket endpoint
  * or reconnects the socket if the socket is disconnected or stale.
- * Refreshes the home widgets if the socket is connected.
+ * Refreshes the overview widgets if the socket is connected.
  * @returns {void}
  */
 function websocketKeepAlive() {

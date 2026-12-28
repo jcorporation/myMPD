@@ -11210,7 +11210,7 @@
           "$ref": "#/components/contentDescriptors/Replace"
         },
         {
-          "$ref": "#/components/contentDescriptors/Oldpos"
+          "$ref": "#/components/contentDescriptors/Position"
         },
         {
           "name": "item",
@@ -13020,18 +13020,7 @@
         },
         "required": true
       },
-      "HomeWidgetName": {
-        "name": "name",
-        "description": "Name of the home widget.",
-        "schema": {
-          "description": "Name of the home widget.",
-          "type": "string",
-          "examples": [
-            "test home icon"
-          ]
-        },
-        "required": true
-      },
+
       "Id": {
         "name": "id",
         "description": "Numeric identifier of the trigger to retrieve or delete.",
@@ -13112,11 +13101,11 @@
         },
         "required": true
       },
-      "Oldpos": {
-        "name": "oldpos",
-        "description": "Position of home widget to replace.",
+      "Position": {
+        "name": "pos",
+        "description": "Position of overview item to replace.",
         "schema": {
-          "description": "Position of home widget to replace.",
+          "description": "Position of overview item to replace.",
           "type": "integer",
           "minimum": 0,
           "examples": [
@@ -13261,9 +13250,9 @@
       },
       "Replace": {
         "name": "replace",
-        "description": "Replace widget at pos oldpos.",
+        "description": "Replace overview item at pos.",
         "schema": {
-          "description": "Replace widget at pos oldpos.",
+          "description": "Replace overview item at pos.",
           "type": "boolean",
           "examples": [
             false

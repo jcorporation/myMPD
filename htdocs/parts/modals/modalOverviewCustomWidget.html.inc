@@ -1,20 +1,20 @@
-<dialog class="dialog dialog-lg" id="modalHomeWidget" tabindex="-1" aria-labelledby="modalHomeWidgetDialogTitle">
+<dialog class="dialog dialog-lg" id="modalOverviewCustomWidget" tabindex="-1" aria-labelledby="modalOverviewCustomWidgetDialogTitle">
     <div class="dialog-header">
-        <h5 class="dialog-title" id="modalHomeWidgetDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalHomeWidgetTitle" data-phrase="Edit widget"></span></h5>
+        <h5 class="dialog-title" id="modalOverviewCustomWidgetDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalOverviewCustomWidgetTitle" data-phrase="Edit widget"></span></h5>
         <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" for="modalHomeWidgetNameInput" data-phrase="Name"></label>
+            <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetNameInput" data-phrase="Name"></label>
             <div class="sm:col-8">
-                <input id="modalHomeWidgetNameInput" class="form-control" />
+                <input id="modalOverviewCustomWidgetNameInput" class="form-control" />
                 <div class="invalid-feedback" data-phrase="Invalid name"></div>
             </div>
         </div>
         <div class="mb-5 row">
-            <label class="sm:col-4 col-form-label" for="modalHomeWidgetSizeInput" data-phrase="Size"></label>
+            <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetSizeInput" data-phrase="Size"></label>
             <div class="sm:col-8">
-                <select id="modalHomeWidgetSizeInput" class="form-control">
+                <select id="modalOverviewCustomWidgetSizeInput" class="form-control">
                     <option value="1x1">1x1</option>
                     <option value="1x2">1x2</option>
                     <option value="1x3">1x3</option>
@@ -34,41 +34,41 @@
                 </select>
             </div>
         </div>
-        <div id="modalHomeWidgetRefresh" class="mb-5 row">
-            <label class="sm:col-4 col-form-label" for="modalHomeWidgetRefreshInput" data-phrase="Refresh interval"></label>
+        <div id="modalOverviewCustomWidgetRefresh" class="mb-5 row">
+            <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetRefreshInput" data-phrase="Refresh interval"></label>
             <div class="sm:col-8">
                 <div class="input-group">
-                    <input id="modalHomeWidgetRefreshInput" placeholder="0" class="form-control rounded-end" />
+                    <input id="modalOverviewCustomWidgetRefreshInput" placeholder="0" class="form-control rounded-end" />
                     <span class="myMPDinputGroupTextNobg" data-phrase="Seconds"></span>
                 </div>
-                <small class="myMPDhelp" data-phrase="helpHomeWidgetRefresh"></small>
+                <small class="myMPDhelp" data-phrase="helpOverviewCustomWidgetRefresh"></small>
                 <div class="invalid-feedback" data-phrase="Invalid refresh interval"></div>
             </div>
         </div>
-        <div id="modalHomeWidgetRefreshEvent" class="mb-5 row">
-            <label class="sm:col-4 col-form-label" for="modalHomeWidgetRefreshEventInput" data-phrase="Refresh on notification"></label>
+        <div id="modalOverviewCustomWidgetRefreshEvent" class="mb-5 row">
+            <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetRefreshEventInput" data-phrase="Refresh on notification"></label>
             <div class="sm:col-8">
-                <select id="modalHomeWidgetRefreshEventInput" class="form-control"></select>
+                <select id="modalOverviewCustomWidgetRefreshEventInput" class="form-control"></select>
             </div>
         </div>
-        <div id="modalHomeWidgetIframe">
+        <div id="modalOverviewCustomWidgetIframe">
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" for="modalHomeWidgetUriInput" data-phrase="URI"></label>
+                <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetUriInput" data-phrase="URI"></label>
                 <div class="sm:col-8">
-                    <input id="modalHomeWidgetUriInput" class="form-control" />
+                    <input id="modalOverviewCustomWidgetUriInput" class="form-control" />
                 </div>
             </div>
         </div>
-        <div id="modalHomeWidgetScript">
+        <div id="modalOverviewCustomWidgetScript">
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" for="modalHomeWidgetScriptInput" data-phrase="Script"></label>
+                <label class="sm:col-4 col-form-label" for="modalOverviewCustomWidgetScriptInput" data-phrase="Script"></label>
                 <div class="sm:col-8">
-                    <select id="modalHomeWidgetScriptInput" class="form-control"></select>
+                    <select id="modalOverviewCustomWidgetScriptInput" class="form-control"></select>
                 </div>
             </div>
             <div class="mb-5 row">
-                <span id="modalHomeWidgetArgumentsLabel" class="sm:col-4 col-form-label" data-phrase="Arguments"></span>
-                <div class="sm:col-8" id="modalHomeWidgetArgumentsInput" role="group" aria-labelledby="modalHomeWidgetArgumentsLabel"></div>
+                <span id="modalOverviewCustomWidgetArgumentsLabel" class="sm:col-4 col-form-label" data-phrase="Arguments"></span>
+                <div class="sm:col-8" id="modalOverviewCustomWidgetArgumentsInput" role="group" aria-labelledby="modalOverviewCustomWidgetArgumentsLabel"></div>
             </div>
         </div>
     </div>

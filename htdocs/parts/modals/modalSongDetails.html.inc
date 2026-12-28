@@ -62,7 +62,7 @@
                                         ></button>
                                         <button
                                             data-phrase="Add to homescreen"
-                                            data-href='{"cmd": "songDetailAddTo", "options": ["addToHome"]}'
+                                            data-href='{"cmd": "songDetailAddTo", "options": ["addToOverview"]}'
                                             type="button"
                                             class="btn-solid theme-secondary btn-sm"
                                         ></button>

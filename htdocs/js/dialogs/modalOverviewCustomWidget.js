@@ -6,11 +6,11 @@
 /** @module modalOverviewCustomWidget_js */
 
 /**
- * Initializes the modalHomeWidget
+ * Initializes the modalOverviewCustomWidget
  * @returns {void}
  */
 function initModalOverviewCustomWidget() {
-    elGetById('modalHomeWidgetScriptInput').addEventListener('change', function() {
+    elGetById('modalOverviewCustomWidgetScriptInput').addEventListener('change', function() {
         selectWidgetScriptChange();
     }, false);
 }
@@ -24,34 +24,34 @@ function initModalOverviewCustomWidget() {
 //eslint-disable-next-line no-unused-vars
 function addCustomOverviewWidget(type, pageId) {
     pageId ??= getCurrentOverviewPageId();
-    const modal = elGetById('modalHomeWidget');
-    elGetById('modalHomeWidgetTitle').textContent = tn('Add widget');
+    const modal = elGetById('modalOverviewCustomWidget');
+    elGetById('modalOverviewCustomWidgetTitle').textContent = tn('Add widget');
     setData(modal, 'replace', false);
-    setData(modal, 'oldpos', 0);
+    setData(modal, 'pos', 0);
     setData(modal, 'pageId', pageId);
     setData(modal, 'item', undefined);
     setData(modal, 'type', type);
-    elGetById('modalHomeWidgetNameInput').value = '';
+    elGetById('modalOverviewCustomWidgetNameInput').value = '';
     populateCustomWidgetRefreshEvent('');
-    elShowId('modalHomeWidgetRefresh');
-    elShowId('modalHomeWidgetRefreshEvent');
-    elGetById('modalHomeWidgetRefreshInput').value = '0';
-    elGetById('modalHomeWidgetSizeInput').value = '2x2';
+    elShowId('modalOverviewCustomWidgetRefresh');
+    elShowId('modalOverviewCustomWidgetRefreshEvent');
+    elGetById('modalOverviewCustomWidgetRefreshInput').value = '0';
+    elGetById('modalOverviewCustomWidgetSizeInput').value = '2x2';
     if (type === 'widget_iframe') {
-        elGetById('modalHomeWidgetUriInput').value = '';
-        elClearId('modalHomeWidgetArgumentsInput');
-        elShowId('modalHomeWidgetIframe');
-        elHideId('modalHomeWidgetScript');
+        elGetById('modalOverviewCustomWidgetUriInput').value = '';
+        elClearId('modalOverviewCustomWidgetArgumentsInput');
+        elShowId('modalOverviewCustomWidgetIframe');
+        elHideId('modalOverviewCustomWidgetScript');
     }
     else {
-        elGetById('modalHomeWidgetScriptInput').value = '';
+        elGetById('modalOverviewCustomWidgetScriptInput').value = '';
         selectWidgetScriptChange();
-        elHideId('modalHomeWidgetIframe');
-        elShowId('modalHomeWidgetScript');
+        elHideId('modalOverviewCustomWidgetIframe');
+        elShowId('modalOverviewCustomWidgetScript');
     }
     //show modal
-    cleanupModalId('modalHomeWidget');
-    uiElements.modalHomeWidget.show();
+    cleanupModalId('modalOverviewCustomWidget');
+    uiElements.modalOverviewCustomWidget.show();
 }
 
 /**
@@ -64,46 +64,46 @@ function addCustomOverviewWidget(type, pageId) {
 //eslint-disable-next-line no-unused-vars
 function editOverviewWidget(pos, replace, pageId) {
     pageId ??= getCurrentOverviewPageId();
-    elGetById('modalHomeWidgetTitle').textContent = replace === true ? 'Edit widget' : 'Duplicate widget';
+    elGetById('modalOverviewCustomWidgetTitle').textContent = replace === true ? 'Edit widget' : 'Duplicate widget';
     sendAPI('MYMPD_API_OVERVIEW_ITEM_GET', {"pageId": pageId, "pos": pos}, function(obj) {
-        const modal = elGetById('modalHomeWidget');
+        const modal = elGetById('modalOverviewCustomWidget');
         const item = obj.result.data;
         setData(modal, 'replace', replace);
-        setData(modal, 'oldpos', pos);
+        setData(modal, 'pos', pos);
         setData(modal, 'pageId', pageId);
         setData(modal, 'item', item);
         setData(modal, 'type', item.type);
-        elGetById('modalHomeWidgetNameInput').value = item.name ?? '';
+        elGetById('modalOverviewCustomWidgetNameInput').value = item.name ?? '';
         const customWidget = isCustomOverviewWidget(item.type);
         populateCustomWidgetRefreshEvent(item.refreshEvent ?? '');
         if (customWidget === true) {
-            elShowId('modalHomeWidgetRefresh');
-            elShowId('modalHomeWidgetRefreshEvent');
+            elShowId('modalOverviewCustomWidgetRefresh');
+            elShowId('modalOverviewCustomWidgetRefreshEvent');
         }
         else {
-            elHideId('modalHomeWidgetRefresh');
-            elHideId('modalHomeWidgetRefreshEvent');
+            elHideId('modalOverviewCustomWidgetRefresh');
+            elHideId('modalOverviewCustomWidgetRefreshEvent');
         }
-        elGetById('modalHomeWidgetRefreshInput').value = item.refresh ?? 0;
-        elGetById('modalHomeWidgetSizeInput').value = item.layout?.size ?? '2x2';
+        elGetById('modalOverviewCustomWidgetRefreshInput').value = item.refresh ?? 0;
+        elGetById('modalOverviewCustomWidgetSizeInput').value = item.layout?.size ?? '2x2';
         if (item.type === 'widget_iframe') {
-            elGetById('modalHomeWidgetUriInput').value = item.uri;
-            elClearId('modalHomeWidgetArgumentsInput');
-            elShowId('modalHomeWidgetIframe');
-            elHideId('modalHomeWidgetScript');
+            elGetById('modalOverviewCustomWidgetUriInput').value = item.uri;
+            elClearId('modalOverviewCustomWidgetArgumentsInput');
+            elShowId('modalOverviewCustomWidgetIframe');
+            elHideId('modalOverviewCustomWidgetScript');
         }
-        else if (item.type === 'widget_script' || item.type === 'widget') {
-            elGetById('modalHomeWidgetScriptInput').value = item.script;
+        else if (item.type === 'widget_script') {
+            elGetById('modalOverviewCustomWidgetScriptInput').value = item.script;
             selectWidgetScriptChange(item.arguments);
-            elHideId('modalHomeWidgetIframe');
-            elShowId('modalHomeWidgetScript');
+            elHideId('modalOverviewCustomWidgetIframe');
+            elShowId('modalOverviewCustomWidgetScript');
         }
         else {
-            elHideId('modalHomeWidgetIframe');
-            elHideId('modalHomeWidgetScript');
+            elHideId('modalOverviewCustomWidgetIframe');
+            elHideId('modalOverviewCustomWidgetScript');
         }
-        cleanupModalId('modalHomeWidget');
-        uiElements.modalHomeWidget.show();
+        cleanupModalId('modalOverviewCustomWidget');
+        uiElements.modalOverviewCustomWidget.show();
     }, false);
 }
 
@@ -113,7 +113,7 @@ function editOverviewWidget(pos, replace, pageId) {
  * @returns {void}
  */
 function populateCustomWidgetRefreshEvent(selectedEvent) {
-    const select = elGetById('modalHomeWidgetRefreshEventInput');
+    const select = elGetById('modalOverviewCustomWidgetRefreshEventInput');
     elClear(select);
     select.appendChild(elCreateTextTn('option', {"value": ''}, 'None'));
     for (const method of getWebsocketNotificationMethods()) {
@@ -128,8 +128,8 @@ function populateCustomWidgetRefreshEvent(selectedEvent) {
  * @returns {void}
  */
 function selectWidgetScriptChange(values) {
-    elClearId('modalHomeWidgetArgumentsInput');
-    const el = elGetById('modalHomeWidgetScriptInput');
+    elClearId('modalOverviewCustomWidgetArgumentsInput');
+    const el = elGetById('modalOverviewCustomWidgetScriptInput');
     if (el.selectedIndex > -1) {
         showWidgetScriptArgs(el.options[el.selectedIndex], values);
     }
@@ -149,7 +149,7 @@ function showWidgetScriptArgs(option, values) {
     const scriptArguments = args !== undefined && Array.isArray(args.arguments)
         ? args.arguments
         : [];
-    const list = elGetById('modalHomeWidgetArgumentsInput');
+    const list = elGetById('modalOverviewCustomWidgetArgumentsInput');
     scriptArgsToForm(list, scriptArguments, values);
     if (scriptArguments.length === 0) {
         elClear(list);
@@ -158,51 +158,51 @@ function showWidgetScriptArgs(option, values) {
 }
 
 /**
- * Saves the home widget
+ * Saves the overview widget
  * @param {Element} target triggering element
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function saveOverviewCustomWidget(target) {
-    cleanupModalId('modalHomeWidget');
+    cleanupModalId('modalOverviewCustomWidget');
     btnWaiting(target, true);
-    const modal = elGetById('modalHomeWidget');
+    const modal = elGetById('modalOverviewCustomWidget');
     const type = getData(modal, 'type');
     const original = getData(modal, 'item');
-    const layout = {"size": getSelectValueId('modalHomeWidgetSizeInput')};
+    const layout = {"size": getSelectValueId('modalOverviewCustomWidgetSizeInput')};
     let item;
     if (type === 'widget_iframe') {
         item = {
             "type": type,
-            "name": elGetById('modalHomeWidgetNameInput').value,
-            "refresh": Number(elGetById('modalHomeWidgetRefreshInput').value),
-            "refreshEvent": getSelectValueId('modalHomeWidgetRefreshEventInput') ?? '',
+            "name": elGetById('modalOverviewCustomWidgetNameInput').value,
+            "refresh": Number(elGetById('modalOverviewCustomWidgetRefreshInput').value),
+            "refreshEvent": getSelectValueId('modalOverviewCustomWidgetRefreshEventInput') ?? '',
             "layout": layout,
-            "uri": elGetById('modalHomeWidgetUriInput').value
+            "uri": elGetById('modalOverviewCustomWidgetUriInput').value
         };
     }
-    else if (type === 'widget_script' || type === 'widget') {
+    else if (type === 'widget_script') {
         item = {
             "type": "widget_script",
-            "name": elGetById('modalHomeWidgetNameInput').value,
-            "refresh": Number(elGetById('modalHomeWidgetRefreshInput').value),
-            "refreshEvent": getSelectValueId('modalHomeWidgetRefreshEventInput') ?? '',
+            "name": elGetById('modalOverviewCustomWidgetNameInput').value,
+            "refresh": Number(elGetById('modalOverviewCustomWidgetRefreshInput').value),
+            "refreshEvent": getSelectValueId('modalOverviewCustomWidgetRefreshEventInput') ?? '',
             "layout": layout,
-            "script": getSelectValueId('modalHomeWidgetScriptInput'),
-            "arguments": formToScriptArgs(elGetById('modalHomeWidgetArgumentsInput'))
+            "script": getSelectValueId('modalOverviewCustomWidgetScriptInput'),
+            "arguments": formToScriptArgs(elGetById('modalOverviewCustomWidgetArgumentsInput'))
         };
     }
     else {
         item = {
             ...original,
-            "name": elGetById('modalHomeWidgetNameInput').value,
+            "name": elGetById('modalOverviewCustomWidgetNameInput').value,
             "layout": layout
         };
     }
     sendAPI('MYMPD_API_OVERVIEW_ITEM_SAVE', {
         "pageId": getData(modal, 'pageId'),
         "replace": getData(modal, 'replace'),
-        "oldpos": getData(modal, 'oldpos'),
+        "pos": getData(modal, 'pos'),
         "item": item
     }, modalClose, true);
 }

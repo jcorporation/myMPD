@@ -109,12 +109,12 @@ static bool overview_item_valid(sds item) {
  * @param pages list of page collections
  * @param page_id page id
  * @param replace replace an existing item
- * @param oldpos position of the item to replace
+ * @param pos position of the item to replace
  * @param item serialized JSON item
  * @return true on success
  */
 bool mympd_api_overview_item_save(struct t_list *pages, const char *page_id, bool replace,
-        unsigned oldpos, sds item)
+        unsigned pos, sds item)
 {
     if (overview_item_valid(item) == false) {
         return false;
@@ -124,7 +124,7 @@ bool mympd_api_overview_item_save(struct t_list *pages, const char *page_id, boo
         return false;
     }
     return replace == true
-        ? list_replace(items, oldpos, item, 0, NULL, NULL)
+        ? list_replace(items, pos, item, 0, NULL, NULL)
         : list_push(items, item, 0, NULL, NULL);
 }
 

@@ -44,7 +44,7 @@ function addExternalLinkShortcut() {
 
 /**
  * Adds a script shortcut to an overview page
- * @param {string} name name for the home icon
+ * @param {string} name name for the overview shortcut
  * @param {object} script script object
  * @returns {void}
  */
@@ -58,7 +58,7 @@ function addScriptShortcut(name, script) {
  * Adds a playlist shortcut to an overview page
  * @param {string} uri uri of the playlist
  * @param {string} type one of plist, smartpls
- * @param {string} name name for the home icon
+ * @param {string} name name for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -70,8 +70,8 @@ function addPlaylistShortcut(uri, type, name) {
  * Adds a webradio favorite shortcut to an overview page
  * @param {string} uri uri of the webradio favorite
  * @param {string} type must be webradio
- * @param {string} name name for the home icon
- * @param {string} image image for the home icon
+ * @param {string} name name for the overview shortcut
+ * @param {string} image image for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -83,8 +83,8 @@ function addRadioFavoriteShortcut(uri, type, name, image) {
  * Adds a webradioDB shortcut to an overview page
  * @param {string} uri uri of the stream
  * @param {string} type must be stream
- * @param {string} name name for the home icon
- * @param {string} image image for the home icon
+ * @param {string} name name for the overview shortcut
+ * @param {string} image image for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -95,7 +95,7 @@ function addWebradioDbShortcut(uri, type, name, image) {
 /**
  * Adds a directory shortcut to an overview page
  * @param {string|undefined} uri directory uri
- * @param {string|undefined} name name for the home icon
+ * @param {string|undefined} name name for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -127,7 +127,7 @@ function addDirectorySearchShortcut() {
  * Adds a song or stream shortcut to an overview page
  * @param {string} uri song or stream uri
  * @param {string} type one of song, stream
- * @param {string} name name for the home icon
+ * @param {string} name name for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -150,8 +150,8 @@ function addSearchShortcut() {
 /**
  * Adds an album shortcut to an overview page
  * @param {string} albumId the albumid
- * @param {string} name name for the home icon
- * @param {string} image image for the home icon
+ * @param {string} name name for the overview shortcut
+ * @param {string} image image for the overview shortcut
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -177,31 +177,31 @@ function addStreamShortcut() {
 
 /**
  * Duplicates an overview shortcut
- * @param {number} pos home icon position
+ * @param {number} pos overview shortcut position
  * @param {string} [pageId] overview page containing the item
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function duplicateOverviewShortcut(pos, pageId) {
     pageId ??= /** @type {Window & {getCurrentOverviewPageId: () => string}} */ (/** @type {unknown} */ (window)).getCurrentOverviewPageId();
-    _editOverviewShortcut(pos, false, "Duplicate home icon", pageId);
+    _editOverviewShortcut(pos, false, "Duplicate overview shortcut", pageId);
 }
 
 /**
  * Opens the overview shortcut editor
- * @param {number} pos home icon position
+ * @param {number} pos overview shortcut position
  * @param {string} [pageId] overview page containing the item
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function editOverviewShortcut(pos, pageId) {
     pageId ??= /** @type {Window & {getCurrentOverviewPageId: () => string}} */ (/** @type {unknown} */ (window)).getCurrentOverviewPageId();
-    _editOverviewShortcut(pos, true, "Edit home icon", pageId);
+    _editOverviewShortcut(pos, true, "Edit overview shortcut", pageId);
 }
 
 /**
  * Deletes an overview item
- * @param {number} pos home icon position
+ * @param {number} pos overview shortcut position
  * @param {string} [pageId] overview page containing the item
  * @returns {void}
  */
@@ -226,8 +226,8 @@ function executeOverviewShortcut(pos, pageId) {
 }
 
 /**
- * Refreshes the home widget
- * @param {number} pos home icon position
+ * Refreshes the overview widget
+ * @param {number} pos overview shortcut position
  * @param {string} [pageId] overview page containing the widget
  * @returns {void}
  */

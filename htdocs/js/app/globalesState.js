@@ -233,7 +233,7 @@ for (const dialog of document.querySelectorAll('dialog.dialog')) {
     }, false);
 }
 //other directly accessed Bootstrap objects
-uiElements.modalHomeIconIconMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalHomeIconIconBtn'));
+uiElements.modalOverviewShortcutIconMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalOverviewShortcutIconBtn'));
 uiElements.modalMountsNeighborsMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalMountsNeighborsBtn'));
 
 const LUAfunctions = {

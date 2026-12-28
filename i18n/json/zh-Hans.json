@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "启用所有字符串规范化选项",
     "helpConnectionTimeout": "MPD 连接超时时长.",
     "helpEndlessScroll": "从分页模式转换到滚动加载模式",
-    "helpHomeWidgetRefresh": "设置为 0 以停用部件刷新.",
+    "helpOverviewCustomWidgetRefresh": "设置为 0 以停用部件刷新.",
     "helpJukeboxAutostart": "连接到MPD后自动启动点播.",
     "helpJukeboxFilterExclude": "搜索不符合标签的歌曲的 MPD 表达式.",
     "helpJukeboxFilterInclude": "搜索符合标签的歌曲的 MPD 表达式.",

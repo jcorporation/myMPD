@@ -385,7 +385,7 @@ function parseComments(obj) {
  * Adds the song in current song detail modal to the queue
  * @param {string} action one of appendQueue, appendPlayQueue,
  *                               insertAfterCurrentQueue, replaceQueue,
- *                               replacePlayQueue, addToHome
+ *                               replacePlayQueue, addToOverview
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -408,7 +408,7 @@ function songDetailAddTo(action) {
         case 'replacePlayQueue':
             replacePlayQueue(type, [uri]);
             break;
-        case 'addToHome':
+        case 'addToOverview':
             addPlaylistShortcut(uri, type, uri);
             break;
         default:

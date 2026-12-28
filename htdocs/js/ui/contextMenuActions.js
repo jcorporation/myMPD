@@ -588,7 +588,7 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
 }
 
 /**
- * Creates the content of the first home icon actions for the context menu
+ * Creates the content of the first overview shortcut actions for the context menu
  * @param {EventTarget} target triggering element
  * @param {HTMLElement} contextMenuTitle title element
  * @param {HTMLElement} contextMenuBody content element
@@ -664,7 +664,7 @@ function createMenuOverviewShortcut(target, contextMenuTitle, contextMenuBody) {
 }
 
 /**
- * Creates the contents of the secondary home icon actions for the context menu
+ * Creates the contents of the secondary overview shortcut actions for the context menu
  * @param {EventTarget} target triggering element
  * @param {HTMLElement} contextMenuTitle title element
  * @param {HTMLElement} contextMenuBody content element
@@ -682,7 +682,7 @@ function createMenuOverviewShortcutSecondary(target, contextMenuTitle, contextMe
 }
 
 /**
- * Creates the contents of the home widget actions for the context menu
+ * Creates the contents of the overview widget actions for the context menu
  * @param {EventTarget} target triggering element
  * @param {HTMLElement} contextMenuTitle title element
  * @param {HTMLElement} contextMenuBody content element

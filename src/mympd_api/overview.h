@@ -28,7 +28,7 @@ bool vcb_isoverviewpageid(sds page_id);
 void mympd_api_overview_pages_clear(struct t_list *pages);
 struct t_list *mympd_api_overview_page_get(struct t_list *pages, const char *page_id, bool create);
 bool mympd_api_overview_item_save(struct t_list *pages, const char *page_id, bool replace,
-        unsigned oldpos, sds item);
+        unsigned pos, sds item);
 bool mympd_api_overview_item_move(struct t_list *pages, const char *page_id, unsigned from, unsigned to);
 bool mympd_api_overview_item_delete(struct t_list *pages, const char *page_id, unsigned pos);
 bool mympd_api_overview_page_init(struct t_list *pages, const char *page_id, sds request,

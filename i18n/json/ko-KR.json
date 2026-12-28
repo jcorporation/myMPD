@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "모든 문자열 정규화 옵션을 사용합니다.",
     "helpConnectionTimeout": "MPD 연결 시간 초과",
     "helpEndlessScroll": "페이지에서 무한 스크롤로 바꿈",
-    "helpHomeWidgetRefresh": "위젯 새로 고침을 사용하지 않으려면 0으로 설정합니다.",
+    "helpOverviewCustomWidgetRefresh": "위젯 새로 고침을 사용하지 않으려면 0으로 설정합니다.",
     "helpJukeboxAutostart": "MPD에 연결된 후 뮤직박스를 시작합니다.",
     "helpJukeboxFilterExclude": "일치하는 곡을 제외하는 MPD 검색 표현식",
     "helpJukeboxFilterInclude": "일치하는 곡만 포함하는 MPD 검색 표현식",

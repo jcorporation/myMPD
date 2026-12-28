@@ -112,7 +112,7 @@ bool scripts_vars_file_read(struct t_list *script_var_list, sds workdir) {
 }
 
 /**
- * Writes the home icons to the filesystem
+ * Writes the script variables to the filesystem
  * @param script_var_list pointer to script var list
  * @param workdir working directory
  * @return true on success, else false

@@ -71,7 +71,7 @@ const context = vm.createContext({
         }
     },
     elGetById(id) {
-        return id === 'modalHomeIconCmdOptions' ? container : undefined;
+        return id === 'modalOverviewShortcutCmdOptions' ? container : undefined;
     },
     getSelectedOptionDataId() {
         return { options: currentCmdOptions };

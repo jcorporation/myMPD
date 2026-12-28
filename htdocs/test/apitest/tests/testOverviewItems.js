@@ -37,7 +37,7 @@ async function testOverviewItems() {
     await runApiTest(failures, 'MYMPD_API_OVERVIEW_ITEM_SAVE', {
         "pageId": pageId,
         "replace": false,
-        "oldpos": 0,
+        "pos": 0,
         "item": {
             "type": "icon",
             "name": "Test-Shortcut",
@@ -67,7 +67,7 @@ async function testOverviewItems() {
     await runApiTest(failures, 'MYMPD_API_OVERVIEW_ITEM_SAVE', {
         "pageId": pageId,
         "replace": false,
-        "oldpos": 0,
+        "pos": 0,
         "item": {
             "type": "widget_iframe",
             "name": "test-iframe-widget",
@@ -80,7 +80,7 @@ async function testOverviewItems() {
     await runApiTest(failures, 'MYMPD_API_OVERVIEW_ITEM_SAVE', {
         "pageId": pageId,
         "replace": false,
-        "oldpos": 0,
+        "pos": 0,
         "item": {
             "type": "widget_script",
             "name": "test-script-widget",

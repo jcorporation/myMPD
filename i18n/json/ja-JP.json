@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "",
     "helpConnectionTimeout": "MPD接続のタイムアウト。",
     "helpEndlessScroll": "ページネーションから無限スクロールに切り替えます",
-    "helpHomeWidgetRefresh": "ウィジェットの更新を無効化するには0を設定します。",
+    "helpOverviewCustomWidgetRefresh": "ウィジェットの更新を無効化するには0を設定します。",
     "helpJukeboxAutostart": "",
     "helpJukeboxFilterExclude": "MPD検索式で一致する曲を除外します。",
     "helpJukeboxFilterInclude": "MPDの検索式で一致する曲のみを対象とします。",

@@ -87,10 +87,10 @@ Create a directory named ``AlbumArtist`` under ``/var/lib/mympd/pics``. Add pict
 Other pictures
 --------------
 
-Home icon pictures
+Overview shortcut pictures
 ~~~~~~~~~~~~~~~~~~
 
-Pictures for the home icons must be placed in the directory ``/var/lib/mympd/pics/thumbs``.
+Pictures for the overview shortcuts must be placed in the directory ``/var/lib/mympd/pics/thumbs``.
 
 Playlist pictures
 ~~~~~~~~~~~~~~~~~

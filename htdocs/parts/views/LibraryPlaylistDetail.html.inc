@@ -108,7 +108,7 @@
                     ></button>
                     <button
                         data-phrase="Add to homescreen"
-                        data-href='{"cmd": "currentPlaylistAddTo", "options": ["addToHome"]}'
+                        data-href='{"cmd": "currentPlaylistAddTo", "options": ["addToOverview"]}'
                         type="button"
                         class="btn-solid theme-secondary btn-sm"
                     ></button>

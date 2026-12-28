@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "Habilita todas las opciones de normalización de cadenas.",
     "helpConnectionTimeout": "Tiempo límite para la conexión de MPD.",
     "helpEndlessScroll": "Cambia de paginación a desplazamiento sin fin.",
-    "helpHomeWidgetRefresh": "Establecer en 0 para deshabilitar la actualización del widget.",
+    "helpOverviewCustomWidgetRefresh": "Establecer en 0 para deshabilitar la actualización del widget.",
     "helpJukeboxAutostart": "Inicia la rockola después de establecer la conexión con MPD.",
     "helpJukeboxFilterExclude": "Expresión de búsqueda MPD para excluir las canciones coincidentes.",
     "helpJukeboxFilterInclude": "Expresión de búsqueda MPD para incluir las canciones coincidentes.",

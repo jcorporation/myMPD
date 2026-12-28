@@ -191,7 +191,7 @@ function saveOverviewWidget(target) {
     sendAPI('MYMPD_API_OVERVIEW_ITEM_SAVE', {
         "pageId": getData(modal, 'pageId'),
         "replace": false,
-        "oldpos": 0,
+        "pos": 0,
         "item": item
     }, modalClose, true);
 }

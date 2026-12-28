@@ -838,7 +838,7 @@ div#alertBox {
   opacity: 0.5;
 }
 
-.myMPDdropdownHomeIconIcon {
+.myMPDdropdownOverviewShortcutIcon {
   width: 60vw;
 }
 
@@ -949,7 +949,7 @@ input.check[type="radio"]:checked {
   border-color: var(--mympd-highlightcolor);
 }
 
-.myMPDhomeIconIconList {
+.myMPDoverviewShortcutIconList {
   max-height: 60vh;
   overflow-y: scroll;
 }
@@ -1071,7 +1071,7 @@ div#LibraryPlaylistDetailSticker > table {
   width: unset;
 }
 
-div.myMPDhomeIconPreview {
+div.myMPDoverviewShortcutPreview {
   background-position: center center;
   background-size: cover;
   width: 4rem;

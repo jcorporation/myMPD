@@ -416,7 +416,7 @@
     "helpConnectionStringnormalization": "Włącza wszystkie opcje normalizacji ciągów znaków.",
     "helpConnectionTimeout": "Limit czasu dla połączenia MPD.",
     "helpEndlessScroll": "Przełącza z wyświetlania strona po stronie na nieskończone przewijanie.",
-    "helpHomeWidgetRefresh": "Ustaw na 0, aby wyłączyć odświeżanie.",
+    "helpOverviewCustomWidgetRefresh": "Ustaw na 0, aby wyłączyć odświeżanie.",
     "helpJukeboxAutostart": "Uruchamia szafę grającą po nawiązaniu połączenia z MPD.",
     "helpJukeboxFilterExclude": "Wyrażenie wyszukiwania MPD w celu wykluczenia pasujących utworów.",
     "helpJukeboxFilterInclude": "Wyrażenie wyszukiwania MPD, uwzględniające tylko pasujące utwory.",

@@ -417,7 +417,7 @@
     "helpConnectionStringnormalization": "Aktiviert alle String Normalization Optionen.",
     "helpConnectionTimeout": "Timeout für die MPD-Verbindung.",
     "helpEndlessScroll": "Schaltet von seitenweiser Anzeige auf endloses Scrollen um.",
-    "helpHomeWidgetRefresh": "Auf 0 setzen, um die Aktualisierung zu deaktivieren.",
+    "helpOverviewCustomWidgetRefresh": "Auf 0 setzen, um die Aktualisierung zu deaktivieren.",
     "helpJukeboxAutostart": "Starts the jukebox after connection to MPD is established.",
     "helpJukeboxFilterExclude": "MPD Suchfilter, der Lieder exkludiert.",
     "helpJukeboxFilterInclude": "MPD Suchfilter, der Lieder inkludiert.",

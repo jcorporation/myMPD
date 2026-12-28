@@ -492,7 +492,7 @@ function currentPlaylistMoveSong(from, to) {
  * Adds the currently displayed playlist to the queue or home screen
  * @param {string} action one of appendQueue, appendPlayQueue,
  *                               insertAfterCurrentQueue, replaceQueue,
- *                               replacePlayQueue, addToHome
+ *                               replacePlayQueue, addToOverview
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
@@ -515,7 +515,7 @@ function currentPlaylistAddTo(action) {
         case 'replacePlayQueue':
             replacePlayQueue(type, [uri]);
             break;
-        case 'addToHome':
+        case 'addToOverview':
             addPlaylistShortcut(uri, type, uri);
             break;
         default:
