@@ -150,3 +150,32 @@ test('uses a valid view profile sort and resets unknown profiles', () => {
     assert.equal(invalid.profile, '');
     assert.deepEqual(JSON.parse(JSON.stringify(invalid.sort)), defaultSort);
 });
+
+test('skips an already-applied route but applies changed persistent state', () => {
+    const previousCurrent = context.app.current;
+    const previousGeneration = context.app.routeGeneration;
+    const previousAppInited = context.appInited;
+    const previousApplyRoute = context.appApplyRoute;
+    const current = normalizeRoute({ view: 'Home' });
+    const applied = [];
+
+    context.app.current = current;
+    context.app.routeGeneration = 1;
+    context.appInited = true;
+    context.appApplyRoute = route => applied.push(JSON.parse(JSON.stringify(route)));
+
+    try {
+        context.appRoute({ ...current });
+        assert.equal(applied.length, 0);
+
+        context.appRoute({ ...current, search: 'Bowie' });
+        assert.equal(applied.length, 1);
+        assert.equal(applied[0].search, 'Bowie');
+    }
+    finally {
+        context.app.current = previousCurrent;
+        context.app.routeGeneration = previousGeneration;
+        context.appInited = previousAppInited;
+        context.appApplyRoute = previousApplyRoute;
+    }
+});

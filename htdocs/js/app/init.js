@@ -76,12 +76,7 @@ async function appInitStart() {
     }
     //add app routing event handler
     window.addEventListener('hashchange', function() {
-        if (app.goto === false) {
-            appRoute();
-        }
-        else {
-            app.goto = false;
-        }
+        appRoute();
     }, false);
 
     // create pre-generated elements
@@ -397,10 +392,6 @@ function initNavs() {
             return;
         }
         const target = event.target.nodeName === 'A' ? event.target : event.target.parentNode;
-        if (target.id === 'navMore') {
-            MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasNavigation')).show();
-            return;
-        }
         const href = getData(target, 'href');
         if (href === undefined) {
             return;

@@ -133,7 +133,6 @@ app.defaultViews = Object.fromEntries(Object.entries(app.views).map(([view, stat
 
 app.current = {"view": "Home", "profile": "", ...createViewState("", "", "")};
 app.last = {"view": ""};
-app.goto = false;
 app.defaultStartupView = 'Home';
 
 //features

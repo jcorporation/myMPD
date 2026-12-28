@@ -189,7 +189,6 @@ function appGoto(route) {
 
     const newHash = encodeRouteState(target);
     if (location.hash !== '#' + newHash) {
-        app.goto = true;
         location.hash = newHash;
     }
     if (appInited === false) {
@@ -252,6 +251,11 @@ function appRoute(route) {
     route = normalizeRoute(route);
     if (route === undefined) {
         appGoto(startupView());
+        return;
+    }
+    if (app.routeGeneration > 0 &&
+        encodeRouteState(route) === encodeRouteState(app.current))
+    {
         return;
     }
     appApplyRoute(route);
