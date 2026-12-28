@@ -486,15 +486,9 @@ div.myMPDfooterCounter {
   width: 12rem;
 }
 
-@media only screen and (width <= 800px) {
+@media only screen and (width <= 1000px) {
   div.myMPDfooterCounter {
-    flex: 0 1 8rem;
-    min-width: 0;
-    max-width: 8rem;
-  }
-
-  #footerAudioFormat {
-    width: auto;
+    display: none !important;
   }
 }
 
