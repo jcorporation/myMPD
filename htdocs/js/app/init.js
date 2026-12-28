@@ -356,6 +356,27 @@ function onShow(eventName) {
 }
 
 /**
+ * Handles clicks on the main navigation links.
+ * @param {MouseEvent} event click event
+ * @returns {void}
+ */
+function handleNavbarMainClick(event) {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+    const link = event.target.closest('a');
+    if (link === null) {
+        return;
+    }
+    const href = getData(link, 'href');
+    if (href === undefined) {
+        return;
+    }
+    event.preventDefault();
+    parseCmd(event, href);
+}
+
+/**
  * Initializes the navigation html elements
  * @returns {void}
  */
@@ -386,18 +407,7 @@ function initNavs() {
     }, false);
 
     const navbarMain = elGetById('navbar-main');
-    navbarMain.addEventListener('click', function(event) {
-        event.preventDefault();
-        if (event.target.nodeName === 'DIV') {
-            return;
-        }
-        const target = event.target.nodeName === 'A' ? event.target : event.target.parentNode;
-        const href = getData(target, 'href');
-        if (href === undefined) {
-            return;
-        }
-        parseCmd(event, href);
-    }, false);
+    navbarMain.addEventListener('click', handleNavbarMainClick, false);
 
     elGetById('navigationMenuItems').addEventListener('click', function(event) {
         if (!(event.target instanceof Element)) {
