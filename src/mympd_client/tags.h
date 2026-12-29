@@ -27,11 +27,13 @@ bool enable_all_mpd_tags(struct t_partition_state *partition_state);
 bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags);
 bool enable_mpd_tags_no_recover(struct t_partition_state *partition_state, const struct t_mympd_mpd_tags *enable_tags);
 enum mpd_tag_type get_sort_tag(enum mpd_tag_type tag, const struct t_mympd_mpd_tags *available_tags);
+enum mpd_tag_type get_normal_tag(enum mpd_tag_type tag);
 sds print_song_tags(sds buffer, const struct t_mpd_state *mpd_state, const struct t_mympd_mpd_tags *tagcols,
         const struct mpd_song *song);
 void check_tags(sds taglist, const char *taglistname, struct t_mympd_mpd_tags *tagtypes,
         const struct t_mympd_mpd_tags *allowed_tag_types);
 bool mympd_client_tag_exists(const struct t_mympd_mpd_tags *tagtypes, enum mpd_tag_type tag);
+bool mympd_client_tag_is_sort_only(enum mpd_tag_type tag);
 sds mympd_client_get_tag_values(const struct mpd_song *song, enum mpd_tag_type tag, sds tag_values);
 sds mympd_client_get_tag_value_string(const struct mpd_song *song, enum mpd_tag_type tag, sds tag_values);
 sds print_tags_array(sds buffer, const char *tagsname, const struct t_mympd_mpd_tags *tags);

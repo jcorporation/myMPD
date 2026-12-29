@@ -34,6 +34,27 @@ static sds get_tag_value_string(const struct mpd_song *song, enum mpd_tag_type t
         sds tag_values, unsigned *value_count);
 static sds get_tag_values(const struct mpd_song *song, enum mpd_tag_type tag,
         sds tag_values, bool multi, unsigned *value_count);
+static void add_sort_tags(struct t_mympd_mpd_tags *enable_tags,
+        const struct t_mympd_mpd_tags *available_tags);
+
+/**
+ * Maps a normal MPD tag to its optional sort-only tag.
+ */
+struct t_sort_tag_mapping {
+    enum mpd_tag_type tag;       //!< normal MPD tag
+    enum mpd_tag_type sort_tag; //!< corresponding sort-only MPD tag
+};
+
+/**
+ * Normal-to-sort MPD tag mapping used for internal sorting.
+ */
+static const struct t_sort_tag_mapping sort_tag_mappings[] = {
+    {MPD_TAG_ARTIST, MPD_TAG_ARTIST_SORT},
+    {MPD_TAG_ALBUM_ARTIST, MPD_TAG_ALBUM_ARTIST_SORT},
+    {MPD_TAG_ALBUM, MPD_TAG_ALBUM_SORT},
+    {MPD_TAG_COMPOSER, MPD_TAG_COMPOSER_SORT},
+    {MPD_TAG_TITLE, MPD_TAG_TITLE_SORT},
+};
 
 /**
  * Public functions
@@ -45,14 +66,12 @@ static sds get_tag_values(const struct mpd_song *song, enum mpd_tag_type tag,
  * @return true if it is a multivalue tag, else false
  */
 bool is_multivalue_tag(enum mpd_tag_type tag) {
+    tag = get_normal_tag(tag);
     switch(tag) {
         case MPD_TAG_ARTIST:
-        case MPD_TAG_ARTIST_SORT:
         case MPD_TAG_ALBUM_ARTIST:
-        case MPD_TAG_ALBUM_ARTIST_SORT:
         case MPD_TAG_GENRE:
         case MPD_TAG_COMPOSER:
-        case MPD_TAG_COMPOSER_SORT:
         case MPD_TAG_PERFORMER:
         case MPD_TAG_CONDUCTOR:
         case MPD_TAG_ENSEMBLE:
@@ -86,29 +105,28 @@ bool is_numeric_tag(enum mpd_tag_type tag) {
  * @return sort tag if exists, else the original tag
  */
 enum mpd_tag_type get_sort_tag(enum mpd_tag_type tag, const struct t_mympd_mpd_tags *available_tags) {
-    enum mpd_tag_type sort_tag;
-    switch(tag) {
-        case MPD_TAG_ARTIST:
-            sort_tag = MPD_TAG_ARTIST_SORT;
-            break;
-        case MPD_TAG_ALBUM_ARTIST:
-            sort_tag = MPD_TAG_ALBUM_ARTIST_SORT;
-            break;
-        case MPD_TAG_ALBUM:
-            sort_tag = MPD_TAG_ALBUM_SORT;
-            break;
-        case MPD_TAG_COMPOSER:
-            sort_tag = MPD_TAG_COMPOSER_SORT;
-            break;
-        case MPD_TAG_TITLE:
-            sort_tag = MPD_TAG_TITLE_SORT;
-            break;
-        default:
-            return tag;
+    for (size_t i = 0; i < sizeof(sort_tag_mappings) / sizeof(sort_tag_mappings[0]); i++) {
+        if (sort_tag_mappings[i].tag == tag) {
+            return mympd_client_tag_exists(available_tags, sort_tag_mappings[i].sort_tag) == true
+                ? sort_tag_mappings[i].sort_tag
+                : tag;
+        }
     }
-    return mympd_client_tag_exists(available_tags, sort_tag) == true
-        ? sort_tag
-        : tag;
+    return tag;
+}
+
+/**
+ * Maps an MPD sort-only tag to its normal tag.
+ * @param tag mpd tag type
+ * @return normal tag if tag is sort-only, else the original tag
+ */
+enum mpd_tag_type get_normal_tag(enum mpd_tag_type tag) {
+    for (size_t i = 0; i < sizeof(sort_tag_mappings) / sizeof(sort_tag_mappings[0]); i++) {
+        if (sort_tag_mappings[i].sort_tag == tag) {
+            return sort_tag_mappings[i].tag;
+        }
+    }
+    return tag;
 }
 
 /**
@@ -194,15 +212,39 @@ bool enable_all_mpd_tags(struct t_partition_state *partition_state) {
  */
 sds print_tags_array(sds buffer, const char *tagsname, const struct t_mympd_mpd_tags *tags) {
     buffer = sdscatfmt(buffer, "\"%s\": [", tagsname);
+    bool first = true;
     for (unsigned i = 0; i < tags->len; i++) {
-        if (i > 0) {
+        if (mympd_client_tag_is_sort_only(tags->tags[i]) == true) {
+            continue;
+        }
+        if (first == false) {
             buffer = sdscatlen(buffer, ",", 1);
         }
         const char *tagname = mpd_tag_name(tags->tags[i]);
         buffer = sds_catjson(buffer, tagname, strlen(tagname));
+        first = false;
     }
     buffer = sdscatlen(buffer, "]", 1);
     return buffer;
+}
+
+/**
+ * Adds MPD-supported sort-only tags to a temporary tag-enable list.
+ * @param enable_tags pointer to tags enabled for the current MPD connection
+ * @param available_tags pointer to all tags supported by MPD
+ */
+static void add_sort_tags(struct t_mympd_mpd_tags *enable_tags,
+        const struct t_mympd_mpd_tags *available_tags)
+{
+    for (size_t i = 0; i < sizeof(sort_tag_mappings) / sizeof(sort_tag_mappings[0]); i++) {
+        enum mpd_tag_type tag = sort_tag_mappings[i].sort_tag;
+        if (mympd_client_tag_exists(available_tags, tag) == true &&
+            mympd_client_tag_exists(enable_tags, tag) == false &&
+            enable_tags->len < MPD_TAG_COUNT)
+        {
+            enable_tags->tags[enable_tags->len++] = tag;
+        }
+    }
 }
 
 /**
@@ -232,9 +274,11 @@ bool enable_mpd_tags_no_recover(struct t_partition_state *partition_state, const
     if (partition_state->mpd_state->feat.tags == false) {
         return true;
     }
+    struct t_mympd_mpd_tags enable_tags_internal = *enable_tags;
+    add_sort_tags(&enable_tags_internal, &partition_state->mpd_state->tags_mpd);
     MYMPD_LOG_INFO(partition_state->name, "Setting interesting mpd tag types");
     if (partition_state->mpd_state->feat.mpd_0_24_0 == true) {
-        mpd_run_reset_tag_types(partition_state->conn, enable_tags->tags, (unsigned)enable_tags->len);
+        mpd_run_reset_tag_types(partition_state->conn, enable_tags_internal.tags, (unsigned)enable_tags_internal.len);
     }
     else {
         if (mpd_command_list_begin(partition_state->conn, false)) {
@@ -242,8 +286,8 @@ bool enable_mpd_tags_no_recover(struct t_partition_state *partition_state, const
                 mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_clear_tag_types");
                 return false;
             }
-            if (enable_tags->len > 0) {
-                if (mpd_send_enable_tag_types(partition_state->conn, enable_tags->tags, (unsigned)enable_tags->len) == false) {
+            if (enable_tags_internal.len > 0) {
+                if (mpd_send_enable_tag_types(partition_state->conn, enable_tags_internal.tags, (unsigned)enable_tags_internal.len) == false) {
                     mympd_set_mpd_failure(partition_state, "Error adding command to command list mpd_send_enable_tag_types");
                     return false;
                 }
@@ -376,6 +420,9 @@ sds print_song_tags(sds buffer, const struct t_mpd_state *mpd_state, const struc
     const char *uri = mpd_song_get_uri(song);
     if (mpd_state->feat.tags == true) {
         for (unsigned tagnr = 0; tagnr < tagcols->len; ++tagnr) {
+            if (mympd_client_tag_is_sort_only(tagcols->tags[tagnr]) == true) {
+                continue;
+            }
             buffer = sdscatfmt(buffer, "\"%s\":", mpd_tag_name(tagcols->tags[tagnr]));
             buffer = mympd_client_get_tag_values(song, tagcols->tags[tagnr], buffer);
             buffer = sdscatlen(buffer, ",", 1);
@@ -435,7 +482,10 @@ void check_tags(sds taglist, const char *taglistname, struct t_mympd_mpd_tags *t
             MYMPD_LOG_WARN(NULL, "Unknown tag %s", tokens[i]);
         }
         else {
-            if (mympd_client_tag_exists(allowed_tag_types, tag) == true) {
+            if (mympd_client_tag_is_sort_only(tag) == true) {
+                MYMPD_LOG_DEBUG(NULL, "Skipping internal sort tag %s", mpd_tag_name(tag));
+            }
+            else if (mympd_client_tag_exists(allowed_tag_types, tag) == true) {
                 if (tagtypes->len >= MPD_TAG_COUNT) {
                     MYMPD_LOG_ERROR(NULL, "Excessive tag count");
                     break;
@@ -466,6 +516,15 @@ bool mympd_client_tag_exists(const struct t_mympd_mpd_tags *tagtypes, enum mpd_t
         }
     }
     return false;
+}
+
+/**
+ * Checks if a tag is used only for sorting and should not be exposed to clients.
+ * @param tag mpd tag type
+ * @return true if the tag is internal to sorting, else false
+ */
+bool mympd_client_tag_is_sort_only(enum mpd_tag_type tag) {
+    return get_normal_tag(tag) != tag;
 }
 
 /**

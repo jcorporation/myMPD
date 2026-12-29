@@ -234,7 +234,7 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
     if (sdslen(sort) > 0) {
         sort_tag = mpd_tag_name_parse(sort);
         if (sort_tag != MPD_TAG_UNKNOWN) {
-            sort_tag = get_sort_tag(sort_tag, &partition_state->mpd_state->tags_mympd);
+            sort_tag = get_sort_tag(sort_tag, &partition_state->mpd_state->tags_mpd);
         }
         else if (strcmp(sort, "Added") == 0) {
             sort_by = SORT_BY_ADDED;
@@ -404,10 +404,8 @@ static bool check_album_sort_tag(enum sort_by_type sort_by, enum mpd_tag_type so
         {
             return true;
         }
-        switch(sort_tag) {
-            case MPD_TAG_ALBUM_ARTIST_SORT:
+        switch(get_normal_tag(sort_tag)) {
             case MPD_TAG_ALBUM_ARTIST:
-            case MPD_TAG_ALBUM_SORT:
             case MPD_TAG_ALBUM:
                 return true;
             default:

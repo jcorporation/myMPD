@@ -10,6 +10,7 @@
 
 #include "dist/utest/utest.h"
 #include "src/lib/mpdclient.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/mympd_client/tags.h"
 
 
@@ -32,19 +33,55 @@ UTEST(tags, test_mympd_mpd_song_add_tag_dedup) {
 
 UTEST(tags, test_is_multivalue_tag) {
     ASSERT_TRUE(is_multivalue_tag(MPD_TAG_ARTIST));
+    ASSERT_TRUE(is_multivalue_tag(MPD_TAG_ARTIST_SORT));
+    ASSERT_TRUE(is_multivalue_tag(MPD_TAG_ALBUM_ARTIST_SORT));
+    ASSERT_TRUE(is_multivalue_tag(MPD_TAG_COMPOSER_SORT));
+    ASSERT_FALSE(is_multivalue_tag(MPD_TAG_TITLE_SORT));
     ASSERT_FALSE(is_multivalue_tag(MPD_TAG_TRACK));
 }
 
 UTEST(tags, test_get_sort_tag) {
     struct t_mympd_mpd_tags tags;
     mympd_mpd_tags_reset(&tags);
-    tags.len = 4;
-    tags.tags[0] = MPD_TAG_ALBUM;
-    tags.tags[1] = MPD_TAG_ALBUM_SORT;
-    tags.tags[2] = MPD_TAG_PERFORMER;
-    tags.tags[3] = MPD_TAG_TITLE;
+    tags.len = 5;
+    tags.tags[0] = MPD_TAG_ARTIST_SORT;
+    tags.tags[1] = MPD_TAG_ALBUM_ARTIST_SORT;
+    tags.tags[2] = MPD_TAG_ALBUM_SORT;
+    tags.tags[3] = MPD_TAG_COMPOSER_SORT;
+    tags.tags[4] = MPD_TAG_TITLE_SORT;
+    ASSERT_EQ(MPD_TAG_ARTIST_SORT, get_sort_tag(MPD_TAG_ARTIST, &tags));
+    ASSERT_EQ(MPD_TAG_ALBUM_ARTIST_SORT, get_sort_tag(MPD_TAG_ALBUM_ARTIST, &tags));
     ASSERT_EQ(MPD_TAG_ALBUM_SORT, get_sort_tag(MPD_TAG_ALBUM, &tags));
+    ASSERT_EQ(MPD_TAG_COMPOSER_SORT, get_sort_tag(MPD_TAG_COMPOSER, &tags));
+    ASSERT_EQ(MPD_TAG_TITLE_SORT, get_sort_tag(MPD_TAG_TITLE, &tags));
     ASSERT_EQ(MPD_TAG_PERFORMER, get_sort_tag(MPD_TAG_PERFORMER, &tags));
+    ASSERT_EQ(MPD_TAG_ALBUM_ARTIST, get_normal_tag(MPD_TAG_ALBUM_ARTIST_SORT));
+    ASSERT_EQ(MPD_TAG_TITLE, get_normal_tag(MPD_TAG_TITLE_SORT));
+    ASSERT_EQ(MPD_TAG_PERFORMER, get_normal_tag(MPD_TAG_PERFORMER));
+}
+
+UTEST(tags, test_sort_only_tags_are_not_printed) {
+    struct t_mympd_mpd_tags tags;
+    mympd_mpd_tags_reset(&tags);
+    tags.len = 7;
+    tags.tags[0] = MPD_TAG_ARTIST;
+    tags.tags[1] = MPD_TAG_ARTIST_SORT;
+    tags.tags[2] = MPD_TAG_ALBUM_ARTIST_SORT;
+    tags.tags[3] = MPD_TAG_ALBUM_SORT;
+    tags.tags[4] = MPD_TAG_COMPOSER_SORT;
+    tags.tags[5] = MPD_TAG_TITLE_SORT;
+    tags.tags[6] = MPD_TAG_GENRE;
+
+    ASSERT_TRUE(mympd_client_tag_is_sort_only(MPD_TAG_ARTIST_SORT));
+    ASSERT_TRUE(mympd_client_tag_is_sort_only(MPD_TAG_ALBUM_ARTIST_SORT));
+    ASSERT_TRUE(mympd_client_tag_is_sort_only(MPD_TAG_ALBUM_SORT));
+    ASSERT_TRUE(mympd_client_tag_is_sort_only(MPD_TAG_COMPOSER_SORT));
+    ASSERT_TRUE(mympd_client_tag_is_sort_only(MPD_TAG_TITLE_SORT));
+    ASSERT_FALSE(mympd_client_tag_is_sort_only(MPD_TAG_ARTIST));
+
+    sds json = print_tags_array(sdsempty(), "tags", &tags);
+    ASSERT_STREQ("\"tags\": [\"Artist\",\"Genre\"]", json);
+    FREE_SDS(json);
 }
 
 UTEST(tags, test_mympd_client_get_tag_value_string) {
@@ -76,7 +113,7 @@ UTEST(tags, test_mympd_client_get_tag_values) {
 }
 
 UTEST(tags, test_check_tags) {
-    sds s = sdsnew("Artist, Album,Title");
+    sds s = sdsnew("Artist, Album,Title,ArtistSort");
     struct t_mympd_mpd_tags tags;
     mympd_mpd_tags_reset(&tags);
     struct t_mympd_mpd_tags allowed;
@@ -85,6 +122,8 @@ UTEST(tags, test_check_tags) {
     allowed.tags[0] = MPD_TAG_ALBUM;
     allowed.len++;
     allowed.tags[1] = MPD_TAG_TITLE;
+    allowed.len++;
+    allowed.tags[2] = MPD_TAG_ARTIST_SORT;
     check_tags(s, "taglist", &tags, &allowed);
     ASSERT_EQ(2, (int)tags.len);
     ASSERT_EQ(MPD_TAG_ALBUM, tags.tags[0]);
