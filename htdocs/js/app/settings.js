@@ -523,9 +523,10 @@ function parseMPDSettings() {
 
     populateTriggerEvents();
 
-    settings.tagList.sort();
-    settings.tagListSearch.sort();
-    settings.tagListBrowse.sort();
+    settings.tagList.sort((a, b) => tn(a).localeCompare(tn(b)));
+    settings.tagListSearch.sort((a, b) => tn(a).localeCompare(tn(b)));
+    settings.tagListBrowse.sort((a, b) => tn(a).localeCompare(tn(b)));
+    settings.tagListMpd.sort((a, b) => tn(a).localeCompare(tn(b)));
 
     filterFields('PlaybackNowPlaying');
 
