@@ -101,8 +101,8 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const addHome = elCreateIcon('button', {
         "type": "button",
         "class": ["btn-solid", "theme-secondary", "myMPDicon"],
-        "data-title-phrase": "Add view to homescreen",
-        "title": tn('Add view to homescreen')
+        "data-title-phrase": "Add to overview",
+        "title": tn('Add to overview')
     }, 'house-add');
     addHome.addEventListener('click', function(event) {
         event.preventDefault();

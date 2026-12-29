@@ -678,7 +678,7 @@ function parseScriptList(obj) {
                 elCreateNodes('td', {"data-col": "Action"}, [
                     elCreateIcon('a', {"href": "#", "data-title-phrase": "Delete", "data-action": "delete", "class": ["me-3", "myMPDicon"]}, 'trash3'),
                     elCreateIcon('a', {"href": "#", "data-title-phrase": "Execute", "data-action": "execute", "class": ["me-3", "myMPDicon"]}, 'play-fill'),
-                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Add to homescreen", "data-action": "add2overview", "class": ["me-3", "myMPDicon"]}, 'house-add')
+                    elCreateIcon('a', {"href": "#", "data-title-phrase": "Add to overview", "data-action": "add2overview", "class": ["me-3", "myMPDicon"]}, 'house-add')
                 ])
             ]);
             setData(tr, 'script', obj.result.data[i].name);

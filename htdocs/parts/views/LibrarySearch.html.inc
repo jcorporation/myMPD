@@ -57,7 +57,7 @@
                 ></button>
                 <button
                     data-href='{"cmd": "addSearchShortcut", "options": []}'
-                    data-phrase="Add to homescreen"
+                    data-phrase="Add to overview"
                     type="button"
                     class="btn-solid theme-secondary btn-sm"
                 ></button>

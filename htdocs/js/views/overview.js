@@ -49,7 +49,8 @@ function getCurrentOverviewPageId() {
 //eslint-disable-next-line no-unused-vars
 function populateOverviewPageSelect(select, selectedPageId) {
     elClear(select);
-    for (const [pageId, page] of overviewPages) {
+    const pages = [...overviewPages].sort((a, b) => tn(a[1].title).localeCompare(tn(b[1].title)));
+    for (const [pageId, page] of pages) {
         select.appendChild(elCreateText('option', {"value": pageId}, tn(page.title)));
     }
     select.value = overviewPages.has(selectedPageId) ? selectedPageId : getCurrentOverviewPageId();

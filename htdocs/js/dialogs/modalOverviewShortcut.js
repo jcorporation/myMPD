@@ -89,7 +89,7 @@ function initModalOverviewShortcut() {
  */
 function _addOverviewShortcut(cmd, name, icon, image, options) {
     const modal = elGetById('modalOverviewShortcut');
-    elGetById('modalOverviewShortcutTitle').textContent = tn('Add to homescreen');
+    elGetById('modalOverviewShortcutTitle').textContent = tn('Add to overview');
     const pageId = /** @type {Window & {getCurrentOverviewPageId: () => string}} */ (/** @type {unknown} */ (window)).getCurrentOverviewPageId();
     setData(modal, 'replace', false);
     setData(modal, 'pos', 0);
@@ -329,7 +329,7 @@ function filterOverviewShortcutIcons() {
 }
 
 /**
- * Populates the cmd select box in the add to homescreen dialog
+ * Populates the cmd select box in the Add to overview dialog
  * @param {string} cmd command
  * @param {string} type one of album, song, dir, search, plist, smartpls
  * @returns {void}

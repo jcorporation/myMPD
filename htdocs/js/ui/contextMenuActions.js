@@ -157,7 +157,7 @@ function addMenuItemsAlbumActions(dataNode, contextMenuTitle, contextMenuBody, a
         const image = dataNode !== null
             ? getData(dataNode, 'imageUrl')
             : '';
-        addMenuItem(contextMenuBody, {"cmd": "addAlbumShortcut", "options": [albumId, name, image]}, 'Add to homescreen');
+        addMenuItem(contextMenuBody, {"cmd": "addAlbumShortcut", "options": [albumId, name, image]}, 'Add to overview');
     }
     addDivider(contextMenuBody);
     if (app.current.view !== 'LibraryDatabaseAlbumDetail') {
@@ -213,10 +213,10 @@ function addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name) {
     if (app.current.view !== 'Home') {
         if (app.current.view === 'RadioWebradiodb') {
             const image = getData(dataNode, 'image');
-            addMenuItem(contextMenuBody, {"cmd": "addWebradioDbShortcut", "options": [uri, type, name, image]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addWebradioDbShortcut", "options": [uri, type, name, image]}, 'Add to overview');
         }
         else {
-            addMenuItem(contextMenuBody, {"cmd": "addSongShortcut", "options": [uri, type, name]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addSongShortcut", "options": [uri, type, name]}, 'Add to overview');
         }
     }
     if (type === 'song') {
@@ -306,7 +306,7 @@ function addMenuItemsDirectoryActions(contextMenuBody, baseuri) {
     }
     if (app.current.view !== 'Home') {
         addDivider(contextMenuBody);
-        addMenuItem(contextMenuBody, {"cmd": "addDirectoryShortcut", "options": [baseuri, baseuri]}, 'Add to homescreen');
+        addMenuItem(contextMenuBody, {"cmd": "addDirectoryShortcut", "options": [baseuri, baseuri]}, 'Add to overview');
     }
 }
 
@@ -363,10 +363,10 @@ function addMenuItemsPlaylistActions(dataNode, contextMenuBody, type, uri, name)
             if (isHttpUri(image) === false) {
                 image = basename(image, false);
             }
-            addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteShortcut", "options": [uri, type, name, image]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addRadioFavoriteShortcut", "options": [uri, type, name, image]}, 'Add to overview');
         }
         else {
-            addMenuItem(contextMenuBody, {"cmd": "addPlaylistShortcut", "options": [uri, type, name]}, 'Add to homescreen');
+            addMenuItem(contextMenuBody, {"cmd": "addPlaylistShortcut", "options": [uri, type, name]}, 'Add to overview');
         }
     }
     if (app.current.view !== 'LibraryPlaylistList') {

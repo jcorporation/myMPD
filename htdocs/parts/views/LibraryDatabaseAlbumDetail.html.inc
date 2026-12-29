@@ -41,7 +41,7 @@
                         class="btn-solid theme-secondary btn-sm myMPDfeatPlaylists"
                     ></button>
                     <button
-                        data-phrase="Add to homescreen"
+                        data-phrase="Add to overview"
                         data-href='{"cmd": "currentAlbumAdd", "options": ["addAlbumShortcut"]}'
                         type="button"
                         class="btn-solid theme-secondary btn-sm"

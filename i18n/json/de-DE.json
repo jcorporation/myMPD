@@ -23,11 +23,9 @@
     "Add stream": "Stream hinzufügen",
     "Add to": "Hinzufügen zu",
     "Add to favorites": "Zu Favoriten hinzufügen",
-    "Add to homescreen": "Zum Startbildschirm hinzufügen",
     "Add to playlist": "Zu einer Wiedergabeliste hinzufügen",
     "Add to queue": "Zu Warteschlange hinzufügen",
     "Add to WebradioDB": "Zu WebradioDB hinzufügen",
-    "Add view to homescreen": "Ansicht zum Startbildschirm hinzufügen",
     "Add widget": "Widget hinzufügen",
     "Advanced": "Erweitert",
     "Advanced Audio Coding": "Advanced Audio Coding",
@@ -289,7 +287,6 @@
     "Each 86400": "jeden Tag |||| jeden %{smart_count}. Tag",
     "Each 604800": "jede Woche |||| jede %{smart_count} Woche",
     "Edit": "Bearbeiten",
-    "Edit home icon": "Bearbeiten",
     "Edit playlist": "Wiedergabeliste bearbeiten",
     "Edit script": "Skript bearbeiten",
     "Edit smart playlist": "Intelligente Wiedergabeliste bearbeiten",
@@ -1356,5 +1353,6 @@
     "Show song search": "Musiksuche anzeigen",
     "Use the Add to overview menu to add widgets and shortcuts.": "Verwenden Sie das Menü „Zur Übersicht hinzufügen“, um Widgets und Verknüpfungen hinzuzufügen.",
     "helpSettingsInitialSidebarState": "Legt fest, ob die Navigationsleiste anfangs vollständig angezeigt oder eingeklappt ist.",
-    "Save as": "Speichern als"
+    "Save as": "Speichern als",
+    "Edit icon": "Icon bearbeiten"
 }
