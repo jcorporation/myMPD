@@ -32,6 +32,25 @@
 }
 
 /**
+ * Returns whether a tag is a MusicBrainz identifier
+ * @param {string} tag tag name
+ * @returns {boolean} true if the tag is a MusicBrainz identifier
+ */
+function isMusicBrainzTag(tag) {
+    return tag.startsWith('MUSICBRAINZ_');
+}
+
+/**
+ * Returns whether a tag list is used for sorting
+ * @param {string} elId element id
+ * @returns {boolean} true if the element is a sort tag list
+ */
+function isSortTagList(elId) {
+    return ['PlaybackQueueCurrentSortTagsList', 'LibraryDatabaseAlbumListSortTagsList',
+        'LibraryPlaylistDetailSortTagsDropdown', 'LibrarySearchSortTagsList'].indexOf(elId) !== -1;
+}
+
+/**
  * Populates a container with buttons for tags
  * @param {string} elId id of the element to populate
  * @param {string} list name of the taglist
@@ -54,14 +73,17 @@ function addTagList(elId, list) {
         );
     }
     if (settings[list] !== undefined) {
-        for (let i = 0, j = settings[list].length; i < j; i++) {
+        const tags = isSortTagList(elId)
+            ? settings[list].filter(tag => isMusicBrainzTag(tag) === false)
+            : settings[list];
+        for (let i = 0, j = tags.length; i < j; i++) {
             if (elId === 'LibraryDatabaseTagListTagDropdown') {
                 if (settings[list][i] === 'Album') {
                     continue;
                 }
             }
             stack.appendChild(
-                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": settings[list][i]}, settings[list][i])
+                elCreateTextTn('button', {"class": ["btn-solid", "theme-secondary", "btn-sm"], "data-tag": tags[i]}, tags[i])
             );
         }
     }
@@ -171,9 +193,10 @@ function addTagListSelect(elId, list) {
         );
         if (features.featTags === true) {
             const optGroup = elCreateEmpty('optgroup', {"label": tn('Sort by tag'), "data-label-phrase": "Sort by tag"});
-            for (let i = 0, j = settings[list].length; i < j; i++) {
+            const tags = settings[list].filter(tag => isMusicBrainzTag(tag) === false);
+            for (let i = 0, j = tags.length; i < j; i++) {
                 optGroup.appendChild(
-                    elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])
+                    elCreateTextTn('option', {"value": tags[i]}, tags[i])
                 );
             }
             select.appendChild(optGroup);
@@ -200,9 +223,10 @@ function addTagListSelect(elId, list) {
         }
     }
     else if (elId === 'modalSettingsBrowseDatabaseAlbumListSortInput') {
-        for (let i = 0, j = settings[list].length; i < j; i++) {
+        const sortTags = settings[list].filter(tag => isMusicBrainzTag(tag) === false);
+        for (let i = 0, j = sortTags.length; i < j; i++) {
             select.appendChild(
-                elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])
+                elCreateTextTn('option', {"value": sortTags[i]}, sortTags[i])
             );
         }
         const tags = setLibraryDatabaseAlbumListSortTags(list);
@@ -213,9 +237,10 @@ function addTagListSelect(elId, list) {
         }
     }
     else if (elId === 'viewSettingsSort') {
-        for (let i = 0, j = settings[list].length; i < j; i++) {
+        const tags = settings[list].filter(tag => isMusicBrainzTag(tag) === false);
+        for (let i = 0, j = tags.length; i < j; i++) {
             select.appendChild(
-                elCreateTextTn('option', {"value": settings[list][i]}, settings[list][i])
+                elCreateTextTn('option', {"value": tags[i]}, tags[i])
             );
         }
         select.appendChild(
