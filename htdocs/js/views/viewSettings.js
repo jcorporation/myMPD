@@ -59,48 +59,20 @@ function createMenuViewSettings(target, contextMenuTitle, contextMenuBody, conte
  */
 function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName) {
     const view = 'view' + viewName;
-    let activeProfile = app.current.profile || 'Default';
     const profiles = settings.viewProfiles.filter(profile =>
         profile.view === view && profile.name !== 'Default'
     );
-    const name = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
+    const profileSelect = /** @type {HTMLSelectElement} */ (elCreateEmpty('select', {
         "id": "viewProfileSelect",
-        "class": ["form-control", "combobox-input"],
-        "type": "text",
-        "maxlength": 64,
-        "required": true,
-        "data-placeholder-phrase": "New profile name",
-        "placeholder": tn('New profile name'),
+        "class": ["form-control", "mb-5"],
         "aria-label": tn('Layout profile')
     }));
-    const profileMenu = elCreateEmpty('div', {"class": ["menu"]});
-    profileMenu.appendChild(elCreateTextTn('button', {"type": "button", "class": ["menu-item"], "data-bs-value": "Default"}, 'Default'));
+    profileSelect.appendChild(elCreateTextTn('option', {"value": "Default"}, 'Default'));
     for (const profile of profiles) {
-        profileMenu.appendChild(elCreateText('button', {"type": "button", "class": ["menu-item"], "data-bs-value": profile.name}, profile.name));
+        profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
     }
-
-    const showAllProfiles = function() {
-        for (const option of profileMenu.querySelectorAll('.menu-item[data-bs-value]')) {
-            option.style.display = '';
-        }
-    };
-    name.addEventListener('focus', showAllProfiles);
-    name.addEventListener('click', showAllProfiles);
-    name.addEventListener('input', function() {
-        if (name.checkValidity() === true) {
-            name.classList.remove('is-invalid');
-        }
-    });
-    const profileControl = elCreateNodes('div', {"data-bs-toggle": "combobox"}, [
-        elCreateNode('div', {"class": ["input-group"]}, name)
-    ]);
-    const nameField = elCreateNodes('div', {"class": ["form-field", "mb-5"]}, [
-        profileControl,
-        profileMenu,
-        elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name'),
-        elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsProfile')
-    ]);
-    contextMenuBody.appendChild(nameField);
+    contextMenuBody.appendChild(profileSelect);
+    contextMenuBody.appendChild(elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsProfile'));
     const toolbar = elCreateEmpty('div', {"class": ["btn-toolbar", "flex-nowrap", "gap-2", "w-100", "mt-4", "justify-content-between"], "role": "toolbar"});
 
     const toolbarLeft = elCreateEmpty('div', {"class": ["gap-2"]});
@@ -108,21 +80,23 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const save = elCreateTextTn('button', {
         "type": "button",
         "class": ["btn-solid", "theme-primary", "me-3"],
-        "data-phrase": "Save and apply"
-    }, tn('Save and apply'));
+        "data-phrase": "Apply"
+    }, 'Apply');
     save.addEventListener('click', function(event) {
         event.preventDefault();
-        name.value = name.value.trim();
-        if (name.value !== '' && name.checkValidity() === false) {
-            name.classList.add('is-invalid');
-            name.focus();
-            return;
-        }
-        name.classList.remove('is-invalid');
-        const selectedProfile = profileCombobox.getValues()[0];
-        saveView(viewName, (selectedProfile ?? name.value) || activeProfile);
+        saveView(viewName, profileSelect.value);
     });
     toolbarLeft.appendChild(save);
+
+    const saveAs = elCreateTextTn('button', {
+        "type": "button",
+        "class": ["btn-solid", "theme-secondary", "me-3"]
+    }, 'Save as');
+    saveAs.addEventListener('click', function(event) {
+        event.preventDefault();
+        showSaveViewAsDialog(viewName);
+    });
+    toolbarLeft.appendChild(saveAs);
 
     const addHome = elCreateIcon('button', {
         "type": "button",
@@ -147,9 +121,8 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     remove.disabled = true;
     remove.addEventListener('click', function(event) {
         event.preventDefault();
-        const selectedProfiles = profileCombobox.getValues();
-        const profileName = selectedProfiles[0];
-        if (profileName === undefined || profileName === 'Default') {
+        const profileName = profileSelect.value;
+        if (profileName === 'Default') {
             return;
         }
         sendAPI('MYMPD_API_VIEW_RM', {"view": view, "name": profileName}, function() {
@@ -157,18 +130,14 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
                 if (parseSettings(obj) === false) {
                     return;
                 }
-                profileCombobox.remove(profileName);
-                for (const option of profileMenu.querySelectorAll('.menu-item[data-bs-value]')) {
-                    if (option.getAttribute('data-bs-value') === profileName) {
+                for (const option of profileSelect.options) {
+                    if (option.value === profileName) {
                         option.remove();
                         break;
                     }
                 }
-                profileCombobox.add('Default');
-                activeProfile = 'Default';
+                profileSelect.value = 'Default';
                 app.viewProfileDraft = createViewProfileDraft(viewName, '');
-                name.value = '';
-                name.classList.remove('is-invalid');
                 remove.disabled = true;
                 updateViewSettingsControls(viewName);
             });
@@ -177,28 +146,99 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     toolbar.appendChild(remove);
     contextMenuFooter.appendChild(toolbar);
 
-    // @ts-expect-error Combobox is exported by the Bootstrap bundle.
-    const profileCombobox = MympdBootstrap.Combobox.getOrCreateInstance(profileControl);
-    profileControl.addEventListener('change.bs.combobox', function() {
-        const selectedProfiles = profileCombobox.getValues();
-        if (selectedProfiles.length === 0) {
-            remove.disabled = true;
-            return;
-        }
-        showAllProfiles();
-        const profileName = selectedProfiles[0];
-        activeProfile = profileName;
+    profileSelect.addEventListener('change', function() {
+        const profileName = profileSelect.value;
         app.viewProfileDraft = createViewProfileDraft(viewName, profileName === 'Default' ? '' : profileName);
-        name.value = profileName === 'Default' ? '' : profileName;
-        name.classList.remove('is-invalid');
         remove.disabled = profileName === 'Default';
         updateViewSettingsControls(viewName);
     });
     const initialProfile = app.current.profile || 'Default';
-    profileCombobox.add(initialProfile);
+    profileSelect.value = initialProfile;
     remove.disabled = initialProfile === 'Default';
-    name.value = initialProfile === 'Default' ? '' : initialProfile;
+}
 
+/**
+ * Prompts for a profile name and saves the current drawer draft under that name.
+ * @param {string} viewName route view ID
+ * @returns {void}
+ */
+function showSaveViewAsDialog(viewName) {
+    const parentDialog = document.querySelector('dialog.drawer[open]') ??
+        document.querySelector('dialog.dialog[open]:not(.dialog-nonmodal)');
+    const parentHideEvent = parentDialog?.classList.contains('drawer') ? 'hide.bs.drawer' : 'hide.bs.dialog';
+    const titleId = 'viewProfileSaveAsTitle';
+    const inputId = 'viewProfileSaveAsName';
+    const title = elCreateTextTn('h5', {"id": titleId, "class": ["dialog-title"]}, 'Save as');
+    const name = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
+        "id": inputId,
+        "class": ["form-control"],
+        "type": "text",
+        "maxlength": 64,
+        "required": true,
+        "placeholder": tn('New profile name'),
+        "aria-label": tn('New profile name')
+    }));
+    const cancel = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-secondary"]}, 'Cancel');
+    const save = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-primary"]}, 'Save');
+    const dialog = elCreateNodes('dialog', {
+        "class": ["dialog"],
+        "aria-labelledby": titleId,
+        "tabindex": "-1"
+    }, [
+        elCreateNode('div', {"class": ["dialog-header"]}, title),
+        elCreateNodes('div', {"class": ["dialog-body"]}, [
+            elCreateTextTn('label', {"for": inputId, "class": ["form-label"]}, 'New profile name'),
+            name,
+            elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name')
+        ]),
+        elCreateNodes('div', {"class": ["dialog-footer", "justify-content-between"]}, [cancel, save])
+    ]);
+    const dialogInstance = new MympdBootstrap.Dialog(dialog, {"modal": false});
+    dialog.addEventListener('shown.bs.dialog', function() {
+        name.focus();
+    }, {"once": true});
+    const closeOnParentHide = function(event) {
+        if (event.target === parentDialog) {
+            dialog.classList.add('dialog-instant');
+            dialogInstance.hide();
+        }
+    };
+    dialog.addEventListener('hidden.bs.dialog', function() {
+        if (parentDialog !== null) {
+            parentDialog.removeEventListener(parentHideEvent, closeOnParentHide);
+        }
+        dialogInstance.dispose();
+        dialog.remove();
+    }, {"once": true});
+    cancel.addEventListener('click', function() {
+        dialogInstance.hide();
+    });
+    const saveProfile = function() {
+        name.value = name.value.trim();
+        if (name.checkValidity() === false) {
+            name.classList.add('is-invalid');
+            name.focus();
+            return;
+        }
+        saveView(viewName, name.value);
+        dialogInstance.hide();
+    };
+    save.addEventListener('click', saveProfile);
+    name.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            saveProfile();
+        }
+    });
+    name.addEventListener('input', function() {
+        if (name.checkValidity() === true) {
+            name.classList.remove('is-invalid');
+        }
+    });
+    (parentDialog !== null ? parentDialog : document.body).appendChild(dialog);
+    if (parentDialog !== null) {
+        parentDialog.addEventListener(parentHideEvent, closeOnParentHide);
+    }
+    dialogInstance.show();
 }
 
 /**
@@ -381,4 +421,3 @@ function saveView(viewName, profileName) {
         "settings": settingsByView
     }, applySavedView, false);
 }
-

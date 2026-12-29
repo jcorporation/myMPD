@@ -1320,7 +1320,6 @@
     "Jukebox Queue (songs)": "Jukebox Queue (Songs)",
     "Layout profile": "Layoutprofil",
     "New profile name": "Neuer Profilname",
-    "Save and apply": "Speichern und anwenden",
     "Select a field": "Feld auswählen",
     "Selected fields": "Ausgewählte Felder",
     "Collapse navigation": "Navigation verbergen",
@@ -1356,5 +1355,6 @@
     "Show radio favorites": "Radio-Favoriten anzeigen",
     "Show song search": "Musiksuche anzeigen",
     "Use the Add to overview menu to add widgets and shortcuts.": "Verwenden Sie das Menü „Zur Übersicht hinzufügen“, um Widgets und Verknüpfungen hinzuzufügen.",
-    "helpSettingsInitialSidebarState": "Legt fest, ob die Navigationsleiste anfangs vollständig angezeigt oder eingeklappt ist."
+    "helpSettingsInitialSidebarState": "Legt fest, ob die Navigationsleiste anfangs vollständig angezeigt oder eingeklappt ist.",
+    "Save as": "Speichern als"
 }
