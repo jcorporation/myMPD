@@ -27,7 +27,7 @@
                                     type="button"
                                     data-bs-toggle="menu"
                                 ></button>
-                                <div class="menu" id="modalMountsNeighborsList"></div>
+                                <div class="menu p-3" id="modalMountsNeighborsList"></div>
                             </div>
                             <div class="invalid-feedback" data-phrase="Invalid backend uri"></div>
                         </div>
