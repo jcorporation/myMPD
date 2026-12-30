@@ -406,6 +406,10 @@ body.myMPDnavCollapsed #badgeQueueItems {
   body.myMPDnavCollapsed #navPlaybackGroup > a {
     position: relative;
   }
+
+  .myMPDoverviewTopbar {
+    display: none;
+  }
 }
 
 @media only screen and (width <= 800px) {

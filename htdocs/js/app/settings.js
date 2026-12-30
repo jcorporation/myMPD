@@ -812,6 +812,25 @@ function setNavbarIcons() {
                 drawerSubitem.appendChild(createRouteLink(link, 'moreNavSubview' + link.id, ['menu-item'], 'navSubview' + link.id));
                 drawerSubnav.appendChild(drawerSubitem);
             }
+            const overviewTopbar = elGetById(icon.view)?.querySelector('.myMPDoverviewTopbar');
+            if (overviewTopbar) {
+                for (const link of icon.links) {
+                    const chip = elCreateEmpty('button', {
+                        'type': 'button',
+                        'class': ['chip'],
+                        'data-title-phrase': link.title,
+                        'data-nav-state-id': 'navSubview' + link.id
+                    });
+                    chip.appendChild(elCreateIcon('span', {'class': ['myMPDicon'], 'aria-hidden': 'true'}, link.icon));
+                    chip.appendChild(elCreateTextTn('span', {}, link.title));
+                    setData(chip, 'href', link.cmd === undefined
+                        ? {'cmd': 'appGoto', 'options': [{'view': link.view}]}
+                        : {'cmd': link.cmd, 'options': []}
+                    );
+                    chip.addEventListener('click', event => parseCmd(event, getData(chip, 'href')));
+                    overviewTopbar.appendChild(chip);
+                }
+            }
             container.appendChild(subnav);
             navigationMenu.appendChild(drawerSubnav);
         }
