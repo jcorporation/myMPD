@@ -74,8 +74,6 @@
     "helpSettingsDynamicBackground": "Type of context sensitive background.",
 
 
-    "helpSettingsEnableMounts": "Enables the MPD mounts and neighbors features.",
-    "helpSettingsEnablePartitions": "Enables the MPD partition feature.",
     "helpSettingsEnableLyrics": "Enables the support of synced and unsynced lyrics.",
     "helpSettingsUsltExt": "File extension for unsynced lyrics (Simple text files).",
     "helpSettingsSyltExt": "File extension for synced lyrics (LRC-Format).",

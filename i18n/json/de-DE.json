@@ -446,8 +446,6 @@
     "helpSettingsDynamicBackground": "Typ des dynamischen Hintergrunds.",
     "helpSettingsEnableLocalPlayback": "Aktiviert die lokale Wiedergabe eines MPD stream durch den Webbrowser.",
     "helpSettingsEnableLyrics": "Aktiviert die Anzeige von synchronisierten und einfachen Liedtexten.",
-    "helpSettingsEnableMounts": "Aktiviert die MPD Mounts und Neighbors Features.",
-    "helpSettingsEnablePartitions": "Aktiviert das MPD Partitionen Feature.",
 
 
     "helpSettingsFeedback": "Bewerte Lieder mit gefällt mir (nicht) oder 5 Sternen.",
