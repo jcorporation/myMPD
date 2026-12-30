@@ -41,7 +41,7 @@ function getImageList(sel, addOptions, type) {
         "offset": 0,
         "limit": 50
     }, function(obj) {
-        elClear(sel.filterResult);
+        sel.clearFilterResults();
         for (const option of addOptions) {
             sel.addFilterResult(option.text, option.value);
         }
@@ -61,7 +61,7 @@ function getImageList(sel, addOptions, type) {
 function filterImageSelect(elId, searchstr) {
     const select = elGetById(elId).filterResult;
     searchstr = searchstr.toLowerCase();
-    const items = select.querySelectorAll('li');
+    const items = select.querySelectorAll('.menu-item');
     for (const item of items) {
         const value = item.textContent.toLowerCase();
         if (value.indexOf(searchstr) >= 0) {

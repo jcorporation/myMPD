@@ -74,7 +74,7 @@ function populateStickerSelect(obj, stickerSelectId, selectedSticker) {
     //set input element values
     selectEl.value = selectedSticker;
     setData(selectEl, 'value', selectedSticker);
-    elClear(selectEl.filterResult);
+    selectEl.clearFilterResults();
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
         selectEl.addFilterResultPlain(obj.result.data[i]);

@@ -146,7 +146,7 @@ function populatePlaylistSelect(obj, playlistSelectId, selectedPlaylist) {
                 : ''
             : selectedPlaylist;
     setData(selectEl, 'value', selectedPlaylist);
-    elClear(selectEl.filterResult);
+    selectEl.clearFilterResults();
     switch(playlistSelectId) {
         case 'modalTimerPlaylistInput':
             selectEl.addFilterResult('No playlist', '');

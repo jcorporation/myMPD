@@ -80,7 +80,7 @@ test('filterImageSelect shows case-insensitive matches and hides other results',
     imageSelect = {
         filterResult: {
             querySelectorAll(selector) {
-                assert.equal(selector, 'li');
+                assert.equal(selector, '.menu-item');
                 return items;
             }
         }
@@ -95,7 +95,9 @@ test('getImageList requests thumbnails and adapts results into select options', 
     imageRequests.length = 0;
     const options = [{ text: 'stale', value: 'stale' }];
     const select = {
-        filterResult: options,
+        clearFilterResults() {
+            options.length = 0;
+        },
         addFilterResult(text, value) {
             options.push({ text: text, value: value });
         }

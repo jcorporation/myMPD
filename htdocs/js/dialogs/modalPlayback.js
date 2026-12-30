@@ -64,7 +64,7 @@ function populateListPresets() {
     const presetsEl = elGetById('modalPlaybackNameInput');
     presetsEl.value = '';
     setData(presetsEl, 'value', '');
-    elClear(presetsEl.filterResult);
+    presetsEl.clearFilterResults();
     const table = elGetById('modalPlaybackPresetsList');
     const presetsList = table.querySelector('tbody');
     elClear(presetsList);

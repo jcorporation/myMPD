@@ -226,11 +226,10 @@ function setInputReset(el) {
  */
 function setSelectSearch(el) {
     const filterInput = elCreateEmpty('input', {"class": ["form-control", "form-control-sm", "mb-1"], "data-placeholder-phrase": "Filter", "placeholder": tn('Filter')});
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group"]});
     const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
-        filterInput,
-        filterResult
+        filterInput
     ]);
+    const filterResult = dropdown;
     el.parentNode.insertBefore(dropdown, el.nextElementSibling);
 
     const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-toggle": "menu"});
@@ -272,13 +271,18 @@ function setSelectSearch(el) {
     el.filterInput.addEventListener('click', function(event) {
         event.stopPropagation();
     }, false);
+    el.clearFilterResults = function() {
+        for (const item of el.filterResult.querySelectorAll('.menu-item')) {
+            item.remove();
+        }
+    };
     el.addFilterResult = function(text, value) {
-        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, text);
+        const item = elCreateTextTn('button', {"type": "button", "class": ["menu-item", "myMPDclickable"]}, text);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
     el.addFilterResultPlain = function(value) {
-        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, value);
+        const item = elCreateText('button', {"type": "button", "class": ["menu-item", "myMPDclickable"]}, value);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
@@ -307,10 +311,8 @@ function setSelectSearch(el) {
  * @returns {void}
  */
  function setSelectNew(el) {
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "border"]});
-    const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
-        filterResult
-    ]);
+    const dropdown = elCreateEmpty('div', {"class": ["menu", "p-3", "w-100"]});
+    const filterResult = dropdown;
     el.parentNode.insertBefore(dropdown, el.nextElementSibling);
 
     const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-toggle": "menu"});
@@ -342,13 +344,18 @@ function setSelectSearch(el) {
         const changeEvent = new Event('change');
         el.dispatchEvent(changeEvent);
     }, false);
+    el.clearFilterResults = function() {
+        for (const item of el.filterResult.querySelectorAll('.menu-item')) {
+            item.remove();
+        }
+    };
     el.addFilterResult = function(text, value) {
-        const item = elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, text);
+        const item = elCreateTextTn('button', {"type": "button", "class": ["menu-item", "myMPDclickable"]}, text);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };
     el.addFilterResultPlain = function(value) {
-        const item = elCreateText('li', {"class": ["list-group-item", "list-group-item-action", "myMPDclickable"]}, value);
+        const item = elCreateText('button', {"type": "button", "class": ["menu-item", "myMPDclickable"]}, value);
         setData(item, 'value', value);
         el.filterResult.appendChild(item);
     };

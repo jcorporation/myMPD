@@ -830,7 +830,6 @@
 {"term":"SHA256 hash of string."},
 {"term":"Sat"},
 {"term":"Save"},
-{"term":"Save as"},
 {"term":"Save as smart playlist"},
 {"term":"Save mode"},
 {"term":"Save queue"},

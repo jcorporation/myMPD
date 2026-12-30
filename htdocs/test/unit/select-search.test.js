@@ -111,6 +111,19 @@ function createElement(tagName, attributes = {}) {
             child.parentNode = this;
             return child;
         },
+        querySelectorAll(selector) {
+            return selector === '.menu-item'
+                ? this.children.filter(child => child.classes.includes('menu-item'))
+                : [];
+        },
+        remove() {
+            if (this.parentNode) {
+                const index = this.parentNode.children.indexOf(this);
+                if (index >= 0) {
+                    this.parentNode.children.splice(index, 1);
+                }
+            }
+        },
         dispatchEvent(event) {
             this.dispatchedEvents.push(event);
         },
@@ -166,11 +179,13 @@ test('searchable select stores values, invokes its filter callback, and dispatch
 
     input.addFilterResult('Album title', 'album-id');
     input.addFilterResultPlain('Untranslated value');
-    assert.deepEqual(input.filterResult.children.map(item => item.textContent), ['Album title', 'Untranslated value']);
+    assert.equal(input.filterResult.children[0], input.filterInput);
+    assert.deepEqual(input.filterResult.children.slice(1).map(item => item.textContent), ['Album title', 'Untranslated value']);
+    assert.ok(input.filterResult.children.slice(1).every(item => item.tagName === 'button' && item.classes.includes('menu-item')));
 
     let prevented = false;
     let stopped = false;
-    const selected = input.filterResult.children[0];
+    const selected = input.filterResult.children[1];
     input.filterResult.listeners.click({
         target: selected,
         preventDefault() {
@@ -187,6 +202,9 @@ test('searchable select stores values, invokes its filter callback, and dispatch
     assert.equal(stopped, true);
     assert.deepEqual(input.dispatchedEvents.map(event => event.type), ['change']);
     assert.equal(menuInstances.get(input.nextElementSibling).hideCount, 1);
+
+    input.clearFilterResults();
+    assert.deepEqual(input.filterResult.children, [input.filterInput]);
 });
 
 test('readonly searchable select toggles its menu and typing updates the stored input value', () => {
