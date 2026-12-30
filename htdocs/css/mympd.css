@@ -1091,6 +1091,11 @@ div.myMPDoverviewShortcutPreview {
   width: 2rem;
 }
 
+.dialog-header:has(> .nav-tabs) > .myMPDdialogHeaderButton {
+  position: relative;
+  inset-block-start: calc(-1 * var(--bs-spacer-2));
+}
+
 .myMPDfullHeight {
   overflow: unset;
   max-height: none;
