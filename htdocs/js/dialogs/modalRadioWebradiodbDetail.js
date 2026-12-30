@@ -34,14 +34,16 @@ function showWebradiodbDetails(uri) {
  * @returns {void}
  */
 function parseWebradiodbDetail(obj) {
-    elShowId('modalWebradiodbDetailAddToFavoriteBtn');
     const table = elGetById('modalWebradiodbDetailList');
     const tbody = table.querySelector('tbody');
     elClear(tbody);
 
-    if (obj.error) {
-        tbody.appendChild(obj.error, 1, 'table');
+    if (checkResult(obj, table, 'table') === false) {
+        uiElements.modalWebradiodbDetail.show();
+        return;
     }
+    elShowId('modalWebradiodbDetailAddToFavoriteBtn');
+
     if (obj.result.Image !== '') {
         elGetById('modalWebradiodbDetailImage').style.backgroundImage = getCssImageUri(obj.result.Image);
     }

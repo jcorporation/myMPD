@@ -27,6 +27,7 @@ function parseShowRadioFavoriteDetails(obj) {
     const tbody = table.querySelector('tbody');
     elClear(tbody);
     if (checkResult(obj, table, 'table') === false) {
+        uiElements.modalWebradiodbDetail.show();
         return;
     }
 
