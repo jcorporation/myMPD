@@ -152,7 +152,6 @@
     <div class="dialog-footer justify-content-between d-none" id="modalTimerEditFooter">
         <div>
             <button data-href='{"cmd":"showListTimer","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-            <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
         </div>
         <button data-href='{"cmd":"saveTimer","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>

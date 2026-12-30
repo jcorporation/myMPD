@@ -142,7 +142,6 @@
     <div class="dialog-footer justify-content-between">
         <div>
             <button type="button" class="btn-solid theme-secondary me-3" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-            <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
         </div>
         <div class="d-flex">
             <div class="position-relative me-3">

@@ -11,7 +11,6 @@
   --mympd-backgroundcolor: var(--bs-black);
   --mympd-card-footer-white-space: nowrap;
   --mympd-show-help: block;
-  --mympd-show-help-btn: unset;
   --mympd-quickaction-size: 1.4rem;
   --bs-menu-divider-bg: var(--bs-fg-body);
   --bs-menu-item-hover-bg: var(--mympd-bg-hover);
@@ -110,6 +109,7 @@ footer > nav > div > div > .btn-solid {
   --bs-btn-border-color: transparent;
 }
 
+#headerControls > .btn-solid:hover,
 footer > nav > div > div > .btn-solid:hover {
   --bs-btn-hover-bg: var(--mympd-bg-hover);
 }
@@ -1128,6 +1128,10 @@ a.myMPDdownload.bi::before {
   vertical-align: top;
 }
 
+.dialog-header {
+  background-color: var(--mympd-navbar-bg);
+}
+
 .nav-link.active,
 .nav-link:active {
   background-color: var(--mympd-selected-dark);
@@ -1268,12 +1272,6 @@ h3.drawer-title.bi::before {
   margin-bottom: 0.5rem;
   color: var(--secondary-fg-emphasis);
 }
-
-.myMPDbtnHelp {
-  min-width: fit-content !important;
-  display: var(--mympd-show-help-btn);
-}
-
 
 .myMPDfieldsEnabled > li:last-child > div.myMPDfieldsEnabledBtns > button:last-child {
   cursor: not-allowed;

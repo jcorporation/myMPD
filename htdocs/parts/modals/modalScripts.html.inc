@@ -180,7 +180,6 @@
     <div id="modalScriptsEditFooter" class="dialog-footer justify-content-between d-none">
         <div>
             <button data-href='{"cmd":"showListScripts","options":[]}' type="button" class="btn-solid theme-secondary me-3" data-phrase="Cancel"></button>
-            <button type="button" class="btn-solid theme-secondary myMPDbtnHelp myMPDicon bi bi-question-lg" data-href='{"cmd": "toggleHelp", "options": []}' data-title-phrase="Show help"></button>
         </div>
         <div>
             <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>

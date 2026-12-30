@@ -297,7 +297,6 @@ function populateSettingsFrm() {
 
     // handle features: show or hide warnings - use the settings object
     setFeatureBtnId('modalSettingsEnableLyricsInput', settings.features.featLibrary);
-    setFeatureBtnId('modalSettingsEnableMountsInput', settings.features.featMounts);
 }
 
 /**

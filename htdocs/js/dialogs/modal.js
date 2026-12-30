@@ -22,6 +22,15 @@ function openModal(modal) {
 }
 
 /**
+ * Shows the main menu
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function showMainMenu() {
+    MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasMenu')).show();
+}
+
+/**
  * Gets the currently opened modal
  * @returns {Element} the opened modal or null if no modal is opened
  */

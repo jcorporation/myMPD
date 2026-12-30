@@ -63,9 +63,6 @@
                         <button id="navCollapseBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-title-phrase="Collapse navigation" aria-controls="navbar-main" aria-expanded="true">
                             <span class="myMPDicon bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></span>
                         </button>
-                        <button id="settingsBtn" class="btn-solid myMPDalwaysEnabled myMPDnavHeaderButton" type="button" data-bs-toggle="dialog" data-bs-target="#modalSettings" data-title-phrase="Settings" aria-controls="modalSettings" aria-haspopup="dialog">
-                            <span class="myMPDicon bi bi-gear" aria-hidden="true"></span>
-                        </button>
                     </div>
                 </div>
                 <div id="navbar-main" class="d-flex overflow-auto myMPDnoInitChilds"></div>
@@ -88,9 +85,9 @@
                 <hr class="menu-divider"/>
                 <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDicon me-4 bi bi-music-player"></span><span data-phrase="MPD connection"></span></a>
                 <a class="menu-item" data-title-phrase="Shortcut: T" data-bs-toggle="dialog" href="#modalSettings"><span class="myMPDicon me-4 bi bi-gear"></span><span data-phrase="Settings"></span></a>
-                <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDicon me-4 bi bi-hdd-network"></span><span data-phrase="Mounts"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDicon me-4 bi bi-border-all"></span><span data-phrase="Partitions"></span></a>
                 <a class="menu-item" data-title-phrase="Shortcut: M" data-bs-toggle="dialog" href="#modalMaintenance"><span class="myMPDicon me-3 bi bi-tools"></span><span data-phrase="Maintenance"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDicon me-4 bi bi-border-all"></span><span data-phrase="Partitions"></span></a>
+                <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDicon me-4 bi bi-hdd-network"></span><span data-phrase="Mounts"></span></a>
                 <hr class="menu-divider"/>
                 <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: S" href="#" data-href='{"cmd": "showListScriptModal", "options": []}'><span class="myMPDicon me-4 bi bi-code-slash"></span><span data-phrase="Scripts"></span></a>
                 <a class="menu-item myMPDfeatScripting" data-title-phrase="Shortcut: V" href="#" data-href='{"cmd": "showListVariablesModal", "options": []}'><span class="myMPDicon me-4 bi bi-braces"></span><span data-phrase="Variables"></span></a>
