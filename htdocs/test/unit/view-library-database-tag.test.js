@@ -113,7 +113,7 @@ const context = vm.createContext({
     elCreateTextTnNr(tag, attributes, phrase, count) { return { tag, attributes, phrase, count }; },
     addTblFooter(footer, node) { calls.push(['tableFooter', footer, node]); }
 });
-loadScript(context, 'views/viewLibraryDatabaseTag.js');
+loadScript(context, 'views/screens/libraryDatabaseTag.js');
 const handleLibraryDatabaseTagList = vm.runInContext('handleLibraryDatabaseTagList', context);
 const initViewLibraryDatabaseTag = vm.runInContext('initViewLibraryDatabaseTag', context);
 const viewLibraryDatabaseTagListListClickHandler = vm.runInContext('viewLibraryDatabaseTagListListClickHandler', context);

@@ -17,7 +17,7 @@ const context = vm.createContext({
         return { direction: target.direction ?? 'ltr' };
     }
 });
-for (const filename of ['views/viewsTables.js', 'views/viewsList.js', 'views/viewsGrid.js']) {
+for (const filename of ['views/rendering/tables.js', 'views/rendering/list.js', 'views/rendering/grid.js']) {
     loadScript(context, filename);
 }
 const decisions = vm.runInContext(`({

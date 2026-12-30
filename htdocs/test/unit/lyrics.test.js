@@ -23,7 +23,7 @@ const context = vm.createContext({
         return 'duration:' + seconds;
     }
 });
-loadScript(context, 'features/lyrics.js');
+loadScript(context, 'app/actions/library/lyrics.js');
 const parseUnsyncedLyrics = vm.runInContext('parseUnsyncedLyrics', context);
 const parseSyncedLyrics = vm.runInContext('parseSyncedLyrics', context);
 

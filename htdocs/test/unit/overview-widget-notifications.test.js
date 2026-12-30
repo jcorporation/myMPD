@@ -40,8 +40,8 @@ test('custom overview widgets refresh on their configured notification while mou
     context.card = card;
     context.item = item;
     loadScript(context, 'api/websocket.js');
-    loadScript(context, 'views/overview.js');
-    loadScript(context, 'views/overviewItems.js');
+    loadScript(context, 'views/screens/overview/overview.js');
+    loadScript(context, 'views/screens/overview/items.js');
 
     vm.runInContext('mountOverviewWidget(card, item)', context);
     vm.runInContext('dispatchWebsocketNotification({"method": "update_database"})', context);

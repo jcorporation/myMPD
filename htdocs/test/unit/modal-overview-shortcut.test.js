@@ -103,7 +103,7 @@ const context = vm.createContext({
     app: { views: {} },
     settings: { viewProfiles: [] }
 });
-loadScript(context, 'utils/utility.js');
+loadScript(context, 'app/data.js');
 loadScript(context, 'dialogs/modalOverviewShortcut.js');
 
 const showOverviewShortcutCommandOptions = vm.runInContext('showOverviewShortcutCommandOptions', context);

@@ -33,7 +33,7 @@ const context = vm.createContext({
         imageNamesLg: 'front-large'
     }
 });
-for (const filename of ['utils/utility.js', 'utils/validate.js', 'features/images.js']) {
+for (const filename of ['app/data.js', 'views/forms/validation.js', 'views/media/images.js']) {
     loadScript(context, filename);
 }
 const imageHelpers = vm.runInContext('({ getImageUri, getCssImageUri, isCoverfile, isThumbnailfile, getImageList, filterImageSelect })', context);

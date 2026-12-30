@@ -42,7 +42,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-loadScript(context, 'utils/forms.js');
+loadScript(context, 'views/forms/forms.js');
 const formToJson = vm.runInContext('formToJson', context);
 const jsonToForm = vm.runInContext('jsonToForm', context);
 

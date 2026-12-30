@@ -37,7 +37,7 @@ const context = vm.createContext({
         return element;
     }
 });
-loadScript(context, 'views/viewsTables.js');
+loadScript(context, 'views/rendering/tables.js');
 const tableRow = vm.runInContext('tableRow', context);
 
 /**

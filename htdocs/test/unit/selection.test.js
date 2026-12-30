@@ -52,7 +52,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-loadScript(context, 'ui/selection.js');
+loadScript(context, 'views/interactions/selection/selection.js');
 const showSelectionCount = vm.runInContext('showSelectionCount', context);
 
 /**

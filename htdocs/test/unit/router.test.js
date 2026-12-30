@@ -48,7 +48,7 @@ const context = vm.createContext({
         return value !== null && value !== undefined;
     }
 });
-for (const filename of ['utils/utility.js', 'app/router.js']) {
+for (const filename of ['app/data.js', 'app/router.js']) {
     loadScript(context, filename);
 }
 const encodeRouteState = vm.runInContext('encodeRouteState', context);

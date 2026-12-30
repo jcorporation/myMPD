@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-loadScript(context, 'ui/feedback.js');
+loadScript(context, 'views/components/feedback.js');
 const getRatingStarStates = vm.runInContext('getRatingStarStates', context);
 
 test('rating values fill stars at each two-point threshold', () => {

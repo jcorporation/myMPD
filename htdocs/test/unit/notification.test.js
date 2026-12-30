@@ -24,7 +24,7 @@ const context = vm.createContext({
         messagesRefreshes++;
     }
 });
-loadScript(context, 'ui/notification.js');
+loadScript(context, 'views/notifications.js');
 const logNotification = vm.runInContext('logNotification', context);
 
 test('logNotification coalesces adjacent duplicate messages and refreshes their timestamp', () => {

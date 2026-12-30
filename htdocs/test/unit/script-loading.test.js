@@ -32,11 +32,13 @@ test('application script references resolve to source or documented generated as
     }
 });
 
-test('popover scripts are removed and app initialization is last', () => {
+test('scripts use responsibility-based paths and app initialization is last', () => {
     const index = src => scripts.indexOf(src);
 
-    assert.equal(index('js/ui/popover.js'), -1);
-    assert.equal(index('js/ui/contextMenuPopover.js'), -1);
-    assert.equal(index('js/ui/playbackPopover.js'), -1);
+    assert.equal(scripts.some(src => /^js\/(features|ui|utils)\//.test(src)), false);
+    assert.equal(scripts.some(src => /(?:^|\/)(?:popover|contextMenuPopover|playbackPopover)\.js$/.test(src)), false);
+    assert.ok(index('js/api/api.js') < index('js/api/http.js'));
+    assert.ok(index('js/app/data.js') < index('js/app/commands.js'));
+    assert.ok(index('js/app/commands.js') < index('js/views/interactions/helpers.js'));
     assert.equal(scripts.at(-1), 'js/app/init.js');
 });

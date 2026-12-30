@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-loadScript(context, 'features/tags.js');
+loadScript(context, 'app/actions/library/tags.js');
 const tagHelpers = vm.runInContext('({ isEmptyTag, getDisplayTitle })', context);
 
 test('isEmptyTag handles absent, empty, and populated tag values', () => {

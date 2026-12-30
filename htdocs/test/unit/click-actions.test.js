@@ -45,7 +45,7 @@ const context = vm.createContext({
         queueCalls.push({ method: 'replacePlayQueue', type: type, uris: uris });
     }
 });
-loadScript(context, 'ui/clickActions.js');
+loadScript(context, 'views/interactions/clickActions.js');
 const retryPlaybackAction = vm.runInContext('retryPlaybackAction', context);
 const dispatchQueueAction = vm.runInContext('dispatchQueueAction', context);
 const clickQuickPlay = vm.runInContext('clickQuickPlay', context);

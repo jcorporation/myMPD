@@ -378,7 +378,7 @@
         <!-- Modal sticker end -->
         <!-- Modals end -->
         <!--debug-->
-        <script src="js/features/album.js"></script>
+        <script src="js/app/actions/library/album.js"></script>
         <!--debug-->
         <script src="js/api/api.js"></script>
         <!--debug-->
@@ -386,39 +386,39 @@
         <!--debug-->
         <script src="js/bootstrap.js"></script>
         <!--debug-->
-        <script src="js/features/browse.js"></script>
+        <script src="js/app/actions/library/browse.js"></script>
         <!--debug-->
-        <script src="js/ui/clickActions.js"></script>
+        <script src="js/views/interactions/clickActions.js"></script>
         <!--debug-->
-        <script src="js/ui/contextMenu.js"></script>
+        <script src="js/views/interactions/context-menu/contextMenu.js"></script>
         <!--debug-->
-        <script src="js/ui/contextMenuActions.js"></script>
+        <script src="js/views/interactions/context-menu/actions.js"></script>
         <!--debug-->
-        <script src="js/ui/contextMenuOffcanvas.js"></script>
+        <script src="js/views/interactions/context-menu/offcanvas.js"></script>
         <!--debug-->
-        <script src="js/ui/customElements.js"></script>
+        <script src="js/views/components/customElements.js"></script>
         <!--debug-->
         <script src="js/defines.js"></script>
         <!--debug-->
-        <script src="js/utils/elements.js"></script>
+        <script src="js/views/dom/elements.js"></script>
         <!--debug-->
-        <script src="js/app/features.js"></script>
+        <script src="js/app/capabilities.js"></script>
         <!--debug-->
-        <script src="js/ui/feedback.js"></script>
+        <script src="js/views/components/feedback.js"></script>
         <!--debug-->
-        <script src="js/views/views.js"></script>
+        <script src="js/views/rendering/render.js"></script>
         <!--debug-->
-        <script src="js/views/viewSettings.js"></script>
+        <script src="js/views/screens/settings.js"></script>
         <!--debug-->
-        <script src="js/views/viewSettingsFields.js"></script>
+        <script src="js/views/screens/settingsFields.js"></script>
         <!--debug-->
-        <script src="js/views/viewsGrid.js"></script>
+        <script src="js/views/rendering/grid.js"></script>
         <!--debug-->
-        <script src="js/views/viewsList.js"></script>
+        <script src="js/views/rendering/list.js"></script>
         <!--debug-->
-        <script src="js/views/viewsTables.js"></script>
+        <script src="js/views/rendering/tables.js"></script>
         <!--debug-->
-        <script src="js/utils/forms.js"></script>
+        <script src="js/views/forms/forms.js"></script>
         <!--debug-->
         <script src="js/app/globales.js"></script>
         <!--debug-->
@@ -426,21 +426,21 @@
         <!--debug-->
         <script src="js/app/globalesState.js"></script>
         <!--debug-->
-        <script src="js/features/overviewShortcuts.js"></script>
+        <script src="js/app/actions/overview/shortcuts.js"></script>
         <!--debug-->
         <script src="js/i18n.js"></script>
         <!--debug-->
-        <script src="js/features/images.js"></script>
+        <script src="js/views/media/images.js"></script>
         <!--debug-->
         <script src="js/app/locale.js"></script>
         <!--debug-->
-        <script src="js/features/localplayback.js"></script>
+        <script src="js/app/actions/playback/local.js"></script>
         <!--debug-->
         <script src="js/app/log.js"></script>
         <!--debug-->
-        <script src="js/features/lyrics.js"></script>
+        <script src="js/app/actions/library/lyrics.js"></script>
         <!--debug-->
-        <script src="js/ui/modal.js"></script>
+        <script src="js/dialogs/modal.js"></script>
         <!--debug-->
         <script src="js/dialogs/modalAbout.js"></script>
         <!--debug-->
@@ -506,83 +506,89 @@
         <!--debug-->
         <script src="js/dialogs/modalTrigger.js"></script>
         <!--debug-->
-        <script src="js/ui/notification.js"></script>
+        <script src="js/views/notifications.js"></script>
         <!--debug-->
-        <script src="js/features/outputs.js"></script>
+        <script src="js/app/actions/playback/outputs.js"></script>
         <!--debug-->
-        <script src="js/views/pagination.js"></script>
+        <script src="js/views/rendering/pagination.js"></script>
         <!--debug-->
-        <script src="js/features/playlists.js"></script>
+        <script src="js/app/actions/playlists/actions.js"></script>
         <!--debug-->
-        <script src="js/features/presets.js"></script>
+        <script src="js/app/actions/playback/presets.js"></script>
         <!--debug-->
-        <script src="js/features/queue.js"></script>
+        <script src="js/app/actions/queue.js"></script>
         <!--debug-->
-        <script src="js/views/result.js"></script>
+        <script src="js/views/rendering/result.js"></script>
         <!--debug-->
-        <script src="js/features/radioFavorites.js"></script>
+        <script src="js/app/actions/radio/favorites.js"></script>
         <!--debug-->
         <script src="js/app/router.js"></script>
         <!--debug-->
-        <script src="js/views/searchExpression.js"></script>
+        <script src="js/views/rendering/searchExpression.js"></script>
         <!--debug-->
-        <script src="js/views/searchSimple.js"></script>
+        <script src="js/views/rendering/searchSimple.js"></script>
         <!--debug-->
-        <script src="js/ui/selection.js"></script>
+        <script src="js/views/interactions/selection/selection.js"></script>
         <!--debug-->
-        <script src="js/ui/selectActions.js"></script>
+        <script src="js/views/interactions/selection/actions.js"></script>
         <!--debug-->
         <script src="js/app/session.js"></script>
         <!--debug-->
         <script src="js/app/settings.js"></script>
         <!--debug-->
-        <script src="js/features/smartPlaylist.js"></script>
+        <script src="js/app/actions/playlists/smart.js"></script>
         <!--debug-->
-        <script src="js/views/sort.js"></script>
+        <script src="js/views/rendering/sort.js"></script>
         <!--debug-->
         <script src="js/app/state.js"></script>
         <!--debug-->
-        <script src="js/features/sticker.js"></script>
+        <script src="js/app/actions/feedback/stickers.js"></script>
         <!--debug-->
-        <script src="js/features/tags.js"></script>
+        <script src="js/app/actions/library/tags.js"></script>
         <!--debug-->
-        <script src="js/utils/utility.js"></script>
+        <script src="js/app/data.js"></script>
+                <!--debug-->
+                <script src="js/app/commands.js"></script>
+                <!--debug-->
+                <script src="js/api/http.js"></script>
+                <!--debug-->
+                <script src="js/views/interactions/helpers.js"></script>
         <!--debug-->
-        <script src="js/utils/validate.js"></script>
+        <script src="js/views/forms/validation.js"></script>
         <!--debug-->
         <script src="js/version.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibraryDatabaseAlbum.js"></script>
+        <script src="js/views/screens/libraryDatabaseAlbum.js"></script>
         <!--debug-->
-        <script src="js/views/overview.js"></script>
+        <script src="js/views/screens/overview/overview.js"></script>
         <!--debug-->
-        <script src="js/views/overviewItems.js"></script>
+        <script src="js/views/screens/overview/items.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibraryOverview.js"></script>
+        <script src="js/views/screens/libraryOverview.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibraryDatabaseTag.js"></script>
+        <script src="js/views/screens/libraryDatabaseTag.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibraryFilesystem.js"></script>
+        <script src="js/views/screens/libraryFilesystem.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibraryPlaylist.js"></script>
+        <script src="js/views/screens/libraryPlaylist.js"></script>
         <!--debug-->
-        <script src="js/views/viewRadioFavorites.js"></script>
+        <script src="js/views/screens/radioFavorites.js"></script>
         <!--debug-->
-        <script src="js/views/viewRadioWebradiodb.js"></script>
+        <script src="js/views/screens/radioWebradiodb.js"></script>
         <!--debug-->
-        <script src="js/views/viewHome.js"></script>
+        <script src="js/views/screens/home.js"></script>
         <!--debug-->
-        <script src="js/views/viewPlaybackNowPlaying.js"></script>
+        <script src="js/views/screens/playbackNowPlaying.js"></script>
         <!--debug-->
-        <script src="js/views/viewPlaybackQueueCurrent.js"></script>
+        <script src="js/views/screens/playbackQueueCurrent.js"></script>
         <!--debug-->
-        <script src="js/views/viewPlaybackQueueJukebox.js"></script>
+        <script src="js/views/screens/playbackQueueJukebox.js"></script>
         <!--debug-->
-        <script src="js/views/viewPlaybackQueueLastPlayed.js"></script>
+        <script src="js/views/screens/playbackQueueLastPlayed.js"></script>
         <!--debug-->
-        <script src="js/views/viewLibrarySearch.js"></script>
+        <script src="js/views/screens/librarySearch.js"></script>
         <!--debug-->
-        <script src="js/views/overviewWidgetDefinitions.js"></script>
+        <script src="js/views/screens/overview/widgetDefinitions.js"></script>
         <!--debug-->
         <script src="js/api/websocket.js"></script>
         <script src="custom.js"></script>

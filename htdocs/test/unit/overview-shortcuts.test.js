@@ -30,7 +30,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-loadScript(context, 'features/overviewShortcuts.js');
+loadScript(context, 'app/actions/overview/shortcuts.js');
 const overviewShortcutGoto = vm.runInContext('overviewShortcutGoto', context);
 
 test('overview shortcut routes dispatch directories, albums, and playlists', () => {

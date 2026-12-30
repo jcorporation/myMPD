@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-loadScript(context, 'features/localplayback.js');
+loadScript(context, 'app/actions/playback/local.js');
 const calculateLocalPlaybackVolume = vm.runInContext('calculateLocalPlaybackVolume', context);
 
 test('adjusts local playback volume by ten percent and clamps its boundaries', () => {

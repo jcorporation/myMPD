@@ -32,7 +32,7 @@ const context = vm.createContext({
     },
     logDebug() {}
 });
-for (const filename of ['utils/utility.js', 'app/state.js']) {
+for (const filename of ['app/data.js', 'api/http.js', 'app/state.js']) {
     loadScript(context, filename);
 }
 context.parseState = (response) => parsedStates.push(response);

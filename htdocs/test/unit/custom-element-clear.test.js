@@ -33,7 +33,7 @@ const context = vm.createContext({
         }
     }
 });
-loadScript(context, 'ui/customElements.js');
+loadScript(context, 'views/components/customElements.js');
 const setInputClear = vm.runInContext('setInputClear', context);
 
 /**

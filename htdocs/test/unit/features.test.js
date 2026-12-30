@@ -13,7 +13,7 @@ const context = vm.createContext({
     HTMLAudioElement: function() {},
     logDebug() {}
 });
-loadScript(context, 'app/features.js');
+loadScript(context, 'app/capabilities.js');
 const featureDetectors = vm.runInContext(`({
     detectFeatureMediaSession,
     detectFeatureMediaSessionSetPositionState,

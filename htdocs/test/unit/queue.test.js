@@ -28,7 +28,7 @@ const context = vm.createContext({
         errors.push(message);
     }
 });
-loadScript(context, 'features/queue.js');
+loadScript(context, 'app/actions/queue.js');
 const queue = vm.runInContext(`({
     appendQueue,
     appendPlayQueue,

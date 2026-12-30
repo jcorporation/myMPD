@@ -36,7 +36,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-for (const filename of ['app/globalesState.js', 'utils/utility.js', 'utils/validate.js', 'features/playlists.js']) {
+for (const filename of ['app/globalesState.js', 'app/data.js', 'views/forms/validation.js', 'app/actions/playlists/actions.js']) {
     loadScript(context, filename);
 }
 const helpers = vm.runInContext(`({

@@ -48,7 +48,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-loadScript(context, 'utils/forms.js');
+loadScript(context, 'views/forms/forms.js');
 const createForm = vm.runInContext('createForm', context);
 
 /**

@@ -25,7 +25,7 @@ const context = vm.createContext({
         return key === 'default' ? input.defaultValue : undefined;
     }
 });
-loadScript(context, 'ui/customElements.js');
+loadScript(context, 'views/components/customElements.js');
 const setInputReset = vm.runInContext('setInputReset', context);
 
 /**

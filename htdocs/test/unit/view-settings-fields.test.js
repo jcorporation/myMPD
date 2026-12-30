@@ -38,7 +38,7 @@ const context = vm.createContext({
     webradioFields: ['Bitrate'],
     Element: class Element {}
 });
-loadScript(context, 'views/viewSettingsFields.js');
+loadScript(context, 'views/screens/settingsFields.js');
 const setFields = vm.runInContext('setFields', context);
 const filterFields = vm.runInContext('filterFields', context);
 const fieldClick = vm.runInContext('fieldClick', context);

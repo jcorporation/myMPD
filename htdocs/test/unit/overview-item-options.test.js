@@ -75,10 +75,10 @@ const context = vm.createContext({
 
     uiElements: { modalScriptExec: { show() {} } }
 });
-loadScript(context, 'utils/utility.js');
-loadScript(context, 'views/overviewItems.js');
+loadScript(context, 'app/data.js');
+loadScript(context, 'views/screens/overview/items.js');
 loadScript(context, 'dialogs/modalScriptExec.js');
-loadScript(context, 'features/overviewShortcuts.js');
+loadScript(context, 'app/actions/overview/shortcuts.js');
 
 const createOverviewShortcut = vm.runInContext('createOverviewShortcut', context);
 

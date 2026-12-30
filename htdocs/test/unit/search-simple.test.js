@@ -26,7 +26,7 @@ const context = vm.createContext({
         return timerId;
     }
 });
-for (const filename of ['views/searchExpression.js', 'views/searchSimple.js']) {
+for (const filename of ['views/rendering/searchExpression.js', 'views/rendering/searchSimple.js']) {
     loadScript(context, filename);
 }
 const initSearchSimpleInput = vm.runInContext('initSearchSimpleInput', context);

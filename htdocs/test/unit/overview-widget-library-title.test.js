@@ -64,7 +64,7 @@ function createLibraryAlbumsContext(features) {
             return {};
         }
     });
-    loadScript(context, 'views/overviewWidgetDefinitions.js');
+    loadScript(context, 'views/screens/overview/widgetDefinitions.js');
     context.card = card;
     context.title = title;
     context.sortRequests = sortRequests;

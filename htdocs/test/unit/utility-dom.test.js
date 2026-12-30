@@ -120,7 +120,7 @@ const context = vm.createContext({
 });
 context.app = { current: { view: 'Test' } };
 context.userAgentData = { isMobile: false };
-for (const filename of ['utils/utility.js', 'utils/elements.js', 'utils/validate.js']) {
+for (const filename of ['app/data.js', 'app/commands.js', 'views/dom/elements.js', 'views/forms/validation.js']) {
     loadScript(context, filename);
 }
 const helpers = vm.runInContext(`({

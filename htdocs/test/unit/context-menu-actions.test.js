@@ -27,7 +27,7 @@ const context = vm.createContext({
         return phrase;
     }
 });
-loadScript(context, 'ui/contextMenuActions.js');
+loadScript(context, 'views/interactions/context-menu/actions.js');
 const addMenuItemsSongActions = vm.runInContext('addMenuItemsSongActions', context);
 
 /**

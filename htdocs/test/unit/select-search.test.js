@@ -70,7 +70,7 @@ const context = vm.createContext({
     userAgentData: { isMobile: false },
     domCache: { body: { style: {} } }
 });
-loadScript(context, 'ui/customElements.js');
+loadScript(context, 'views/components/customElements.js');
 const setSelectSearch = vm.runInContext('setSelectSearch', context);
 
 /**

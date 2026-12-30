@@ -45,7 +45,7 @@ const context = vm.createContext({
         controlCalls.push(['hide', id]);
     }
 });
-loadScript(context, 'features/browse.js');
+loadScript(context, 'app/actions/library/browse.js');
 const createRadioBrowseParams = vm.runInContext('createRadioBrowseParams', context);
 const handleRadioBrowseSearch = vm.runInContext('handleRadioBrowseSearch', context);
 

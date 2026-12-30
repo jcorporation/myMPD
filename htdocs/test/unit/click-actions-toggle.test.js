@@ -25,7 +25,7 @@ const context = vm.createContext({
     logDebug() {},
     logError() {}
 });
-loadScript(context, 'ui/clickActions.js');
+loadScript(context, 'views/interactions/clickActions.js');
 const togglePlay = vm.runInContext('togglePlay', context);
 const clickPlay = vm.runInContext('clickPlay', context);
 const clickSeek = vm.runInContext('clickSeek', context);

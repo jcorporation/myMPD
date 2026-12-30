@@ -18,7 +18,7 @@ const context = vm.createContext({
         loggedErrors.push(message);
     }
 });
-for (const filename of ['utils/utility.js', 'views/searchExpression.js']) {
+for (const filename of ['app/data.js', 'views/rendering/searchExpression.js']) {
     loadScript(context, filename);
 }
 const searchApi = vm.runInContext(`({

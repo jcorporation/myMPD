@@ -8,7 +8,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { loadScript } = require('./helpers/load-script.js');
 const context = vm.createContext({});
-loadScript(context, 'views/pagination.js');
+loadScript(context, 'views/rendering/pagination.js');
 const calculatePagination = vm.runInContext('calculatePagination', context);
 
 test('calculates page counts for empty, partial, exact, and unknown totals', () => {

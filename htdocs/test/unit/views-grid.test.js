@@ -76,7 +76,7 @@ const context = vm.createContext({
     },
     restoreScrollPos() {}
 });
-loadScript(context, 'views/viewsGrid.js');
+loadScript(context, 'views/rendering/grid.js');
 const updateGrid = vm.runInContext('updateGrid', context);
 
 test('empty grid responses clear stale cards and reset view state', () => {
