@@ -1148,11 +1148,6 @@ input.myMPDinnerButton {
   padding-right: 2rem !important;
 }
 
-.myMPDlistGroupScroll {
-  max-height: 12rem;
-  overflow-y: auto;
-}
-
 @keyframes flash-border {
   0% {
     border-color: var(--mympd-highlightcolor);

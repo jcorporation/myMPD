@@ -234,7 +234,10 @@ for (const dialog of document.querySelectorAll('dialog.dialog')) {
 }
 //other directly accessed Bootstrap objects
 uiElements.modalOverviewShortcutIconMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalOverviewShortcutIconBtn'));
-uiElements.modalMountsNeighborsMenu = MympdBootstrap.Menu.getOrCreateInstance(elGetById('modalMountsNeighborsBtn'));
+uiElements.modalMountsNeighborsMenu = MympdBootstrap.Menu.getOrCreateInstance(
+    elGetById('modalMountsNeighborsBtn'),
+    { boundary: 'viewport', container: elGetById('modalMounts') }
+);
 
 const LUAfunctions = {
     "json.decode": {

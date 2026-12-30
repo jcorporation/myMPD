@@ -1,8 +1,8 @@
-- bg-BG: 1223 missing phrases
+- bg-BG: 1222 missing phrases
 - es-AR: 63 missing phrases
-- es-ES: 1100 missing phrases
-- es-VE: 1064 missing phrases
-- fi-FI: 1061 missing phrases
+- es-ES: 1099 missing phrases
+- es-VE: 1063 missing phrases
+- fi-FI: 1060 missing phrases
 - fr-FR: 79 missing phrases
 - it-IT: 93 missing phrases
 - ja-JP: 167 missing phrases

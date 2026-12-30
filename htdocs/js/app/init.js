@@ -408,9 +408,6 @@ function initNavs() {
     navbarMain.addEventListener('click', handleNavbarMainClick, false);
 
     elGetById('navigationMenuItems').addEventListener('click', function(event) {
-        if (!(event.target instanceof Element)) {
-            return;
-        }
         const link = event.target.closest('a[data-nav-state-id]');
         if (link === null) {
             return;

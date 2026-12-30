@@ -40,17 +40,17 @@ function initModalMounts() {
         }
         else {
             elReplaceChildId('modalMountsNeighborsList',
-                elCreateTextTn('div', {"class": ["list-group-item", "text-nowrap"]}, 'Neighbors are disabled')
+                elCreateTextTn('div', {"class": ["menu-item", "text-nowrap"]}, 'Neighbors are disabled')
             );
         }
     }, false);
 
     elGetById('modalMountsNeighborsList').addEventListener('click', function (event) {
         event.preventDefault();
-        const target = event.target.nodeName === 'A'
+        const target = event.target.nodeName === 'BUTTON'
             ? event.target
             : event.target.parentNode;
-        if (target.nodeName === 'A') {
+        if (target.nodeName === 'BUTTON') {
             elGetById('modalMountsMountUrlInput').value = getData(target, 'value');
             uiElements.modalMountsNeighborsMenu.hide();
         }
@@ -214,24 +214,25 @@ function parseNeighbors(obj) {
 
     if (obj.error) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
+            elCreateTextTn('div', {"class": ["menu-item", "alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
         );
         return;
     }
     if (obj.result.returnedEntities === 0) {
         dropdownNeighbors.appendChild(
-            elCreateTextTn('div', {"class": ["list-group-item", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Empty list')
+            elCreateTextTn('div', {"class": ["menu-item", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Empty list')
         );
         return;
     }
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const a = elCreateNodes('a', {"href": "#", "class": ["list-group-item", "list-group-item-action"]}, [
-            elCreateText('span', {}, obj.result.data[i].uri),
-            elCreateEmpty('br', {}),
-            elCreateText('small', {}, obj.result.data[i].displayName)
-        ]);
-        setData(a, 'value', obj.result.data[i].uri);
-        dropdownNeighbors.appendChild(a);
+        const menuItem = elCreateNode('button', {"class": ["menu-item", "button"], "type": "button"},
+            elCreateNodes('span', { "class": ["menu-item-content", "text-nowrap"] }, [
+                document.createTextNode(obj.result.data[i].displayName),
+                elCreateText('small', {"class": ["menu-item-description"]}, obj.result.data[i].uri)
+            ])
+        );
+        setData(menuItem, 'value', obj.result.data[i].uri);
+        dropdownNeighbors.appendChild(menuItem);
     }
 }

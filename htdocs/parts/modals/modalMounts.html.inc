@@ -27,10 +27,7 @@
                                     type="button"
                                     data-bs-toggle="menu"
                                 ></button>
-                                <div class="menu border-0 p-0">
-                                    <h2 class="menu-header" data-phrase="Neighbors"></h2>
-                                    <div id="modalMountsNeighborsList" class="list-group myMPDlistGroupScroll"></div>
-                                </div>
+                                <div class="menu" id="modalMountsNeighborsList"></div>
                             </div>
                             <div class="invalid-feedback" data-phrase="Invalid backend uri"></div>
                         </div>

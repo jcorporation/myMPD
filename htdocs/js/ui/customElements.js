@@ -226,7 +226,7 @@ function setInputReset(el) {
  */
 function setSelectSearch(el) {
     const filterInput = elCreateEmpty('input', {"class": ["form-control", "form-control-sm", "mb-1"], "data-placeholder-phrase": "Filter", "placeholder": tn('Filter')});
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "myMPDlistGroupScroll"]});
+    const filterResult = elCreateEmpty('ul', {"class": ["list-group"]});
     const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
         filterInput,
         filterResult
@@ -307,7 +307,7 @@ function setSelectSearch(el) {
  * @returns {void}
  */
  function setSelectNew(el) {
-    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "myMPDlistGroupScroll", "border"]});
+    const filterResult = elCreateEmpty('ul', {"class": ["list-group", "border"]});
     const dropdown = elCreateNodes('div', {"class": ["menu", "p-3", "w-100"]}, [
         filterResult
     ]);
