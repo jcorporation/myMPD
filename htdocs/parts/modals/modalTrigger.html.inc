@@ -13,7 +13,7 @@
                         <div class="invalid-feedback" data-phrase="Invalid trigger name"></div>
                     </div>
                 </div>
-                <div class="mb-5 row myMPDfeatPartitions">
+                <div class="mb-5 row">
                     <span id="modalTriggerPartitionLabel" class="sm:col-4 col-form-label" data-phrase="Partition"></span>
                     <div class="sm:col-8">
                         <div class="btn-group" id="modalTriggerPartitionInput" role="group" aria-labelledby="modalTriggerPartitionLabel">

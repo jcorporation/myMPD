@@ -1128,6 +1128,11 @@ a.myMPDdownload.bi::before {
   vertical-align: top;
 }
 
+.nav-link.active,
+.nav-link:active {
+  background-color: var(--mympd-selected-dark);
+}
+
 /* inner button for inputs */
 button.myMPDinputInnerButton,
 button.myMPDinputInnerButton:hover,
@@ -1297,4 +1302,19 @@ iframe.myMPDwidgetIframe {
 
 #HomeList.myMPDdragging iframe.myMPDwidgetIframe {
   pointer-events: none;
+}
+
+.myMPDsettingsSection {
+  scroll-margin-block-start: 3.5rem;
+}
+
+.myMPDmodalSettingsSidebar {
+  background-color: var(--mympd-navbar-bg);
+}
+
+@media (width >= 768px) {
+  .myMPDmodalSettingsSidebar {
+    position: sticky;
+    top: 0;
+  }
 }

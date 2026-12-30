@@ -19,7 +19,7 @@ var MympdBootstrap = (() => {
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/bootstrap-entry.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/bootstrap-entry.js
   var bootstrap_entry_exports = {};
   __export(bootstrap_entry_exports, {
     Carousel: () => Carousel,
@@ -28,11 +28,12 @@ var MympdBootstrap = (() => {
     Drawer: () => Drawer,
     Menu: () => Menu,
     Range: () => Range,
+    ScrollSpy: () => ScrollSpy,
     Tab: () => Tab,
     Toast: () => Toast
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dom/data.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dom/data.js
   var elementMap = /* @__PURE__ */ new Map();
   var data_default = {
     set(element, key, instance) {
@@ -51,7 +52,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dom/event-handler.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dom/event-handler.js
   var namespaceRegex = /[^.]*(?=\..*)\.|.*/;
   var stripNameRegex = /\..*/;
   var stripUidRegex = /::\d+$/;
@@ -248,7 +249,7 @@ var MympdBootstrap = (() => {
     return obj;
   }
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dom/manipulator.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dom/manipulator.js
   function normalizeData(value) {
     if (value === "true") return true;
     if (value === "false") return false;
@@ -287,7 +288,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/index.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/index.js
   var MILLISECONDS_MULTIPLIER = 1e3;
   var TRANSITION_END = "transitionend";
   var parseSelector = (selector) => {
@@ -374,7 +375,7 @@ var MympdBootstrap = (() => {
     return list[Math.max(0, Math.min(index, listLength - 1))];
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/config.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/config.js
   var Config = class {
     static get Default() {
       return {};
@@ -412,7 +413,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/base-component.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/base-component.js
   var VERSION = "6.0.0-alpha.2";
   var BaseComponent = class extends Config {
     constructor(element, config) {
@@ -464,7 +465,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dom/selector-engine.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dom/selector-engine.js
   var getSelector = (element) => {
     let selector = element.getAttribute("data-bs-target");
     if (!selector || selector === "#") {
@@ -525,7 +526,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/carousel.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/carousel.js
   var NAME = "carousel";
   var EVENT_KEY = `.bs.carousel`;
   var DATA_API_KEY = ".data-api";
@@ -1013,7 +1014,7 @@ var MympdBootstrap = (() => {
     for (const carousel of carousels) Carousel.getOrCreateInstance(carousel);
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/hash-target.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/hash-target.js
   var decodeFragment = (value) => {
     try {
       return decodeURIComponent(value);
@@ -1047,7 +1048,7 @@ var MympdBootstrap = (() => {
     if (document.readyState === "complete") onHash();
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/collapse.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/collapse.js
   var NAME2 = "collapse";
   var EVENT_KEY2 = `.bs.collapse`;
   var DATA_API_KEY2 = ".data-api";
@@ -1171,7 +1172,7 @@ var MympdBootstrap = (() => {
     }
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/scroll-lock.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/scroll-lock.js
   var CLASS_NAME_OPEN = "dialog-open";
   var SELECTOR_FIXED_CONTENT = ".fixed-top, .fixed-bottom, .is-fixed";
   var owners = /* @__PURE__ */ new Map();
@@ -1242,7 +1243,7 @@ var MympdBootstrap = (() => {
     releaseUnusedLock();
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dialog-base.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dialog-base.js
   var DialogBase = class extends BaseComponent {
     constructor(element, config) {
       super(element, config);
@@ -1519,7 +1520,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/component-functions.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/component-functions.js
   var enableDismissTrigger = (component, method = "hide") => {
     const clickEvent = `click.dismiss${component.EVENT_KEY}`;
     const name = component.NAME;
@@ -1537,7 +1538,7 @@ var MympdBootstrap = (() => {
     if (document.readyState !== "loading") callback();
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/dialog.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/dialog.js
   var NAME3 = "dialog";
   var EVENT_KEY3 = `.bs.dialog`;
   var DATA_API_KEY3 = ".data-api";
@@ -1624,7 +1625,7 @@ var MympdBootstrap = (() => {
   }), _a);
   enableDismissTrigger(Dialog);
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/swipe.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/swipe.js
   var NAME4 = "swipe";
   var EVENT_KEY4 = ".bs.swipe";
   var EVENT_TOUCHSTART = `touchstart${EVENT_KEY4}`;
@@ -1754,7 +1755,7 @@ var MympdBootstrap = (() => {
     }
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/drawer.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/drawer.js
   var NAME5 = "drawer";
   var EVENT_KEY5 = `.bs.drawer`;
   var DATA_API_KEY4 = ".data-api";
@@ -1926,7 +1927,7 @@ var MympdBootstrap = (() => {
   });
   enableDismissTrigger(Drawer);
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/@floating-ui/utils/dist/floating-ui.utils.mjs
   var min = Math.min;
   var max = Math.max;
   var round = Math.round;
@@ -2043,7 +2044,7 @@ var MympdBootstrap = (() => {
     };
   }
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/@floating-ui/core/dist/floating-ui.core.mjs
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/@floating-ui/core/dist/floating-ui.core.mjs
   function computeCoordsFromPlacement(_ref, placement, rtl) {
     let {
       reference,
@@ -2505,7 +2506,7 @@ var MympdBootstrap = (() => {
     };
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/@floating-ui/utils/dist/floating-ui.utils.dom.mjs
   function hasWindow() {
     return typeof window !== "undefined";
   }
@@ -2671,7 +2672,7 @@ var MympdBootstrap = (() => {
     return win.parent && Object.getPrototypeOf(win.parent) ? win.frameElement : null;
   }
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/@floating-ui/dom/dist/floating-ui.dom.mjs
   function getCssDimensions(element) {
     const css = getComputedStyle2(element);
     let width = parseFloat(css.width) || 0;
@@ -3305,7 +3306,7 @@ var MympdBootstrap = (() => {
     });
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/util/floating-ui.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/util/floating-ui.js
   var BREAKPOINTS = {
     sm: 576,
     md: 768,
@@ -3359,7 +3360,7 @@ var MympdBootstrap = (() => {
     } : value;
   };
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/menu.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/menu.js
   var NAME6 = "menu";
   var EVENT_KEY6 = `.bs.menu`;
   var DATA_API_KEY5 = ".data-api";
@@ -4143,7 +4144,7 @@ var MympdBootstrap = (() => {
     Menu.getOrCreateInstance(this).toggle();
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/range.js
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/range.js
   var NAME7 = "range";
   var EVENT_KEY7 = `.bs.range`;
   var DATA_API_KEY6 = ".data-api";
@@ -4326,33 +4327,345 @@ var MympdBootstrap = (() => {
     for (const element of SelectorEngine.find(SELECTOR_RANGE)) Range.getOrCreateInstance(element);
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/tab.js
-  var NAME8 = "tab";
-  var EVENT_KEY8 = `.bs.tab`;
-  var EVENT_HIDE3 = `hide${EVENT_KEY8}`;
-  var EVENT_HIDDEN3 = `hidden${EVENT_KEY8}`;
-  var EVENT_SHOW3 = `show${EVENT_KEY8}`;
-  var EVENT_SHOWN3 = `shown${EVENT_KEY8}`;
-  var EVENT_CLICK_DATA_API6 = `click${EVENT_KEY8}`;
-  var EVENT_KEYDOWN2 = `keydown${EVENT_KEY8}`;
-  var EVENT_LOAD_DATA_API3 = `load${EVENT_KEY8}`;
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/scrollspy.js
+  var NAME8 = "scrollspy";
+  var EVENT_KEY8 = `.bs.scrollspy`;
+  var DATA_API_KEY7 = ".data-api";
+  var EVENT_ACTIVATE = `activate${EVENT_KEY8}`;
+  var EVENT_CLICK = `click${EVENT_KEY8}`;
+  var EVENT_SCROLL = `scroll${EVENT_KEY8}`;
+  var EVENT_SCROLLEND = `scrollend${EVENT_KEY8}`;
+  var EVENT_RESIZE2 = `resize${EVENT_KEY8}`;
+  var EVENT_LOAD_DATA_API3 = `load${EVENT_KEY8}${DATA_API_KEY7}`;
+  var CLASS_NAME_MENU_ITEM = "menu-item";
+  var CLASS_NAME_ACTIVE2 = "active";
+  var SELECTOR_DATA_SPY = '[data-bs-spy="scroll"]';
+  var SELECTOR_TARGET_LINKS = "[href]";
+  var SELECTOR_NAV_LIST_GROUP = ".nav, .list-group";
+  var SELECTOR_NAV_LINKS = ".nav-link";
+  var SELECTOR_LINK_ITEMS = `${SELECTOR_NAV_LINKS}, .nav-item > ${SELECTOR_NAV_LINKS}, .list-group-item`;
+  var SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]';
+  var SCROLL_IDLE_TIMEOUT = 100;
+  var RESIZE_DEBOUNCE = 100;
+  var Default8 = {
+    rootMargin: null,
+    smoothScroll: false,
+    target: null,
+    threshold: [0],
+    topMargin: "12%"
+  };
+  var DefaultType8 = {
+    rootMargin: "(string|null)",
+    smoothScroll: "boolean",
+    target: "element",
+    threshold: "array",
+    topMargin: "string"
+  };
+  var ScrollSpy = class extends BaseComponent {
+    constructor(element, config) {
+      super(element, config);
+      this._sections = [];
+      this._linkBySection = /* @__PURE__ */ new Map();
+      this._sectionByLink = /* @__PURE__ */ new Map();
+      this._intersecting = /* @__PURE__ */ new Set();
+      this._activeTarget = null;
+      this._lastActive = null;
+      this._atBottom = false;
+      this._rootElement = getComputedStyle(this._element).overflowY === "visible" ? null : this._element;
+      this._observer = null;
+      this._sentinel = null;
+      this._sentinelObserver = null;
+      this._pendingNavigation = null;
+      this._settleTimeout = null;
+      this._settleHandler = null;
+      this._scrollIdleHandler = null;
+      this._resizeHandler = null;
+      this._resizeTimeout = null;
+      this.refresh();
+    }
+    static get Default() {
+      return Default8;
+    }
+    static get DefaultType() {
+      return DefaultType8;
+    }
+    static get NAME() {
+      return NAME8;
+    }
+    refresh() {
+      this._initializeTargetsAndObservables();
+      this._maybeEnableSmoothScroll();
+      this._observer?.disconnect();
+      this._intersecting.clear();
+      this._observer = this._getNewObserver();
+      for (const section of this._sections) this._observer.observe(section);
+      this._setUpSentinel();
+      this._maybeAddResizeListener();
+    }
+    dispose() {
+      this._observer?.disconnect();
+      this._teardownSentinel();
+      this._disarmSettle();
+      this._removeResizeListener();
+      EventHandler.off(this._config.target, EVENT_CLICK);
+      super.dispose();
+    }
+    _configAfterMerge(config) {
+      config.target = getElement(config.target) || document.body;
+      if (typeof config.threshold === "string") config.threshold = config.threshold.split(",").map((value) => Number.parseFloat(value));
+      return config;
+    }
+    _getNewObserver() {
+      const options = {
+        root: this._rootElement,
+        threshold: this._config.threshold,
+        rootMargin: this._config.rootMargin ?? this._getDerivedRootMargin()
+      };
+      return new IntersectionObserver((entries) => this._onIntersect(entries), options);
+    }
+    _onIntersect(entries) {
+      for (const entry of entries) if (entry.isIntersecting) this._intersecting.add(entry.target);
+      else this._intersecting.delete(entry.target);
+      this._computeActive();
+    }
+    _computeActive() {
+      if (!this._element?.isConnected || this._sections.length === 0) return;
+      let active = null;
+      if (this._atBottom) active = this._sections.at(-1);
+      else {
+        for (const section of this._sections) if (this._intersecting.has(section)) active = section;
+        active || (active = this._lastActive ?? this._sections.at(0));
+      }
+      if (!active) return;
+      this._lastActive = active;
+      const link = this._linkBySection.get(active);
+      if (link) this._process(link);
+    }
+    _parseTopMargin() {
+      const value = String(this._config.topMargin);
+      return {
+        value: Number.parseFloat(value) || 0,
+        unit: value.endsWith("%") ? "%" : "px"
+      };
+    }
+    _getDerivedRootMargin() {
+      const { value, unit } = this._parseTopMargin();
+      let percent = value;
+      if (unit === "px") {
+        const rootHeight = this._rootElement ? this._rootElement.clientHeight : document.documentElement.clientHeight || window.innerHeight;
+        percent = rootHeight ? value / rootHeight * 100 : 12;
+      }
+      return `0px 0px -${Math.min(Math.max(100 - percent, 0), 100)}% 0px`;
+    }
+    _usesPixelMargin() {
+      return !this._config.rootMargin && this._parseTopMargin().unit === "px";
+    }
+    _setUpSentinel() {
+      this._teardownSentinel();
+      if (this._sections.length === 0) return;
+      const sentinel = document.createElement("div");
+      sentinel.setAttribute("aria-hidden", "true");
+      sentinel.style.cssText = "position:relative;width:0;height:0;margin:0;padding:0;border:0;visibility:hidden;";
+      this._element.append(sentinel);
+      this._sentinel = sentinel;
+      this._sentinelObserver = new IntersectionObserver((entries) => this._onSentinel(entries), {
+        root: this._rootElement,
+        threshold: [0]
+      });
+      this._sentinelObserver.observe(sentinel);
+    }
+    _onSentinel(entries) {
+      const entry = entries.at(-1);
+      this._atBottom = Boolean(entry?.isIntersecting) && this._isOverflowing();
+      this._computeActive();
+    }
+    _isOverflowing() {
+      const scroller = this._rootElement || document.scrollingElement || document.documentElement;
+      return scroller.scrollHeight > scroller.clientHeight;
+    }
+    _teardownSentinel() {
+      this._sentinelObserver?.disconnect();
+      this._sentinelObserver = null;
+      this._sentinel?.remove();
+      this._sentinel = null;
+      this._atBottom = false;
+    }
+    _maybeAddResizeListener() {
+      this._removeResizeListener();
+      if (!this._usesPixelMargin()) return;
+      this._resizeHandler = () => {
+        clearTimeout(this._resizeTimeout);
+        this._resizeTimeout = setTimeout(() => this._rebuildObserver(), RESIZE_DEBOUNCE);
+      };
+      EventHandler.on(window, EVENT_RESIZE2, this._resizeHandler);
+    }
+    _removeResizeListener() {
+      clearTimeout(this._resizeTimeout);
+      this._resizeTimeout = null;
+      if (this._resizeHandler) {
+        EventHandler.off(window, EVENT_RESIZE2, this._resizeHandler);
+        this._resizeHandler = null;
+      }
+    }
+    _rebuildObserver() {
+      if (!this._observer) return;
+      this._observer.disconnect();
+      this._intersecting.clear();
+      this._observer = this._getNewObserver();
+      for (const section of this._sections) this._observer.observe(section);
+    }
+    _maybeEnableSmoothScroll() {
+      if (!this._config.smoothScroll) return;
+      EventHandler.off(this._config.target, EVENT_CLICK);
+      EventHandler.on(this._config.target, EVENT_CLICK, SELECTOR_TARGET_LINKS, (event) => {
+        const link = event.target.closest(SELECTOR_TARGET_LINKS);
+        const section = link && this._sectionByLink.get(link);
+        if (!section || !this._element) return;
+        event.preventDefault();
+        const root = this._rootElement || window;
+        const height = section.offsetTop - this._element.offsetTop;
+        const currentTop = this._rootElement ? this._rootElement.scrollTop : window.scrollY ?? window.pageYOffset;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(currentTop - height) <= 2) {
+          if (root.scrollTo) root.scrollTo({
+            top: height,
+            behavior: "auto"
+          });
+          else root.scrollTop = height;
+          this._settleNavigation(link.hash, section);
+          return;
+        }
+        this._pendingNavigation = {
+          hash: link.hash,
+          section
+        };
+        this._armSettle();
+        if (root.scrollTo) root.scrollTo({
+          top: height,
+          behavior: "smooth"
+        });
+        else root.scrollTop = height;
+      });
+    }
+    _armSettle() {
+      this._disarmSettle();
+      const target = this._getSettleTarget();
+      this._settleHandler = () => this._onSettle();
+      this._scrollIdleHandler = () => {
+        clearTimeout(this._settleTimeout);
+        this._settleTimeout = setTimeout(() => this._onSettle(), SCROLL_IDLE_TIMEOUT);
+      };
+      EventHandler.on(target, EVENT_SCROLLEND, this._settleHandler);
+      EventHandler.on(target, EVENT_SCROLL, this._scrollIdleHandler);
+    }
+    _disarmSettle() {
+      clearTimeout(this._settleTimeout);
+      this._settleTimeout = null;
+      const target = this._getSettleTarget();
+      if (this._settleHandler) {
+        EventHandler.off(target, EVENT_SCROLLEND, this._settleHandler);
+        this._settleHandler = null;
+      }
+      if (this._scrollIdleHandler) {
+        EventHandler.off(target, EVENT_SCROLL, this._scrollIdleHandler);
+        this._scrollIdleHandler = null;
+      }
+    }
+    _getSettleTarget() {
+      return this._rootElement || document;
+    }
+    _onSettle() {
+      this._disarmSettle();
+      if (!this._pendingNavigation) return;
+      const { hash, section } = this._pendingNavigation;
+      this._settleNavigation(hash, section);
+    }
+    _settleNavigation(hash, section) {
+      this._pendingNavigation = null;
+      if (window.history?.replaceState) window.history.replaceState(null, "", hash);
+      if (!section.hasAttribute("tabindex")) section.setAttribute("tabindex", "-1");
+      section.focus({ preventScroll: true });
+    }
+    _initializeTargetsAndObservables() {
+      this._sections = [];
+      this._linkBySection = /* @__PURE__ */ new Map();
+      this._sectionByLink = /* @__PURE__ */ new Map();
+      const targetLinks = SelectorEngine.find(SELECTOR_TARGET_LINKS, this._config.target);
+      const seen = /* @__PURE__ */ new Set();
+      for (const anchor of targetLinks) {
+        if (!anchor.hash || isDisabled(anchor)) continue;
+        const id = decodeFragment2(anchor.hash.slice(1));
+        if (!id) continue;
+        const section = document.getElementById(id);
+        if (!section || !this._element.contains(section) || !isVisible(section)) continue;
+        this._sectionByLink.set(anchor, section);
+        this._linkBySection.set(section, anchor);
+        if (!seen.has(section)) {
+          seen.add(section);
+          this._sections.push(section);
+        }
+      }
+      this._sections.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    }
+    _process(target) {
+      if (this._activeTarget === target) return;
+      this._clearActiveClass(this._config.target);
+      this._activeTarget = target;
+      target.classList.add(CLASS_NAME_ACTIVE2);
+      this._activateParents(target);
+      EventHandler.trigger(this._element, EVENT_ACTIVATE, { relatedTarget: target });
+    }
+    _activateParents(target) {
+      if (target.classList.contains(CLASS_NAME_MENU_ITEM)) {
+        const menuToggle = target.closest(".menu")?.previousElementSibling;
+        if (menuToggle?.matches(SELECTOR_MENU_TOGGLE)) menuToggle.classList.add(CLASS_NAME_ACTIVE2);
+        return;
+      }
+      for (const listGroup of SelectorEngine.parents(target, SELECTOR_NAV_LIST_GROUP)) for (const item of SelectorEngine.prev(listGroup, SELECTOR_LINK_ITEMS)) item.classList.add(CLASS_NAME_ACTIVE2);
+    }
+    _clearActiveClass(parent) {
+      parent.classList.remove(CLASS_NAME_ACTIVE2);
+      const activeNodes = SelectorEngine.find(`${SELECTOR_TARGET_LINKS}.${CLASS_NAME_ACTIVE2}`, parent);
+      for (const node of activeNodes) node.classList.remove(CLASS_NAME_ACTIVE2);
+    }
+  };
+  function decodeFragment2(hash) {
+    try {
+      return decodeURIComponent(hash);
+    } catch {
+      return hash;
+    }
+  }
+  EventHandler.on(window, EVENT_LOAD_DATA_API3, () => {
+    for (const spy of SelectorEngine.find(SELECTOR_DATA_SPY)) ScrollSpy.getOrCreateInstance(spy);
+  });
+
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/tab.js
+  var NAME9 = "tab";
+  var EVENT_KEY9 = `.bs.tab`;
+  var EVENT_HIDE3 = `hide${EVENT_KEY9}`;
+  var EVENT_HIDDEN3 = `hidden${EVENT_KEY9}`;
+  var EVENT_SHOW3 = `show${EVENT_KEY9}`;
+  var EVENT_SHOWN3 = `shown${EVENT_KEY9}`;
+  var EVENT_CLICK_DATA_API6 = `click${EVENT_KEY9}`;
+  var EVENT_KEYDOWN2 = `keydown${EVENT_KEY9}`;
+  var EVENT_LOAD_DATA_API4 = `load${EVENT_KEY9}`;
   var ARROW_LEFT_KEY3 = "ArrowLeft";
   var ARROW_RIGHT_KEY3 = "ArrowRight";
   var ARROW_UP_KEY2 = "ArrowUp";
   var ARROW_DOWN_KEY2 = "ArrowDown";
   var HOME_KEY2 = "Home";
   var END_KEY2 = "End";
-  var CLASS_NAME_ACTIVE2 = "active";
+  var CLASS_NAME_ACTIVE3 = "active";
   var CLASS_NAME_SHOW3 = "show";
-  var SELECTOR_MENU_TOGGLE = '[data-bs-toggle="menu"]';
+  var SELECTOR_MENU_TOGGLE2 = '[data-bs-toggle="menu"]';
   var SELECTOR_MENU2 = ".menu";
-  var NOT_SELECTOR_MENU_TOGGLE = `:not(${SELECTOR_MENU_TOGGLE})`;
+  var NOT_SELECTOR_MENU_TOGGLE = `:not(${SELECTOR_MENU_TOGGLE2})`;
   var SELECTOR_TAB_PANEL = '.list-group, .nav, [role="tablist"]';
   var SELECTOR_OUTER = ".nav-item, .list-group-item";
   var SELECTOR_INNER2 = `.nav-link${NOT_SELECTOR_MENU_TOGGLE}, .list-group-item${NOT_SELECTOR_MENU_TOGGLE}, [role="tab"]${NOT_SELECTOR_MENU_TOGGLE}`;
   var SELECTOR_DATA_TOGGLE5 = '[data-bs-toggle="tab"]';
   var SELECTOR_INNER_ELEM = `${SELECTOR_INNER2}, ${SELECTOR_DATA_TOGGLE5}`;
-  var SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE2}[data-bs-toggle="tab"]`;
+  var SELECTOR_DATA_TOGGLE_ACTIVE = `.${CLASS_NAME_ACTIVE3}[data-bs-toggle="tab"]`;
   var activationIds = /* @__PURE__ */ new WeakMap();
   var Tab = class Tab2 extends BaseComponent {
     constructor(element) {
@@ -4363,7 +4676,7 @@ var MympdBootstrap = (() => {
       EventHandler.on(this._element, EVENT_KEYDOWN2, (event) => this._keydown(event));
     }
     static get NAME() {
-      return NAME8;
+      return NAME9;
     }
     async show() {
       const innerElem = this._element;
@@ -4378,7 +4691,7 @@ var MympdBootstrap = (() => {
     }
     async _activate(element, relatedElem, activationId) {
       if (!element) return;
-      element.classList.add(CLASS_NAME_ACTIVE2);
+      element.classList.add(CLASS_NAME_ACTIVE3);
       if (element.getAttribute("role") !== "tab") {
         element.classList.add(CLASS_NAME_SHOW3);
         return;
@@ -4396,7 +4709,7 @@ var MympdBootstrap = (() => {
     }
     async _deactivate(element, relatedElem) {
       if (!element) return;
-      element.classList.remove(CLASS_NAME_ACTIVE2);
+      element.classList.remove(CLASS_NAME_ACTIVE3);
       element.blur();
       if (element.getAttribute("role") !== "tab") {
         element.classList.remove(CLASS_NAME_SHOW3);
@@ -4463,10 +4776,10 @@ var MympdBootstrap = (() => {
     }
     _toggleMenu(element, open) {
       const outerElem = this._getOuterElement(element);
-      const menuToggle = SelectorEngine.findOne(SELECTOR_MENU_TOGGLE, outerElem);
+      const menuToggle = SelectorEngine.findOne(SELECTOR_MENU_TOGGLE2, outerElem);
       if (!menuToggle) return;
       const menu = SelectorEngine.findOne(SELECTOR_MENU2, outerElem);
-      menuToggle.classList.toggle(CLASS_NAME_ACTIVE2, open);
+      menuToggle.classList.toggle(CLASS_NAME_ACTIVE3, open);
       if (menu) menu.classList.toggle(CLASS_NAME_SHOW3, open);
       setAriaAttribute(menuToggle, "aria-expanded", open);
     }
@@ -4474,7 +4787,7 @@ var MympdBootstrap = (() => {
       if (!element.hasAttribute(attribute)) element.setAttribute(attribute, value);
     }
     _elemIsActive(elem) {
-      return elem.classList.contains(CLASS_NAME_ACTIVE2);
+      return elem.classList.contains(CLASS_NAME_ACTIVE3);
     }
     _getInnerElement(elem) {
       return elem.matches(SELECTOR_INNER_ELEM) ? elem : SelectorEngine.findOne(SELECTOR_INNER_ELEM, elem);
@@ -4488,7 +4801,7 @@ var MympdBootstrap = (() => {
     if (isDisabled(this)) return;
     Tab.getOrCreateInstance(this).show();
   });
-  EventHandler.on(window, EVENT_LOAD_DATA_API3, () => {
+  EventHandler.on(window, EVENT_LOAD_DATA_API4, () => {
     for (const element of SelectorEngine.find(SELECTOR_DATA_TOGGLE_ACTIVE)) Tab.getOrCreateInstance(element);
   });
   var getTabTriggerFromPane = (pane) => {
@@ -4502,39 +4815,39 @@ var MympdBootstrap = (() => {
     const escapedId = CSS.escape(id);
     return SelectorEngine.findOne(`${SELECTOR_DATA_TOGGLE5}[data-bs-target="#${escapedId}"], ${SELECTOR_DATA_TOGGLE5}[href="#${escapedId}"]`);
   };
-  enableHashTarget(`${EVENT_KEY8}.data-api`, {
+  enableHashTarget(`${EVENT_KEY9}.data-api`, {
     matches: (element) => Boolean(getTabTriggerFromPane(element)),
     getAnchor: getTabTriggerFromPane,
     async open(element, done) {
       const trigger2 = getTabTriggerFromPane(element);
       if (!trigger2) return;
-      if (trigger2.classList.contains(CLASS_NAME_ACTIVE2)) {
+      if (trigger2.classList.contains(CLASS_NAME_ACTIVE3)) {
         done();
         return;
       }
       await Tab.getOrCreateInstance(trigger2).show();
-      if (trigger2.classList.contains(CLASS_NAME_ACTIVE2)) done();
+      if (trigger2.classList.contains(CLASS_NAME_ACTIVE3)) done();
     }
   });
 
-  // ../../../../../tmp/tmp.x18CDJWEoO/node_modules/bootstrap/js/dist/toast.js
-  var NAME9 = "toast";
-  var EVENT_KEY9 = `.bs.toast`;
-  var EVENT_MOUSEOVER = `mouseover${EVENT_KEY9}`;
-  var EVENT_MOUSEOUT = `mouseout${EVENT_KEY9}`;
-  var EVENT_FOCUSIN = `focusin${EVENT_KEY9}`;
-  var EVENT_FOCUSOUT = `focusout${EVENT_KEY9}`;
-  var EVENT_HIDE4 = `hide${EVENT_KEY9}`;
-  var EVENT_HIDDEN4 = `hidden${EVENT_KEY9}`;
-  var EVENT_SHOW4 = `show${EVENT_KEY9}`;
-  var EVENT_SHOWN4 = `shown${EVENT_KEY9}`;
+  // ../../../../../tmp/tmp.T5M6O3Ukej/node_modules/bootstrap/js/dist/toast.js
+  var NAME10 = "toast";
+  var EVENT_KEY10 = `.bs.toast`;
+  var EVENT_MOUSEOVER = `mouseover${EVENT_KEY10}`;
+  var EVENT_MOUSEOUT = `mouseout${EVENT_KEY10}`;
+  var EVENT_FOCUSIN = `focusin${EVENT_KEY10}`;
+  var EVENT_FOCUSOUT = `focusout${EVENT_KEY10}`;
+  var EVENT_HIDE4 = `hide${EVENT_KEY10}`;
+  var EVENT_HIDDEN4 = `hidden${EVENT_KEY10}`;
+  var EVENT_SHOW4 = `show${EVENT_KEY10}`;
+  var EVENT_SHOWN4 = `shown${EVENT_KEY10}`;
   var CLASS_NAME_INSTANT2 = "toast-instant";
   var CLASS_NAME_SHOW4 = "show";
-  var DefaultType8 = {
+  var DefaultType9 = {
     autohide: "boolean",
     delay: "number"
   };
-  var Default8 = {
+  var Default9 = {
     autohide: true,
     delay: 5e3
   };
@@ -4547,13 +4860,13 @@ var MympdBootstrap = (() => {
       this._setListeners();
     }
     static get Default() {
-      return Default8;
+      return Default9;
     }
     static get DefaultType() {
-      return DefaultType8;
+      return DefaultType9;
     }
     static get NAME() {
-      return NAME9;
+      return NAME10;
     }
     async show() {
       if (EventHandler.trigger(this._element, EVENT_SHOW4).defaultPrevented) return;
@@ -4758,6 +5071,13 @@ bootstrap/js/dist/menu.js:
 bootstrap/js/dist/range.js:
   (*!
   * Bootstrap range.js v6.0.0-alpha.2 (https://getbootstrap.com/)
+  * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
+  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+  *)
+
+bootstrap/js/dist/scrollspy.js:
+  (*!
+  * Bootstrap scrollspy.js v6.0.0-alpha.2 (https://getbootstrap.com/)
   * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)
   * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
   *)

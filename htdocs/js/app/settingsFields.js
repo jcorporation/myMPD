@@ -557,51 +557,9 @@ const settingsWebuiFields = {
         "form": "modalSettingsNavigationBarFrm",
         "help": "helpSettingsBackButton"
     },
-    "initialSidebarState": {
-        "defaultValue": "auto",
-        "validValues": {
-            "auto": "Auto",
-            "open": "Open",
-            "closed": "Closed"
-        },
-        "inputType": "select",
-        "title": "Initial Sidebar State",
-        "form": "modalSettingsNavigationBarFrm",
-        "help": "helpSettingsInitialSidebarState"
-    },
-    "enableScripting": {
-        "defaultValue": true,
-        "inputType": "checkbox",
-        "title": "Scripting",
-        "form": "modalSettingsFurtherFeaturesFrm",
-        "warn": "Lua is not compiled in",
-        "help": "helpSettingsEnableScripting"
-    },
-    "enableTimer": {
-        "defaultValue": true,
-        "inputType": "checkbox",
-        "title": "Timer",
-        "form": "modalSettingsFurtherFeaturesFrm",
-        "help": "helpSettingsEnableTimer"
-    },
-    "enableMounts": {
-        "defaultValue": true,
-        "inputType": "checkbox",
-        "title": "Mounts",
-        "form": "modalSettingsFurtherFeaturesFrm",
-        "warn": "MPD does not support mounts",
-        "help": "helpSettingsEnableMounts"
-    },
     "enableLocalPlayback": {
         "defaultValue": false,
         "inputType": "checkbox",
-    },
-    "enablePartitions": {
-        "defaultValue": false,
-        "inputType": "checkbox",
-        "title": "Partitions",
-        "form": "modalSettingsFurtherFeaturesFrm",
-        "help": "helpSettingsEnablePartitions"
     },
     "enableLyrics": {
         "defaultValue": true,
@@ -709,6 +667,18 @@ const settingsWebuiFields = {
         "title": "Startup view",
         "form": "modalSettingsStartupFrm",
         "onChange": "eventChangeTheme"
+    },
+    "initialSidebarState": {
+        "defaultValue": "auto",
+        "validValues": {
+            "auto": "Auto",
+            "open": "Open",
+            "closed": "Closed"
+        },
+        "inputType": "select",
+        "title": "Initial Sidebar State",
+        "form": "modalSettingsStartupFrm",
+        "help": "helpSettingsInitialSidebarState"
     },
     "musicbrainzLinks": {
         "defaultValue": true,

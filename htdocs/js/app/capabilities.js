@@ -14,8 +14,8 @@ function setFeatures() {
     features.featAdvAlbum = settings.albumMode === 'adv';
     features.featCacert = settings.features.featCacert;
     features.featVolumeLevel = settings.webuiSettings.footerVolumeLevel;
-    features.featScripting = settings.webuiSettings.enableScripting && settings.features.featScripting;
-    features.featTimer = settings.webuiSettings.enableTimer;
+    features.featScripting = settings.features.featScripting;
+    features.featTimer = true;
     features.featMediaSession = settings.webuiSettings.mediaSession && detectFeatureMediaSession();
     features.featMediaSessionSetPositionState = detectFeatureMediaSessionSetPositionState();
     features.featFooterNotifications = settings.webuiSettings.footerNotifications;
@@ -48,13 +48,10 @@ function setFeatures() {
         features.featLyrics = settings.webuiSettings.enableLyrics
             ? settings.features.featLibrary
             : false;
-        features.featMounts = settings.webuiSettings.enableMounts
-            ? settings.features.featMounts
-            : false;
+        features.featMounts = settings.features.featMounts;
         features.featNeighbors = settings.webuiSettings.enableMounts
             ? settings.features.featNeighbors
             : false;
-        features.featPartitions = settings.webuiSettings.enablePartitions;
         features.featPlaylists = settings.features.featPlaylists;
         features.featSmartplsAvailable = settings.features.featPlaylists && settings.features.featTags;
         features.featSmartpls = settings.features.featPlaylists && settings.features.featTags
@@ -74,7 +71,7 @@ function setFeatures() {
         features.featDbAdded = settings.features.featDbAdded;
         features.featStickerAdv  = features.featStickers && settings.features.featStickerAdv;
         features.featStringnormalization = settings.features.featStringnormalization;
-        features.featMoveOutput = settings.features.featMoveOutput && features.featPartitions;
+        features.featMoveOutput = settings.features.featMoveOutput;
     }
 }
 

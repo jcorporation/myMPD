@@ -4,7 +4,7 @@
 
 // https://code.visualstudio.com/docs/nodejs/working-with-javascript
 
-declare var MympdBootstrap: object;
+declare var MympdBootstrap: { [key: string]: any };
 declare var i18n: object;
 
 interface ChildNode {

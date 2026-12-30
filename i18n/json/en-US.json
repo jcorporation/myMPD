@@ -72,8 +72,8 @@
     "helpSettingsMaxElementsPerPage": "Maximum Elements to display on one page.",
     "helpSettingsHelp": "Shows this style of help messages.",
     "helpSettingsDynamicBackground": "Type of context sensitive background.",
-    "helpSettingsEnableScripting": "Enables the myMPD scripting feature.",
-    "helpSettingsEnableTimer": "Enables the myMPD timer feature. Timers can start or stop playback and can execute scripts.",
+
+
     "helpSettingsEnableMounts": "Enables the MPD mounts and neighbors features.",
     "helpSettingsEnablePartitions": "Enables the MPD partition feature.",
     "helpSettingsEnableLyrics": "Enables the support of synced and unsynced lyrics.",

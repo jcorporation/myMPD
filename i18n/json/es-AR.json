@@ -357,7 +357,7 @@
     "Fast rewind": "Retroceso rápido",
     "Favorite and WebradioDb entry are different": "El favorito y la entrada de WebradioDB son diferentes",
     "Favorite is up-to-date": "El favorito está actualizado",
-    "Features": "Funciones",
+
     "Feedback": "Comentarios",
     "Fetch myMPD settings": "Obtener la configuración de myMPD",
     "fifo": "fifo",
@@ -382,7 +382,7 @@
     "Free Lossless Audio Codec": "Free Lossless Audio Codec",
     "Fri": "Vie",
     "From": "De",
-    "Further Features": "Mas funciones",
+
     "Fuzzy match (~~)": "Coincidencia aproximada (~~)",
     "General": "General",
     "Generate smart playlist per": "Generar lista de reproducción inteligente por",
@@ -446,8 +446,8 @@
     "helpSettingsEnableLyrics": "Habilita el soporte de letras sincronizadas y no sincronizadas.",
     "helpSettingsEnableMounts": "Habilita la función de montajes y vecinos de MPD.",
     "helpSettingsEnablePartitions": "Habilita la función de particiones de MPD.",
-    "helpSettingsEnableScripting": "Habilita la función de scripting de myMPD.",
-    "helpSettingsEnableTimer": "Habilita la función de temporizadores de myMPD. Los temporizadores pueden iniciar o detener la reproducción, y ejecutar scripts.",
+
+
     "helpSettingsFeedback": "Califica las canciones por Me gusta/No me gusta o con 5 estrellas.",
     "helpSettingsGeneratePlsTags": "Crea una lista de reproducción por cada valor de las etiquetas seleccionadas.",
     "helpSettingsGridSize": "Tamaño de las imágenes en la vista de cuadrícula.",
@@ -610,6 +610,7 @@
     "lesser": "menor",
     "lesser (numeric)": "menor (numérico)",
     "Libmpdclient version": "Versión de libmpdclient",
+    "Library & metadata": "Biblioteca y metadatos",
     "License": "Licencia",
     "Light": "Claro",
     "Like": "Me gusta",
@@ -1022,7 +1023,7 @@
     "Script successfully updated.": "Script actualizado con éxito.",
     "Script syntax is valid": "La sintaxis del script es válida",
     "Script widget": "Widget de script",
-    "Script widgets": "Widgets de script",
+
     "Search": "Buscar",
     "search": "buscar",
     "Search queue": "Buscar fila",
@@ -1147,6 +1148,7 @@
     "Start playing failed": "Error al iniciar la reproducción",
     "starts_with": "comienza_con",
     "Startup": "Inicio",
+    "Startup & behavior": "Inicio y comportamiento",
     "Startup view": "Vista de inicio",
     "state": "estado",
     "Statistics": "Estadísticas",

@@ -19,8 +19,29 @@ function initModalSettings() {
     createForm(settingsLocalFields, 'modalSettings', forms);
     // initialize myMPD custom elements
     initElements(elGetById('modalSettings'));
+    const settingsModal = elGetById('modalSettings');
+    const settingsModalBody = elGetById('modalSettingsBody');
+    const settingsNav = elGetById('modalSettingsNav');
+    const settingsScrollSpy = MympdBootstrap.ScrollSpy.getOrCreateInstance(settingsModalBody, {
+        target: '#modalSettingsNav'
+    });
+    settingsModalBody.addEventListener('activate.bs.scrollspy', function() {
+        updateSettingsNavCurrent(settingsNav);
+    });
+    settingsModal.addEventListener('shown.bs.dialog', function() {
+        settingsScrollSpy.refresh();
+        updateSettingsNavCurrent(settingsNav);
+    });
+    const settingsSearchInput = elGetById('modalSettingsSearchInput');
+    settingsSearchInput.addEventListener('input', function() {
+        filterSettings(settingsSearchInput.value);
+        settingsScrollSpy.refresh();
+        updateSettingsNavCurrent(settingsNav);
+    });
 
-    elGetById('modalSettings').addEventListener('show.bs.dialog', function () {
+    settingsModal.addEventListener('show.bs.dialog', function () {
+        settingsSearchInput.value = '';
+        filterSettings('');
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
                 cleanupModalId('modalSettings');
@@ -29,6 +50,63 @@ function initModalSettings() {
             }
         });
     });
+}
+
+/**
+ * Filters settings rows and navigation links by the search term
+ * @param {string} searchTerm search term
+ * @returns {void}
+ */
+function filterSettings(searchTerm) {
+    const search = searchTerm.trim().toLocaleLowerCase();
+    const modal = elGetById('modalSettings');
+    const sections = modal.querySelectorAll('.myMPDsettingsSection');
+    for (const section of sections) {
+        const sectionTitle = section.querySelector('h3')?.textContent ?? '';
+        const rows = section.querySelectorAll('.row');
+        let hasMatch = false;
+        for (const row of rows) {
+            const searchableText = (sectionTitle + ' ' + row.textContent).toLocaleLowerCase();
+            const matches = search === '' || searchableText.includes(search);
+            row.hidden = !matches;
+            hasMatch = hasMatch || matches;
+            const collapse = row.closest('.collapse');
+            if (search !== '' && matches && collapse !== null) {
+                collapse.classList.add('show');
+            }
+        }
+        section.hidden = search !== '' && !hasMatch;
+        const navLink = modal.querySelector('#modalSettingsNav a[href="#' + section.id + '"]');
+        if (navLink !== null) {
+            navLink.hidden = search !== '' && !hasMatch;
+            if (navLink.hidden) {
+                navLink.classList.remove('active');
+                navLink.removeAttribute('aria-current');
+            }
+        }
+    }
+    if (search === '') {
+        for (const collapse of modal.querySelectorAll('.collapse')) {
+            const toggle = modal.querySelector('[data-bs-target="#' + collapse.id + '"]');
+            collapse.classList.toggle('show', toggle instanceof HTMLInputElement && toggle.checked);
+        }
+    }
+}
+
+/**
+ * Synchronizes the active section link with its accessible current-location state
+ * @param {HTMLElement} settingsNav settings navigation element
+ * @returns {void}
+ */
+function updateSettingsNavCurrent(settingsNav) {
+    for (const link of settingsNav.querySelectorAll('.nav-link')) {
+        if (link.classList.contains('active') && !link.hidden) {
+            link.setAttribute('aria-current', 'location');
+        }
+        else {
+            link.removeAttribute('aria-current');
+        }
+    }
 }
 
 /**
@@ -219,7 +297,6 @@ function populateSettingsFrm() {
 
     // handle features: show or hide warnings - use the settings object
     setFeatureBtnId('modalSettingsEnableLyricsInput', settings.features.featLibrary);
-    setFeatureBtnId('modalSettingsEnableScriptingInput', settings.features.featScripting);
     setFeatureBtnId('modalSettingsEnableMountsInput', settings.features.featMounts);
 }
 

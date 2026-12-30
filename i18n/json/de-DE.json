@@ -358,7 +358,7 @@
     "Fast rewind": "Zurück spulen",
     "Favorite and WebradioDb entry are different": "Favorit und WebradioDB Eintrag unterscheiden sich",
     "Favorite is up-to-date": "Favorit ist aktuell",
-    "Features": "Features",
+
     "Feedback": "Wertung",
     "Fetch myMPD settings": "Lade myMPD Einstellungen",
     "fifo": "FIFO",
@@ -383,7 +383,7 @@
     "Free Lossless Audio Codec": "Free Lossless Audio Codec",
     "Fri": "Fr",
     "From": "Von",
-    "Further Features": "Weitere Features",
+
     "Fuzzy match (~~)": "Ungefähre Übereinstimmung",
     "General": "Allgemein",
     "Generate smart playlist per": "Erstelle intelligente Wiedergabelisten für",
@@ -447,8 +447,8 @@
     "helpSettingsEnableLyrics": "Aktiviert die Anzeige von synchronisierten und einfachen Liedtexten.",
     "helpSettingsEnableMounts": "Aktiviert die MPD Mounts und Neighbors Features.",
     "helpSettingsEnablePartitions": "Aktiviert das MPD Partitionen Feature.",
-    "helpSettingsEnableScripting": "Aktiviert das myMPD Skripting Feature.",
-    "helpSettingsEnableTimer": "Aktiviert das myMPD Timer Feature. Timer können die Wiedergabe starten und stoppen und Skripte ausführen.",
+
+
     "helpSettingsFeedback": "Bewerte Lieder mit gefällt mir (nicht) oder 5 Sternen.",
     "helpSettingsGeneratePlsTags": "Erstellt eine Wiedergabeliste für jeden Wert der gewählten Tags.",
     "helpSettingsGridSize": "Größe der Bilder in der Gridansicht.",
@@ -611,6 +611,7 @@
     "lesser": "kleiner",
     "lesser (numeric)": "kleiner (numerisch)",
     "Libmpdclient version": "Libmpdclient Version",
+    "Library & metadata": "Bibliothek & Metadaten",
     "License": "Lizenz",
     "Light": "Hell",
     "Like": "Wertung",
@@ -1023,7 +1024,7 @@
     "Script successfully updated.": "Skript erfolgreich aktualisiert.",
     "Script syntax is valid": "Syntax des Scripts ist gültig",
     "Script widget": "Skript Widget",
-    "Script widgets": "Skript Widgets",
+
     "Search": "Suchen",
     "search": "Suche",
     "Search queue": "Warteschlange durchsuchen",
@@ -1148,6 +1149,7 @@
     "Start playing failed": "Wiedergabe konnte nicht gestartet werden",
     "starts_with": "beginnt mit",
     "Startup": "Start",
+    "Startup & behavior": "Start und Verhalten",
     "Startup view": "Startbildschirm",
     "state": "Status",
     "Statistics": "Statistiken",

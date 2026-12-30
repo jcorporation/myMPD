@@ -357,7 +357,7 @@
     "Fast rewind": "Retour en arrière rapide",
     "Favorite and WebradioDb entry are different": "Les entrées de la base de webradio et des favoris sont différentes",
     "Favorite is up-to-date": "Les favoris sont à jour",
-    "Features": "Fonctionalités",
+
     "Feedback": "Note",
     "Fetch myMPD settings": "Récupération des paramètres de myMPD",
     "fifo": "FIFO",
@@ -382,7 +382,7 @@
     "Free Lossless Audio Codec": "Free Lossless Audio Codec",
     "Fri": "Ven",
     "From": "De",
-    "Further Features": "Autres fonctionalités",
+
     "Fuzzy match (~~)": "Recherche Floue",
     "General": "Général",
     "Generate smart playlist per": "Générer une liste de lecture intelligente par",
@@ -446,8 +446,8 @@
     "helpSettingsEnableLyrics": "Activer le support des paroles, synchronisées et non synchronisées.",
     "helpSettingsEnableMounts": "Activer les points de montage MPD et les fonctions de voisinage.",
     "helpSettingsEnablePartitions": "Activer la fonctionnalité de partitions MPD.",
-    "helpSettingsEnableScripting": "Activer la fonctionalité de scripting myMPD.",
-    "helpSettingsEnableTimer": "Activer la fonctionnalité de programmation horaire. Une programmation horaire peut arrêter et enclencher la lecture et peut exécuter des scripts.",
+
+
     "helpSettingsFeedback": "Note les chansons avec j'aime (pas) ou de 1 à 5 étoiles.",
     "helpSettingsGeneratePlsTags": "Créer une smartplaylist pour chacune des valeurs des tags sélectionnés.",
     "helpSettingsGridSize": "Taille des images dans la vue en grille.",
@@ -610,6 +610,7 @@
     "lesser": "plus petit",
     "lesser (numeric)": "Plus petit que (nombre)",
     "Libmpdclient version": "Version de Libmpdclient",
+    "Library & metadata": "Bibliothèque et métadonnées",
     "License": "License",
     "Light": "Clair",
     "Like": "J'aime",
@@ -1022,7 +1023,7 @@
     "Script successfully updated.": "Le script a été uploadé avec succès",
     "Script syntax is valid": "La syntaxe du script est valide",
     "Script widget": "Widget de script",
-    "Script widgets": "Widgets de script",
+
     "Search": "Recherche",
     "search": "Recherche",
     "Search queue": "Chercher dans la file de lecture",
@@ -1147,6 +1148,7 @@
     "Start playing failed": "Echec de lecture",
     "starts_with": "débute par",
     "Startup": "Démarrage",
+    "Startup & behavior": "Démarrage et comportement",
     "Startup view": "Vue au démarrage",
     "state": "état",
     "Statistics": "Statistiques",

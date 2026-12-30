@@ -357,7 +357,7 @@
     "Fast rewind": "",
     "Favorite and WebradioDb entry are different": "La entrada Favorito y WebradioDb son diferentes",
     "Favorite is up-to-date": "",
-    "Features": "Funcionalidades",
+
     "Feedback": "",
     "Fetch myMPD settings": "Obtener la configuración de myMPD",
     "fifo": "",
@@ -382,7 +382,7 @@
     "Free Lossless Audio Codec": "Codificador de Audio Libre y Sin Pérdidas",
     "Fri": "Vie",
     "From": "De",
-    "Further Features": "Mas funcionalidades",
+
     "Fuzzy match (~~)": "",
     "General": "General",
     "Generate smart playlist per": "Generar lista de reproducción inteligente desde",
@@ -446,8 +446,8 @@
     "helpSettingsEnableLyrics": "",
     "helpSettingsEnableMounts": "",
     "helpSettingsEnablePartitions": "",
-    "helpSettingsEnableScripting": "",
-    "helpSettingsEnableTimer": "",
+
+
     "helpSettingsFeedback": "",
     "helpSettingsGeneratePlsTags": "",
     "helpSettingsGridSize": "",
@@ -610,6 +610,7 @@
     "lesser": "",
     "lesser (numeric)": "",
     "Libmpdclient version": "",
+    "Library & metadata": "Biblioteca y metadatos",
     "License": "",
     "Light": "",
     "Like": "",
@@ -1022,7 +1023,7 @@
     "Script successfully updated.": "",
     "Script syntax is valid": "",
     "Script widget": "",
-    "Script widgets": "",
+
     "Search": "",
     "search": "",
     "Search queue": "",
@@ -1147,6 +1148,7 @@
     "Start playing failed": "",
     "starts_with": "",
     "Startup": "",
+    "Startup & behavior": "Inicio y comportamiento",
     "Startup view": "",
     "state": "",
     "Statistics": "",
