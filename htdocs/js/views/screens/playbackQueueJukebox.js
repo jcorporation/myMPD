@@ -96,8 +96,14 @@ function getJukeboxList(view) {
     );
     modeLink.addEventListener('click', function(event) {
         event.preventDefault();
+        elGetById('modalPlaybackJukeboxTabTab').click();
         openModal('modalPlayback');
     }, false);
+    if (settings.partition.jukeboxMode === 'off') {
+        elDisableId('PlaybackQueueJukeboxAlbumRefillBtn');
+        elDisableId('PlaybackQueueJukeboxSongRefillBtn');
+        return;
+    }
     sendAPIview("MYMPD_API_JUKEBOX_LIST", {
         "offset": app.current.offset,
         "limit": app.current.limit,
@@ -115,7 +121,7 @@ function parseJukeboxList(obj) {
     const view = settings.partition.jukeboxMode === 'album'
         ? 'Album'
         : 'Song';
-    if (app.current.view !== 'QueueJukebox' + view) {
+    if (app.current.view !== 'PlaybackQueueJukebox' + view) {
         appGoto({view: view === 'Album' ? 'PlaybackQueueJukeboxAlbum' : 'PlaybackQueueJukeboxSong'});
     }
 
