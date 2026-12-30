@@ -1304,9 +1304,6 @@ iframe.myMPDwidgetIframe {
   pointer-events: none;
 }
 
-.myMPDsettingsSection {
-  scroll-margin-block-start: 3.5rem;
-}
 
 .myMPDmodalSettingsSidebar {
   background-color: var(--mympd-navbar-bg);
