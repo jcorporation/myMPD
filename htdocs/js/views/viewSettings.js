@@ -88,15 +88,74 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     });
     toolbarLeft.appendChild(save);
 
+    const saveAsGroup = elCreateEmpty('div', {"class": ["btn-group", "me-3"]});
     const saveAs = elCreateTextTn('button', {
         "type": "button",
-        "class": ["btn-solid", "theme-secondary", "me-3"]
+        "class": ["btn-solid", "theme-secondary"],
+        "data-bs-toggle": "menu",
+        "aria-expanded": "false"
     }, 'Save as');
-    saveAs.addEventListener('click', function(event) {
-        event.preventDefault();
-        showSaveViewAsDialog(viewName);
+    const nameId = 'viewProfileSaveAsName';
+    const name = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
+        "id": nameId,
+        "class": ["form-control"],
+        "type": "text",
+        "maxlength": 64,
+        "required": true,
+        "placeholder": tn('New profile name'),
+        "aria-label": tn('New profile name')
+    }));
+    const saveAsMenu = elCreateNodes('div', {"class": ["menu", "p-3"]}, [
+        elCreateNodes('form', {}, [
+            elCreateTextTn('label', {"for": nameId, "class": ["form-label"]}, 'New profile name'),
+            name,
+            elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name'),
+            elCreateNodes('div', {"class": ["d-flex", "justify-content-end", "mt-3"]}, [
+                elCreateTextTn('button', {"type": "submit", "class": ["btn-solid", "theme-primary"]}, 'Save')
+            ])
+        ])
+    ]);
+    saveAsMenu.style.setProperty('--bs-menu-min-width', '18rem');
+    saveAsGroup.append(saveAs, saveAsMenu);
+    toolbarLeft.appendChild(saveAsGroup);
+    const saveAsMenuReference = {
+        "contextElement": saveAs,
+        "getBoundingClientRect": function() {
+            const drawerRect = contextMenuBody.getBoundingClientRect();
+            const buttonRect = saveAs.getBoundingClientRect();
+            const centerX = drawerRect.left + drawerRect.width / 2;
+            return {
+                "x": centerX,
+                "y": buttonRect.top,
+                "width": 0,
+                "height": 0,
+                "top": buttonRect.top,
+                "right": centerX,
+                "bottom": buttonRect.top,
+                "left": centerX
+            };
+        }
+    };
+    const saveAsMenuInstance = MympdBootstrap.Menu.getOrCreateInstance(saveAs, {
+        "placement": "top",
+        "reference": saveAsMenuReference
     });
-    toolbarLeft.appendChild(saveAs);
+    saveAsMenu.firstElementChild.addEventListener('submit', function(event) {
+        event.preventDefault();
+        name.value = name.value.trim();
+        if (name.checkValidity() === false) {
+            name.classList.add('is-invalid');
+            name.focus();
+            return;
+        }
+        saveView(viewName, name.value);
+        saveAsMenuInstance.hide();
+    });
+    name.addEventListener('input', function() {
+        if (name.checkValidity() === true) {
+            name.classList.remove('is-invalid');
+        }
+    });
 
     const addHome = elCreateIcon('button', {
         "type": "button",
@@ -157,89 +216,6 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     remove.disabled = initialProfile === 'Default';
 }
 
-/**
- * Prompts for a profile name and saves the current drawer draft under that name.
- * @param {string} viewName route view ID
- * @returns {void}
- */
-function showSaveViewAsDialog(viewName) {
-    const parentDialog = document.querySelector('dialog.drawer[open]') ??
-        document.querySelector('dialog.dialog[open]:not(.dialog-nonmodal)');
-    const parentHideEvent = parentDialog?.classList.contains('drawer') ? 'hide.bs.drawer' : 'hide.bs.dialog';
-    const titleId = 'viewProfileSaveAsTitle';
-    const inputId = 'viewProfileSaveAsName';
-    const title = elCreateTextTn('h5', {"id": titleId, "class": ["dialog-title"]}, 'Save as');
-    const name = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
-        "id": inputId,
-        "class": ["form-control"],
-        "type": "text",
-        "maxlength": 64,
-        "required": true,
-        "placeholder": tn('New profile name'),
-        "aria-label": tn('New profile name')
-    }));
-    const cancel = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-secondary"]}, 'Cancel');
-    const save = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-primary"]}, 'Save');
-    const dialog = elCreateNodes('dialog', {
-        "class": ["dialog"],
-        "aria-labelledby": titleId,
-        "tabindex": "-1"
-    }, [
-        elCreateNode('div', {"class": ["dialog-header"]}, title),
-        elCreateNodes('div', {"class": ["dialog-body"]}, [
-            elCreateTextTn('label', {"for": inputId, "class": ["form-label"]}, 'New profile name'),
-            name,
-            elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name')
-        ]),
-        elCreateNodes('div', {"class": ["dialog-footer", "justify-content-between"]}, [cancel, save])
-    ]);
-    const dialogInstance = new MympdBootstrap.Dialog(dialog, {"modal": false});
-    dialog.addEventListener('shown.bs.dialog', function() {
-        name.focus();
-    }, {"once": true});
-    const closeOnParentHide = function(event) {
-        if (event.target === parentDialog) {
-            dialog.classList.add('dialog-instant');
-            dialogInstance.hide();
-        }
-    };
-    dialog.addEventListener('hidden.bs.dialog', function() {
-        if (parentDialog !== null) {
-            parentDialog.removeEventListener(parentHideEvent, closeOnParentHide);
-        }
-        dialogInstance.dispose();
-        dialog.remove();
-    }, {"once": true});
-    cancel.addEventListener('click', function() {
-        dialogInstance.hide();
-    });
-    const saveProfile = function() {
-        name.value = name.value.trim();
-        if (name.checkValidity() === false) {
-            name.classList.add('is-invalid');
-            name.focus();
-            return;
-        }
-        saveView(viewName, name.value);
-        dialogInstance.hide();
-    };
-    save.addEventListener('click', saveProfile);
-    name.addEventListener('keydown', function(event) {
-        if (event.key === 'Enter') {
-            saveProfile();
-        }
-    });
-    name.addEventListener('input', function() {
-        if (name.checkValidity() === true) {
-            name.classList.remove('is-invalid');
-        }
-    });
-    (parentDialog !== null ? parentDialog : document.body).appendChild(dialog);
-    if (parentDialog !== null) {
-        parentDialog.addEventListener(parentHideEvent, closeOnParentHide);
-    }
-    dialogInstance.show();
-}
 
 /**
  * Creates sort controls for the album-detail song list.
