@@ -6,8 +6,10 @@
     <div class="dialog-body" id="modalSettingsBody">
         <div class="row g-4">
             <aside class="col-12 md:col-3 align-self-start z-sticky p-3 rounded-5 myMPDmodalSettingsSidebar">
-                <label class="visually-hidden" for="modalSettingsSearchInput" data-phrase="Search"></label>
-                <input id="modalSettingsSearchInput" type="search" class="form-control mb-3" data-placeholder-phrase="Search" />
+                <div class="input-group flex-grow-1 mb-5">
+                    <span class="input-group-text bg-secondary myMPDicon bi bi-search"></span>
+                    <input data-is="mympd-input-clear" data-clear-event="input" data-placeholder-phrase="Search" class="form-control rounded-end" id="modalSettingsSearchInput" />
+                </div>
                 <nav id="modalSettingsNav" class="nav flex-row flex-wrap md:flex-column" aria-label="Settings">
                     <a class="nav-link" href="#modalSettingsStartup" data-phrase="Startup & behavior"></a>
                     <a class="nav-link" href="#modalSettingsAppearance" data-phrase="Appearance"></a>
