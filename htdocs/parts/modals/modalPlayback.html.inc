@@ -12,7 +12,7 @@
                 <a class="nav-link" href="#modalPlaybackPresetsTab" data-bs-toggle="tab" data-height="true" data-phrase="Presets" id="modalPlaybackPresetsTabTab" aria-controls="modalPlaybackPresetsTab"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="tab-content">

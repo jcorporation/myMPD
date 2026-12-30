@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg dialog-scrollable" id="modalScriptExec" tabindex="-1" aria-labelledby="modalScriptExecDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalScriptExecDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-code-slash"></span><span data-phrase="Execute script" id="modalScriptExecTitle"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">

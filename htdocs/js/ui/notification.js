@@ -52,7 +52,7 @@ function toggleAlert(alertBoxId, state, msg) {
         switch(alertBoxId) {
             case 'alertCrit': {
                 alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
-                const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
+                const clBtn = elCreateEmpty('button', {"class": ["btn", "btn-sm", "rounded-circle", "bi", "bi-x-lg", "myMPDdialogHeaderButton"], "data-title-phrase": "Close", "aria-label": tn('Close')});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
                     event.preventDefault();
@@ -62,7 +62,7 @@ function toggleAlert(alertBoxId, state, msg) {
             }
             case 'alertMpdStatusError': {
                 alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
-                const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
+                const clBtn = elCreateEmpty('button', {"class": ["btn", "btn-sm", "rounded-circle", "bi", "bi-x-lg", "myMPDdialogHeaderButton"], "data-title-phrase": "Close", "aria-label": tn('Close')});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
                     event.preventDefault();
@@ -72,7 +72,7 @@ function toggleAlert(alertBoxId, state, msg) {
             }
             case 'alertJukeboxStatusError': {
                 alertBoxEl.classList.add("alert", "theme-danger", "myMPDtopAlertDismissible", "bi", "bi-" + severities.error.icon);
-                const clBtn = elCreateEmpty('button', {"class": ["btn-close"]});
+                const clBtn = elCreateEmpty('button', {"class": ["btn", "btn-sm", "rounded-circle", "bi", "bi-x-lg", "myMPDdialogHeaderButton"], "data-title-phrase": "Close", "aria-label": tn('Close')});
                 alertBoxEl.appendChild(clBtn);
                 clBtn.addEventListener('click', function(event) {
                     event.preventDefault();

@@ -30,6 +30,25 @@ function openModal(modal) {
 }
 
 /**
+ * Initializes fullscreen toggles in dialog template markup.
+ * @returns {void}
+ */
+function initModalFullscreen() {
+    for (const dialog of document.querySelectorAll('dialog.dialog:not(.dialog-nonmodal)')) {
+        const toggleButton = dialog.querySelector('.myMPDfullscreenToggle');
+        if (toggleButton === null) {
+            continue;
+        }
+        toggleButton.addEventListener('click', function() {
+            const isFullscreen = dialog.classList.toggle('dialog-fullscreen');
+            toggleButton.classList.toggle("bi-arrows-fullscreen", isFullscreen === false);
+            toggleButton.classList.toggle("bi-fullscreen-exit", isFullscreen);
+            toggleButton.setAttribute('aria-pressed', String(isFullscreen));
+        }, false);
+    }
+}
+
+/**
  * Sets the focus to the first input or select element
  * @param {EventTarget | Element} container the parent of the elements
  * @returns {void}

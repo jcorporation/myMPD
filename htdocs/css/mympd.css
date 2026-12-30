@@ -33,6 +33,10 @@
   --bs-input-group-addon-border-color: var(--bs-secondary-bg);
 }
 
+.btn:focus-visible {
+  outline: none;
+}
+
 .btn-solid {
   --bs-btn-active-bg: var(--mympd-highlightcolor);
   --bs-btn-active-color: var(--mympd-highlightcolor-contrast);
@@ -614,17 +618,15 @@ table.myMPDsmallWidth [data-col="Action"] {
 
 .myMPDoverviewActions {
   position: absolute;
-  right: 1rem;
-  top: 0.5rem;
+  right: 1.5rem;
+  top: 1.5rem;
   z-index: 2;
 }
 
 #HomeContainer,
 #LibraryOverviewContainer,
 #PlaybackOverviewContainer {
-  margin-left: -1rem;
-  width: calc(100% + 1rem);
-  overflow-x: auto;
+  margin-right: 1.5rem;
 }
 
 .myMPDoverviewGrid {
@@ -1078,6 +1080,15 @@ div.myMPDoverviewShortcutPreview {
   padding-bottom: 0;
   text-align: center;
   padding-top: 1rem;
+}
+
+.myMPDdialogHeaderButton {
+  align-items: center;
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  padding: 0;
+  width: 2rem;
 }
 
 .myMPDfullHeight {

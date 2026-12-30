@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalOverviewShortcut" tabindex="-1" aria-labelledby="modalOverviewShortcutDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalOverviewShortcutDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalOverviewShortcutTitle" data-phrase="Edit icon"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">

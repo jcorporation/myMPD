@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalPartitionOutputs" tabindex="-1" aria-labelledby="modalPartitionOutputsDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalPartitionOutputsDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-volume-up"></span> <span data-phrase="Move an output to this partition"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="table-responsive overflow-auto">

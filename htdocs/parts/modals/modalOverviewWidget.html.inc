@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-sm" id="modalOverviewWidget" tabindex="-1" aria-labelledby="modalOverviewWidgetDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalOverviewWidgetDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-grid-3x3-gap"></span> <span data-phrase="Add widget"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">

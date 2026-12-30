@@ -122,13 +122,14 @@ test('i18nHtml translates text, title, label, placeholder, plural data, and clos
         'data-phrase-data': '{"name":"albums"}',
         'data-is': 'mympd-input-clear'
     }, '');
-    const closeButton = createMockElement('button', {}, '');
+    const closeButton = createMockElement('button', {
+        'data-title-phrase': 'Close'
+    }, '');
     const elements = {
         '[data-phrase]': [pluralText],
-        '[data-title-phrase]': [button],
+        '[data-title-phrase]': [button, closeButton],
         '[data-label-phrase]': [label],
-        '[data-placeholder-phrase]': [clearInput],
-        'button.btn-close': [closeButton]
+        '[data-placeholder-phrase]': [clearInput]
     };
     const root = {
         querySelectorAll(selector) {

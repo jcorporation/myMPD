@@ -168,12 +168,6 @@ function elCreateEmpty(tagName, attributes) {
                 tag.setAttribute(key, String(attributes[key]));
         }
     }
-    if (tagName === 'button' &&
-        tag.classList.contains('btn-close') &&
-        tag.hasAttribute('aria-label') === false)
-    {
-        tag.setAttribute('aria-label', tn('Close'));
-    }
     return tag;
 }
 

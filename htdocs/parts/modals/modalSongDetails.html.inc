@@ -15,7 +15,7 @@
                 <a class="nav-link" href="#modalSongDetailsTabComments" data-bs-toggle="tab" data-height="true" data-phrase="Comments" id="modalSongDetailsTabCommentsTab" aria-controls="modalSongDetailsTabComments"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="tab-content">

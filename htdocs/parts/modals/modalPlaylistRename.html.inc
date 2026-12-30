@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalPlaylistRename" tabindex="-1" aria-labelledby="modalPlaylistRenameDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalPlaylistRenameDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Rename playlist"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="row mb-5">

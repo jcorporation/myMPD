@@ -9,7 +9,7 @@
                 <a id="modalNotificationsLogsTab" class="nav-link" href="#modalNotificationsLogsTabPane" data-bs-toggle="tab" data-height="true" data-phrase="Logs" aria-controls="modalNotificationsLogsTabPane"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="tab-content">

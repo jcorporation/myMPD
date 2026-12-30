@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalRadioFavoriteEdit" tabindex="-1" aria-labelledby="modalRadioFavoriteEditDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalRadioFavoriteEditDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-heart-fill"></span> <span data-phrase="Edit webradio favorite"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="row mb-5">

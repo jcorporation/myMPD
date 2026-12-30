@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalTimer" tabindex="-1" aria-labelledby="modalTimerDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalTimerDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-stopwatch"></span> <span data-phrase="Timer"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="tab-content">

@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalMaintenance" tabindex="-1" aria-labelledby="modalMaintenanceDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalMaintenanceDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-tools"></span> <span data-phrase="Maintenance"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="mb-5 row">

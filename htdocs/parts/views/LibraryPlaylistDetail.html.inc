@@ -141,7 +141,7 @@
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="LibraryPlaylistDetailSearchCrumb"></div>
     <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none bi bi-exclamation-triangle">
         <span></span>
-        <button class="btn-close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
+        <button type="button" class="btn btn-sm rounded-circle bi bi-x-lg myMPDdialogHeaderButton" data-title-phrase="Close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
     </div>
     <small id="LibraryPlaylistDetailType"></small>
     <div class="row my-5">

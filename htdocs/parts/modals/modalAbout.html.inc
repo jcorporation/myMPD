@@ -9,7 +9,7 @@
                 <a class="nav-link myMPDalwaysEnabled" href="#modalAboutTabShortcuts" data-bs-toggle="tab" data-height="true" data-phrase="Shortcuts" id="modalAboutTabShortcutsTab" aria-controls="modalAboutTabShortcuts"></a>
             </li>
         </ul>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div class="tab-content">

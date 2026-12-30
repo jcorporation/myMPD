@@ -255,6 +255,7 @@ function appInit() {
     initBrowse();
     initContextMenuOffcanvas();
     initLocalPlayback();
+    initModalFullscreen();
     initModalAbout();
     initModalEnterPin();
     initModalOverviewShortcut();

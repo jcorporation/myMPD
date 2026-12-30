@@ -89,7 +89,7 @@ function createContextMenuOffcanvasInit(contextMenuEl, type) {
     }
     contextMenuHeader.style.borderBottom = '';
     //close button
-    const closeBtn = elCreateEmpty('button', {"class": ["btn-close"]});
+    const closeBtn = elCreateEmpty('button', {"class": ["btn", "btn-sm", "ms-auto", "rounded-circle", "bi", "bi-x-lg", "myMPDdialogHeaderButton"], "data-title-phrase": "Close", "aria-label": tn('Close')});
     closeBtn.addEventListener('click', function() {
         MympdBootstrap.Drawer.getOrCreateInstance(contextMenuEl).hide();
     }, false);

@@ -229,9 +229,6 @@ function i18nHtml(root) {
             }
         }
     }
-    for (const closeButton of root.querySelectorAll('button.btn-close')) {
-        closeButton.setAttribute('aria-label', tn('Close'));
-    }
 }
 
 /**

@@ -397,15 +397,14 @@ test('elCreateText applies translated titles and handles empty text', () => {
     assert.equal(element.children.length, 0);
 });
 
-test('elCreateEmpty maps custom attributes and labels close buttons', () => {
+test('elCreateEmpty maps custom attributes and translated titles', () => {
     const element = helpers.elCreateEmpty('button', {
-        class: ['btn-close'],
+        'data-title-phrase': 'Close',
         is: 'custom-button'
     });
 
     assert.equal(element.getAttribute('data-is'), 'custom-button');
-    assert.equal(element.getAttribute('aria-label'), 'translated:Close');
-    assert.equal(element.classList.contains('btn-close'), true);
+    assert.equal(element.getAttribute('title'), 'translated:Close');
 });
 
 test('elCreateNode and elCreateNodes append non-null nodes', () => {

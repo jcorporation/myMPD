@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalPlaylistAddTo" tabindex="-1" aria-labelledby="modalPlaylistAddToDialogTitle">
     <div class="dialog-header">
         <h5 class="dialog-title" id="modalPlaylistAddToDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
-        <button type="button" class="btn-close" data-title-phrase="Close" data-bs-dismiss="dialog"></button>
+        <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
     <div class="dialog-body">
         <div id="modalPlaylistAddToAddStreamFrm" class="d-none">
