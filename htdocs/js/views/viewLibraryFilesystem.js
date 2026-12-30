@@ -150,25 +150,8 @@ function viewLibraryFilesystemListClickHandler(event, target) {
         elHide(imageList);
     }
 
-    if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = table.querySelector('tfoot');
-        elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data) {
-            parseFilesystemUpdate(row, data);
-        });
-        addTblFooter(tfoot,
-            elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
-        );
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parseFilesystemUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parseFilesystemUpdate(card, data);
+    updateViewItems(obj, app.current.view, function(item, data) {
+        parseFilesystemUpdate(item, data);
     });
 }
 

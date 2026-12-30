@@ -99,25 +99,8 @@ function parseDatabaseAlbumList(obj) {
     if (checkResult(obj, cardContainer, undefined) === false) {
         return;
     }
-    if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = cardContainer.querySelector('tfoot');
-        elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data) {
-            parseDatabaseAlbumListUpdate(row, data);
-        });
-        addTblFooter(tfoot,
-            elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
-        );
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parseDatabaseAlbumListUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parseDatabaseAlbumListUpdate(card, data);
+    updateViewItems(obj, app.current.view, function(item, data) {
+        parseDatabaseAlbumListUpdate(item, data);
     });
 }
 
@@ -265,7 +248,7 @@ function parseAlbumDetails(obj) {
     }
 
     const rowTitle = tn(settingsWebuiFields.clickSong.validValues[settings.webuiSettings.clickSong]);
-    updateTable(obj, 'LibraryDatabaseAlbumDetail', function(row, data) {
+    updateViewItems(obj, 'LibraryDatabaseAlbumDetail', function(row, data) {
         setData(row, 'type', 'song');
         setData(row, 'name', data.Title);
         setData(row, 'uri', data.uri);

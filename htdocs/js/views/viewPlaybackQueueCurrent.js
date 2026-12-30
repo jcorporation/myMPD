@@ -88,33 +88,21 @@ function parseQueue(obj) {
     if (settings['view' + app.current.view].mode === 'table') {
         const colspan = settings['viewPlaybackQueueCurrent'].fields.length;
         const smallWidth = uiSmallWidthTagRows();
-        const tfoot = table.querySelector('tfoot');
-        elClear(tfoot);
+
         const actionTd = elCreateEmpty('td', {"data-col": "Action"});
         addActionLinks(actionTd);
 
-        updateTable(obj, app.current.view, function(row, data) {
+        updateViewItems(obj, app.current.view, function(row, data) {
             parseQueueUpdate(row, data);
             parseQueueBody(row, data);
         }, function(row, data) {
             tableRow(row, data, app.current.view, colspan, smallWidth, actionTd);
         });
 
-        if (obj.result.totalEntities > 0) {
-            const totalTime = obj.result.totalTime > 0
-                ? elCreateText('span', {}, smallSpace + nDash + smallSpace + fmtDuration(obj.result.totalTime))
-                : elCreateEmpty('span', {});
-            addTblFooter(tfoot,
-                elCreateNodes('small', {}, [
-                    elCreateTextTnNr('span', {}, 'Num songs', obj.result.totalEntities),
-                    totalTime
-                ])
-            );
-        }
         return;
     }
     if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
+        updateViewItems(obj, app.current.view, function(card, data) {
             parseQueueUpdate(card, data);
             parseQueueBody(card, data);
         }, function(card, data) {
@@ -122,7 +110,7 @@ function parseQueue(obj) {
         });
         return;
     }
-    updateList(obj, app.current.view, function(card, data) {
+    updateViewItems(obj, app.current.view, function(card, data) {
         parseQueueUpdate(card, data);
         parseQueueBody(card, data);
     }, function(card, data) {

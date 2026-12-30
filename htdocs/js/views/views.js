@@ -67,18 +67,34 @@ function setView(viewName) {
  * @param {object} obj jsonrpc response
  * @param {string} viewName view name
  * @param {Function} perItemCallback callback for each row or card
+ * @param {Function} [createItemBodyCallback] callback to create the row or card body
+ * @param {Function} [createItemActionsCallback] callback to create grid or list actions
  * @returns {void}
  */
-function updateViewItems(obj, viewName, perItemCallback) {
+function updateViewItems(obj, viewName, perItemCallback, createItemBodyCallback, createItemActionsCallback) {
     const mode = settings['view' + viewName].mode;
     if (mode === 'table') {
-        updateTable(obj, viewName, perItemCallback);
+        const table = elGetById(viewName + 'List');
+        const tfoot = table.querySelector('tfoot');
+        if (tfoot !== null) {
+            elClear(tfoot);
+        }
+        updateTable(obj, viewName, perItemCallback, createItemBodyCallback);
+        if (tfoot !== null && obj.result.totalEntities > 0) {
+            const content = obj.result.totalTime > 0
+                ? elCreateNodes('small', {}, [
+                      elCreateTextTnNr('span', {}, 'Num entries', obj.result.totalEntities),
+                      elCreateText('span', {}, smallSpace + nDash + smallSpace + fmtDuration(obj.result.totalTime))
+                  ])
+                : elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities);
+            addTblFooter(tfoot, content);
+        }
     }
     else if (mode === 'grid') {
-        updateGrid(obj, viewName, perItemCallback);
+        updateGrid(obj, viewName, perItemCallback, createItemBodyCallback, createItemActionsCallback);
     }
     else {
-        updateList(obj, viewName, perItemCallback);
+        updateList(obj, viewName, perItemCallback, createItemBodyCallback, createItemActionsCallback);
     }
 }
 

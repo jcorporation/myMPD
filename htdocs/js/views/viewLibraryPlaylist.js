@@ -141,25 +141,8 @@ function parsePlaylistList(obj) {
         return;
     }
 
-    if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = table.querySelector('tfoot');
-        elClear(tfoot);
-        updateTable(obj, 'LibraryPlaylistList', function(row, data) {
-            parsePlaylistListUpdate(row, data);
-        });
-        addTblFooter(tfoot,
-            elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
-        );
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parsePlaylistListUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parsePlaylistListUpdate(card, data);
+    updateViewItems(obj, app.current.view, function(item, data) {
+        parsePlaylistListUpdate(item, data);
     });
 }
 
@@ -302,9 +285,7 @@ function parsePlaylistDetail(obj) {
     }
 
     if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = table.querySelector('tfoot');
-        elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data) {
+        updateViewItems(obj, app.current.view, function(row, data) {
             if (rw === true) {
                 row.setAttribute('draggable', 'true');
                 row.setAttribute('tabindex', 0);
@@ -315,7 +296,7 @@ function parsePlaylistDetail(obj) {
         return;
     }
     if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
+        updateViewItems(obj, app.current.view, function(card, data) {
             if (rw === true) {
                 card.setAttribute('draggable', 'true');
                 card.setAttribute('tabindex', '0');
@@ -325,7 +306,7 @@ function parsePlaylistDetail(obj) {
         setPlaylistDetailListInfo(obj.result.totalEntities, obj.result.totalTime);
         return;
     }
-    updateList(obj, app.current.view, function(card, data) {
+    updateViewItems(obj, app.current.view, function(card, data) {
         if (rw === true) {
             card.setAttribute('draggable', 'true');
             card.setAttribute('tabindex', '0');

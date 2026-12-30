@@ -66,27 +66,8 @@ function parseLastPlayed(obj) {
         return;
     }
 
-    if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = table.querySelector('tfoot');
-        elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data) {
-            parseLastPlayedUpdate(row, data);
-        });
-        if (obj.result.totalEntities > 0) {
-            addTblFooter(tfoot,
-                elCreateTextTnNr('small', {}, 'Num songs', obj.result.totalEntities)
-            );
-        }
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data) {
-            parseLastPlayedUpdate(card, data);
-        });
-        return;
-    }
-    updateList(obj, app.current.view, function(card, data) {
-        parseLastPlayedUpdate(card, data);
+    updateViewItems(obj, app.current.view, function(item, data) {
+        parseLastPlayedUpdate(item, data);
     });
 }
 

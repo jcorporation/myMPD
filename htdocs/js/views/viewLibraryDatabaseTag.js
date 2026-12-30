@@ -78,31 +78,26 @@ function viewLibraryDatabaseTagListListClickHandler(event, target) {
     elGetById('LibraryDatabaseTagListTitle').textContent = tn(obj.result.tag);
 
     if (settings['view' + app.current.view].mode === 'table') {
-        const tfoot = cardContainer.querySelector('tfoot');
         const colspan = settings['view' + app.current.view].fields.length;
         const smallWidth = uiSmallWidthTagRows();
         const actionTd = elCreateEmpty('td', {"data-col": "Action"});
         addActionLinks(actionTd, obj.result.tag);
-        elClear(tfoot);
-        updateTable(obj, app.current.view, function(row, data, result) {
+        updateViewItems(obj, app.current.view, function(row, data, result) {
             parseDatabaseTagListUpdate(row, data, result);
         }, function(row, data) {
             tableRow(row, data, app.current.view, colspan, smallWidth, actionTd);
         });
-        addTblFooter(tfoot,
-            elCreateTextTnNr('small', {}, 'Num entries', obj.result.totalEntities)
-        );
         return;
     }
     if (settings['view' + app.current.view].mode === 'grid') {
-        updateGrid(obj, app.current.view, function(card, data, result) {
+        updateViewItems(obj, app.current.view, function(card, data, result) {
             parseDatabaseTagListUpdate(card, data, result);
         }, undefined, function(footer, data, result) {
             addActionLinks(footer, result.tag);
         });
         return;
     }
-    updateList(obj, app.current.view, function(card, data, result) {
+    updateViewItems(obj, app.current.view, function(card, data, result) {
         parseDatabaseTagListUpdate(card, data, result);
     }, undefined, function(footer, data, result) {
         addActionLinks(footer, result.tag);
