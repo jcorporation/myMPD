@@ -11,6 +11,19 @@ const calls = [];
 let sortClickHandler;
 let listUpdateCallback;
 let listFooterCallback;
+/**
+ * Captures the list-rendering callbacks passed by the view adapter.
+ * @param {object} obj response object
+ * @param {string} view view name
+ * @param {function(HTMLElement, object, object): void} updateCallback item update callback
+ * @param {function(HTMLElement, object): void} unused body callback
+ * @param {function(HTMLElement, object, object): void} footerCallback item actions callback
+ */
+function updateListMock(obj, view, updateCallback, unused, footerCallback) {
+    listUpdateCallback = updateCallback;
+    listFooterCallback = footerCallback;
+    calls.push(['updateList', view]);
+}
 const elements = {
     btnLibraryDatabaseTagListTag: { textContent: '' },
     LibraryDatabaseTagListTagDropdown: {},
@@ -89,10 +102,8 @@ const context = vm.createContext({
     },
     myEncodeURIComponent: encodeURIComponent,
     checkResult() { return true; },
-    updateList(obj, view, updateCallback, unused, footerCallback) {
-        listUpdateCallback = updateCallback;
-        listFooterCallback = footerCallback;
-        calls.push(['updateList', view]);
+    updateViewItems(obj, view, updateCallback, bodyCallback, footerCallback) {
+        updateListMock(obj, view, updateCallback, bodyCallback, footerCallback);
     },
     addActionLinks(...args) {
         calls.push(['actionLinks', ...args]);
