@@ -554,7 +554,7 @@ const settingsWebuiFields = {
         "defaultValue": false,
         "inputType": "checkbox",
         "title": "History back button",
-        "form": "modalSettingsNavigationBarFrm",
+        "form": "modalSettingsNavigationFrm",
         "help": "helpSettingsBackButton"
     },
     "enableLocalPlayback": {
@@ -684,7 +684,7 @@ const settingsWebuiFields = {
         "defaultValue": true,
         "inputType": "checkbox",
         "title": "Show MusicBrainz links",
-        "form": "modalSettingsTagsFrm",
+        "form": "modalSettingsAlbumDetailFrm",
         "help": "helpSettingsMusicBrainzLinks"
     },
     "outputIcons": {
@@ -721,7 +721,7 @@ const settingsWebuiFields = {
         "defaultValue": false,
         "inputType": "checkbox",
         "title": "Show work in album detail",
-        "form": "modalSettingsTagsFrm",
+        "form": "modalSettingsAlbumDetailFrm",
         "help": "helpSettingsShowWorkTagAlbumDetail"
     },
     "browseDatabaseAlbumListSort": {
