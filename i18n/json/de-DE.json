@@ -789,7 +789,6 @@
     "Name does not change": "Name würde sich nicht ändern",
     "Navigation": "Navigation",
     "Navigation bar": "Navigationsleiste",
-    "Neighbors": "Neighbors",
     "Neighbors are disabled": "Kein Neighbor Plugin aktiviert",
     "never": "noch nie",
     "New": "Neu",
@@ -1353,6 +1352,7 @@
     "Show song search": "Musiksuche anzeigen",
     "Use the Add to overview menu to add widgets and shortcuts.": "Verwenden Sie das Menü „Zur Übersicht hinzufügen“, um Widgets und Verknüpfungen hinzuzufügen.",
     "helpSettingsInitialSidebarState": "Legt fest, ob die Navigationsleiste anfangs vollständig angezeigt oder eingeklappt ist.",
-    "Save as": "Speichern als",
-    "Edit icon": "Icon bearbeiten"
+    "Edit icon": "Icon bearbeiten",
+    "Empty list, add from": "Leere Liste, füge Einträge hinzu:",
+    "Save as": "Speichern als"
 }

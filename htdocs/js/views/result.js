@@ -6,19 +6,23 @@
 /** @module result_js */
 
 /**
- * Creates an empty list hint
+ * Creates an empty-state message for a view mode.
  * @param {number} colspan column count
- * @param {string} mode table or grid
- * @returns {HTMLElement} created row
+ * @param {string} mode table, grid, list, or modalTable
+ * @param {HTMLElement} [content] custom empty-state content
+ * @returns {HTMLElement} created empty-state element
  */
-function emptyMsgEl(colspan, mode) {
+function emptyMsgEl(colspan, mode, content) {
+    const message = content ?? elCreateTextTn('span', {}, 'Empty list');
     if (mode === 'grid') {
-        return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Empty list');
+        return elCreateNodes('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-secondary", "bi", "bi-info-circle"]}, [message]);
+    }
+    const alert = elCreateNode('div', {"class": ["alert", "theme-secondary", "bi", "bi-info-circle"]}, message);
+    if (mode === 'list') {
+        return elCreateNode('div', {"class": ["list-group-item", "myMPDnotClickable"]}, alert);
     }
     return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
-        elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "theme-secondary", "bi", "bi-info-circle"]}, 'Empty list')
-        )
+        elCreateNode('td', {"colspan": colspan}, alert)
     );
 }
 
@@ -27,17 +31,19 @@ function emptyMsgEl(colspan, mode) {
  * Creates an element with the error message
  * @param {object} obj jsonrpc error object
  * @param {number} colspan column count
- * @param {string} mode table or grid
- * @returns {HTMLElement} created row
+ * @param {string} mode table, grid, list, or modalTable
+ * @returns {HTMLElement} created error message element
  */
 function errorMsgEl(obj, colspan, mode) {
     if (mode === 'grid') {
         return elCreateTextTn('div', {"class": ["col", "myMPDnotClickable", "alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data);
     }
+    const alert = elCreateTextTn('div', {"class": ["alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data);
+    if (mode === 'list') {
+        return elCreateNode('div', {"class": ["list-group-item", "myMPDnotClickable"]}, alert);
+    }
     return elCreateNode('tr', {"class": ["myMPDnotClickable"]},
-        elCreateNode('td', {"colspan": colspan},
-            elCreateTextTn('div', {"class": ["alert", "theme-danger", "bi", "bi-exclamation-circle"]}, obj.error.message, obj.error.data)
-        )
+        elCreateNode('td', {"colspan": colspan}, alert)
     );
 }
 
@@ -46,7 +52,7 @@ function errorMsgEl(obj, colspan, mode) {
  * Wrapper for checkResult with id selector
  * @param {object} obj jsonrpc object to check
  * @param {string} parentid parent id of element to add the result message
- * @param {string|undefined} mode table or grid
+ * @param {string|undefined} mode table, grid, list, or modalTable
  * @returns {boolean} true = result is not an error, else false
  */
 function checkResultId(obj, parentid, mode) {
@@ -57,24 +63,26 @@ function checkResultId(obj, parentid, mode) {
 }
 
 /**
- * Checks the json response for an error object or empty result
- * and displays the error in the table body.
+ * Checks the json response for an error or empty result and renders the appropriate message.
  * @param {object} obj jsonrpc object to check
  * @param {HTMLElement} parent element to add the result message
- * @param {string|undefined} mode One off table, grid, list or modalTable
- * @returns {boolean} false = result is  empty or an error, else true
+ * @param {string|undefined} mode table, grid, list, or modalTable
+ * @param {Function} [emptyContentCallback] creates custom empty-state content
+ * @returns {boolean} false = result is an error, else true
  */
-function checkResult(obj, parent, mode) {
-    if (mode === undefined) {
-        /** @type {string} */
-        mode = settings['view' + app.current.view].mode;
-    }
+function checkResult(obj, parent, mode, emptyContentCallback) {
+    const viewMode = mode ?? settings['view' + app.current.view].mode;
     //remove old alert
     const alert = parent.querySelector('.alert');
     let colspan = 0;
     if (alert) {
-        if (mode === 'table') {
+        if (viewMode === 'table' ||
+            viewMode === 'modalTable')
+        {
             alert.parentNode.parentNode.remove();
+        }
+        else if (viewMode === 'list') {
+            alert.parentNode.remove();
         }
         else {
             alert.remove();
@@ -83,8 +91,8 @@ function checkResult(obj, parent, mode) {
     if (obj.error ||
         obj.result.returnedEntities === 0)
     {
-        if (mode === 'table' ||
-            mode === 'modalTable')
+        if (viewMode === 'table' ||
+            viewMode === 'modalTable')
         {
             const thead = parent.querySelector('tr');
             colspan = thead !== null
@@ -99,19 +107,24 @@ function checkResult(obj, parent, mode) {
 
         if (obj.error) {
             elClear(parent);
-            parent.appendChild(errorMsgEl(obj, colspan, mode));
+            parent.appendChild(errorMsgEl(obj, colspan, viewMode));
         }
         else if (features.featPagination === true ||
-                 mode === 'modalTable' ||
+                 viewMode === 'modalTable' ||
                  obj.result.offset === 0)
         {
             elClear(parent);
-            parent.appendChild(emptyMsgEl(colspan, mode));
+            const emptyContent = typeof emptyContentCallback === 'function'
+                ? emptyContentCallback()
+                : undefined;
+            parent.appendChild(emptyMsgEl(colspan, viewMode, emptyContent));
         }
-        if (mode === 'table' ||
-            mode === 'modalTable')
+        if (viewMode === 'table' ||
+            viewMode === 'modalTable')
         {
-            unsetUpdateView(parent.parentNode);
+            if (parent.parentNode !== null) {
+                unsetUpdateView(parent.parentNode);
+            }
         }
         else {
             unsetUpdateView(parent);

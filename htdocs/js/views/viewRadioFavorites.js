@@ -41,14 +41,28 @@ function viewRadioFavoritesListClickHandler(event, target) {
  */
 function parseRadioFavoritesList(obj) {
     const table = elGetById('RadioFavoritesList');
-    if (checkResult(obj, table, undefined) === false) {
-        return;
-    }
-    if (settings['view' + app.current.view].mode === 'table') {
-        updateViewItems(obj, app.current.view, parseSearchWebradiodbUpdate);
+    if (checkResult(obj, table, undefined, createRadioFavoritesEmptyMessage) === false) {
         return;
     }
     updateViewItems(obj, app.current.view, parseRadioFavoritesListUpdate);
+}
+
+/**
+ * Creates the empty-state link to the webradio database.
+ * @returns {HTMLElement} empty-state content
+ */
+function createRadioFavoritesEmptyMessage() {
+    const link = elCreateTextTn('a', {"href": "#", "class": ["myMPDhighlight", "myMPDlink", "bi", "bi-globe"]}, 'WebradioDB');
+    link.addEventListener('click', function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        appGoto({view: 'RadioWebradiodb'});
+    }, false);
+    return elCreateNodes('span', {}, [
+        elCreateTextTn('span', {}, 'Empty list, add from'),
+        elCreateText('span', {}, smallSpace),
+        link
+    ]);
 }
 
 /**

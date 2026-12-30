@@ -1100,6 +1100,7 @@ body.myMPDlocked button.myMPDprotected.bi::before {
   margin-right: 0.5rem;
 }
 
+a.myMPDlink.bi::before,
 a.myMPDexternal.bi::before,
 a.myMPDdownload.bi::before {
   font-size: 1.2rem;

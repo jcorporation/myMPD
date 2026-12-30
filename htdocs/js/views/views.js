@@ -72,6 +72,9 @@ function setView(viewName) {
  * @returns {void}
  */
 function updateViewItems(obj, viewName, perItemCallback, createItemBodyCallback, createItemActionsCallback) {
+    if (obj.result.returnedEntities === 0) {
+        return;
+    }
     const mode = settings['view' + viewName].mode;
     if (mode === 'table') {
         const table = elGetById(viewName + 'List');
