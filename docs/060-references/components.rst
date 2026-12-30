@@ -7,7 +7,7 @@ Frontend
 --------
 
 - `Bootstrap 6 <https://getbootstrap.com>`__ (CSS and JavaScript components)
-- `Bootstrap Icons <https://icons.getbootstrap.com/`__
+- `Bootstrap Icons <https://icons.getbootstrap.com/>`__
 
 Backend
 -------
