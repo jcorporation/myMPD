@@ -446,8 +446,6 @@
         <!--debug-->
         <script src="js/dialogs/modalSticker.js"></script>
         <!--debug-->
-        <script src="js/dialogs/modalEnterPin.js"></script>
-        <!--debug-->
         <script src="js/dialogs/modalOverviewShortcut.js"></script>
         <!--debug-->
         <script src="js/dialogs/modalOverviewCustomWidget.js"></script>

@@ -31,10 +31,14 @@ function openModal(modal) {
 
 /**
  * Initializes fullscreen toggles in dialog template markup.
+ * @param {HTMLDialogElement} [dialogToInit] a new dialog to initialize
  * @returns {void}
  */
-function initModalFullscreen() {
-    for (const dialog of document.querySelectorAll('dialog.dialog:not(.dialog-nonmodal)')) {
+function initModalFullscreen(dialogToInit) {
+    const dialogs = dialogToInit === undefined
+        ? document.querySelectorAll('dialog.dialog:not(.dialog-nonmodal)')
+        : [dialogToInit];
+    for (const dialog of dialogs) {
         const toggleButton = dialog.querySelector('.myMPDfullscreenToggle');
         if (toggleButton === null) {
             continue;

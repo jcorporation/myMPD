@@ -257,7 +257,6 @@ function appInit() {
     initLocalPlayback();
     initModalFullscreen();
     initModalAbout();
-    initModalEnterPin();
     initModalOverviewShortcut();
     initModalOverviewCustomWidget();
     initModalMaintenance();

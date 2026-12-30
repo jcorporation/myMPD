@@ -20,8 +20,8 @@ function loginOrLogout() {
 }
 
 /**
- * Creates a non-modal PIN dialog inside an open dialog.
- * @param {Element} parentDialog parent dialog
+ * Creates and shows a PIN dialog, optionally nested in an open dialog.
+ * @param {Element|null} parentDialog parent dialog, or null for a modal dialog
  * @param {string|undefined} method jsonrpc method of the original API request
  * @param {object} params json object of the original API request
  * @param {Function|null} callback callback function of the original API request
@@ -30,37 +30,19 @@ function loginOrLogout() {
  * @returns {void}
  */
 function createEnterPinDialog(parentDialog, method, params, callback, onerror, isCurrent) {
-    const input = elCreateEmpty('input', {
-        "type": "password",
-        "autocomplete": "off",
-        "aria-label": tn('Pin'),
-        "class": ["form-control", "border-secondary"]
-    });
-    const message = elCreateEmpty('div', {"class": ["alert", "theme-danger", "p-3", "d-none", "bi", "bi-exclamation-circle"]});
-    const cancelBtn = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-secondary"]}, 'Cancel');
-    const enterBtn = elCreateTextTn('button', {"type": "button", "class": ["btn-solid", "theme-primary", "bi", "bi-check-circle"]}, 'Enter');
-    const title = elCreateNodes('h5', {"class": ["dialog-title"]}, [
-        elCreateIcon('span', {"class": ["myMPDicon", "myMPDtitleIcon"]}, 'key'),
-        document.createTextNode(' '),
-        elCreateTextTn('span', {}, 'Enter pin')
-    ]);
-    const pinDialog = elCreateNodes('dialog', {
-        "class": ["dialog"],
-        "aria-label": tn('Enter pin'),
-        "role": "dialog",
-        "tabindex": "-1"
-    }, [
-        elCreateNode('div', {"class": ["dialog-header"]}, title),
-        elCreateNodes('div', {"class": ["dialog-body"]}, [
-            elCreateNodes('div', {"class": ["mb-5", "row"]}, [
-                elCreateTextTn('label', {"class": ["sm:col-4", "col-form-label"]}, 'Pin'),
-                elCreateNode('div', {"class": ["sm:col-8"]}, input)
-            ]),
-            message
-        ]),
-        elCreateNodes('div', {"class": ["dialog-footer", "justify-content-between"]}, [cancelBtn, enterBtn])
-    ]);
-    const pinDialogInstance = new MympdBootstrap.Dialog(pinDialog, {"modal": false});
+    const template = /** @type {HTMLTemplateElement} */ (elGetById('templateEnterPinDialog'));
+    const pinDialog = /** @type {HTMLDialogElement} */ (template.content.firstElementChild.cloneNode(true));
+    pinDialog.classList.add('dialog-scrollable');
+    if (parentDialog !== null) {
+        pinDialog.classList.remove('dialog-lg');
+    }
+    pinDialog.setAttribute('aria-label', tn('Enter pin'));
+    i18nHtml(pinDialog);
+    const input = /** @type {HTMLInputElement} */ (pinDialog.querySelector('[data-pin-role="input"]'));
+    input.setAttribute('aria-label', tn('Pin'));
+    const message = /** @type {HTMLElement} */ (pinDialog.querySelector('[data-pin-role="message"]'));
+    const enterBtn = /** @type {HTMLButtonElement} */ (pinDialog.querySelector('[data-pin-role="enter"]'));
+    const pinDialogInstance = new MympdBootstrap.Dialog(pinDialog, {"modal": parentDialog === null});
     const closeOnParentHide = function(event) {
         if (event.target === parentDialog) {
             pinDialog.classList.add("dialog-instant");
@@ -71,14 +53,12 @@ function createEnterPinDialog(parentDialog, method, params, callback, onerror, i
         input.focus();
     }, {once: true});
     pinDialog.addEventListener('hidden.bs.dialog', function() {
-        parentDialog.removeEventListener('hide.bs.dialog', closeOnParentHide);
+        if (parentDialog !== null) {
+            parentDialog.removeEventListener('hide.bs.dialog', closeOnParentHide);
+        }
         pinDialogInstance.dispose();
         pinDialog.remove();
     }, {once: true});
-    cancelBtn.addEventListener('click', function(event) {
-        event.stopPropagation();
-        pinDialogInstance.hide();
-    }, false);
     enterBtn.addEventListener('click', function(event) {
         event.stopPropagation();
         btnWaiting(enterBtn, true);
@@ -109,8 +89,14 @@ function createEnterPinDialog(parentDialog, method, params, callback, onerror, i
         }
     }, false);
 
-    parentDialog.appendChild(pinDialog);
-    parentDialog.addEventListener('hide.bs.dialog', closeOnParentHide);
+    if (parentDialog === null) {
+        document.body.appendChild(pinDialog);
+    }
+    else {
+        parentDialog.appendChild(pinDialog);
+        parentDialog.addEventListener('hide.bs.dialog', closeOnParentHide);
+    }
+    initModalFullscreen(pinDialog);
     pinDialogInstance.show();
 }
 
@@ -130,45 +116,13 @@ function enterPin(method, params, callback, onerror, isCurrent) {
     session.timeout = 0;
     setSessionState();
     const modal = getOpenModal();
-    if (modal !== null) {
-        logDebug('Show PIN dialog in modal');
-        createEnterPinDialog(modal, method, params, callback, onerror, isCurrent);
+    if (modal === null) {
+        logDebug('Open pin modal');
     }
     else {
-        logDebug('Open pin modal');
-        // open modal to enter pin and resend API request
-        // replace enter button to inherit the enterPin options
-        const enterBtn = elCreateTextTn('button', {"id": "modalEnterPinEnterBtn", "class": ["btn-solid", "theme-primary"]}, 'Enter');
-        enterBtn.addEventListener('click', function(event) {
-            //@ts-expect-error
-            btnWaiting(event.target, true);
-            sendAPI('MYMPD_API_SESSION_LOGIN', {
-                "pin": elGetById('modalEnterPinPinInput').value},
-                function(obj) {
-                    btnWaitingId('modalEnterPinEnterBtn', false);
-                    elGetById('modalEnterPinPinInput').value = '';
-                    if (obj.error) {
-                        const em = elGetById('modalEnterPinMessage');
-                        em.textContent = tn(obj.error.message, obj.error.data);
-                        elShow(em);
-                    }
-                    else if (obj.result.session !== '') {
-                        setSession(obj.result.session);
-                        uiElements.modalEnterPin.hide();
-                        if (method !== undefined) {
-                            //call original API
-                            if (isCurrent === undefined || isCurrent() === true) {
-                                sendAPI(method, params, callback, onerror, isCurrent);
-                            }
-                        }
-                    }
-                }, true);
-        }, false);
-        elGetById('modalEnterPinEnterBtn').replaceWith(enterBtn);
-        elHideId('modalEnterPinMessage');
-        elGetById('modalEnterPinPinInput').value = '';
-        uiElements.modalEnterPin.show();
+        logDebug('Show PIN dialog in modal');
     }
+    createEnterPinDialog(modal, method, params, callback, onerror, isCurrent);
 }
 
 /**
