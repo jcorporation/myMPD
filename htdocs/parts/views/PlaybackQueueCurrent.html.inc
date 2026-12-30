@@ -36,7 +36,7 @@
         </div>
         <div class="btn-group">
             <button data-title-phrase="Crop queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-crop" data-href='{"cmd": "cropQueue", "options": []}'></button>
-            <button data-title-phrase="Clear queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-x-lg" data-href='{"cmd": "clearQueue", "options": []}'></button>
+            <button data-title-phrase="Clear queue" type="button" class="btn-solid theme-secondary myMPDicon bi bi-eraser" data-href='{"cmd": "clearQueue", "options": []}'></button>
         </div>
         <div class="btn-group">
             <button
