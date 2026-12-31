@@ -166,6 +166,9 @@ sds mympd_api_jukebox_list(struct t_partition_state *partition_state, struct t_s
                     entity_count++;
                     mpd_song_free(song);
                 }
+                else {
+                    MYMPD_LOG_DEBUG(partition_state->name, "No song returned for jukebox URI \"%s\"", current->key);
+                }
             }
             mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_meta");
             current = current->next;
