@@ -733,10 +733,14 @@ static void set_parse_error(struct t_json_parse_error *error, const char *path, 
     va_list args;
     va_start(args, fmt);
     if (error != NULL) {
-        error->message = sdscatvprintf(sdsempty(), fmt, args); // NOLINT(clang-diagnostic-format-nonliteral)
-        error->path = key[0] != '\0'
+        sds message = sdscatvprintf(sdsempty(), fmt, args); // NOLINT(clang-diagnostic-format-nonliteral)
+        sds error_path = key[0] != '\0'
             ? sdscatfmt(sdsempty(), "%s.%s", path, key)
             : sdsnew(path);
+        FREE_SDS(error->message);
+        FREE_SDS(error->path);
+        error->message = message;
+        error->path = error_path;
         MYMPD_LOG_WARN(NULL, "%s: %s", error->path, error->message);
     }
     else {

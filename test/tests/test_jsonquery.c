@@ -300,6 +300,22 @@ UTEST(jsonquery, test_json_get_tags) {
     FREE_SDS(data);
 }
 
+UTEST(jsonquery, test_json_parse_error_reuse) {
+    struct t_json_parse_error error;
+    json_parse_error_init(&error);
+    int result;
+    sds data = sdsnew("{\"key1\": \"10\"}");
+
+    ASSERT_FALSE(json_get_int(data, "$.key1", 0, 20, &result, &error));
+    ASSERT_STREQ("Expected number for JSON path \"$.key1\"", error.message);
+    ASSERT_FALSE(json_get_int(data, "$.missing", 0, 20, &result, &error));
+    ASSERT_STREQ("JSON path \"$.missing\" not found", error.message);
+    ASSERT_STREQ("$.missing", error.path);
+
+    json_parse_error_clear(&error);
+    FREE_SDS(data);
+}
+
 UTEST(jsonquery, test_list_to_json_array) {
     struct t_list l;
     list_init(&l);
