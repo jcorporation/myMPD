@@ -221,6 +221,9 @@ int lua_http_download(lua_State *lua_vm) {
         }
     }
     sds output_path = sdsnew(out);
+    sds uri_hash = sdslen(output_path) == 0
+        ? sds_hash_sha256(uri)
+        : NULL;
     lua_pop(lua_vm, n);
     lua_pushinteger(lua_vm, rc);
     lua_pushinteger(lua_vm, mg_client_response->response_code);
@@ -231,15 +234,14 @@ int lua_http_download(lua_State *lua_vm) {
         current = current->next;
     }
     if (sdslen(output_path) == 0) {
-        sds hash = sds_hash_sha256(uri);
-        sds filepath = sdscatfmt(sdsempty(), "%s/%s/%s", config->cachedir, DIR_CACHE_HTTP, hash);
-        FREE_SDS(hash);
+        sds filepath = sdscatfmt(sdsempty(), "%s/%s/%s", config->cachedir, DIR_CACHE_HTTP, uri_hash);
         lua_pushstring(lua_vm, filepath);
         FREE_SDS(filepath);
     }
     else {
         lua_pushstring(lua_vm, output_path);
     }
+    FREE_SDS(uri_hash);
     FREE_SDS(output_path);
     http_client_response_clear(mg_client_response);
     FREE_PTR(mg_client_response);
