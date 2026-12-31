@@ -10,6 +10,7 @@
 
 #include "src/mympd_client/features.h"
 
+#include "src/lib/api/notify.h"
 #include "src/lib/filehandler.h"
 #include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
@@ -104,8 +105,10 @@ bool mympd_client_mpd_features(struct t_mympd_state *mympd_state, struct t_parti
 
     settings_to_webserver(mympd_state);
     if (rc == false && partition_state->conn_state == MPD_CONNECTED) {
-        send_jsonrpc_notify(JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_WARN, partition_state->name,
-            "MPD feature detection failed; some features may be unavailable.");
+        sds notification = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_WARN,
+            "MPD feature detection failed; some features may be unavailable.", 0);
+        ws_notify(notification, partition_state->name);
+        FREE_SDS(notification);
     }
     return rc;
 }
