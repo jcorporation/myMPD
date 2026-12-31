@@ -545,7 +545,7 @@ bool vcb_isstickersort(sds data) {
     assert(data);
     if (validate_input_utf8(data) == false ||
         sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
+        MYMPD_LOG_WARN(NULL, "Unknown sticker sort: %s", data);
         return false;
     }
     return true;
