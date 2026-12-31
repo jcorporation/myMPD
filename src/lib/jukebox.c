@@ -103,7 +103,7 @@ bool jukebox_file_save(struct t_partition_state *partition_state) {
 
     if (rc == false) {
         rm_file(tmp_file);
-        MYMPD_LOG_ERROR("default", "An error occurred encoding the data");
+        MYMPD_LOG_ERROR(partition_state->name, "An error occurred encoding the data");
         FREE_SDS(tmp_file);
         return false;
     }
