@@ -35,7 +35,12 @@ void websocket_send_notify(struct mg_mgr *mgr, struct t_work_response *response)
                 strcmp(response->partition, MPD_PARTITION_ALL) == 0)
             {
                 MYMPD_LOG_DEBUG(response->partition, "Sending notify to conn_id \"%lu\": %s", nc->id, response->data);
-                mg_ws_send(nc, response->data, sdslen(response->data), WEBSOCKET_OP_TEXT);
+                size_t len = sdslen(response->data);
+                if (mg_ws_send(nc, response->data, len, WEBSOCKET_OP_TEXT) == 0) {
+                    MYMPD_LOG_ERROR(response->partition, "Failed to send %lu-byte notification to websocket connection %lu, closing connection",
+                        (unsigned long)len, nc->id);
+                    nc->is_closing = 1;
+                }
                 send_count++;
             }
         }
@@ -63,7 +68,12 @@ void websocket_send_notify_client(struct mg_mgr *mgr, struct t_work_response *re
             struct t_frontend_nc_data *frontend_nc_data = (struct t_frontend_nc_data *)nc->fn_data;
             if (client_id == frontend_nc_data->id) {
                 MYMPD_LOG_DEBUG(response->partition, "Sending notify to conn_id \"%lu\", jsonrpc client id %u: %s", nc->id, client_id, response->data);
-                mg_ws_send(nc, response->data, sdslen(response->data), WEBSOCKET_OP_TEXT);
+                size_t len = sdslen(response->data);
+                if (mg_ws_send(nc, response->data, len, WEBSOCKET_OP_TEXT) == 0) {
+                    MYMPD_LOG_ERROR(response->partition, "Failed to send %lu-byte notification to websocket connection %lu, closing connection",
+                        (unsigned long)len, nc->id);
+                    nc->is_closing = 1;
+                }
                 send_count++;
                 break;
             }
