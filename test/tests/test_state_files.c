@@ -13,7 +13,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
-#include "src/mympd_api/settings/statefiles_def.h"
+#include "src/config/statefiles_def.h"
 
 #include <string.h>
 #include <sys/stat.h>

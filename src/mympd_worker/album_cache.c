@@ -85,9 +85,12 @@ bool mympd_worker_album_cache_create(struct t_mympd_worker_state *mympd_worker_s
             ? album_cache_create(mympd_worker_state, album_cache.cache)
             : album_cache_create_simple(mympd_worker_state, album_cache.cache);
         if (rc == true) {
-            // Persist before transferring ownership to the API thread.
-            album_cache_write(&album_cache, mympd_worker_state->config->workdir,
-                &mympd_worker_state->mpd_state->tags_album, &mympd_worker_state->config->albums, false);
+            // Persist each rebuilt cache once before transferring ownership to the API thread.
+            if (album_cache_write(&album_cache, mympd_worker_state->config->workdir,
+                    &mympd_worker_state->mpd_state->tags_album, &mympd_worker_state->config->albums) == false)
+            {
+                MYMPD_LOG_ERROR("default", "Failed to persist rebuilt album cache");
+            }
             struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_ALBUMCACHE_CREATED, "", mympd_worker_state->partition_state->name);
             request->extra = (void *) album_cache.cache;
             request->extra_free = album_cache_free_rt_void;

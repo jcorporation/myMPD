@@ -217,11 +217,10 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
  * @param workdir myMPD working directory
  * @param album_tags album tags to write
  * @param album_config album configuration
- * @param free_data true=free the album cache, else not
  * @return bool true on success, else false
  */
 bool album_cache_write(struct t_cache *album_cache, sds workdir, const struct t_mympd_mpd_tags *album_tags,
-        const struct t_albums_config *album_config, bool free_data)
+        const struct t_albums_config *album_config)
 {
     if (album_cache->cache == NULL) {
         MYMPD_LOG_DEBUG(NULL, "Album cache is NULL not saving anything");
@@ -290,17 +289,10 @@ bool album_cache_write(struct t_cache *album_cache, sds workdir, const struct t_
             }
         }
         mpack_complete_map(&writer);
-        if (free_data == true) {
-            album_free((struct t_album *)iter.data);
-        }
     }
     raxStop(&iter);
     mpack_finish_array(&writer);
     mpack_complete_map(&writer);
-    if (free_data == true) {
-        raxFree(album_cache->cache);
-        album_cache->cache = NULL;
-    }
     // finish writing
     bool rc = mpack_writer_destroy(&writer) != mpack_ok
         ? false

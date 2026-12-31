@@ -10,6 +10,7 @@
 
 #include "compile_time.h"
 #include "src/config/state_files.h"
+#include "src/config/statefiles_def.h"
 
 #include "src/lib/filehandler.h"
 #include "src/lib/log.h"
@@ -17,7 +18,6 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/lib/validate.h"
-#include "src/mympd_api/settings/statefiles_def.h"
 
 #include <assert.h>
 #include <dirent.h>

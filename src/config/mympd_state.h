@@ -68,6 +68,7 @@ struct t_mympd_state {
 /**
  * Public functions
  */
+bool mympd_partition_state_save(struct t_partition_state *partition_state);
 void mympd_state_save(struct t_mympd_state *mympd_state, bool free_data);
 void mympd_state_default(struct t_mympd_state *mympd_state, struct t_config *config);
 void mympd_state_free(struct t_mympd_state *mympd_state);

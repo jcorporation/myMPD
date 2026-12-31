@@ -12,8 +12,38 @@
 #include "src/lib/sds/sds_extras.h"
 #include "utility.h"
 
+#include <sys/stat.h>
+
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
+
+UTEST(album_cache, test_album_cache_write_keeps_live_cache) {
+    init_testenv();
+    ASSERT_EQ(mkdir("/tmp/mympd-test/tags", 0770), 0);
+
+    struct t_albums_config album_config = {
+        .group_tag = MPD_TAG_ALBUM,
+        .mode = ALBUM_MODE_ADV,
+    };
+    struct t_mympd_mpd_tags tags = {
+        .len = 3,
+        .tags = {MPD_TAG_ARTIST, MPD_TAG_ALBUM_ARTIST, MPD_TAG_ALBUM},
+    };
+    struct t_cache cache = {.cache = raxNew()};
+    struct t_album *album = new_test_album();
+    sds key = album_cache_get_key_from_album(sdsempty(), album, &album_config);
+    ASSERT_EQ(1, raxTryInsert(cache.cache, (unsigned char *)key, sdslen(key), album, NULL));
+
+    sds cache_workdir = sdsnew("/tmp/mympd-test");
+    ASSERT_TRUE(album_cache_write(&cache, cache_workdir, &tags, &album_config));
+    ASSERT_TRUE(cache.cache != NULL);
+    ASSERT_TRUE(album_cache_get_album(&cache, key) == album);
+
+    FREE_SDS(cache_workdir);
+    FREE_SDS(key);
+    album_cache_free(&cache);
+    clean_testenv();
+}
 
 UTEST(album_cache, test_album_cache_get_key) {
     struct t_albums_config album_config = {

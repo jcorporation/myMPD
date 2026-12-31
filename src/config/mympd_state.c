@@ -26,29 +26,60 @@
 #include <string.h>
 
 /**
+ * Saves the disk-backed state owned by a partition.
+ * @param partition_state pointer to partition state
+ * @return true if all state files were saved, else false
+ */
+bool mympd_partition_state_save(struct t_partition_state *partition_state) {
+    bool rc = true;
+    if (last_played_file_save(partition_state) == false) {
+        rc = false;
+    }
+    if (preset_list_save(partition_state) == false) {
+        rc = false;
+    }
+    if (jukebox_file_save(partition_state) == false) {
+        rc = false;
+    }
+    if (rc == false) {
+        MYMPD_LOG_ERROR(partition_state->name, "Failed to save one or more partition state files");
+    }
+    return rc;
+}
+
+/**
  * Saves in-memory states to disc. This is done on shutdown and on SIGHUP.
+ * The album cache is persisted by the worker when it is rebuilt.
  * @param mympd_state pointer to central myMPD state
  * @param free_data true=free the struct, else not
  */
 void mympd_state_save(struct t_mympd_state *mympd_state, bool free_data) {
-    // write album cache to disc
-    // only for simple mode to save the cached uris
-    if (mympd_state->config->albums.mode == ALBUM_MODE_SIMPLE) {
-        album_cache_write(&mympd_state->album_cache, mympd_state->config->workdir,
-            &mympd_state->mpd_state->tags_album, &mympd_state->config->albums, true);
-    }
+    bool rc = true;
     struct t_partition_state *partition_state = mympd_state->partition_state;
     while (partition_state != NULL) {
-        last_played_file_save(partition_state);
-        preset_list_save(partition_state);
-        jukebox_file_save(partition_state);
+        if (mympd_partition_state_save(partition_state) == false) {
+            rc = false;
+        }
         partition_state = partition_state->next;
     }
-    mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir);
-    mympd_api_settings_view_profiles_save(mympd_state);
-    mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir);
-    mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir);
-    webradios_save_to_disk(mympd_state->config, mympd_state->webradio_favorites, FILENAME_WEBRADIO_FAVORITES);
+    if (mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir) == false) {
+        rc = false;
+    }
+    if (mympd_api_settings_view_profiles_save(mympd_state) == false) {
+        rc = false;
+    }
+    if (mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir) == false) {
+        rc = false;
+    }
+    if (mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir) == false) {
+        rc = false;
+    }
+    if (webradios_save_to_disk(mympd_state->config, mympd_state->webradio_favorites, FILENAME_WEBRADIO_FAVORITES) == false) {
+        rc = false;
+    }
+    if (rc == false) {
+        MYMPD_LOG_ERROR(NULL, "Failed to save one or more myMPD state files");
+    }
     if (free_data == true) {
         mympd_state_free(mympd_state);
     }

@@ -12,6 +12,7 @@
 #include "src/mympd_api/settings/partitions.h"
 
 #include "src/config/state_files.h"
+#include "src/config/statefiles_def.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/log.h"
 #include "src/lib/number/convert.h"
@@ -19,7 +20,6 @@
 #include "src/lib/validate.h"
 #include "src/mympd_api/jukebox.h"
 #include "src/mympd_api/settings/common.h"
-#include "src/mympd_api/settings/statefiles_def.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/presets.h"
 #include "src/mympd_client/shortcuts.h"

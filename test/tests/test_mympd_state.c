@@ -9,13 +9,38 @@
 #include "dist/utest/utest.h"
 #include "src/config/mympd_state.h"
 #include "src/config/state_files.h"
+#include "src/lib/jukebox.h"
+#include "src/lib/last_played.h"
 #include "src/lib/list/list.h"
+#include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/mympd_api/settings/views.h"
+#include "src/mympd_client/presets.h"
+#include "utility.h"
 
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+UTEST(mympd_state, test_partition_state_save) {
+    init_testenv();
+    ASSERT_EQ(mkdir("/tmp/mympd-test/state/partitions/test", 0770), 0);
+
+    struct t_config config = {0};
+    config.workdir = sdsnew("/tmp/mympd-test");
+    struct t_mpd_state mpd_state = {0};
+    struct t_partition_state *partition_state = malloc_assert(sizeof(*partition_state));
+    partition_state_default(partition_state, "test", &mpd_state, &config);
+
+    ASSERT_TRUE(mympd_partition_state_save(partition_state));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/last_played_list.mpack", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/preset_list", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/jukebox_list.mpack", F_OK));
+
+    partition_state_free(partition_state);
+    FREE_SDS(config.workdir);
+    clean_testenv();
+}
 
 UTEST(mympd_state, test_copy_tag_types) {
     struct t_mympd_mpd_tags src_taglist;

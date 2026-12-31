@@ -182,6 +182,7 @@ void partitions_list_clear(struct t_mympd_state *mympd_state) {
     while (current != NULL) {
         MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Removing partition \"%s\" from the partition list", current->name);
         struct t_partition_state *next = current->next;
+        mympd_partition_state_save(current);
         //free partition state
         partition_state_free(current);
         current = next;
@@ -256,6 +257,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
             mympd_api_trigger_delete_partition(&mympd_state->trigger_list, current->name);
             // Poll entries reference the partition and its timer fds.
             mympd_state->pfds.repopulate = true;
+            mympd_partition_state_save(current);
             // Free partition state
             partition_state_free(current);
             // Partition was removed from mpd
