@@ -262,10 +262,10 @@ sds mympd_api_status_get(struct t_partition_state *partition_state, struct t_cac
         }
     }
     if (response_type == RESPONSE_TYPE_JSONRPC_NOTIFY) {
-        mympd_check_error_and_recover_notify(partition_state, &buffer, "mpd_run_status");
+        mympd_check_error_and_recover_notify(partition_state, &buffer, "mpd_run_current_song");
     }
     else {
-        mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_run_status");
+        mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_run_current_song");
     }
     return buffer;
 }
