@@ -188,6 +188,7 @@ static void read_queue(struct mg_mgr *mgr) {
                 }
                 else {
                     MYMPD_LOG_ERROR(response->partition, "Invalid API method: %s", get_cmd_id_method_name(response->cmd_id));
+                    free_response(response);
                 }
                 break;
             case RESPONSE_TYPE_DEFAULT:
