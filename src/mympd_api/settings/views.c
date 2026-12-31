@@ -23,6 +23,7 @@
 #include "src/lib/validate.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -117,25 +118,47 @@ static void view_profiles_read_fp(struct t_mympd_state *mympd_state, FILE *fp) {
  */
 void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
     sds directory = sdscatfmt(sdsempty(), "%S/%s", mympd_state->config->workdir, DIR_WORK_STATE);
+    errno = 0;
     DIR *dir = opendir(directory);
-    FREE_SDS(directory);
     if (dir == NULL) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error opening view profile directory \"%s\"", directory);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+        FREE_SDS(directory);
         return;
     }
     int dir_fd = dirfd(dir);
-    if (dir_fd >= 0) {
+    if (dir_fd < 0) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error getting file descriptor for view profile directory \"%s\"", directory);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+    }
+    else {
+        errno = 0;
         int fd = openat(dir_fd, FILENAME_VIEW_PROFILES, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
-        if (fd >= 0) {
+        if (fd < 0) {
+            int errnum = errno;
+            if (errnum != ENOENT) {
+                MYMPD_LOG_ERROR(NULL, "Error opening view profiles file \"%s/%s\"", directory, FILENAME_VIEW_PROFILES);
+                MYMPD_LOG_ERRNO(NULL, errnum);
+            }
+        }
+        else {
+            errno = 0;
             FILE *fp = fdopen(fd, OPEN_FLAGS_READ);
             if (fp != NULL) {
                 view_profiles_read_fp(mympd_state, fp);
                 (void) fclose(fp);
             }
             else {
+                int errnum = errno;
+                MYMPD_LOG_ERROR(NULL, "Error opening view profiles file stream \"%s/%s\"", directory, FILENAME_VIEW_PROFILES);
+                MYMPD_LOG_ERRNO(NULL, errnum);
                 (void) close(fd);
             }
         }
     }
+    FREE_SDS(directory);
     (void) closedir(dir);
 }
 
