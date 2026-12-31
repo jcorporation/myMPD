@@ -12,6 +12,8 @@ This is a bug fix release only.
 
 - Upd: Improve base64 validation
 - Fix: Do not discard idle events after poll
+- Fix: Compat with Gentoo ebuild #1622
+- Fix: Skip HTTP pipeline after WS upgrade #1620
 
 ***
 
