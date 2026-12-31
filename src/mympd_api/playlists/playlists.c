@@ -116,7 +116,16 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
             }
             else {
                 struct dirent *next_file;
-                while ((next_file = readdir(smartpls_dir)) != NULL ) {
+                while (true) {
+                    errno = 0;
+                    next_file = readdir(smartpls_dir);
+                    if (next_file == NULL) {
+                        if (errno != 0) {
+                            MYMPD_LOG_ERROR(partition_state->name, "Error reading smart playlist directory \"%s\"", smartpls_path);
+                            MYMPD_LOG_ERRNO(partition_state->name, errno);
+                        }
+                        break;
+                    }
                     if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
                         continue;
                     }
@@ -412,7 +421,16 @@ sds mympd_api_playlist_delete_all(struct t_partition_state *partition_state, sds
 
     if (smartpls_dir != NULL) {
         struct dirent *next_file;
-        while ((next_file = readdir(smartpls_dir)) != NULL ) {
+        while (true) {
+            errno = 0;
+            next_file = readdir(smartpls_dir);
+            if (next_file == NULL) {
+                if (errno != 0) {
+                    MYMPD_LOG_ERROR(partition_state->name, "Error reading smart playlist directory \"%s\"", smartpls_path);
+                    MYMPD_LOG_ERRNO(partition_state->name, errno);
+                }
+                break;
+            }
             if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
                 continue;
             }

@@ -7,6 +7,7 @@
 #include "utility.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -257,7 +258,13 @@ UTEST(filehandler, test_clean_directory) {
     DIR *dir = opendir("/tmp/mympd-test/state");
     struct dirent *next_file;
     int found = 0;
-    while ((next_file = readdir(dir)) != NULL ) {
+    while (true) {
+        errno = 0;
+        next_file = readdir(dir);
+        if (next_file == NULL) {
+            ASSERT_EQ(errno, 0);
+            break;
+        }
         if (next_file->d_type != DT_REG) {
             continue;
         }

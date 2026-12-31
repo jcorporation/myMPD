@@ -125,7 +125,16 @@ static void get_extra_files(sds music_directory, sds booklet_name, sds info_txt_
     DIR *album_dir = opendir(albumpath);
     if (album_dir != NULL) {
         struct dirent *next_file;
-        while ((next_file = readdir(album_dir)) != NULL) {
+        while (true) {
+            errno = 0;
+            next_file = readdir(album_dir);
+            if (next_file == NULL) {
+                if (errno != 0) {
+                    MYMPD_LOG_ERROR(NULL, "Error reading directory \"%s\"", albumpath);
+                    MYMPD_LOG_ERRNO(NULL, errno);
+                }
+                break;
+            }
             if (strcmp(next_file->d_name, booklet_name) == 0) {
                 MYMPD_LOG_DEBUG(NULL, "Found booklet for uri %s", uri);
                 *booklet_path = sdscatfmt(*booklet_path, "/music/%S/%S", path, booklet_name);

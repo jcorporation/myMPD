@@ -88,7 +88,18 @@ bool scripts_file_read(struct t_scripts_state *scripts_state) {
     struct dirent *next_file;
     sds metadata = sdsempty();
     sds scriptname = sdsempty();
-    while ((next_file = readdir(script_dir)) != NULL ) {
+    bool read_success = true;
+    while (true) {
+        errno = 0;
+        next_file = readdir(script_dir);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading scripts directory \"%s\"", scriptdirname);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                read_success = false;
+            }
+            break;
+        }
         const char *ext = get_extension_from_filename(next_file->d_name);
         if (ext == NULL ||
             strcasecmp(ext, "lua") != 0)
@@ -118,7 +129,7 @@ bool scripts_file_read(struct t_scripts_state *scripts_state) {
     FREE_SDS(scriptdirname);
     list_sort_by_key(&scripts_state->script_list, LIST_SORT_ASC);
     MYMPD_LOG_INFO(NULL, "Read %u script(s) from disc", scripts_state->script_list.length);
-    return true;
+    return read_success;
 }
 
 /**

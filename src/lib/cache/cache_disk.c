@@ -99,7 +99,17 @@ static int crop_dir(sds cache_basedir, const char *type, int keepdays) {
     }
 
     struct dirent *next_file;
-    while ((next_file = readdir(cache_dir)) != NULL ) {
+    while (true) {
+        errno = 0;
+        next_file = readdir(cache_dir);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading cache directory \"%s\"", cache_path);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                rc = false;
+            }
+            break;
+        }
         struct stat st;
         if (fstatat(dir_fd, next_file->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
             continue;

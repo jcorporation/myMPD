@@ -94,7 +94,17 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
     struct dirent *next_file;
     int updated = 0;
     int skipped = 0;
-    while ((next_file = readdir(smartpls_dir)) != NULL) {
+    while (true) {
+        errno = 0;
+        next_file = readdir(smartpls_dir);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading smart playlist directory \"%s\"", smartpls_path);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                all_success = false;
+            }
+            break;
+        }
         if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
             continue;
         }

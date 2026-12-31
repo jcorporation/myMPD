@@ -61,7 +61,16 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
     unsigned total_entities = 0;
     unsigned returned_entities = 0;
     struct dirent *next_file;
-    while ((next_file = readdir(pic_dir)) != NULL ) {
+    while (true) {
+        errno = 0;
+        next_file = readdir(pic_dir);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading pics directory \"%s\"", pic_dirname);
+                MYMPD_LOG_ERRNO(NULL, errno);
+            }
+            break;
+        }
         if (is_file_at(pic_dir_fd, next_file->d_name, false) == false) {
             continue;
         }

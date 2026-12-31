@@ -398,7 +398,18 @@ bool clean_directory(const char *dir_name) {
         closedir(directory);
         return false;
     }
-    while ((next_file = readdir(directory)) != NULL ) {
+    bool rc = true;
+    while (true) {
+        errno = 0;
+        next_file = readdir(directory);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(NULL, "Error reading directory \"%s\"", dir_name);
+                MYMPD_LOG_ERRNO(NULL, errno);
+                rc = false;
+            }
+            break;
+        }
         if (is_file_at(dir_fd, next_file->d_name, false) == false) {
             continue;
         }
@@ -408,7 +419,7 @@ bool clean_directory(const char *dir_name) {
         }
     }
     closedir(directory);
-    return true;
+    return rc;
 }
 
 /**
