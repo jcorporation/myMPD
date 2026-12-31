@@ -100,7 +100,10 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
                 EXTRA_HEADERS_JSON_CONTENT
                 "Content-Length: %d\r\n\r\n",
                 (int)sdslen(response));
-            mg_send(nc, response, sdslen(response));
+            if (mg_send(nc, response, sdslen(response)) == false) {
+                MYMPD_LOG_ERROR(frontend_nc_data->partition,
+                    "Failed to send authorization error response to connection %lu", nc->id);
+            }
             webserver_handle_connection_close(nc);
             FREE_SDS(cmd);
             FREE_SDS(jsonrpc);
