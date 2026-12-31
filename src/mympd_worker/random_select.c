@@ -83,12 +83,13 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
     list_clear(&add_list);
 
     if (add_success == false || new_length < add) {
-        MYMPD_LOG_WARN(partition, "Could not add %u random entries to the queue", add);
+        MYMPD_LOG_WARN(partition, "Could not add %u random entries to the queue: %s", add, error);
         FREE_SDS(error);
         return false;
     }
 
     if (mympd_client_queue_check_start_play(mympd_worker_state->partition_state, play, &error) == false) {
+        MYMPD_LOG_WARN(partition, "Could not start playback after random selection: %s", error);
         FREE_SDS(error);
         return false;
     }
