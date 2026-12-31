@@ -118,6 +118,9 @@ void scripts_api_handler(struct t_scripts_state *scripts_state, struct t_work_re
             struct t_script_execute_data *extra = (struct t_script_execute_data *)request->extra;
             script_start(scripts_state, extra->scriptname, extra->arguments, request->partition,
                     extra->script_event, response->id, request->conn_id, &error);
+            if (sdslen(error) > 0) {
+                MYMPD_LOG_ERROR(request->partition, "Internal script execution failed: %s", error);
+            }
             respond = false;
             script_execute_data_free(extra);
             request->extra = NULL;
