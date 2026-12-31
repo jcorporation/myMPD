@@ -80,6 +80,7 @@ Ensemble
 Equal (==)
 error
 Error
+Failure starting command list.
 Facilities
 fifo
 Fileformat

@@ -130,6 +130,11 @@ sds mympd_api_settings_get(struct t_mympd_state *mympd_state, struct t_partition
         }
         else {
             MYMPD_LOG_ERROR(partition_state->name, "Failure starting command list mpd_command_list_begin");
+            if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_command_list_begin") == false) {
+                return buffer;
+            }
+            return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR,
+                "Failure starting command list.");
         }
         struct mpd_status *status = mpd_recv_status(partition_state->conn);
         enum mpd_replay_gain_mode replay_gain_mode = MPD_REPLAY_UNKNOWN;

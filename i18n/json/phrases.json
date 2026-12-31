@@ -370,6 +370,7 @@
 {"term":"Failure loading script list."},
 {"term":"Failure searching for stickers"},
 {"term":"Failure setting protocol options"},
+{"term":"Failure starting command list."},
 {"term":"Failure updating webradio favorites index"},
 {"term":"Fast forward"},
 {"term":"Fast rewind"},
