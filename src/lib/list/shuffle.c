@@ -53,9 +53,12 @@ bool list_shuffle(struct t_list *l) {
  * Shuffles the list using Fisher-Yates algorithm.
  * Optimized for doubly-linked list: reconstructs both next and prev pointers
  * @param l list
- * @return Array of shuffled list nodes or NULL on error.
+ * @return NULL for an empty list, otherwise an array of shuffled list nodes.
  */
 struct t_list_node **list_shuffle_to_array(struct t_list *l) {
+    if (l->length == 0) {
+        return NULL;
+    }
     // Convert linked list to array for faster shuffling
     struct t_list_node **node_array = (struct t_list_node **)malloc_assert_count(l->length, sizeof(struct t_list_node *));
     struct t_list_node *current = l->head;

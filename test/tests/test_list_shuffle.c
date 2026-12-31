@@ -12,6 +12,15 @@
 #include "src/lib/list/shuffle.h"
 
 
+UTEST(list_shuffle, test_empty_list_shuffle) {
+    struct t_list *test_list = list_new();
+
+    ASSERT_TRUE(list_shuffle(test_list));
+    ASSERT_TRUE(list_shuffle_to_array(test_list) == NULL);
+
+    list_free(test_list);
+}
+
 UTEST(list_shuffle, test_list_large_shuffle) {
     struct t_list *test_list = list_new();
     unsigned expected_len = populate_large_list(test_list, true, 25000);
