@@ -61,6 +61,8 @@ bool mympd_worker_webradiodb_update(struct t_mympd_worker_state *mympd_worker_st
     http_client_response_init(&http_response);
     http_client_request(&http_request, &http_response);
     if (http_response.rc != 0) {
+        MYMPD_LOG_ERROR(NULL, "WebradioDB HTTP download failed (result %d, status %d)",
+            http_response.rc, http_response.response_code);
         http_client_response_clear(&http_response);
         return false;
     }
