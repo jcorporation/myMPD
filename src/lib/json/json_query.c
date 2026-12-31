@@ -751,6 +751,13 @@ static void set_parse_error(struct t_json_parse_error *error, const char *path, 
     va_end(args);
 }
 
+/**
+ * Sets a parse error when a JSON path is missing or has the wrong value type.
+ * @param s JSON document to inspect
+ * @param path JSON path to check
+ * @param expected_type description of the expected value type
+ * @param error parse error structure to populate, or NULL to log only
+ */
 static void set_missing_or_invalid_type(sds s, const char *path, const char *expected_type, struct t_json_parse_error *error) {
     struct mg_str value = mg_json_get_tok(mg_str_n(s, sdslen(s)), path);
     if (value.buf == NULL) {
