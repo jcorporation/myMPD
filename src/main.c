@@ -345,12 +345,14 @@ int main(int argc, char **argv) {
     }
 
     // Create working threads
+    rc = EXIT_SUCCESS;
     // mympd api
     MYMPD_LOG_NOTICE(NULL, "Starting mympd api thread");
     if ((thread_rc = pthread_create(&mympd_api_thread, NULL, mympd_api_loop, config)) != 0) {
         MYMPD_LOG_ERROR(NULL, "Can't create mympd api thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         mympd_api_thread = 0;
+        rc = EXIT_FAILURE;
         signal_eventfd_request_shutdown();
     }
 
@@ -361,6 +363,7 @@ int main(int argc, char **argv) {
             MYMPD_LOG_ERROR(NULL, "Can't create script thread");
             MYMPD_LOG_ERRNO(NULL, thread_rc);
             script_thread = 0;
+            rc = EXIT_FAILURE;
             signal_eventfd_request_shutdown();
         }
     #endif
@@ -371,12 +374,14 @@ int main(int argc, char **argv) {
         MYMPD_LOG_ERROR(NULL, "Can't create webserver thread");
         MYMPD_LOG_ERRNO(NULL, thread_rc);
         webserver_thread = 0;
+        rc = EXIT_FAILURE;
         signal_eventfd_request_shutdown();
     }
 
     // Outsourced all work to separate threads, do nothing...
-    MYMPD_LOG_NOTICE(NULL, "myMPD is ready");
-    rc = EXIT_SUCCESS;
+    if (rc == EXIT_SUCCESS) {
+        MYMPD_LOG_NOTICE(NULL, "myMPD is ready");
+    }
 
     // Signal handling
     struct pollfd fds[1];
