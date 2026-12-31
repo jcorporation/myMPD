@@ -305,7 +305,18 @@ static bool parse_script(int dir_fd, const char *scriptfilename, sds *metadata, 
     }
 
     sds line = sdsempty();
+    errno = 0;
     int nread = sds_getline(fp, LINE_LENGTH_MAX, &line);
+    if (nread == -2) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error reading metadata for script %s", scriptfilename);
+        if (errnum != 0) {
+            MYMPD_LOG_ERRNO(NULL, errnum);
+        }
+        FREE_SDS(line);
+        (void) fclose(fp);
+        return false;
+    }
     if (nread >= 0 &&
         strncmp(line, "-- ", 3) == 0)
     {
