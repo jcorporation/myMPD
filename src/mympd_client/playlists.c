@@ -136,6 +136,7 @@ bool mympd_client_get_all_playlists(struct t_partition_state *partition_state, s
         return false;
     }
     if (array_error == true) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not grow playlist array");
         if (error != NULL && *error != NULL) {
             *error = sdscat(*error, "Could not grow playlist array");
         }
@@ -246,6 +247,7 @@ int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, c
     } while (partition_state->mpd_state->feat.listplaylist_range && pos >= start);
     raxFree(plist);
     if (array_error == true) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not grow duplicate URI array for playlist \"%s\"", playlist);
         if (error != NULL && *error != NULL) {
             *error = sdscat(*error, "Could not grow duplicate URI array");
         }
