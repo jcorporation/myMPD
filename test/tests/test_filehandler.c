@@ -311,6 +311,17 @@ UTEST(filehandler, tmp_file_publish_and_discard) {
     ASSERT_FALSE(is_file(tmp_file, false));
     FREE_SDS(tmp_file);
 
+    tmp_file = sdscatfmt(sdsempty(), "%s.close-error.XXXXXX", destination);
+    FILE *tmp_fp = open_tmp_file(tmp_file);
+    ASSERT_TRUE(tmp_fp != NULL);
+    ASSERT_EQ(fclose(tmp_fp), 0);
+    fp = fopen("/dev/full", "w");
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_TRUE(fputc('x', fp) != EOF);
+    ASSERT_FALSE(rename_tmp_file(fp, tmp_file, true));
+    ASSERT_FALSE(is_file(tmp_file, false));
+    FREE_SDS(tmp_file);
+
     sds missing_dir = sdsnew("/tmp/mympd-test/missing/file.XXXXXX");
     ASSERT_TRUE(open_tmp_file(missing_dir) == NULL);
     FREE_SDS(missing_dir);

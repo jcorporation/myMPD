@@ -262,8 +262,15 @@ bool rename_tmp_file(FILE *fp, sds tmp_file, bool write_rc) {
     }
     size_t tmp_len = sdslen(tmp_file);
     assert(tmp_len > 7);
-    if (fclose(fp) != 0 ||
-        write_rc == false ||
+    errno = 0;
+    if (fclose(fp) != 0) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error closing data file \"%s\"", tmp_file);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+        rm_file(tmp_file);
+        return false;
+    }
+    if (write_rc == false ||
         tmp_len < 7)
     {
         MYMPD_LOG_ERROR(NULL, "Error writing data to file \"%s\"", tmp_file);
