@@ -497,6 +497,11 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_GENERAL, "Could not save view");
                 }
+                else {
+                    response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
+                            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "The settings parameter is required and must be a JSON object", 0);
+                    MYMPD_LOG_WARN(partition_state->name, "View save request is missing a valid settings object");
+                }
             }
             break;
         case MYMPD_API_VIEW_RM:
