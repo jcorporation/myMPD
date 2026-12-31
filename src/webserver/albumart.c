@@ -114,21 +114,22 @@ void webserver_send_albumart(struct mg_connection *nc, sds data, sds binary) {
 /**
  * Request handler for /albumart/albumid, /albumart-thumb/albumid and /albumart-large/albumid.
  * Sends the request to the mympd_api thread.
+ * @param nc mongoose connection
  * @param hm http message
- * @param conn_id connection id
  * @param size size of the albumart
  */
-void request_handler_albumart_by_album_id(struct mg_http_message *hm, unsigned long conn_id, enum albumart_sizes size) {
+void request_handler_albumart_by_album_id(struct mg_connection *nc, struct mg_http_message *hm, enum albumart_sizes size) {
     sds albumid = sdsnewlen(hm->uri.buf, hm->uri.len);
     sds_basename_uri(albumid);
     MYMPD_LOG_DEBUG(NULL, "Sending getalbumart to mympd_client_queue");
-    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, conn_id, 0, INTERNAL_API_ALBUMART_BY_ALBUMID, NULL, MPD_PARTITION_DEFAULT);
+    struct t_work_request *request = create_request(REQUEST_TYPE_DEFAULT, nc->id, 0, INTERNAL_API_ALBUMART_BY_ALBUMID, NULL, MPD_PARTITION_DEFAULT);
     request->data = tojson_sds(request->data, "albumid", albumid, true);
     request->data = tojson_uint(request->data, "size", size, false);
     request->data = jsonrpc_end(request->data);
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
         MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
         free_request(request);
+        webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
     }
     FREE_SDS(albumid);
 }

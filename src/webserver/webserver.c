@@ -531,13 +531,13 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
                 }
             }
             else if (mg_match(hm->uri, mg_str("/albumart-large/*"), NULL)) {
-                request_handler_albumart_by_album_id(hm, nc->id, ALBUMART_LG);
+                request_handler_albumart_by_album_id(nc, hm, ALBUMART_LG);
             }
             else if (mg_match(hm->uri, mg_str("/albumart-thumb/*"), NULL)) {
-                request_handler_albumart_by_album_id(hm, nc->id, ALBUMART_SM);
+                request_handler_albumart_by_album_id(nc, hm, ALBUMART_SM);
             }
             else if (mg_match(hm->uri, mg_str("/albumart/*"), NULL)) {
-                request_handler_albumart_by_album_id(hm, nc->id, ALBUMART_MD);
+                request_handler_albumart_by_album_id(nc, hm, ALBUMART_MD);
             }
             else if (mg_match(hm->uri, mg_str("/albumart-large"), NULL)) {
                 request_handler_albumart_by_uri(nc, hm, ALBUMART_LG);

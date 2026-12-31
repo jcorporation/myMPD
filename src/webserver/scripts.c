@@ -22,6 +22,7 @@
 #include "src/mympd_api/requests.h"
 #include "src/scripts/events.h"
 #include "src/webserver/parser.h"
+#include "src/webserver/placeholder.h"
 #include "src/webserver/response.h"
 
 /**
@@ -102,5 +103,8 @@ bool script_execute_bgimage(struct mg_connection *nc, struct mg_http_message *hm
     }
     bool rc = mympd_api_request_trigger_event_emit(TRIGGER_MYMPD_BGIMAGE, partition, arguments, nc->id);
     FREE_SDS(partition);
+    if (rc == false) {
+        webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
+    }
     return rc;
 }
