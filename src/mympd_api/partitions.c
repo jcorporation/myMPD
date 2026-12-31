@@ -258,7 +258,9 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         //partition was removed
         partition_to_remove->conn_state = MPD_DISCONNECTED;
         sds dirpath = sdscatfmt(sdsempty(), "%S/%S", partition_state->config->workdir, partition_to_remove->state_dir);
-        clean_rm_directory(dirpath);
+        if (clean_rm_directory(dirpath) == false) {
+            MYMPD_LOG_WARN(partition_state->name, "Partition deleted, but failed to remove state directory \"%s\"", dirpath);
+        }
         FREE_SDS(dirpath);
     }
     else {
