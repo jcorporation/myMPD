@@ -177,7 +177,7 @@ bool stickerdb_enter_idle(struct t_stickerdb_state *stickerdb) {
     assert_stickerdb_command_mode(stickerdb);
     // the idle events are discarded in the mympd api loop
     if (mpd_send_idle_mask(stickerdb->conn, MPD_IDLE_STICKER) == false) {
-        MYMPD_LOG_ERROR("stickerdb", "Error entering idle mode");
+        MYMPD_LOG_ERROR("stickerdb", "Error entering idle mode: %s", mpd_connection_get_error_message(stickerdb->conn));
         stickerdb_disconnect(stickerdb);
         return false;
     }
@@ -212,7 +212,7 @@ bool stickerdb_exit_idle(struct t_stickerdb_state *stickerdb) {
     }
 #endif
     if (mpd_send_noidle(stickerdb->conn) == false) {
-        MYMPD_LOG_ERROR("stickerdb", "Error exiting idle mode");
+        MYMPD_LOG_ERROR("stickerdb", "Error exiting idle mode: %s", mpd_connection_get_error_message(stickerdb->conn));
 #ifdef MYMPD_DEBUG
         stickerdb->in_idle = false;
 #endif
