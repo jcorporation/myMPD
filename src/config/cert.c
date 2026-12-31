@@ -711,7 +711,11 @@ static X509 *sign_certificate_request(EVP_PKEY *ca_key, X509 *ca_cert, X509_REQ 
     X509_set_version(cert, 2);
 
     /* Set the serial number. */
-    generate_set_random_serial(cert);
+    if (generate_set_random_serial(cert) == false) {
+        MYMPD_LOG_ERROR(NULL, "Unable to generate random certificate serial: %s", ERR_error_string(ERR_get_error(), NULL));
+        X509_free(cert);
+        return NULL;
+    }
 
     /* Set issuer to CA's subject. */
     X509_set_issuer_name(cert, X509_get_subject_name(ca_cert));
