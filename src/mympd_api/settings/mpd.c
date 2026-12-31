@@ -18,6 +18,7 @@
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
 #include "src/lib/log.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/number/convert.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
@@ -452,9 +453,15 @@ bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, en
             mpd_run_mixrampdelay(partition_state->conn, delay);
         }
         sds message = sdsempty();
+        sds mpd_error = sdsnew(mpd_connection_get_error_message(partition_state->conn));
         rc = mympd_check_error_and_recover_notify(partition_state, &message, key);
         if (rc == false) {
             ws_notify(message, partition_state->name);
+            error->message = mpd_error;
+            error->path = sdscatfmt(sdsempty(), "%s.%S", path, key);
+        }
+        else {
+            FREE_SDS(mpd_error);
         }
         FREE_SDS(message);
         write_state_file = false;
