@@ -638,19 +638,41 @@ static sds get_san(sds buffer) {
 static bool generate_set_random_serial(X509 *cert) {
     unsigned char serial_bytes[20]; /* Flawfinder: ignore */
     if (RAND_bytes(serial_bytes, sizeof(serial_bytes)) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to generate random certificate serial");
         return false;
     }
     serial_bytes[0] &= 0x7f; // Ensure positive serial!
+
+    bool rc = false;
     BIGNUM *bn = BN_new();
-    BN_bin2bn(serial_bytes, sizeof(serial_bytes), bn);
-    ASN1_INTEGER *serial = ASN1_INTEGER_new();
-    BN_to_ASN1_INTEGER(bn, serial);
+    ASN1_INTEGER *serial = NULL;
+    if (bn == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to allocate certificate serial number");
+        goto cleanup;
+    }
+    if (BN_bin2bn(serial_bytes, sizeof(serial_bytes), bn) == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to convert certificate serial number");
+        goto cleanup;
+    }
+    serial = ASN1_INTEGER_new();
+    if (serial == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to allocate ASN.1 certificate serial number");
+        goto cleanup;
+    }
+    if (BN_to_ASN1_INTEGER(bn, serial) == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to convert certificate serial number to ASN.1");
+        goto cleanup;
+    }
+    if (X509_set_serialNumber(cert, serial) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate serial number");
+        goto cleanup;
+    }
+    rc = true;
 
-    X509_set_serialNumber(cert, serial); // Set serial.
-
+cleanup:
     ASN1_INTEGER_free(serial);
     BN_free(bn);
-    return true;
+    return rc;
 }
 
 /**
@@ -664,17 +686,27 @@ static X509_REQ *generate_request(EVP_PKEY *pkey) {
         MYMPD_LOG_ERROR(NULL, "Unable to create X509_REQ structure");
         return NULL;
     }
-    X509_REQ_set_pubkey(req, pkey);
+    if (X509_REQ_set_pubkey(req, pkey) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set request public key");
+        X509_REQ_free(req);
+        return NULL;
+    }
 
     /* Set the DN */
     time_t now = time(NULL);
     sds cn = sdscatfmt(sdsempty(), "myMPD Server Certificate %I", (int64_t)now);
 
     X509_NAME *name = (X509_NAME *)X509_REQ_get_subject_name(req);
-
-    X509_NAME_add_entry_by_txt(name, "C",  MBSTRING_ASC, (unsigned char *)"DE", -1, -1, 0);
-    X509_NAME_add_entry_by_txt(name, "O",  MBSTRING_ASC, (unsigned char *)"myMPD", -1, -1, 0);
-    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (unsigned char *)cn, -1, -1, 0);
+    if (name == NULL ||
+        X509_NAME_add_entry_by_txt(name, "C",  MBSTRING_ASC, (unsigned char *)"DE", -1, -1, 0) != 1 ||
+        X509_NAME_add_entry_by_txt(name, "O",  MBSTRING_ASC, (unsigned char *)"myMPD", -1, -1, 0) != 1 ||
+        X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (unsigned char *)cn, -1, -1, 0) != 1)
+    {
+        MYMPD_LOG_ERROR(NULL, "Unable to set request subject name");
+        FREE_SDS(cn);
+        X509_REQ_free(req);
+        return NULL;
+    }
 
     FREE_SDS(cn);
 
@@ -724,27 +756,55 @@ static X509 *sign_certificate_request(EVP_PKEY *ca_key, X509 *ca_cert, X509_REQ 
     }
 
     /* Set version to X509v3 */
-    X509_set_version(cert, 2);
+    if (X509_set_version(cert, 2) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate version");
+        X509_free(cert);
+        return NULL;
+    }
 
     /* Set the serial number. */
     if (generate_set_random_serial(cert) == false) {
-        MYMPD_LOG_ERROR(NULL, "Unable to generate random certificate serial: %s", ERR_error_string(ERR_get_error(), NULL));
         X509_free(cert);
         return NULL;
     }
 
     /* Set issuer to CA's subject. */
-    X509_set_issuer_name(cert, X509_get_subject_name(ca_cert));
+    const X509_NAME *issuer = X509_get_subject_name(ca_cert);
+    if (issuer == NULL || X509_set_issuer_name(cert, issuer) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate issuer name");
+        X509_free(cert);
+        return NULL;
+    }
 
     /* This certificate is valid from now until one year from now. */
-    X509_gmtime_adj(X509_getm_notBefore(cert), 0);
-    X509_time_adj_ex(X509_getm_notAfter(cert), CERT_LIFETIME, 0, NULL);
+    if (X509_gmtime_adj(X509_getm_notBefore(cert), 0) == NULL ||
+        X509_time_adj_ex(X509_getm_notAfter(cert), CERT_LIFETIME, 0, NULL) == NULL)
+    {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate validity period");
+        X509_free(cert);
+        return NULL;
+    }
 
     /* Get the request's subject and just use it (we don't bother checking it since we generated
      * it ourself). Also take the request's public key. */
-    X509_set_subject_name(cert, X509_REQ_get_subject_name(req));
+    const X509_NAME *subject = X509_REQ_get_subject_name(req);
+    if (subject == NULL || X509_set_subject_name(cert, subject) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate subject name");
+        X509_free(cert);
+        return NULL;
+    }
     EVP_PKEY *req_pubkey = X509_REQ_get_pubkey(req);
-    X509_set_pubkey(cert, req_pubkey);
+    if (req_pubkey == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to get request public key");
+        X509_free(cert);
+        return NULL;
+    }
+    if (X509_set_pubkey(cert, req_pubkey) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate public key");
+        EVP_PKEY_free(req_pubkey);
+        X509_free(cert);
+        return NULL;
+    }
     EVP_PKEY_free(req_pubkey);
 
     /* Set extensions. */
@@ -843,35 +903,62 @@ static X509 *generate_selfsigned_cert(EVP_PKEY *pkey) {
     }
 
     //Set version to X509v3
-    X509_set_version(cert, 2);
+    if (X509_set_version(cert, 2) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate version");
+        X509_free(cert);
+        return NULL;
+    }
 
     //Set the serial number
     if (generate_set_random_serial(cert) == false) {
-        MYMPD_LOG_ERROR(NULL, "Error setting serial for certificate");
         X509_free(cert);
         return NULL;
     }
 
     //This certificate is valid from now until ten years from now.
-    X509_gmtime_adj(X509_getm_notBefore(cert), 0);
-    X509_time_adj_ex(X509_getm_notAfter(cert), CA_LIFETIME, 0, NULL);
+    if (X509_gmtime_adj(X509_getm_notBefore(cert), 0) == NULL ||
+        X509_time_adj_ex(X509_getm_notAfter(cert), CA_LIFETIME, 0, NULL) == NULL)
+    {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate validity period");
+        X509_free(cert);
+        return NULL;
+    }
 
     //Set the public key for our certificate.
-    X509_set_pubkey(cert, pkey);
+    if (X509_set_pubkey(cert, pkey) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate public key");
+        X509_free(cert);
+        return NULL;
+    }
 
     //We want to copy the subject name to the issuer name.
     X509_NAME *name = (X509_NAME *)X509_get_subject_name(cert);
+    if (name == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Unable to get certificate subject name");
+        X509_free(cert);
+        return NULL;
+    }
 
     //Set the DN
     time_t now = time(NULL);
     sds cn = sdscatfmt(sdsempty(), "myMPD CA %I", (int64_t)now);
-    X509_NAME_add_entry_by_txt(name, "C",  MBSTRING_ASC, (unsigned char *)"DE", -1, -1, 0);
-    X509_NAME_add_entry_by_txt(name, "O",  MBSTRING_ASC, (unsigned char *)"myMPD", -1, -1, 0);
-    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (unsigned char *)cn, -1, -1, 0);
+    if (X509_NAME_add_entry_by_txt(name, "C",  MBSTRING_ASC, (unsigned char *)"DE", -1, -1, 0) != 1 ||
+        X509_NAME_add_entry_by_txt(name, "O",  MBSTRING_ASC, (unsigned char *)"myMPD", -1, -1, 0) != 1 ||
+        X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (unsigned char *)cn, -1, -1, 0) != 1)
+    {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate subject name");
+        FREE_SDS(cn);
+        X509_free(cert);
+        return NULL;
+    }
     FREE_SDS(cn);
 
     // Now set the issuer name.
-    X509_set_issuer_name(cert, name);
+    if (X509_set_issuer_name(cert, name) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Unable to set certificate issuer name");
+        X509_free(cert);
+        return NULL;
+    }
 
     //Set ca extension.
     X509V3_CTX ctx;
