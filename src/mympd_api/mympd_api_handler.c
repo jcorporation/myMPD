@@ -778,6 +778,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, sds_buf1);
                 partition_state->jukebox.last_error = sds_replace(partition_state->jukebox.last_error, sds_buf1);
             }
+            else {
+                MYMPD_LOG_ERROR(partition_state->name, "Invalid jukebox error message payload: %s",
+                    parse_error.message != NULL ? parse_error.message : "unknown parse error");
+            }
             if (response->type != RESPONSE_TYPE_DISCARD) {
                 response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_JUKEBOX);
             }
