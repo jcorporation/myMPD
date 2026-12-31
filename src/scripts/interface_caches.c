@@ -34,6 +34,9 @@ int lua_caches_tmp_file(lua_State *lua_vm) {
     errno = 0;
     randstring(filename, 21);
     if (errno != 0) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Lua - caches_tmp_file: could not generate a random filename");
+        MYMPD_LOG_ERRNO(NULL, errnum);
         lua_pushnil(lua_vm);
         return 1;
     }
