@@ -148,7 +148,7 @@ bool http_client_cache_write(struct t_config *config, const char *uri, struct mg
         : true;
     if (rc == false) {
         rm_file(tmp_file);
-        MYMPD_LOG_ERROR("default", "An error occurred encoding the data");
+        MYMPD_LOG_ERROR("default", "Error encoding HTTP cache file \"%s\"", tmp_file);
         FREE_SDS(tmp_file);
         return false;
     }
