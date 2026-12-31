@@ -103,9 +103,13 @@ struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mymp
             if (sticker_name != STICKER_UNKNOWN) {
                 int num;
                 enum str2int_errno rc = str2int(&num, pair->value);
-                sticker->mympd[sticker_name] = rc == STR2INT_SUCCESS
-                    ? num
-                    : 0;
+                if (rc == STR2INT_SUCCESS) {
+                    sticker->mympd[sticker_name] = num;
+                }
+                else {
+                    MYMPD_LOG_WARN(stickerdb->name, "Invalid value \"%s\" for sticker \"%s\"", pair->value, pair->name);
+                    sticker->mympd[sticker_name] = 0;
+                }
             }
             else if (user_defined == true) {
                 list_push(&sticker->user, pair->name, 0, pair->value, NULL);
