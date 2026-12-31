@@ -33,7 +33,7 @@
  * @param body http body (jsonrpc request)
  * @param auth_header Authentication header (myMPD session)
  * @param mg_user_data webserver configuration
-  * @return true on success, else false
+ * @return true if handled, else false if the caller should send a generic error
  */
 bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth_header,
         struct t_mg_user_data *mg_user_data)
@@ -49,15 +49,18 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
     sds cmd = NULL;
     sds jsonrpc = NULL;
     unsigned request_id = 0;
+    bool request_id_valid = json_get_uint_max(body, "$.id", &request_id, NULL);
 
     if (json_get_string_cmp(body, "$.jsonrpc", 3, 3, "2.0", &jsonrpc, NULL) == false ||
         json_get_string_max(body, "$.method", &cmd, vcb_isalnum, NULL) == false ||
-        json_get_uint_max(body, "$.id", &request_id, NULL) == false)
+        request_id_valid == false)
     {
         MYMPD_LOG_ERROR(frontend_nc_data->partition, "Invalid jsonrpc2 request");
         FREE_SDS(cmd);
         FREE_SDS(jsonrpc);
-        return false;
+        webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, request_id,
+            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Invalid API request");
+        return true;
     }
 
     MYMPD_LOG_INFO(frontend_nc_data->partition, "API request (%lu): %s", nc->id, cmd);
@@ -67,14 +70,18 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
         MYMPD_LOG_ERROR(frontend_nc_data->partition, "Unknown API method");
         FREE_SDS(cmd);
         FREE_SDS(jsonrpc);
-        return false;
+        webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, request_id,
+            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Invalid API request");
+        return true;
     }
 
     if (check_cmd_acl(cmd_id, API_INTERNAL) == true) {
         MYMPD_LOG_ERROR(frontend_nc_data->partition, "API method %s is for internal use only", cmd);
         FREE_SDS(cmd);
         FREE_SDS(jsonrpc);
-        return false;
+        webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, request_id,
+            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Invalid API request");
+        return true;
     }
 
     sds session = auth_header != NULL && auth_header->len == HTTP_SESSION_STR_LEN
@@ -93,7 +100,7 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
         }
         if (rc == false) {
             MYMPD_LOG_ERROR(frontend_nc_data->partition, "API method %s is protected", cmd);
-            sds response = jsonrpc_respond_message(sdsempty(), cmd_id, 0,
+            sds response = jsonrpc_respond_message(sdsempty(), cmd_id, request_id,
                 JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_ERROR,
                 (cmd_id == MYMPD_API_SESSION_VALIDATE ? "Invalid session" : "Authentication required"));
             mg_printf(nc, "HTTP/1.1 403 Forbidden\r\n"
