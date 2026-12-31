@@ -511,7 +511,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             }
             break;
         case MYMPD_API_SETTINGS_SET: {
-            if (json_iterate_object(request->data, "$.params", mympd_api_settings_set, mympd_state, NULL, NULL, 1000, &parse_error) == true) {
+            rc = json_iterate_object(request->data, "$.params", mympd_api_settings_set, mympd_state, NULL, NULL, 1000, &parse_error);
+            if (rc == true) {
                 if (partition_state->conn_state == MPD_CONNECTED) {
                     //feature detection
                     mympd_client_mpd_features(mympd_state, partition_state);
