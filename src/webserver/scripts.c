@@ -56,7 +56,7 @@ bool script_execute_http(struct mg_connection *nc, struct mg_http_message *hm, s
     if (script_exists == false) {
         FREE_SDS(script);
         FREE_SDS(partition);
-        webserver_send_error(nc, 500, "Script not found");
+        webserver_send_error(nc, 404, "Script not found");
         return false;
     }
 
