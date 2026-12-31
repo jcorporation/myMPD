@@ -260,7 +260,10 @@ bool enable_mpd_tags(struct t_partition_state *partition_state, const struct t_m
     if (partition_state->conn == NULL) {
         return false;
     }
-    return mympd_check_error_and_recover(partition_state, NULL, "mpd_send_enable_tag_types");
+    const char *command = partition_state->mpd_state->feat.mpd_0_24_0 == true
+        ? "mpd_run_reset_tag_types"
+        : "mpd_send_enable_tag_types";
+    return mympd_check_error_and_recover(partition_state, NULL, command);
 }
 
 /**
