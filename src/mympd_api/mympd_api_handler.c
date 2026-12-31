@@ -708,7 +708,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_array_string(request->data, "$.params.uris", uris, vcb_isuri, MPD_PLIST_LENGTH_MAX, &parse_error) == true) {
                 rc = mympd_api_jukebox_append_uris(partition_state, uris);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_TIMER, "Failure adding songs to jukebox queue");
+                        JSONRPC_FACILITY_JUKEBOX, "Failure adding songs to jukebox queue");
             }
             sds_array_free(uris);
             break;
