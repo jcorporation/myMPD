@@ -1355,5 +1355,8 @@
     "Edit icon": "Icon bearbeiten",
     "Empty list, add from": "Leere Liste, füge Einträge hinzu:",
     "Save as": "Speichern als",
-    "Widgets": "Widgets"
+    "Widgets": "Widgets",
+    "Cleanup partitions": "Partitionen bereinigen",
+    "Could not remove obsolete partition state directories": "Partitionen konnten nicht entfernt werden",
+    "Partition state cleanup is only available on the default partition": "Partitionen können nur auf der Standardpartition bereinigt werden"
 }

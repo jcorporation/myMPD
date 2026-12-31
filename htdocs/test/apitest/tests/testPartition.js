@@ -83,6 +83,8 @@ async function testPartition() {
         return obj.result.returnedEntities === 1;
     });
 
+    await runApiTest(failures, 'MYMPD_API_PARTITION_CLEANUP', {}, 'Clear obsolete partition state');
+
     return testResult(failures);
 }
 

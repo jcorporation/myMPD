@@ -89,6 +89,22 @@ function cropDiskcache(target) {
 }
 
 /**
+ * Cleanup obsolete partition config folders
+ * @param {Node} target triggering element
+ * @returns {void}
+ */
+function cleanupPartitions(target) {
+    if (target) {
+        btnWaiting(target, true);
+    }
+    sendAPI("MYMPD_API_PARTITION_CLEANUP", {}, function() {
+        if (target) {
+            btnWaiting(target, false);
+        }
+    }, true);
+}
+
+/**
  * Removes all playlists by condition
  * @param {Node} target triggering element
  * @returns {void}
@@ -229,7 +245,7 @@ function updateDB(uri, rescan, target) {
         if (target) {
             btnWaiting(target, false);
         }
-    }, true); 
+    }, true);
 }
 
 /**

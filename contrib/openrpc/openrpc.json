@@ -10356,6 +10356,37 @@
       "x-async": false
     },
     {
+      "name": "MYMPD_API_PARTITION_CLEANUP",
+      "description": "Removes saved state directories for partitions that no longer exist in MPD. Call this method on the default partition.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "description": "Successful JSON-RPC response for this method, including its method-specific data.",
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/MyMPDResult"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "MYMPD_API_PARTITION_CLEANUP"
+                },
+                "data": {
+                  "$ref": "#/components/schemas/MyMPDEmptyResultData"
+                }
+              },
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "x-protected": true,
+      "x-async": false
+    },
+    {
       "name": "MYMPD_API_PARTITION_LIST",
       "description": "Lists all MPD partitions.",
       "paramStructure": "by-name",

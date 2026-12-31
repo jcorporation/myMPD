@@ -1843,6 +1843,17 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         }
     // partitions
+        case MYMPD_API_PARTITION_CLEANUP:
+            if (partition_state->is_default == false) {
+                response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
+                    JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR,
+                    "Partition state cleanup is only available on the default partition");
+                break;
+            }
+            rc = mympd_api_partition_cleanup(mympd_state);
+            response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                JSONRPC_FACILITY_MPD, "Could not remove obsolete partition state directories");
+            break;
         case MYMPD_API_PARTITION_LIST:
             if (parse_request_pagination(request->data, &uint_buf1, &uint_buf2, &parse_error) == true) {
                 response->data = mympd_api_partition_list(mympd_state, response->data, request->id, uint_buf1, uint_buf2);

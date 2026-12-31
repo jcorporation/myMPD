@@ -27,7 +27,54 @@
 #include "src/mympd_client/partitions.h"
 #include "src/mympd_client/shortcuts.h"
 
+#include <dirent.h>
+#include <errno.h>
 #include <string.h>
+
+/**
+ * Removes state directories for partitions that are no longer present in MPD.
+ * @param mympd_state pointer to central myMPD state
+ * @return true on success, else false
+ */
+bool mympd_api_partition_cleanup(struct t_mympd_state *mympd_state) {
+    sds partitions_dir = sdscatfmt(sdsempty(), "%S/%s", mympd_state->config->workdir, DIR_WORK_STATE_PARTITIONS);
+    errno = 0;
+    DIR *directory = opendir(partitions_dir);
+    if (directory == NULL) {
+        MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Error opening partition state directory \"%s\"", partitions_dir);
+        MYMPD_LOG_ERRNO(MPD_PARTITION_DEFAULT, errno);
+        FREE_SDS(partitions_dir);
+        return false;
+    }
+
+    bool rc = true;
+    struct dirent *entry;
+    while (true) {
+        errno = 0;
+        entry = readdir(directory);
+        if (entry == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Error reading partition state directory \"%s\"", partitions_dir);
+                MYMPD_LOG_ERRNO(MPD_PARTITION_DEFAULT, errno);
+                rc = false;
+            }
+            break;
+        }
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
+            partitions_get_by_name(mympd_state, entry->d_name) != NULL)
+        {
+            continue;
+        }
+        sds partition_dir = sdscatfmt(sdsempty(), "%S/%s", partitions_dir, entry->d_name);
+        if (is_dir(partition_dir, false) == true && clean_rm_directory(partition_dir) == false) {
+            rc = false;
+        }
+        FREE_SDS(partition_dir);
+    }
+    closedir(directory);
+    FREE_SDS(partitions_dir);
+    return rc;
+}
 
 /**
  * Lists partitions

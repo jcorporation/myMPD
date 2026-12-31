@@ -14,6 +14,7 @@
 #include "src/config/mympd_state.h"
 #include "src/lib/sds/sds_array.h"
 
+bool mympd_api_partition_cleanup(struct t_mympd_state *mympd_state);
 sds mympd_api_partition_list(struct t_mympd_state *mympd_state, sds buffer, unsigned request_id, unsigned offset, unsigned limit);
 bool mympd_api_partition_new(struct t_partition_state *partition_state, sds partition, sds *error);
 bool mympd_api_partition_outputs_move(struct t_partition_state *partition_state, struct t_sds_array *outputs, sds *error);

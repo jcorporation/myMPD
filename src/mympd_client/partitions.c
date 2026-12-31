@@ -257,7 +257,6 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
             mympd_api_trigger_delete_partition(&mympd_state->trigger_list, current->name);
             // Poll entries reference the partition and its timer fds.
             mympd_state->pfds.repopulate = true;
-            mympd_partition_state_save(current);
             // Free partition state
             partition_state_free(current);
             // Partition was removed from mpd
