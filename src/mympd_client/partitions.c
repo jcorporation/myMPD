@@ -74,9 +74,11 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
                 return false;
             }
             // If album cache is older than the MPD database, update the cache
-            if (db_mtime > mympd_state->album_cache.mtime) {
+            if (db_mtime > mympd_state->album_cache.mtime &&
                 mympd_api_timer_replace(&mympd_state->timer_list, 2, TIMER_ONE_SHOT_REMOVE,
-                    timer_handler_by_id, TIMER_ID_CACHES_CREATE, NULL);
+                    timer_handler_by_id, TIMER_ID_CACHES_CREATE, NULL) == false)
+            {
+                MYMPD_LOG_WARN(partition_state->name, "Could not schedule album cache update");
             }
             else {
                 MYMPD_LOG_INFO(partition_state->name, "Album cache is up-to-date");
