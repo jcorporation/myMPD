@@ -14,6 +14,8 @@
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_file.h"
 
+#include <errno.h>
+
 /**
  * Reads the ca certificates
  * @param config Pointer to central config
@@ -34,11 +36,21 @@ bool mympd_read_ca_certificates(struct t_config *config) {
     int nread;
     config->ca_certs = sds_getfile(config->ca_certs, config->ca_cert_store, CACERT_STORE_SIZE_MAX, false, true, &nread);
     if (nread == FILE_TO_BIG) {
-        MYMPD_LOG_EMERG(NULL, "System certificate store too big.");
+        MYMPD_LOG_EMERG(NULL, "System certificate store \"%s\" is too big", config->ca_cert_store);
         return false;
     }
-    if (nread <= FILE_IS_EMPTY) {
-        MYMPD_LOG_EMERG(NULL, "System certificate store not found or empty.");
+    if (nread == FILE_NOT_EXISTS) {
+        MYMPD_LOG_EMERG(NULL, "Could not open system certificate store \"%s\"", config->ca_cert_store);
+        return false;
+    }
+    if (nread == FILE_ERROR) {
+        int errnum = errno;
+        MYMPD_LOG_EMERG(NULL, "Error reading system certificate store \"%s\"", config->ca_cert_store);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+        return false;
+    }
+    if (nread == FILE_IS_EMPTY) {
+        MYMPD_LOG_EMERG(NULL, "System certificate store \"%s\" is empty", config->ca_cert_store);
         return false;
     }
     return true;
