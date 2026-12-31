@@ -33,33 +33,39 @@ static int crop_dir(sds cache_basedir, const char *type, int keepdays);
 /**
  * Clears the caches unconditionally
  * @param config pointer to static config
+ * @return true if all cache directories were cleared, else false
  */
-void cache_disk_clear(struct t_config *config) {
-    crop_dir(config->cachedir, DIR_CACHE_COVER, 0);
-    crop_dir(config->cachedir, DIR_CACHE_HTTP, 0);
-    crop_dir(config->cachedir, DIR_CACHE_LYRICS, 0);
-    crop_dir(config->cachedir, DIR_CACHE_THUMBS, 0);
-    crop_dir(config->cachedir, DIR_CACHE_MISC, 0);
+bool cache_disk_clear(struct t_config *config) {
+    bool rc = true;
+    rc &= crop_dir(config->cachedir, DIR_CACHE_COVER, 0) >= 0;
+    rc &= crop_dir(config->cachedir, DIR_CACHE_HTTP, 0) >= 0;
+    rc &= crop_dir(config->cachedir, DIR_CACHE_LYRICS, 0) >= 0;
+    rc &= crop_dir(config->cachedir, DIR_CACHE_THUMBS, 0) >= 0;
+    rc &= crop_dir(config->cachedir, DIR_CACHE_MISC, 0) >= 0;
+    return rc;
 }
 
 /**
  * Crops the caches respecting the keep_days settings
  * @param config pointer to static config
+ * @return true if all cache directories were cropped, else false
  */
-void cache_disk_crop(struct t_config *config) {
+bool cache_disk_crop(struct t_config *config) {
+    bool rc = true;
     if (config->cache_cover_keep_days > CACHE_DISK_DISABLED) {
-        crop_dir(config->cachedir, DIR_CACHE_COVER, config->cache_cover_keep_days);
+        rc &= crop_dir(config->cachedir, DIR_CACHE_COVER, config->cache_cover_keep_days) >= 0;
     }
     if (config->cache_lyrics_keep_days > CACHE_DISK_DISABLED) {
-        crop_dir(config->cachedir, DIR_CACHE_LYRICS, config->cache_lyrics_keep_days);
+        rc &= crop_dir(config->cachedir, DIR_CACHE_LYRICS, config->cache_lyrics_keep_days) >= 0;
     }
     if (config->cache_thumbs_keep_days > CACHE_DISK_DISABLED) {
-        crop_dir(config->cachedir, DIR_CACHE_THUMBS, config->cache_thumbs_keep_days);
+        rc &= crop_dir(config->cachedir, DIR_CACHE_THUMBS, config->cache_thumbs_keep_days) >= 0;
     }
     if (config->cache_http_keep_days > CACHE_DISK_DISABLED) {
-        crop_dir(config->cachedir, DIR_CACHE_HTTP, config->cache_http_keep_days);
+        rc &= crop_dir(config->cachedir, DIR_CACHE_HTTP, config->cache_http_keep_days) >= 0;
     }
-    crop_dir(config->cachedir, DIR_CACHE_MISC, config->cache_misc_keep_days);
+    rc &= crop_dir(config->cachedir, DIR_CACHE_MISC, config->cache_misc_keep_days) >= 0;
+    return rc;
 }
 
 /**
@@ -122,6 +128,9 @@ static int crop_dir(sds cache_basedir, const char *type, int keepdays) {
             MYMPD_LOG_DEBUG(NULL, "Deleting \"%s/%s\"", cache_path, next_file->d_name);
             if (rm_file_at(dir_fd, next_file->d_name) == true) {
                 num_deleted++;
+            }
+            else {
+                rc = false;
             }
         }
     }

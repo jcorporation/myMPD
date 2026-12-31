@@ -124,14 +124,14 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
             }
             break;
         case MYMPD_API_CACHE_DISK_CLEAR:
-            cache_disk_clear(mympd_worker_state->config);
-            response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                    JSONRPC_FACILITY_QUEUE, JSONRPC_SEVERITY_INFO, "Clearing caches finished");
+            rc = cache_disk_clear(mympd_worker_state->config);
+            response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
+                    JSONRPC_FACILITY_QUEUE, "Clearing caches finished", "Clearing caches failed");
             break;
         case MYMPD_API_CACHE_DISK_CROP:
-            cache_disk_crop(mympd_worker_state->config);
-            response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
-                    JSONRPC_FACILITY_QUEUE, JSONRPC_SEVERITY_INFO, "Cropping caches finished");
+            rc = cache_disk_crop(mympd_worker_state->config);
+            response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
+                    JSONRPC_FACILITY_QUEUE, "Cropping caches finished", "Cropping caches failed");
             break;
         case MYMPD_API_SONG_FINGERPRINT:
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {

@@ -23,7 +23,7 @@ enum cache_disk_conf {
     CACHE_DISK_DISABLED = 0,   //!< Cache is disabled
 };
 
-void cache_disk_clear(struct t_config *config);
-void cache_disk_crop(struct t_config *config);
+bool cache_disk_clear(struct t_config *config);
+bool cache_disk_crop(struct t_config *config);
 
 #endif

@@ -24,6 +24,7 @@ set(TEST_SOURCES
   ../src/lib/api/notify.c
   ../src/lib/api/request.c
   ../src/lib/api/response.c
+  ../src/lib/cache/cache_disk.c
   ../src/lib/cache/cache_disk_lyrics.c
   ../src/lib/cache/cache_rax_album.c
   ../src/lib/cache/cache_rax.c
@@ -116,6 +117,7 @@ set(TEST_SOURCES
   tests/test_api.c
   tests/test_array_sort.c
   tests/test_cacertstore.c
+  tests/test_cache_disk.c
   tests/test_cert.c
   tests/test_convert.c
   tests/test_datetime.c
@@ -223,6 +225,7 @@ list(APPEND test_categories
   "album_cache"
   "api"
   "cacertstore"
+  "cache_disk"
   "cert"
   "convert"
   "datetime"
