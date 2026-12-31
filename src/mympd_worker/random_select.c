@@ -154,6 +154,11 @@ sds mympd_worker_list_random(struct t_mympd_worker_state *mympd_worker_state, sd
             buffer = jsonrpc_end(buffer);
             cache_release_lock(mympd_worker_state->album_cache);
         }
+        else {
+            MYMPD_LOG_ERROR(mympd_worker_state->partition_state->name, "Could not acquire album cache lock for random listing");
+            buffer = jsonrpc_respond_message_phrase(buffer, MYMPD_API_DATABASE_LIST_RANDOM, request_id,
+                JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Can not get lock for album cache", 0);
+        }
     }
     else if (mode == JUKEBOX_ADD_SONG){
         random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
