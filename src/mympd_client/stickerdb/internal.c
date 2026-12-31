@@ -179,6 +179,7 @@ bool get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_t
             if (strcmp(pair->name, name) == 0 &&
                 str2int64(&parsed_value, pair->value) != STR2INT_SUCCESS)
             {
+                MYMPD_LOG_WARN(stickerdb->name, "Invalid value \"%s\" for sticker \"%s\"", pair->value, name);
                 parse_success = false;
             }
             mpd_return_sticker(stickerdb->conn, pair);
