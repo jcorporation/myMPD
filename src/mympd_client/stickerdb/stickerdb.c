@@ -516,15 +516,17 @@ bool stickerdb_reset_played(struct t_stickerdb_state *stickerdb, const char *uri
         STICKER_ELAPSED,
         STICKER_UNKNOWN,  // Must be the last
     };
+    bool rc = true;
     for (unsigned i = 0; i < STICKER_COUNT; i++) {
         if (names[i] == STICKER_UNKNOWN) {
             break;
         }
-        // Errors can be ignored
-        remove_sticker(stickerdb, STICKER_TYPE_SONG, uri, sticker_name_lookup(names[i]));
+        if (remove_sticker(stickerdb, STICKER_TYPE_SONG, uri, sticker_name_lookup(names[i])) == false) {
+            rc = false;
+        }
     }
-    bool rc = stickerdb_enter_idle(stickerdb);
-    return rc;
+    bool idle_rc = stickerdb_enter_idle(stickerdb);
+    return rc && idle_rc;
 }
 
 /**
