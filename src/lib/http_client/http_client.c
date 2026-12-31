@@ -45,7 +45,7 @@ sds get_dnsserver(void) {
     if (fp == NULL) {
         MYMPD_LOG_WARN(NULL, "Can not open /etc/resolv.conf");
         MYMPD_LOG_ERRNO(NULL, errno);
-        return buffer;
+        return sdscat(buffer, "udp://8.8.8.8:53");
     }
     sds line = sdsempty();
     sds nameserver = sdsempty();
