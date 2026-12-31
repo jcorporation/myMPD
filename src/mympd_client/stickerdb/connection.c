@@ -32,7 +32,7 @@
 
 static bool get_sticker_types(struct t_stickerdb_state *stickerdb);
 static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb);
-static bool check_sticker_support(struct t_stickerdb_state *stickerdb);
+static bool check_sticker_support(struct t_stickerdb_state *stickerdb, bool *supported);
 
 // Public functions
 
@@ -90,8 +90,13 @@ bool stickerdb_connect(struct t_stickerdb_state *stickerdb) {
         return false;
     }
     // check for sticker support
-    stickerdb->mpd_state->feat.stickers = check_sticker_support(stickerdb);
-    if (stickerdb->mpd_state->feat.stickers == false) {
+    bool stickers_supported;
+    if (check_sticker_support(stickerdb, &stickers_supported) == false) {
+        stickerdb_disconnect(stickerdb);
+        return false;
+    }
+    stickerdb->mpd_state->feat.stickers = stickers_supported;
+    if (stickers_supported == false) {
         MYMPD_LOG_WARN("stickerdb", "MPD does not support stickers");
         stickerdb_disconnect(stickerdb);
         send_jsonrpc_notify(JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_CRIT, MPD_PARTITION_ALL, "MPD does not support stickers");
@@ -320,24 +325,26 @@ static bool stickerdb_connect_mpd(struct t_stickerdb_state *stickerdb) {
 /**
  * Check for sticker support
  * @param stickerdb pointer to the stickerdb state
- * @return true if stickers are supported, else false
+ * @param supported output whether stickers are supported
+ * @return true if the support check succeeded, else false
  */
-static bool check_sticker_support(struct t_stickerdb_state *stickerdb) {
+static bool check_sticker_support(struct t_stickerdb_state *stickerdb, bool *supported) {
     assert_stickerdb_command_mode(stickerdb);
-    bool supported = false;
-    if (mpd_send_allowed_commands(stickerdb->conn) == true) {
-        struct mpd_pair *pair;
-        while ((pair = mpd_recv_command_pair(stickerdb->conn)) != NULL) {
-            if (strcmp(pair->value, "sticker") == 0) {
-                mpd_return_pair(stickerdb->conn, pair);
-                supported = true;
-                break;
-            }
-            mpd_return_pair(stickerdb->conn, pair);
+    *supported = false;
+    if (mpd_send_allowed_commands(stickerdb->conn) == false) {
+        if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_allowed_commands") == true) {
+            MYMPD_LOG_ERROR(stickerdb->name, "Failed to send mpd_send_allowed_commands");
         }
-    }
-    if (stickerdb_check_error_and_recover(stickerdb, "mpd_send_allowed_commands") == false) {
         return false;
     }
-    return supported;
+    struct mpd_pair *pair;
+    while ((pair = mpd_recv_command_pair(stickerdb->conn)) != NULL) {
+        if (strcmp(pair->value, "sticker") == 0) {
+            mpd_return_pair(stickerdb->conn, pair);
+            *supported = true;
+            break;
+        }
+        mpd_return_pair(stickerdb->conn, pair);
+    }
+    return stickerdb_check_error_and_recover(stickerdb, "mpd_send_allowed_commands");
 }
