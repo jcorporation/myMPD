@@ -308,9 +308,11 @@ static void mympd_client_parse_idle(struct t_mympd_state *mympd_state, struct t_
                     MYMPD_LOG_INFO(partition_state->name, "MPD database has changed");
                     buffer = jsonrpc_event(buffer, JSONRPC_EVENT_UPDATE_DATABASE);
                     //add timer for cache updates
-                    if (mympd_state->mpd_state->feat.tags == true) {
+                    if (mympd_state->mpd_state->feat.tags == true &&
                         mympd_api_timer_replace(&mympd_state->timer_list, 2, TIMER_ONE_SHOT_REMOVE,
-                            timer_handler_by_id, TIMER_ID_CACHES_CREATE, NULL);
+                            timer_handler_by_id, TIMER_ID_CACHES_CREATE, NULL) == false)
+                    {
+                        MYMPD_LOG_WARN(partition_state->name, "Could not schedule album cache update after database change");
                     }
                     break;
                 case MPD_IDLE_STORED_PLAYLIST:
