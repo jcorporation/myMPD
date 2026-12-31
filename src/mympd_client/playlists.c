@@ -188,7 +188,7 @@ int64_t mympd_client_playlist_dedup_all(struct t_partition_state *partition_stat
     int64_t result = 0;
     for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
-            MYMPD_LOG_ERROR(NULL, "Canceling playlist deduplication, MPD is disconnected.");
+            MYMPD_LOG_ERROR(partition_state->name, "Canceling playlist deduplication, MPD is disconnected.");
             result = -1;
             break;
         }
@@ -288,7 +288,7 @@ int mympd_client_playlist_validate_all(struct t_partition_state *partition_state
     int result = 0;
     for (unsigned i = 0; i < playlists->length; i++) {
         if (partition_state->conn_state != MPD_CONNECTED) {
-            MYMPD_LOG_ERROR(NULL, "Canceling playlist validation, MPD is disconnected.");
+            MYMPD_LOG_ERROR(partition_state->name, "Canceling playlist validation, MPD is disconnected.");
             result = -1;
             break;
         }
