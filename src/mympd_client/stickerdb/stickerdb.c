@@ -218,6 +218,9 @@ rax *stickerdb_find_stickers_by_name_value(struct t_stickerdb_state *stickerdb, 
     if (mpd_sticker_search_begin(stickerdb->conn, type_name, NULL, name) == false ||
         sticker_search_add_value_constraint(stickerdb, op, value) == false)
     {
+        if (stickerdb_check_error_and_recover(stickerdb, "mpd_sticker_search_begin or sticker_search_add_value_constraint") == true) {
+            MYMPD_LOG_ERROR(stickerdb->name, "Could not create sticker search command");
+        }
         mpd_sticker_search_cancel(stickerdb->conn);
         stickerdb_enter_idle(stickerdb);
         stickerdb_free_find_result(stickers);
@@ -283,6 +286,9 @@ struct t_list *stickerdb_find_stickers_sorted(struct t_stickerdb_state *stickerd
         sticker_search_add_sort(stickerdb, sort, sort_desc) == false ||
         sticker_search_add_window(stickerdb, start, end) == false)
     {
+        if (stickerdb_check_error_and_recover(stickerdb, "mpd_sticker_search_begin or sticker_search_add_*") == true) {
+            MYMPD_LOG_ERROR(stickerdb->name, "Could not create sorted sticker search command");
+        }
         mpd_sticker_search_cancel(stickerdb->conn);
         stickerdb_enter_idle(stickerdb);
         return NULL;
