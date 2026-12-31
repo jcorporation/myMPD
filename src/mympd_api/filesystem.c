@@ -127,9 +127,13 @@ sds mympd_api_browse_filesystem(struct t_mympd_state *mympd_state, struct t_part
         //return error message
         return buffer;
     }
-    if (array_error == true ||
-        array_sort_by_key(entity_list, ARRAY_SORT_ASC) == false)
-    {
+    if (array_error == true) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not build filesystem results");
+        array_free(entity_list, free_mpd_entity);
+        return jsonrpc_respond_message_phrase(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
+            JSONRPC_SEVERITY_ERROR, "Could not build filesystem results", 0);
+    }
+    if (array_sort_by_key(entity_list, ARRAY_SORT_ASC) == false) {
         array_free(entity_list, free_mpd_entity);
         return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
             JSONRPC_SEVERITY_ERROR, "Could not sort filesystem results");
