@@ -100,7 +100,14 @@ static bool mympd_client_set_keepalive(struct t_partition_state *partition_state
     else {
         MYMPD_LOG_INFO(partition_state->name, "Disabling keepalive");
     }
-    return mpd_connection_set_keepalive(partition_state->conn, partition_state->mpd_state->mpd_keepalive);
+    if (mpd_connection_set_keepalive(partition_state->conn, partition_state->mpd_state->mpd_keepalive) == false) {
+        sds error = sdscatfmt(sdsempty(), "Failure setting TCP keepalive: %s",
+            mpd_connection_get_error_message(partition_state->conn));
+        mympd_set_mpd_failure(partition_state, error);
+        FREE_SDS(error);
+        return false;
+    }
+    return true;
 }
 
 /**
