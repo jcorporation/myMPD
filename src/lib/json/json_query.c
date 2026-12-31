@@ -426,6 +426,9 @@ bool json_iterate_object(sds s, const char *path, iterate_callback icb, void *ic
         i++;
 
         if (i == max_elements) {
+            if (mg_json_next(obj, off, &j_key, &j_value) != 0) {
+                MYMPD_LOG_WARN(NULL, "JSON path \"%s\" contains more than %d elements; remaining elements are ignored", path, max_elements);
+            }
             break;
         }
     }
