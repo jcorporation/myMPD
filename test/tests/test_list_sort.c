@@ -60,6 +60,23 @@ UTEST(list_sort, test_list_sort_by_value_p_asc) {
     list_clear(&test_list);
 }
 
+UTEST(list_sort, test_list_sort_by_value_p_null_values) {
+    struct t_list test_list;
+    list_init(&test_list);
+    ASSERT_TRUE(list_push(&test_list, "null", 0, NULL, NULL));
+    ASSERT_TRUE(list_push(&test_list, "value", 0, "value", NULL));
+
+    ASSERT_TRUE(list_sort_by_value_p(&test_list, LIST_SORT_ASC));
+    ASSERT_TRUE(test_list.head->value_p == NULL);
+    ASSERT_STREQ("value", test_list.tail->value_p);
+
+    ASSERT_TRUE(list_sort_by_value_p(&test_list, LIST_SORT_DESC));
+    ASSERT_STREQ("value", test_list.head->value_p);
+    ASSERT_TRUE(test_list.tail->value_p == NULL);
+
+    list_clear(&test_list);
+}
+
 UTEST(list_sort, test_list_sort_by_key_desc) {
     struct t_list test_list;
     unsigned expected_len = populate_list(&test_list);

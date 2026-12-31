@@ -9,6 +9,7 @@
 
 #include "dist/utest/utest.h"
 #include "src/lib/list/list.h"
+#include "src/lib/mem.h"
 
 #include <limits.h>
 
@@ -16,6 +17,11 @@ static unsigned freed_user_data_count;
 
 static void test_list_user_data_free_cb(struct t_list_node *current) {
     (void)current;
+    freed_user_data_count++;
+}
+
+static void test_list_user_data_free_ptr_cb(struct t_list_node *current) {
+    FREE_PTR(current->user_data);
     freed_user_data_count++;
 }
 
@@ -162,6 +168,17 @@ UTEST(list, test_list_replace) {
     current = list_node_at(&test_list, 0);
     ASSERT_STREQ(current->key, test_list.head->key);
     ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_replace_user_data_accepts_null_value_p) {
+    struct t_list test_list;
+    list_init(&test_list);
+    ASSERT_TRUE(list_push(&test_list, "replace", 1, "old", NULL));
+
+    ASSERT_TRUE(list_replace_user_data(&test_list, 0, "replacement", 2, NULL, NULL, NULL));
+    ASSERT_TRUE(test_list.head->value_p == NULL);
 
     list_clear(&test_list);
 }
@@ -372,6 +389,7 @@ UTEST(list, test_list_crop_0) {
 
 UTEST(list, list_user_data_callbacks_on_clear_replace_and_free) {
     int user_data = 42;
+    int replacement_data = 43;
     struct t_list test_list;
     list_init(&test_list);
     ASSERT_TRUE(list_push(&test_list, "one", 1, "value", &user_data));
@@ -386,13 +404,13 @@ UTEST(list, list_user_data_callbacks_on_clear_replace_and_free) {
 
     ASSERT_TRUE(list_push(&test_list, "replace", 1, "old", &user_data));
     freed_user_data_count = 0;
-    ASSERT_TRUE(list_replace_user_data(&test_list, 0, "replacement", 2, "new", &user_data,
+    ASSERT_TRUE(list_replace_user_data(&test_list, 0, "replacement", 2, "new", &replacement_data,
         test_list_user_data_free_cb));
     ASSERT_EQ(freed_user_data_count, 1U);
     ASSERT_STREQ(test_list.head->key, "replacement");
     ASSERT_STREQ(test_list.head->value_p, "new");
     ASSERT_EQ(test_list.head->value_i, 2);
-    ASSERT_TRUE(test_list.head->user_data == &user_data);
+    ASSERT_TRUE(test_list.head->user_data == &replacement_data);
     list_clear(&test_list);
 
     struct t_list *callback_list = list_new();
@@ -400,6 +418,36 @@ UTEST(list, list_user_data_callbacks_on_clear_replace_and_free) {
     freed_user_data_count = 0;
     list_free_user_data(callback_list, test_list_user_data_free_cb);
     ASSERT_EQ(freed_user_data_count, 1U);
+}
+
+UTEST(list, list_replace_preserves_aliased_user_data) {
+    struct t_list callback_list;
+    list_init(&callback_list);
+    int *callback_data = malloc_assert(sizeof(int));
+    *callback_data = 42;
+    ASSERT_TRUE(list_push(&callback_list, "callback", 0, "old", callback_data));
+    freed_user_data_count = 0;
+
+    ASSERT_TRUE(list_replace_user_data(&callback_list, 0, "callback", 1, "new", callback_data,
+        test_list_user_data_free_ptr_cb));
+    ASSERT_EQ(freed_user_data_count, 0U);
+    ASSERT_EQ(*(int *)callback_list.head->user_data, 42);
+    FREE_PTR(callback_data);
+    callback_list.head->user_data = NULL;
+    list_clear(&callback_list);
+
+    struct t_list default_list;
+    list_init(&default_list);
+    int *default_data = malloc_assert(sizeof(int));
+    *default_data = 84;
+    ASSERT_TRUE(list_push(&default_list, "default", 0, "old", default_data));
+
+    ASSERT_TRUE(list_replace_len_user_data(&default_list, 0, "default", 7, 1, "new", 3,
+        default_data, NULL));
+    ASSERT_EQ(*(int *)default_list.head->user_data, 84);
+    FREE_PTR(default_data);
+    default_list.head->user_data = NULL;
+    list_clear(&default_list);
 }
 
 UTEST(list, test_list_crop_zero_calls_user_data_callback) {

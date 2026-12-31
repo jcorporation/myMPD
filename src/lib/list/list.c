@@ -529,7 +529,7 @@ bool list_replace_len(struct t_list *l, unsigned idx, const char *key, size_t ke
  * @param idx index of node to change
  * @param key new key value
  * @param value_i new int64_t value
- * @param value_p new sds value
+ * @param value_p new sds value, or NULL to clear it
  * @param user_data new user_data pointer
  * @param free_cb callback function to free old user_data pointer
  * @return true on success, else false
@@ -537,8 +537,9 @@ bool list_replace_len(struct t_list *l, unsigned idx, const char *key, size_t ke
 bool list_replace_user_data(struct t_list *l, unsigned idx, const char *key, int64_t value_i,
         const char *value_p, void *user_data, list_free_user_data_callback free_cb)
 {
+    size_t value_len = value_p == NULL ? 0 : strlen(value_p);
     return list_replace_len_user_data(l, idx, key, strlen(key), value_i,
-        value_p, strlen(value_p), user_data, free_cb);
+        value_p, value_len, user_data, free_cb);
 }
 
 /**
@@ -574,13 +575,15 @@ bool list_replace_len_user_data(struct t_list *l, unsigned idx, const char *key,
     }
 
     if (current->user_data != NULL &&
-        free_cb != NULL)
+        current->user_data != user_data)
     {
-        //callback to free old user_data
-        free_cb(current);
-    }
-    else if (current->user_data != NULL) {
-        FREE_PTR(current->user_data);
+        if (free_cb != NULL) {
+            //callback to free old user_data
+            free_cb(current);
+        }
+        else {
+            FREE_PTR(current->user_data);
+        }
     }
     current->user_data = user_data;
     return true;

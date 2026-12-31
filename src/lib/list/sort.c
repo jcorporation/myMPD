@@ -147,7 +147,7 @@ bool list_sort_by_value_i(struct t_list *l, enum list_sort_direction direction) 
 
 /**
  * Sorts the list by value_p. It uses the merge sort algorithm.
- * Sorting is utf8 aware and case insensitive.
+ * Sorting is utf8 aware and case insensitive; NULL values are treated as empty strings.
  * @param l pointer to list to sort
  * @param direction sort direction
  * @return Always true
@@ -193,7 +193,11 @@ static bool sort_cb_value_i(struct t_list_node *first, struct t_list_node *secon
  * @return true if first is greater than second
  */
 static bool sort_cb_value_p(struct t_list_node *first, struct t_list_node *second, enum list_sort_direction direction) {
-    int result = utf8_wrap_casecmp(first->value_p, sdslen(first->value_p), second->value_p, sdslen(second->value_p));
+    const char *first_value = first->value_p != NULL ? first->value_p : "";
+    size_t first_value_len = first->value_p != NULL ? sdslen(first->value_p) : 0;
+    const char *second_value = second->value_p != NULL ? second->value_p : "";
+    size_t second_value_len = second->value_p != NULL ? sdslen(second->value_p) : 0;
+    int result = utf8_wrap_casecmp(first_value, first_value_len, second_value, second_value_len);
     if ((direction == LIST_SORT_ASC && result > 0) ||
         (direction == LIST_SORT_DESC && result < 0))
     {
