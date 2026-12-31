@@ -116,10 +116,17 @@ static sds tag_list_legacy(struct t_partition_state *partition_state, sds buffer
         sds_array_free(taglist);
         return buffer;
     }
-    if (array_error == true || sds_array_sort(taglist, sortdesc) == false) {
+    if (array_error == true) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not build tag results");
         sds_array_free(taglist);
-        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
-            JSONRPC_SEVERITY_ERROR, "Error sorting tag results");
+        return jsonrpc_respond_message_phrase(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
+            JSONRPC_SEVERITY_ERROR, "Could not build tag results", 0);
+    }
+    if (sds_array_sort(taglist, sortdesc) == false) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not sort tag results");
+        sds_array_free(taglist);
+        return jsonrpc_respond_message_phrase(buffer, cmd_id, request_id, JSONRPC_FACILITY_DATABASE,
+            JSONRPC_SEVERITY_ERROR, "Could not sort tag results", 0);
     }
 
     //print list

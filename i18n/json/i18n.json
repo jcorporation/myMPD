@@ -1,7 +1,7 @@
 {
     "default": {"desc":"Browser default", "missingPhrases": 0},
-    "de-DE": {"desc":"Deutsch (de-DE)", "missingPhrases": 11},
+    "de-DE": {"desc":"Deutsch (de-DE)", "missingPhrases": 13},
     "en-US": {"desc":"English (en-US)", "missingPhrases": 0},
-    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 85},
-    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 76}
+    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 87},
+    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 78}
 }
