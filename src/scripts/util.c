@@ -99,6 +99,7 @@ sds script_get_result(lua_State *lua_vm, int rc) {
     MYMPD_LOG_DEBUG(NULL, "Lua script returns %d values", nr_return);
     if (rc == 0) {
         if (nr_return != 1) {
+            MYMPD_LOG_WARN(NULL, "Lua script returned %d values, expected exactly one", nr_return);
             lua_settop(lua_vm, 0);
             return sdsempty();
         }
