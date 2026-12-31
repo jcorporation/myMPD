@@ -9,7 +9,10 @@
 #include "compile_time.h"
 #include "dist/utest/utest.h"
 #include "src/config/config.h"
+#include "src/config/partition_state.h"
 #include "src/config/state_files.h"
+#include "src/lib/filehandler.h"
+#include "src/lib/last_played.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
@@ -19,6 +22,37 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+UTEST(state_files, test_last_played_corrupt_file_preserves_existing_history) {
+    init_testenv();
+
+    const unsigned char corrupt_file[] = {
+        0x92, 0x82, 0xab, 'L', 'a', 's', 't', '-', 'P', 'l', 'a', 'y', 'e', 'd',
+        0x01, 0xa3, 'u', 'r', 'i', 0xa5, 'f', 'i', 'r', 's', 't', 0xc1
+    };
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE_DEFAULT, FILENAME_LAST_PLAYED);
+    ASSERT_TRUE(write_data_to_file(filepath, (const char *)corrupt_file, sizeof(corrupt_file)));
+
+    struct t_config config = {.workdir = workdir};
+    struct t_partition_state partition_state = {
+        .config = &config,
+        .name = sdsnew("default"),
+        .state_dir = sdsnew(DIR_WORK_STATE_DEFAULT)
+    };
+    list_init(&partition_state.last_played);
+    ASSERT_TRUE(list_push(&partition_state.last_played, "keep-me", 42, NULL, NULL));
+
+    ASSERT_FALSE(last_played_file_read(&partition_state));
+    ASSERT_EQ(1U, partition_state.last_played.length);
+    ASSERT_STREQ("keep-me", partition_state.last_played.head->key);
+    ASSERT_EQ(42, partition_state.last_played.head->value_i);
+
+    list_clear(&partition_state.last_played);
+    FREE_SDS(partition_state.name);
+    FREE_SDS(partition_state.state_dir);
+    FREE_SDS(filepath);
+    clean_testenv();
+}
 
 static sds get_file_content(void) {
     int nread = 0;

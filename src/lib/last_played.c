@@ -96,24 +96,38 @@ bool last_played_file_read(struct t_partition_state *partition_state) {
     mpack_tree_set_error_handler(&tree, log_mpack_node_error);
     FREE_SDS(filepath);
     mpack_tree_parse(&tree);
-    mpack_node_t root = mpack_tree_root(&tree);
-    size_t len = mpack_node_array_length(root);
-    for (size_t i = 0; i < len; i++) {
-        mpack_node_t entry = mpack_node_array_at(root, i);
+    struct t_list staged_last_played = {0};
+    list_init(&staged_last_played);
+    bool rc = mpack_tree_error(&tree) == mpack_ok;
+    size_t len = 0;
+    if (rc == true) {
+        len = mpack_node_array_length(mpack_tree_root(&tree));
+        rc = mpack_tree_error(&tree) == mpack_ok;
+    }
+    for (size_t i = 0; i < len && rc == true; i++) {
+        mpack_node_t entry = mpack_node_array_at(mpack_tree_root(&tree), i);
         int64_t last_played = mpack_node_i64(mpack_node_map_cstr(entry, "Last-Played"));
         mpack_node_t entry_uri = mpack_node_map_cstr(entry, "uri");
         const char *uri = mpack_node_str(entry_uri);
         size_t uri_len = mpack_node_strlen(entry_uri);
-        list_push_len(&partition_state->last_played, uri, uri_len, last_played, NULL, 0, NULL);
+        if (mpack_tree_error(&tree) != mpack_ok ||
+            list_push_len(&staged_last_played, uri, uri_len, last_played, NULL, 0, NULL) == false)
+        {
+            rc = false;
+        }
     }
     // clean up and check for errors
-    bool rc = mpack_tree_destroy(&tree) != mpack_ok
-        ? false
-        : true;
+    if (mpack_tree_destroy(&tree) != mpack_ok) {
+        rc = false;
+    }
     if (rc == true) {
+        struct t_list old_last_played = partition_state->last_played;
+        partition_state->last_played = staged_last_played;
+        list_clear(&old_last_played);
         MYMPD_LOG_INFO(partition_state->name, "Read %u last_played entries from disc", partition_state->last_played.length);
     }
     else {
+        list_clear(&staged_last_played);
         MYMPD_LOG_WARN(partition_state->name, "Reading last played list from disc failed");
     }
     return rc;
