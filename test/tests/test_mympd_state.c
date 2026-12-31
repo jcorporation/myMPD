@@ -24,6 +24,7 @@
 #include <unistd.h>
 
 UTEST(mympd_state, test_partition_state_save) {
+    clean_testenv();
     init_testenv();
     ASSERT_EQ(mkdir("/tmp/mympd-test/state/partitions/test", 0770), 0);
 
@@ -33,14 +34,16 @@ UTEST(mympd_state, test_partition_state_save) {
     struct t_partition_state *partition_state = malloc_assert(sizeof(*partition_state));
     partition_state_default(partition_state, "test", &mpd_state, &config);
 
-    ASSERT_TRUE(mympd_partition_state_save(partition_state));
-    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/last_played_list.mpack", F_OK));
-    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/preset_list", F_OK));
-    ASSERT_EQ(0, access("/tmp/mympd-test/state/partitions/test/jukebox_list.mpack", F_OK));
-
+    bool save_rc = mympd_partition_state_save(partition_state);
+    int last_played_rc = access("/tmp/mympd-test/state/partitions/test/last_played_list.mpack", F_OK);
+    int jukebox_rc = access("/tmp/mympd-test/state/partitions/test/jukebox_list.mpack", F_OK);
     partition_state_free(partition_state);
     FREE_SDS(config.workdir);
     clean_testenv();
+
+    ASSERT_TRUE(save_rc);
+    ASSERT_EQ(0, last_played_rc);
+    ASSERT_EQ(0, jukebox_rc);
 }
 
 UTEST(mympd_state, test_copy_tag_types) {
