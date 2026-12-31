@@ -130,7 +130,11 @@ eventfd_t event_eventfd_read_number(int fd) {
  */
 void event_fd_close(int fd) {
     if (fd > -1) {
-        close(fd);
+        if (close(fd) != 0) {
+            int errnum = errno;
+            MYMPD_LOG_ERROR(NULL, "Error closing file descriptor");
+            MYMPD_LOG_ERRNO(NULL, errnum);
+        }
     }
 }
 
