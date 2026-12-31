@@ -167,7 +167,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
             }
         }
         else {
-            MYMPD_LOG_ERROR(NULL, "Unkown MPD tag type: \"%s\"", value);
+            MYMPD_LOG_ERROR(NULL, "Unknown MPD tag type: \"%s\"", value);
         }
         MPACK_FREE(value);
     }
