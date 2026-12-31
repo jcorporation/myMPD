@@ -25,6 +25,8 @@
 #include "src/webserver/utility.h"
 #include "src/webserver/webradio.h"
 
+#include <errno.h>
+
 /**
  * Request handler for api requests /api
  * @param nc mongoose connection
@@ -200,6 +202,7 @@ void request_handler_proxy_covercache(struct mg_connection *nc, struct mg_http_m
 void request_handler_serverinfo(struct mg_connection *nc) {
     struct sockaddr_storage localip;
     socklen_t len = sizeof(localip);
+    errno = 0;
     if (getsockname((int)(long)nc->fd, (struct sockaddr *)(&localip), &len) == 0) {
         sds response = jsonrpc_respond_start(sdsempty(), GENERAL_API_UNKNOWN, 0);
         char addr_str[INET6_ADDRSTRLEN];
@@ -218,6 +221,9 @@ void request_handler_serverinfo(struct mg_connection *nc) {
         FREE_SDS(response);
     }
     else {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Could not get local socket address for serverinfo");
+        MYMPD_LOG_ERRNO(NULL, errnum);
         webserver_send_jsonrpc_response(nc, GENERAL_API_UNKNOWN, 0, JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Could not get local ip");
     }
 }
