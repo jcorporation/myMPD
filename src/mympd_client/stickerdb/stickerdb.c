@@ -81,7 +81,7 @@ int64_t stickerdb_get_int64_batch(struct t_stickerdb_state *stickerdb, enum mymp
     if (is_streamuri(uri) == true) {
         return value;
     }
-    value = get_sticker_int64(stickerdb, type, uri, name);
+    (void)get_sticker_int64(stickerdb, type, uri, name, &value);
     return value;
 }
 
@@ -101,7 +101,7 @@ int64_t stickerdb_get_int64(struct t_stickerdb_state *stickerdb, enum mympd_stic
     if (stickerdb_connect(stickerdb) == false) {
         return false;
     }
-    value = get_sticker_int64(stickerdb, type, uri, name);
+    (void)get_sticker_int64(stickerdb, type, uri, name, &value);
     stickerdb_enter_idle(stickerdb);
     return value;
 }

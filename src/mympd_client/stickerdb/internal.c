@@ -154,29 +154,38 @@ sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_ty
  * @param type MPD sticker type
  * @param uri sticker uri
  * @param name sticker name
- * @return number
+ * @param value pointer to the output value
+ * @return true on success, else false
  */
-int64_t get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name) {
+bool get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, int64_t *value) {
     struct mpd_pair *pair;
-    int64_t value = 0;
+    int64_t parsed_value = 0;
     if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
-        return value;
+        return false;
     }
     assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
-        return value;
+        return false;
     }
-    if (mpd_send_sticker_list(stickerdb->conn, type_name, uri)) {
+    bool send_success = mpd_send_sticker_list(stickerdb->conn, type_name, uri);
+    bool parse_success = true;
+    if (send_success) {
         while ((pair = mpd_recv_sticker(stickerdb->conn)) != NULL) {
-            if (strcmp(pair->name, name) == 0) {
-                str2int64(&value, pair->value);
+            if (strcmp(pair->name, name) == 0 &&
+                str2int64(&parsed_value, pair->value) != STR2INT_SUCCESS)
+            {
+                parse_success = false;
             }
             mpd_return_sticker(stickerdb->conn, pair);
         }
     }
-    stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
-    return value;
+    bool response_success = stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    if (send_success == false || response_success == false || parse_success == false) {
+        return false;
+    }
+    *value = parsed_value;
+    return true;
 }
 
 /**
@@ -255,7 +264,10 @@ bool dec_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type ty
         return stickerdb_check_error_and_recover(stickerdb, "mpd_run_sticker_dec");
     }
     // MPD < 0.24
-    int64_t cur_value = get_sticker_int64(stickerdb, type, uri, name);
+    int64_t cur_value;
+    if (get_sticker_int64(stickerdb, type, uri, name, &cur_value) == false) {
+        return false;
+    }
     if (INT64_MIN + value > cur_value) {
         MYMPD_LOG_ERROR(stickerdb->name, "Decrementing sticker would underflow: %" PRId64 " - %u", cur_value, value);
         return set_sticker_int64(stickerdb, type, uri, name, INT64_MIN);
@@ -287,7 +299,10 @@ bool inc_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type ty
         return stickerdb_check_error_and_recover(stickerdb, "mpd_run_sticker_inc");
     }
     // MPD < 0.24
-    int64_t cur_value = get_sticker_int64(stickerdb, type, uri, name);
+    int64_t cur_value;
+    if (get_sticker_int64(stickerdb, type, uri, name, &cur_value) == false) {
+        return false;
+    }
     if (cur_value > INT64_MAX - value) {
         MYMPD_LOG_ERROR(stickerdb->name, "Incrementing sticker would overflow: %" PRId64 " + %u", cur_value, value);
         return set_sticker_int64(stickerdb, type, uri, name, INT64_MAX);
