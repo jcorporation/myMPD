@@ -124,7 +124,7 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
     request->extra = queue_list;
     request->extra_free = list_free_void;
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
-        MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
+        MYMPD_LOG_ERROR(partition_state->name, "Failed to push request to mympd_api_queue");
         free_request(request);
         jukebox_state_set_filling(&partition_state->jukebox, false);
         return false;
