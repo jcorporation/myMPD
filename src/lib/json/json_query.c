@@ -36,6 +36,7 @@ static enum json_vtype get_vtype(char p);
 static bool icb_json_get_field(const char *path, sds key, sds value, enum json_vtype vtype, validate_callback vcb, void *userdata, struct t_json_parse_error *error);
 static bool json_get_string_unescape(sds s, const char *path, size_t min, size_t max, sds *result, validate_callback vcb, struct t_json_parse_error *error);
 static void set_parse_error(struct t_json_parse_error *error, const char *path, const char *key, const char *fmt, ...);
+static void set_missing_or_invalid_type(sds s, const char *path, const char *expected_type, struct t_json_parse_error *error);
 
 /**
  * public functions
@@ -91,7 +92,7 @@ bool json_get_bool(sds s, const char *path, bool *result, struct t_json_parse_er
         *result = v;
         return true;
     }
-    set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+    set_missing_or_invalid_type(s, path, "boolean", error);
     return false;
 }
 
@@ -134,7 +135,7 @@ bool json_get_int(sds s, const char *path, int min, int max, int *result, struct
         set_parse_error(error, path, "", "Number is out of valid range");
     }
     else {
-        set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+        set_missing_or_invalid_type(s, path, "number", error);
     }
     return false;
 }
@@ -160,7 +161,7 @@ bool json_get_time_max(sds s, const char *path, time_t *result, struct t_json_pa
         set_parse_error(error, path, "", "Number is out of valid range");
     }
     else {
-        set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+        set_missing_or_invalid_type(s, path, "number", error);
     }
     return false;
 }
@@ -202,7 +203,7 @@ bool json_get_int64(sds s, const char *path, int64_t min, int64_t max, int64_t *
         set_parse_error(error, path, "", "Number is out of valid range");
     }
     else {
-        set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+        set_missing_or_invalid_type(s, path, "number", error);
     }
     return false;
 }
@@ -245,7 +246,7 @@ bool json_get_uint(sds s, const char *path, unsigned min, unsigned max, unsigned
         set_parse_error(error, path, "", "Number is out of valid range");
     }
     else {
-        set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+        set_missing_or_invalid_type(s, path, "number", error);
     }
     return false;
 }
@@ -741,6 +742,16 @@ static void set_parse_error(struct t_json_parse_error *error, const char *path, 
         FREE_SDS(e);
     }
     va_end(args);
+}
+
+static void set_missing_or_invalid_type(sds s, const char *path, const char *expected_type, struct t_json_parse_error *error) {
+    struct mg_str value = mg_json_get_tok(mg_str_n(s, sdslen(s)), path);
+    if (value.buf == NULL) {
+        set_parse_error(error, path, "", "JSON path \"%s\" not found", path);
+    }
+    else {
+        set_parse_error(error, path, "", "Expected %s for JSON path \"%s\"", expected_type, path);
+    }
 }
 
 /**

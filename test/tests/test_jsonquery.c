@@ -44,6 +44,20 @@ UTEST(jsonquery, test_json_get_int) {
     FREE_SDS(data);
 }
 
+UTEST(jsonquery, test_json_get_wrong_type) {
+    int result;
+    struct t_json_parse_error error;
+    json_parse_error_init(&error);
+    sds data = sdsnew("{\"key1\": \"10\"}");
+
+    ASSERT_FALSE(json_get_int(data, "$.key1", 0, 20, &result, &error));
+    ASSERT_STREQ("Expected number for JSON path \"$.key1\"", error.message);
+    ASSERT_STREQ("$.key1", error.path);
+
+    json_parse_error_clear(&error);
+    FREE_SDS(data);
+}
+
 UTEST(jsonquery, test_json_get_int_max) {
     int result;
     //valid
