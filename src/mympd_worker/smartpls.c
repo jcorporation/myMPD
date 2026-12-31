@@ -315,8 +315,11 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
     if (rc == false && sdslen(*error) == 0) {
         *error = sdscatfmt(*error, "Smart playlist update failed for \"%s\"", playlist);
     }
-    if (rc == false && temp_playlist != NULL) {
-        mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, temp_playlist);
+    if (rc == false && temp_playlist != NULL &&
+        mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, temp_playlist) == false)
+    {
+        MYMPD_LOG_WARN(mympd_worker_state->partition_state->name,
+            "Could not remove temporary smart playlist \"%s\"", temp_playlist);
     }
 
     FREE_SDS(temp_playlist);
