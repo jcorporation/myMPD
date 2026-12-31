@@ -320,9 +320,11 @@ int mympd_client_get_tag_value_int(const struct mpd_song *song, enum mpd_tag_typ
     }
     int int_value;
     enum str2int_errno rc = str2int(&int_value, value);
-    return rc == STR2INT_SUCCESS
-        ? int_value
-        : 0;
+    if (rc != STR2INT_SUCCESS) {
+        MYMPD_LOG_DEBUG(NULL, "Could not parse MPD tag \"%s\" value \"%s\" as an integer", mpd_tag_name(tag), value);
+        return 0;
+    }
+    return int_value;
 }
 
 /**
