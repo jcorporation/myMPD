@@ -256,7 +256,7 @@ function setQueueCounter(playingRow, counterText) {
     }
     //safari does not support gradient backgrounds at row level
     if (userAgentData.isSafari === true &&
-        settings['view' + app.current.view].mode === 'table')
+        settings['view' + app.current.view]?.mode === 'table')
     {
         return;
     }
