@@ -209,11 +209,12 @@ bool vcb_ishexcolor(sds data) {
     }
     size_t len = sdslen(data);
     if ((len != 4 && len != 7) || data[0] != '#') {
+        MYMPD_LOG_WARN(NULL, "Invalid hex color \"%s\"", data);
         return false;
     }
     for (size_t i = 1; i < len; i++) {
         if (isxdigit((unsigned char)data[i]) == 0) {
-            MYMPD_LOG_WARN(NULL, "Found none hex character in string");
+            MYMPD_LOG_WARN(NULL, "Found non-hex character in \"%s\"", data);
             return false;
         }
     }
@@ -472,8 +473,11 @@ bool vcb_ismpdtag_or_any(sds data) {
  */
 bool vcb_ismpdstickertype(sds data) {
     assert(data);
-    if (validate_input_utf8(data) == false ||
-        mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
+    if (mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
+        MYMPD_LOG_WARN(NULL, "Unknown MPD sticker type \"%s\"", data);
         return false;
     }
     return true;
@@ -511,8 +515,11 @@ bool vcb_ismpdsort(sds data) {
  */
 bool vcb_isplaylistsort(sds data) {
     assert(data);
-    if (validate_input_utf8(data) == false ||
-        playlist_parse_sort(data) == PLSORT_UNKNOWN) {
+    if (validate_input_utf8(data) == false) {
+        return false;
+    }
+    if (playlist_parse_sort(data) == PLSORT_UNKNOWN) {
+        MYMPD_LOG_WARN(NULL, "Unknown playlist sort \"%s\"", data);
         return false;
     }
     return true;
@@ -600,13 +607,14 @@ bool vcb_issearchexpression_song(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
+        MYMPD_LOG_WARN(NULL, "Invalid character in song search expression \"%s\"", data);
         return false;
     }
     if (len < 2 ||
         data[0] != '(' ||
         data[len - 1] != ')')
     {
-        MYMPD_LOG_ERROR(NULL, "String is not a valid search expression");
+        MYMPD_LOG_ERROR(NULL, "String is not a valid search expression: \"%s\"", data);
         return false;
     }
     return true;
@@ -627,11 +635,13 @@ bool vcb_issearchexpression_webradio(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
+        MYMPD_LOG_WARN(NULL, "Invalid character in webradio search expression \"%s\"", data);
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_WEBRADIO);
     if (expr == NULL) {
+        MYMPD_LOG_WARN(NULL, "Can not parse webradio search expression \"%s\"", data);
         return false;
     }
     search_expression_free(expr);
@@ -653,11 +663,13 @@ bool vcb_issearchexpression_album(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
+        MYMPD_LOG_WARN(NULL, "Invalid character in album search expression \"%s\"", data);
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_ALBUM);
     if (expr == NULL) {
+        MYMPD_LOG_WARN(NULL, "Can not parse album search expression \"%s\"", data);
         return false;
     }
     search_expression_free(expr);
@@ -679,11 +691,13 @@ bool vcb_issearchexpression_song_mympd(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
+        MYMPD_LOG_WARN(NULL, "Invalid character in myMPD song search expression \"%s\"", data);
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_SONG);
     if (expr == NULL) {
+        MYMPD_LOG_WARN(NULL, "Can not parse myMPD song search expression \"%s\"", data);
         return false;
     }
     search_expression_free(expr);
