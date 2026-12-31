@@ -59,6 +59,7 @@ void webserver_session_api(struct mg_connection *nc, enum mympd_cmd_ids cmd_id, 
                 }
             }
             else {
+                MYMPD_LOG_WARN(NULL, "Invalid PIN for session login");
                 response = jsonrpc_respond_message(response, cmd_id, request_id,
                     JSONRPC_FACILITY_SESSION, JSONRPC_SEVERITY_ERROR, "Invalid pin");
             }
