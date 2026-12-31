@@ -25,6 +25,29 @@ UTEST(timer, test_timer_set_failure_keeps_fd_open) {
     mympd_timer_close(fd);
 }
 
+UTEST(timer, test_timer_replace_failure_keeps_existing_timer) {
+    bool repopulate = false;
+    struct t_timer_list l;
+    mympd_api_timer_timerlist_init(&l);
+    l.repopulate_pfds = &repopulate;
+
+    ASSERT_TRUE(mympd_api_timer_add(&l, 10, 0, timer_handler_by_id, TIMER_ID_DISK_CACHE_CROP, NULL));
+    struct t_list_node *timer = l.list.head;
+    struct t_timer_node *timer_data = (struct t_timer_node *)timer->user_data;
+    int fd = timer_data->fd;
+    ASSERT_EQ(1, l.active);
+
+    ASSERT_FALSE(mympd_api_timer_replace(&l, -1, 0, timer_handler_by_id, TIMER_ID_DISK_CACHE_CROP, NULL));
+    ASSERT_EQ(1U, l.list.length);
+    ASSERT_EQ(1, l.active);
+    ASSERT_TRUE(timer == l.list.head);
+    ASSERT_EQ(fd, timer_data->fd);
+    struct itimerspec its;
+    ASSERT_EQ(0, timerfd_gettime(fd, &its));
+
+    mympd_api_timer_timerlist_clear(&l);
+}
+
 UTEST(timer, test_timer_add_replace_remove) {
     bool repopulate = false;
     struct t_timer_list l;

@@ -209,10 +209,22 @@ bool mympd_api_timer_save(struct t_partition_state *partition_state, struct t_ti
 bool mympd_api_timer_replace(struct t_timer_list *l, int timeout, int interval, timer_handler handler,
         unsigned timer_id, struct t_timer_definition *definition)
 {
-    //ignore return code for remove
-    mympd_api_timer_remove(l, timer_id);
-    return mympd_api_timer_add(l, timeout, interval, handler, timer_id, definition) &&
-        list_sort_by_key(&l->list, LIST_SORT_ASC);
+    bool timer_exists = false;
+    struct t_list_node *current = l->list.head;
+    while (current != NULL) {
+        if (current->value_i == timer_id) {
+            timer_exists = true;
+            break;
+        }
+        current = current->next;
+    }
+    if (mympd_api_timer_add(l, timeout, interval, handler, timer_id, definition) == false) {
+        return false;
+    }
+    if (timer_exists == true) {
+        mympd_api_timer_remove(l, timer_id);
+    }
+    return list_sort_by_key(&l->list, LIST_SORT_ASC);
 }
 
 /**
