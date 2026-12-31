@@ -152,7 +152,8 @@ static bool mympd_client_set_protocol_options(struct t_partition_state *partitio
             }
         }
         if (mympd_client_command_list_end_check(partition_state) == false) {
-            sds message = sdsnew("Failure setting protocol options");
+            sds message = jsonrpc_notify_phrase(sdsempty(), JSONRPC_FACILITY_MPD,
+                JSONRPC_SEVERITY_ERROR, "Failure setting protocol options", 0);
             ws_notify(message, partition_state->name);
             FREE_SDS(message);
         }
