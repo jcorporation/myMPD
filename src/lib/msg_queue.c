@@ -294,6 +294,9 @@ int mympd_queue_expire_age(struct t_mympd_queue *queue, time_t max_age_s) {
     }
 
     unlock_mutex(&queue->mutex);
+    if (expired_count > 0) {
+        MYMPD_LOG_WARN(NULL, "Expired %d entries from message queue %s", expired_count, queue->name);
+    }
     return expired_count;
 }
 
