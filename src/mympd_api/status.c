@@ -244,14 +244,16 @@ sds mympd_api_status_get(struct t_partition_state *partition_state, struct t_cac
     else {
         mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_run_status");
     }
-    //update song uri if song has changed
-    if (song_changed == true) {
+    //update song uri if song has changed or the current song is not cached
+    if (song_changed == true || (song_id >= 0 && partition_state->song == NULL)) {
         struct mpd_song *song = mpd_run_current_song(partition_state->conn);
         if (song != NULL) {
-            if (partition_state->last_song != NULL) {
-                mpd_song_free(partition_state->last_song);
+            if (song_changed == true) {
+                if (partition_state->last_song != NULL) {
+                    mpd_song_free(partition_state->last_song);
+                }
+                partition_state->last_song = partition_state->song;
             }
-            partition_state->last_song = partition_state->song;
             partition_state->song = song;
         }
         else {
