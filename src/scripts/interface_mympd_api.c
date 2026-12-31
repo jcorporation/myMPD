@@ -80,6 +80,7 @@ int lua_mympd_api(lua_State *lua_vm) {
     //create the request
     struct t_work_request *request = create_request(REQUEST_TYPE_SCRIPT, 0, request_id, cmd_id, NULL, partition);
     if (params[0] != '{') {
+        MYMPD_LOG_WARN(partition, "Lua - mympd_api: ignoring non-object params for method \"%s\"", method);
         //param is invalid json, ignore it
         request->data = sdscatlen(request->data, "}", 1);
     }
