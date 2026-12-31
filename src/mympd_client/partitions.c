@@ -87,8 +87,11 @@ bool partitions_connect(struct t_mympd_state *mympd_state, struct t_partition_st
         // set timer for smart playlist update
         if (mympd_state->smartpls_interval > 0) {
             MYMPD_LOG_DEBUG(partition_state->name, "Adding timer to update the smart playlists");
-            mympd_api_timer_replace(&mympd_state->timer_list, TIMER_SMARTPLS_UPDATE_OFFSET, mympd_state->smartpls_interval,
-                timer_handler_by_id, TIMER_ID_SMARTPLS_UPDATE, NULL);
+            if (mympd_api_timer_replace(&mympd_state->timer_list, TIMER_SMARTPLS_UPDATE_OFFSET, mympd_state->smartpls_interval,
+                    timer_handler_by_id, TIMER_ID_SMARTPLS_UPDATE, NULL) == false)
+            {
+                MYMPD_LOG_WARN(partition_state->name, "Could not schedule smart playlist update");
+            }
         }
         // Partition discovery and idle entry are deferred to partitions_connect_default_finish().
     }
