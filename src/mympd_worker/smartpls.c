@@ -247,6 +247,9 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
             temp_playlist = sdscatfmt(sdsempty(), "mympd-tmp-%s", rand_str);
         }
         else {
+            int errnum = errno;
+            MYMPD_LOG_ERROR(mympd_worker_state->partition_state->name, "Could not generate temporary smart playlist name");
+            MYMPD_LOG_ERRNO(mympd_worker_state->partition_state->name, errnum);
             rc = false;
         }
     }
