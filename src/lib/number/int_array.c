@@ -134,7 +134,7 @@ bool int_array_shuffle(struct t_int_array *array) {
  * Sorts the int64 array using qsort
  * @param array Pointer to the int array
  * @param desc If true, sorts in descending order; otherwise, sorts in ascending order
- * @return bool true on success, false on failure
+ * @return Always true; sorting has no recoverable failure path
  */
 bool int_array_sort(struct t_int_array *array, bool desc) {
     if (array->length <= 1) {
@@ -170,7 +170,7 @@ int64_t int_array_node_at(const struct t_int_array *array, unsigned idx) {
  * @param sep Separator byte string
  * @param seplen Separator length in bytes
  * @param trim If true, trims leading/trailing ASCII whitespace from each token
- * @return Newly allocated array, or NULL for invalid/empty input or allocation failure
+ * @return Newly allocated array, or NULL for invalid/empty input or a token that cannot be parsed or appended. Allocation failures abort rather than returning NULL.
  */
 struct t_int_array *int_array_split(const char *str, size_t len, const char *sep, size_t seplen, bool trim) {
     if (str == NULL || sep == NULL || len == 0 || seplen == 0) {
