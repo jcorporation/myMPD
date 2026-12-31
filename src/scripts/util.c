@@ -30,7 +30,9 @@ static const char *lua_err_to_str(int rc);
  * @param free_data true=free the struct, else not
  */
 void scripts_state_save(struct t_scripts_state *scripts_state, bool free_data) {
-    scripts_vars_file_save(&scripts_state->var_list, scripts_state->config->workdir);
+    if (scripts_vars_file_save(&scripts_state->var_list, scripts_state->config->workdir) == false) {
+        MYMPD_LOG_ERROR(NULL, "Could not save script variables state");
+    }
     if (free_data == true) {
         scripts_state_free(scripts_state);
     }
