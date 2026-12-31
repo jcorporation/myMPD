@@ -416,6 +416,7 @@ bool clean_directory(const char *dir_name) {
         if (unlinkat(dir_fd, next_file->d_name, 0) != 0) {
             MYMPD_LOG_ERROR(NULL, "Error removing file \"%s/%s\"", dir_name, next_file->d_name);
             MYMPD_LOG_ERRNO(NULL, errno);
+            rc = false;
         }
     }
     closedir(directory);
