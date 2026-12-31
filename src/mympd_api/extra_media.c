@@ -239,8 +239,9 @@ static int get_embedded_covers_count_flac(const char *media_file, bool is_ogg) {
         return 0;
     }
 
-    if(! (is_ogg? FLAC__metadata_chain_read_ogg(chain, media_file) : FLAC__metadata_chain_read(chain, media_file)) ) {
-        MYMPD_LOG_ERROR(NULL, "Error reading metadata from \"%s\"", media_file);
+    if (! (is_ogg ? FLAC__metadata_chain_read_ogg(chain, media_file) : FLAC__metadata_chain_read(chain, media_file)) ) {
+        MYMPD_LOG_ERROR(NULL, "Error reading metadata from \"%s\": %s", media_file,
+            FLAC__Metadata_ChainStatusString[FLAC__metadata_chain_status(chain)]);
         FLAC__metadata_chain_delete(chain);
         return 0;
     }
