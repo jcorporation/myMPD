@@ -82,7 +82,9 @@ bool scripts_vars_file_read(struct t_list *script_var_list, sds workdir) {
     json_parse_error_init(&parse_error);
     sds key = NULL;
     sds value = NULL;
+    unsigned int line_number = 0;
     while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
+        line_number++;
         if (json_get_string_max(line, "$.key", &key, vcb_isname, &parse_error) == true &&
             json_get_string_max(line, "$.value", &value, vcb_isname, &parse_error) == true)
         {
@@ -90,7 +92,8 @@ bool scripts_vars_file_read(struct t_list *script_var_list, sds workdir) {
             i++;
         }
         else {
-            MYMPD_LOG_ERROR(NULL, "Invalid line");
+            const char *error = parse_error.message != NULL ? parse_error.message : "invalid script variable";
+            MYMPD_LOG_ERROR(NULL, "Invalid line %u in \"%s\": %s", line_number, scripts_vars_file, error);
             break;
         }
         if (i == LIST_SCRIPT_VARS_MAX) {
