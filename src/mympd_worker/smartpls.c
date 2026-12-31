@@ -167,6 +167,9 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
     int nread = 0;
     sds content = sds_getfile(sdsempty(), filename, SMARTPLS_SIZE_MAX, true, true, &nread);
     if (nread <= 0) {
+        if (nread != FILE_NOT_EXISTS) {
+            MYMPD_LOG_ERROR(NULL, "Could not read smart playlist file \"%s\" (status %d)", filename, nread);
+        }
         *error = sdscatfmt(*error, "Could not read smart playlist \"%s\"", playlist);
         FREE_SDS(filename);
         FREE_SDS(content);
