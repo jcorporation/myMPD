@@ -63,13 +63,16 @@ int sds_getline(FILE *fp, size_t max, sds *line) {
  * @param file_path filename to read
  * @param max maximum bytes to read
  * @param remove_newline removes CR/LF if true
+ * @param preserve_bytes true to leave the file bytes unchanged
  * @param warn log an error if file does not exist
  * @param nread Number of bytes read,
  *              -1 error reading file,
  *              -2 file is too big
  * @return pointer to s
  */
-sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, bool warn, int *nread) {
+static sds sds_getfile_internal(sds s, const char *file_path, size_t max, bool remove_newline,
+        bool preserve_bytes, bool warn, int *nread)
+{
     if (max >= (size_t)INT_MAX) {
         *nread =  -2;
         return s;
@@ -89,9 +92,38 @@ sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, b
         *nread = FILE_NOT_EXISTS;
         return s;
     }
-    s = sds_getfile_from_fp(s, fp, max, remove_newline, nread);
+    s = preserve_bytes == true
+        ? sds_getfile_from_fp_raw(s, fp, max, nread)
+        : sds_getfile_from_fp(s, fp, max, remove_newline, nread);
     (void) fclose(fp);
     return s;
+}
+
+/**
+ * Reads a whole file into an SDS string, optionally removing line breaks or trimming whitespace.
+ * @param s an already allocated SDS string that should hold the file content
+ * @param file_path filename to read
+ * @param max maximum bytes to read
+ * @param remove_newline removes CR/LF if true
+ * @param warn log an error if file does not exist
+ * @param nread number of bytes read or a negative FILE_* status
+ * @return pointer to s
+ */
+sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, bool warn, int *nread) {
+    return sds_getfile_internal(s, file_path, max, remove_newline, false, warn, nread);
+}
+
+/**
+ * Reads a whole file without modifying its bytes.
+ * @param s an already allocated sds string that should hold the file content
+ * @param file_path filename to read
+ * @param max maximum bytes to read
+ * @param warn log an error if file does not exist
+ * @param nread number of bytes read or a negative FILE_* status
+ * @return pointer to s
+ */
+sds sds_getfile_raw(sds s, const char *file_path, size_t max, bool warn, int *nread) {
+    return sds_getfile_internal(s, file_path, max, false, true, warn, nread);
 }
 
 /**
@@ -101,11 +133,14 @@ sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, b
  * @param fp FILE pointer to read
  * @param max maximum bytes to read
  * @param remove_newline removes CR/LF if true
+ * @param preserve_bytes true to leave the file bytes unchanged
  * @param nread Number of bytes read,
  *              -2 if file is too big
  * @return pointer to s
  */
-sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *nread) {
+static sds sds_getfile_from_fp_internal(sds s, FILE *fp, size_t max, bool remove_newline,
+        bool preserve_bytes, int *nread)
+{
     if (max >= (size_t)(INT_MAX - 1)) {
         *nread =  -2;
         return s;
@@ -119,15 +154,42 @@ sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *n
     }
     sdsIncrLen(s, (ssize_t)nr_read);
 
-    if (remove_newline == true) {
-        sds_merge_lines(s);
-    } else {
-        sdstrim(s, "\r \t\n");
+    if (preserve_bytes == false) {
+        if (remove_newline == true) {
+            sds_merge_lines(s);
+        } else {
+            sdstrim(s, "\r \t\n");
+        }
     }
     *nread = ferror(fp) != 0
         ? FILE_ERROR
         : too_big == true ? FILE_TO_BIG : (int)sdslen(s);
     return s;
+}
+
+/**
+ * Reads a whole file from a FILE pointer into an SDS string, optionally trimming bytes.
+ * @param s an already allocated SDS string that should hold the file content
+ * @param fp FILE pointer to read
+ * @param max maximum bytes to read
+ * @param remove_newline removes CR/LF if true
+ * @param nread number of bytes read or a negative FILE_* status
+ * @return pointer to s
+ */
+sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *nread) {
+    return sds_getfile_from_fp_internal(s, fp, max, remove_newline, false, nread);
+}
+
+/**
+ * Reads a whole file without modifying its bytes.
+ * @param s an already allocated sds string that should hold the file content
+ * @param fp FILE pointer to read
+ * @param max maximum bytes to read
+ * @param nread number of bytes read or a negative FILE_* status
+ * @return pointer to s
+ */
+sds sds_getfile_from_fp_raw(sds s, FILE *fp, size_t max, int *nread) {
+    return sds_getfile_from_fp_internal(s, fp, max, false, true, nread);
 }
 
 /**

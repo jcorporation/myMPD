@@ -286,8 +286,8 @@ int lua_http_serve_file(lua_State *lua_vm) {
     unsigned remove = (unsigned)lua_tointeger(lua_vm, 2);
 
     int nread;
-    sds file = sds_getfile(sdsempty(), filename, MPD_BINARY_SIZE_MAX, false, true, &nread);
-    if (nread == -1) {
+    sds file = sds_getfile_raw(sdsempty(), filename, MPD_BINARY_SIZE_MAX, true, &nread);
+    if (nread < 0) {
         FREE_SDS(file);
         MYMPD_LOG_ERROR(NULL, "Lua - http_serve_file: error reading file");
         lua_pop(lua_vm, n);

@@ -12,6 +12,24 @@
 
 #include <libgen.h>
 #include <stdio.h>
+#include <string.h>
+
+UTEST(sds_file, raw_file_read_preserves_binary_bytes) {
+    const char bytes[] = {'\r', ' ', '\t', '\n', '\0', 'x', ' '};
+    FILE *fp = tmpfile();
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_EQ(fwrite(bytes, 1, sizeof(bytes), fp), sizeof(bytes));
+    ASSERT_EQ(fseek(fp, 0, SEEK_SET), 0);
+
+    int nread = 0;
+    sds content = sds_getfile_from_fp_raw(sdsempty(), fp, sizeof(bytes), &nread);
+    ASSERT_EQ(nread, (int)sizeof(bytes));
+    ASSERT_EQ(sdslen(content), sizeof(bytes));
+    ASSERT_EQ(memcmp(content, bytes, sizeof(bytes)), 0);
+
+    FREE_SDS(content);
+    ASSERT_EQ(fclose(fp), 0);
+}
 
 UTEST(sds_file, file_size_limit_is_inclusive) {
     FILE *fp = tmpfile();

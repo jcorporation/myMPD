@@ -27,8 +27,14 @@ enum getfile_status {
 };
 
 int sds_getline(FILE *fp, size_t max, sds *line);
+/** Reads a file into an SDS string, optionally trimming line breaks or whitespace. */
 sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, bool warn, int *nread);
+/** Reads a file into an SDS string without modifying its bytes. */
+sds sds_getfile_raw(sds s, const char *file_path, size_t max, bool warn, int *nread);
+/** Reads a FILE pointer into an SDS string, optionally trimming line breaks or whitespace. */
 sds sds_getfile_from_fp(sds s, FILE *fp, size_t max, bool remove_newline, int *nread);
+/** Reads a FILE pointer into an SDS string without modifying its bytes. */
+sds sds_getfile_from_fp_raw(sds s, FILE *fp, size_t max, int *nread);
 
 sds sds_basename(sds s);
 sds sds_dirname(sds s);
