@@ -10,10 +10,21 @@
 #include "dist/sds/sds.h"
 #include "dist/utest/utest.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/sds/sds_file.h"
 #include "src/config/cert.h"
+#include "src/config/state_files.h"
 
+#include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+static sds read_test_ssl_file(const char *filename) {
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_SSL, filename);
+    int nread = 0;
+    sds content = sds_getfile(sdsempty(), filepath, SSL_FILE_MAX, false, true, &nread);
+    FREE_SDS(filepath);
+    return content;
+}
 
 UTEST(cert, test_certificates_check) {
     init_testenv();
@@ -30,6 +41,59 @@ UTEST(cert, test_certificates_check) {
     rc = unlink("/tmp/mympd-test/ssl/server.pem");
     ASSERT_EQ(0, rc);
 
+    clean_testenv();
+}
+
+UTEST(cert, test_server_certificate_recreated_after_ca_regeneration) {
+    init_testenv();
+
+    sds ssl_san = sdsempty();
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_before = read_test_ssl_file("server.pem");
+    ASSERT_GT(sdslen(server_cert_before), 0U);
+
+    ASSERT_EQ(0, unlink("/tmp/mympd-test/ssl/ca.key"));
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_after = read_test_ssl_file("server.pem");
+    ASSERT_GT(sdslen(server_cert_after), 0U);
+    ASSERT_NE(0, strcmp(server_cert_before, server_cert_after));
+
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_after_reload = read_test_ssl_file("server.pem");
+    ASSERT_STREQ(server_cert_after, server_cert_after_reload);
+
+    FREE_SDS(server_cert_before);
+    FREE_SDS(server_cert_after);
+    FREE_SDS(server_cert_after_reload);
+    FREE_SDS(ssl_san);
+    clean_testenv();
+}
+
+UTEST(cert, test_server_certificate_recreated_when_private_key_mismatches) {
+    init_testenv();
+
+    sds ssl_san = sdsempty();
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_before = read_test_ssl_file("server.pem");
+    sds ca_key = read_test_ssl_file("ca.key");
+    ASSERT_GT(sdslen(server_cert_before), 0U);
+    ASSERT_GT(sdslen(ca_key), 0U);
+    ASSERT_TRUE(state_file_write_sds(workdir, DIR_WORK_SSL, "server.key", ca_key));
+
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_after = read_test_ssl_file("server.pem");
+    ASSERT_GT(sdslen(server_cert_after), 0U);
+    ASSERT_NE(0, strcmp(server_cert_before, server_cert_after));
+
+    ASSERT_TRUE(certificates_check(workdir, ssl_san));
+    sds server_cert_after_reload = read_test_ssl_file("server.pem");
+    ASSERT_STREQ(server_cert_after, server_cert_after_reload);
+
+    FREE_SDS(server_cert_before);
+    FREE_SDS(server_cert_after);
+    FREE_SDS(server_cert_after_reload);
+    FREE_SDS(ca_key);
+    FREE_SDS(ssl_san);
     clean_testenv();
 }
 

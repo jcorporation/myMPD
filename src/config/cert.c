@@ -22,6 +22,7 @@
 #include <netinet/in.h>
 #include <openssl/bn.h>
 #include <openssl/ec.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/opensslv.h>
 #include <openssl/pem.h>
@@ -46,6 +47,7 @@ static EVP_PKEY *generate_keypair(int key_type, unsigned key_bits);
 static X509 *generate_selfsigned_cert(EVP_PKEY *pkey);
 static bool write_to_disk(sds key_file, EVP_PKEY *pkey, sds cert_file, X509 *cert);
 static bool load_certificate(sds key_file, EVP_PKEY **key, sds cert_file, X509 **cert);
+static bool certificate_matches_ca(X509 *cert, X509 *ca_cert);
 static bool create_ca_certificate(sds cakey_file, EVP_PKEY **ca_key, sds cacert_file, X509 **ca_cert);
 static bool create_server_certificate(sds serverkey_file, EVP_PKEY **server_key,
         sds servercert_file, X509 **server_cert, sds custom_san, EVP_PKEY **ca_key,
@@ -177,6 +179,7 @@ static sds print_x509_subject(sds buffer, X509 *cert) {
 static bool certificates_create(sds dir, sds custom_san) {
     bool rc_ca = false;
     bool rc_cert = false;
+    bool ca_created = false;
 
     //read ca certificate / private key or create it
     sds cacert_file = sdscatfmt(sdsempty(), "%S/ca.pem", dir);
@@ -186,6 +189,7 @@ static bool certificates_create(sds dir, sds custom_san) {
 
     if (load_certificate(cakey_file, &ca_key, cacert_file, &ca_cert) == false) {
         rc_ca = create_ca_certificate(cakey_file, &ca_key, cacert_file, &ca_cert);
+        ca_created = rc_ca;
     }
     else {
         MYMPD_LOG_NOTICE(NULL, "CA certificate and private key found");
@@ -201,12 +205,8 @@ static bool certificates_create(sds dir, sds custom_san) {
             ca_cert = NULL;
             rc_ca = certificates_cleanup(dir, "ca");
             if (rc_ca == true) {
-                //remove obsolet server certificate
-                rc_ca = certificates_cleanup(dir, "server");
-                //create new ca certificate
-                if (rc_ca == true) {
-                    rc_ca = create_ca_certificate(cakey_file, &ca_key, cacert_file, &ca_cert);
-                }
+                rc_ca = create_ca_certificate(cakey_file, &ca_key, cacert_file, &ca_cert);
+                ca_created = rc_ca;
             }
         }
     }
@@ -218,26 +218,38 @@ static bool certificates_create(sds dir, sds custom_san) {
     X509 *server_cert = NULL;
 
     if (rc_ca == true) {
-        if (load_certificate(serverkey_file, &server_key, servercert_file, &server_cert) == false) {
-            rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
-                custom_san, &ca_key, &ca_cert);
+        bool create_server = ca_created;
+        if (create_server == false && load_certificate(serverkey_file, &server_key, servercert_file, &server_cert) == false) {
+            create_server = true;
         }
-        else {
+        else if (create_server == false) {
             MYMPD_LOG_NOTICE(NULL, "Server certificate and private key found");
-            int rc_expires = check_expiration(server_cert, servercert_file, CERT_LIFETIME_MIN, CERT_LIFETIME);
-            if (rc_expires == CERT_EXPIRE_OK) {
-                rc_cert = true;
-            }
-            else {
+            if (certificate_matches_ca(server_cert, ca_cert) == false) {
                 EVP_PKEY_free(server_key);
                 X509_free(server_cert);
                 server_key = NULL;
                 server_cert = NULL;
-                rc_cert = certificates_cleanup(dir, "server");
-                if (rc_cert == true) {
-                    rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
-                        custom_san, &ca_key, &ca_cert);
+                create_server = true;
+            }
+            else {
+                int rc_expires = check_expiration(server_cert, servercert_file, CERT_LIFETIME_MIN, CERT_LIFETIME);
+                if (rc_expires == CERT_EXPIRE_OK) {
+                    rc_cert = true;
                 }
+                else {
+                    EVP_PKEY_free(server_key);
+                    X509_free(server_cert);
+                    server_key = NULL;
+                    server_cert = NULL;
+                    create_server = true;
+                }
+            }
+        }
+        if (create_server == true) {
+            rc_cert = certificates_cleanup(dir, "server");
+            if (rc_cert == true) {
+                rc_cert = create_server_certificate(serverkey_file, &server_key, servercert_file, &server_cert,
+                    custom_san, &ca_key, &ca_cert);
             }
         }
     }
@@ -400,36 +412,111 @@ static bool create_server_certificate(sds serverkey_file, EVP_PKEY **server_key,
  * @return true on success, else false
  */
 static bool load_certificate(sds key_file, EVP_PKEY **key, sds cert_file, X509 **cert) {
-    BIO *bio = NULL;
     *cert = NULL;
     *key = NULL;
 
     /* Load private key. */
-    bio = BIO_new(BIO_s_file());
-    if (!BIO_read_filename(bio, key_file)) {
+    BIO *bio = BIO_new(BIO_s_file());
+    if (bio == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not allocate BIO for private key file \"%s\"", key_file);
+        return false;
+    }
+    errno = 0;
+    if (BIO_read_filename(bio, key_file) != 1) {
+        int errnum = errno;
+        if (errnum == ENOENT) {
+            MYMPD_LOG_DEBUG(NULL, "Private key file \"%s\" does not exist", key_file);
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Can not read private key file \"%s\"", key_file);
+            if (errnum != 0) {
+                MYMPD_LOG_ERRNO(NULL, errnum);
+            }
+        }
         BIO_free_all(bio);
+        ERR_clear_error();
         return false;
     }
     *key = PEM_read_bio_PrivateKey(bio, NULL, NULL, NULL);
     BIO_free_all(bio);
     if (*key == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not parse private key file \"%s\"", key_file);
+        ERR_clear_error();
         return false;
     }
 
     /* Load certificate. */
     bio = BIO_new(BIO_s_file());
-    if (!BIO_read_filename(bio, cert_file)) {
+    if (bio == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not allocate BIO for certificate file \"%s\"", cert_file);
+        EVP_PKEY_free(*key);
+        *key = NULL;
+        return false;
+    }
+    errno = 0;
+    if (BIO_read_filename(bio, cert_file) != 1) {
+        int errnum = errno;
+        if (errnum == ENOENT) {
+            MYMPD_LOG_DEBUG(NULL, "Certificate file \"%s\" does not exist", cert_file);
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Can not read certificate file \"%s\"", cert_file);
+            if (errnum != 0) {
+                MYMPD_LOG_ERRNO(NULL, errnum);
+            }
+        }
         BIO_free_all(bio);
         EVP_PKEY_free(*key);
+        *key = NULL;
+        ERR_clear_error();
         return false;
     }
     *cert = PEM_read_bio_X509(bio, NULL, NULL, NULL);
     BIO_free_all(bio);
-    if (!*cert) {
+    if (*cert == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not parse certificate file \"%s\"", cert_file);
         EVP_PKEY_free(*key);
+        *key = NULL;
+        ERR_clear_error();
+        return false;
+    }
+    if (X509_check_private_key(*cert, *key) != 1) {
+        MYMPD_LOG_ERROR(NULL, "Private key does not match certificate \"%s\"", cert_file);
+        X509_free(*cert);
+        *cert = NULL;
+        EVP_PKEY_free(*key);
+        *key = NULL;
+        ERR_clear_error();
         return false;
     }
 
+    return true;
+}
+
+/**
+ * Checks that a certificate was issued and signed by the supplied CA.
+ * @param cert certificate to verify
+ * @param ca_cert certificate authority certificate
+ * @return true if the certificate is signed by the CA, else false
+ */
+static bool certificate_matches_ca(X509 *cert, X509 *ca_cert) {
+    if (X509_check_issued(ca_cert, cert) != X509_V_OK) {
+        MYMPD_LOG_WARN(NULL, "Server certificate issuer does not match the current CA");
+        return false;
+    }
+    EVP_PKEY *ca_public_key = X509_get_pubkey(ca_cert);
+    if (ca_public_key == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not read public key from current CA certificate");
+        ERR_clear_error();
+        return false;
+    }
+    int rc = X509_verify(cert, ca_public_key);
+    EVP_PKEY_free(ca_public_key);
+    if (rc != 1) {
+        MYMPD_LOG_WARN(NULL, "Server certificate signature does not match the current CA");
+        ERR_clear_error();
+        return false;
+    }
     return true;
 }
 
