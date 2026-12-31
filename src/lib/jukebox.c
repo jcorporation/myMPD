@@ -166,6 +166,6 @@ bool jukebox_file_read(struct t_partition_state *partition_state) {
     bool rc = mpack_tree_destroy(&tree) != mpack_ok
         ? false
         : true;
-    MYMPD_LOG_INFO(NULL, "Read %u jukebox queue entries from disc", partition_state->last_played.length);
+    MYMPD_LOG_INFO(NULL, "Read %u jukebox queue entries from disc", partition_state->jukebox.queue->length);
     return rc;
 }
