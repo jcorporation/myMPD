@@ -175,7 +175,9 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
     FREE_SDS(cfg_file);
     //file exists - read the value
     int nread = 0;
+    errno = 0;
     result = sds_getfile_from_fp(result, fp, LINE_LENGTH_MAX, true, &nread);
+    int errnum = errno;
     (void) fclose(fp);
     if (nread > 0 &&          //successfully read the value
         vcb != NULL &&        //has validation callback
@@ -190,6 +192,16 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
         return sdscat(result, def_value);
     }
     if (nread <= 0) {
+        if (nread == FILE_ERROR) {
+            MYMPD_LOG_WARN(NULL, "Error reading state file \"%s/%s\"", dir, name);
+            MYMPD_LOG_ERRNO(NULL, errnum);
+        }
+        else if (nread == FILE_TO_BIG) {
+            MYMPD_LOG_WARN(NULL, "State file \"%s/%s\" is too big", dir, name);
+        }
+        else if (nread == FILE_IS_EMPTY) {
+            MYMPD_LOG_WARN(NULL, "State file \"%s/%s\" is empty", dir, name);
+        }
         //error reading state file, use default
         if (def_value == NULL) {
             FREE_SDS(result);
