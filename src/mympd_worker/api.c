@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_worker/api.h"
 
+#include "src/config/partition_state.h"
 #include "src/lib/api/notify.h"
 #include "src/lib/api/request.h"
 #include "src/lib/api/response.h"
@@ -96,7 +97,10 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                 async = true;
             }
             else if (request->type == REQUEST_TYPE_DISCARD) {
+                MYMPD_LOG_ERROR(partition_state->name, "Invalid addSongs in internal jukebox refill request: %s", request->data);
                 free_response(response);
+                error = sdscat(error, "Filling jukebox queue failed");
+                mympd_worker_jukebox_error(mympd_worker_state, error);
                 async = true;
             }
             list_free(queue_list);

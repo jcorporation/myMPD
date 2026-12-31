@@ -17,6 +17,11 @@
 #include "src/lib/list/list.h"
 
 /**
+ * Shared worker/API queue-filling flag; the implementation is reference-counted.
+ */
+struct t_jukebox_filling_state;
+
+/**
  * Holds the jukebox states for a partition
  */
 struct t_jukebox_state {
@@ -31,7 +36,7 @@ struct t_jukebox_state {
     sds filter_exclude;            //!< mpd search filter to exclude songs / albums
     unsigned min_song_duration;    //!< minimum song duration
     unsigned max_song_duration;    //!< maximum song duration
-    bool filling;                  //!< indication flag for filling jukebox thread
+    struct t_jukebox_filling_state *filling_state; //!< shared filling state for API and worker threads
     sds last_error;                //!< last jukebox error message
     bool autostart;                //!< Run jukebox after MPD connection is established
 };
@@ -39,5 +44,9 @@ struct t_jukebox_state {
 void jukebox_state_default(struct t_jukebox_state *jukebox_state);
 void jukebox_state_copy(struct t_jukebox_state *src, struct t_jukebox_state *dst);
 void jukebox_state_free(struct t_jukebox_state *jukebox_state);
+/** Checks whether a queue fill is in progress. */
+bool jukebox_state_is_filling(const struct t_jukebox_state *jukebox_state);
+/** Updates the shared queue-filling status. */
+void jukebox_state_set_filling(struct t_jukebox_state *jukebox_state, bool filling);
 
 #endif

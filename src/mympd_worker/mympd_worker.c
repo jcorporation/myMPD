@@ -26,6 +26,7 @@
 #include "src/mympd_client/stickerdb/connection.h"
 #include "src/mympd_client/stickerdb/stickerdb.h"
 #include "src/mympd_worker/api.h"
+#include "src/mympd_worker/jukebox.h"
 
 #include <pthread.h>
 #include <string.h>
@@ -37,6 +38,7 @@
 static void *mympd_worker_run(void *arg);
 static void mympd_worker_respond_error(struct t_work_request *request, const char *message);
 static void mympd_worker_notify_cache_error(void);
+static void mympd_worker_notify_jukebox_error(struct t_mympd_worker_state *mympd_worker_state, const char *message);
 
 /**
  * Public functions
@@ -161,6 +163,22 @@ static void mympd_worker_notify_cache_error(void) {
 }
 
 /**
+ * Notifies the API thread when a jukebox refill worker fails before its API handler.
+ * @param mympd_worker_state worker state
+ * @param message error message
+ */
+static void mympd_worker_notify_jukebox_error(struct t_mympd_worker_state *mympd_worker_state, const char *message) {
+    enum mympd_cmd_ids cmd_id = mympd_worker_state->request->cmd_id;
+    if (cmd_id == MYMPD_API_JUKEBOX_REFILL ||
+        cmd_id == MYMPD_API_JUKEBOX_REFILL_ADD)
+    {
+        sds error = sdsnew(message);
+        mympd_worker_jukebox_error(mympd_worker_state, error);
+        FREE_SDS(error);
+    }
+}
+
+/**
  * This is the main function of the worker thread.
  * @param arg void pointer to the mympd_worker_state
  * @return NULL
@@ -184,6 +202,7 @@ static void *mympd_worker_run(void *arg) {
                 if (mympd_worker_state->request->cmd_id == MYMPD_API_CACHES_CREATE) {
                     mympd_worker_notify_cache_error();
                 }
+                mympd_worker_notify_jukebox_error(mympd_worker_state, "Could not switch MPD partition");
                 rc = false;
             }
         }
@@ -205,6 +224,7 @@ static void *mympd_worker_run(void *arg) {
         if (mympd_worker_state->request->cmd_id == MYMPD_API_CACHES_CREATE) {
             mympd_worker_notify_cache_error();
         }
+        mympd_worker_notify_jukebox_error(mympd_worker_state, "Could not connect to MPD");
     }
     MYMPD_LOG_NOTICE(NULL, "Stopping mympd_worker thread");
     mympd_worker_state_free(mympd_worker_state);

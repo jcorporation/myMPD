@@ -7,6 +7,7 @@
 #include "compile_time.h"
 
 #include "dist/utest/utest.h"
+#include "src/config/jukebox_state.h"
 #include "src/config/mympd_state.h"
 #include "src/config/state_files.h"
 #include "src/lib/jukebox.h"
@@ -57,6 +58,22 @@ UTEST(mympd_state, test_copy_tag_types) {
     ASSERT_EQ(MPD_TAG_ALBUM, dst_taglist.tags[0]);
     ASSERT_EQ(MPD_TAG_ALBUM_ARTIST, dst_taglist.tags[1]);
 
+}
+
+UTEST(mympd_state, test_jukebox_filling_shared_across_copy) {
+    struct t_jukebox_state source = {0};
+    struct t_jukebox_state worker = {0};
+    jukebox_state_default(&source);
+    jukebox_state_default(&worker);
+
+    jukebox_state_set_filling(&source, true);
+    jukebox_state_copy(&source, &worker);
+    ASSERT_TRUE(jukebox_state_is_filling(&worker));
+
+    jukebox_state_free(&source);
+    jukebox_state_set_filling(&worker, false);
+    ASSERT_FALSE(jukebox_state_is_filling(&worker));
+    jukebox_state_free(&worker);
 }
 
 UTEST(mympd_state, test_mpd_state_copy) {

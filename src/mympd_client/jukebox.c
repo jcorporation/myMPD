@@ -12,6 +12,7 @@
 #include "src/mympd_client/jukebox.h"
 
 #include "dist/sds/sds.h"
+#include "src/config/jukebox_state.h"
 #include "src/config/mympd_state.h"
 #include "src/lib/api/request.h"
 #include "src/lib/cache/cache_rax_album.h"
@@ -90,7 +91,7 @@ bool jukebox_trigger_script(struct t_mympd_state *mympd_state, struct t_partitio
         if (n > 1) {
             MYMPD_LOG_WARN(partition_state->name, "More than one script triggered for jukebox.");
         }
-        partition_state->jukebox.filling = true;
+        jukebox_state_set_filling(&partition_state->jukebox, true);
     }
     return n == 1;
 }
@@ -105,7 +106,7 @@ bool jukebox_trigger_script(struct t_mympd_state *mympd_state, struct t_partitio
 static bool jukebox_request_worker(struct t_partition_state *partition_state,
         enum mympd_cmd_ids cmd_id, unsigned add_songs)
 {
-    partition_state->jukebox.filling = true;
+    jukebox_state_set_filling(&partition_state->jukebox, true);
     MYMPD_LOG_DEBUG(partition_state->name, "Jukebox: Starting worker thread to fill the jukebox queue");
     struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, cmd_id, NULL, partition_state->name);
     if (cmd_id == MYMPD_API_JUKEBOX_REFILL_ADD) {
@@ -116,7 +117,7 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
     struct t_list *queue_list = jukebox_get_last_played(partition_state, partition_state->jukebox.mode);
     if (queue_list == NULL) {
         free_request(request);
-        partition_state->jukebox.filling = false;
+        jukebox_state_set_filling(&partition_state->jukebox, false);
         return false;
     }
     request->extra = queue_list;
@@ -124,7 +125,7 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
     if (mympd_queue_push(mympd_api_queue, request, 0) == false) {
         MYMPD_LOG_ERROR(NULL, "Failed to push request to mympd_api_queue");
         free_request(request);
-        partition_state->jukebox.filling = false;
+        jukebox_state_set_filling(&partition_state->jukebox, false);
         return false;
     }
     return true;
@@ -139,7 +140,7 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
  * @return true on success, else false
  */
 bool jukebox_run(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state, struct t_cache *album_cache) {
-    if (partition_state->jukebox.filling == true) {
+    if (jukebox_state_is_filling(&partition_state->jukebox) == true) {
         MYMPD_LOG_DEBUG(partition_state->name, "Filling the jukebox queue is already in progress");
         return true;
     }

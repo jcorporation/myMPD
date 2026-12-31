@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/mympd_api_handler.h"
 
+#include "src/config/jukebox_state.h"
 #include "src/config/mympd_state.h"
 #include "src/lib/api/api.h"
 #include "src/lib/api/request.h"
@@ -209,6 +210,11 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Error starting worker thread");
                 mympd_state->album_cache.building = false;
+                if (request->cmd_id == MYMPD_API_JUKEBOX_REFILL ||
+                    request->cmd_id == MYMPD_API_JUKEBOX_REFILL_ADD)
+                {
+                    jukebox_state_set_filling(&partition_state->jukebox, false);
+                }
             }
             break;
     // Album cache
@@ -717,10 +723,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_JUKEBOX);
             }
             send_jsonrpc_event(JSONRPC_EVENT_UPDATE_JUKEBOX, partition_state->name);
-            partition_state->jukebox.filling = false;
+            jukebox_state_set_filling(&partition_state->jukebox, false);
             break;
         case INTERNAL_API_JUKEBOX_ERROR:
-            partition_state->jukebox.filling = false;
+            jukebox_state_set_filling(&partition_state->jukebox, false);
             partition_state->jukebox.mode = JUKEBOX_OFF;
             if (json_get_string_max(request->data, "$.params.error", &sds_buf1, vcb_isname, &parse_error) == true) {
                 send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, sds_buf1);
