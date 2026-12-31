@@ -116,6 +116,7 @@ static bool jukebox_request_worker(struct t_partition_state *partition_state,
 
     struct t_list *queue_list = jukebox_get_last_played(partition_state, partition_state->jukebox.mode);
     if (queue_list == NULL) {
+        MYMPD_LOG_WARN(partition_state->name, "Jukebox: could not retrieve last played songs");
         free_request(request);
         jukebox_state_set_filling(&partition_state->jukebox, false);
         return false;
