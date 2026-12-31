@@ -549,6 +549,7 @@ static sds get_san(sds buffer) {
 
     //Retrieve short hostname
     char hostbuffer[256]; /* Flawfinder: ignore */
+    errno = 0;
     int hostname = gethostname(hostbuffer, sizeof(hostbuffer));
     if (hostname == 0) {
         key = sdscatfmt(key, "DNS:%s", hostbuffer);
@@ -558,12 +559,22 @@ static sds get_san(sds buffer) {
         hints.ai_family = AF_UNSPEC;
         hints.ai_flags = AI_CANONNAME;
         struct addrinfo *res;
-        if (getaddrinfo(hostbuffer, 0, &hints, &res) == 0) {
+        int gai_rc = getaddrinfo(hostbuffer, 0, &hints, &res);
+        if (gai_rc == 0) {
             sdsclear(key);
             key = sdscatfmt(key, "DNS:%s", res->ai_canonname);
             push_san(&san, key);
             freeaddrinfo(res);
         }
+        else {
+            MYMPD_LOG_WARN(NULL, "Could not resolve hostname \"%s\" for certificate SAN: %s",
+                hostbuffer, gai_strerror(gai_rc));
+        }
+    }
+    else {
+        int errnum = errno;
+        MYMPD_LOG_WARN(NULL, "Could not get hostname for certificate SAN");
+        MYMPD_LOG_ERRNO(NULL, errnum);
     }
     //retrieve interface ip addresses
     struct ifaddrs *ifaddr;
