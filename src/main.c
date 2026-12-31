@@ -242,6 +242,11 @@ int main(int argc, char **argv) {
             break;
     }
 
+    if (mympd_api_queue->event_fd == -1) {
+        MYMPD_LOG_EMERG(NULL, "Unable to create eventfd for mympd_api_queue");
+        goto cleanup;
+    }
+
     if (config->log_to_syslog == true &&
         log_type != LOG_TO_SYSTEMD)
     {
