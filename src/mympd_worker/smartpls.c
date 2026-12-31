@@ -285,6 +285,10 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
             // resort sticker based smart playlists by sort tag
             rc = mympd_client_playlist_sort(mympd_worker_state->partition_state, temp_playlist, sort, sortdesc, error);
         }
+        if (rc == false) {
+            MYMPD_LOG_ERROR(mympd_worker_state->partition_state->name,
+                "Could not apply sort \"%s\" to smart playlist \"%s\": %s", sort, playlist, *error);
+        }
     }
 
     // enforce max entries
