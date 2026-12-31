@@ -1149,7 +1149,7 @@
     "Sticker": "Pegatina",
     "sticker": "pegatina",
     "Sticker based": "Basado en pegatina",
-    "Sticker not found": "Pegatina no encontrada",
+    "Failed to read sticker": "No se pudo leer el sticker",
     "Stop": "Parar",
     "stop only": "solo parar",
     "Stop playback": "Parar reproducción",

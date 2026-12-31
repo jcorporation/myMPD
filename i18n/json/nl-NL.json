@@ -1144,7 +1144,7 @@
     "Sticker": "Sticker",
     "sticker": "Sticker",
     "Sticker based": "Stickergebaseerd",
-    "Sticker not found": "Sticker niet gevonden",
+    "Failed to read sticker": "Sticker kon niet worden gelezen",
     "Stop": "Stop",
     "stop only": "alleen stop",
     "Stop playback": "Stop afspelen",

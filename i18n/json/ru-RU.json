@@ -1144,7 +1144,7 @@
     "Sticker": "Наклейка",
     "sticker": "наклейка",
     "Sticker based": "На основе стикеров",
-    "Sticker not found": "Стикер не найден",
+    "Failed to read sticker": "Не удалось прочитать стикер",
     "Stop": "Останавить",
     "stop only": "только остановить",
     "Stop playback": "Остановить воспроизведение",

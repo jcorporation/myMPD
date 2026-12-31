@@ -1144,7 +1144,7 @@
     "Sticker": "贴签",
     "sticker": "贴签",
     "Sticker based": "贴签基于",
-    "Sticker not found": "未找到贴签",
+    "Failed to read sticker": "无法读取贴签",
     "Stop": "停止",
     "stop only": "仅停止",
     "Stop playback": "停止播放",

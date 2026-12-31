@@ -1144,7 +1144,7 @@
     "Sticker": "Adesivo",
     "sticker": "adesivo",
     "Sticker based": "Basato sugli adesivi",
-    "Sticker not found": "Adesivo non trovato",
+    "Failed to read sticker": "Impossibile leggere l'adesivo",
     "Stop": "Stop",
     "stop only": "solo stop",
     "Stop playback": "Arresta riproduzione",

@@ -1155,7 +1155,7 @@
     "Sticker": "Sticker",
     "sticker": "Sticker",
     "Sticker based": "Stickerbasiert",
-    "Sticker not found": "Sticker nicht gefunden",
+    "Failed to read sticker": "Sticker konnte nicht gelesen werden",
     "Stop": "Stop",
     "stop only": "nur Stop",
     "Stop playback": "Wiedergabe anhalten",

@@ -1144,7 +1144,7 @@
     "Sticker": "스티커",
     "sticker": "스티커",
     "Sticker based": "스티커 기반",
-    "Sticker not found": "스티커가 없음",
+    "Failed to read sticker": "스티커를 읽지 못했습니다",
     "Stop": "정지",
     "stop only": "정지만",
     "Stop playback": "연주 정지",

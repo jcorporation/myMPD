@@ -1144,7 +1144,7 @@
     "Sticker": "Naklejka",
     "sticker": "Naklejka",
     "Sticker based": "Oparte na naklejkach",
-    "Sticker not found": "Nie znaleziono naklejki",
+    "Failed to read sticker": "Nie udało się odczytać naklejki",
     "Stop": "Stop",
     "stop only": "tylko stop",
     "Stop playback": "Zatrzymaj",

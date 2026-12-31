@@ -1144,7 +1144,7 @@
     "Sticker": "ステッカー",
     "sticker": "ステッカー",
     "Sticker based": "ステッカーのベース",
-    "Sticker not found": "ステッカーが見つかりません",
+    "Failed to read sticker": "ステッカーを読み込めませんでした",
     "Stop": "停止",
     "stop only": "停止のみ",
     "Stop playback": "再生を停止",
