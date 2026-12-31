@@ -185,6 +185,7 @@
 {"term":"Could not grow duplicate URI array"},
 {"term":"Could not grow playlist array"},
 {"term":"Could not load preset"},
+{"term":"Could not push settings to webserver"},
 {"term":"Could not reload scripts from disk"},
 {"term":"Could not remove obsolete partition state directories"},
 {"term":"Could not remove song from jukebox queue"},

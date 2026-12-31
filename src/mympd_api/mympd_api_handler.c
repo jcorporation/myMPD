@@ -517,9 +517,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     mympd_client_mpd_features(mympd_state, partition_state);
                 }
                 else {
-                    settings_to_webserver(mympd_state);
+                    rc = settings_to_webserver(mympd_state);
                 }
-                response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_GENERAL);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                    JSONRPC_FACILITY_GENERAL, "Could not push settings to webserver");
             }
             break;
         }
@@ -1920,8 +1921,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_PARTITION_SAVE:
             rc = json_iterate_object(request->data, "$.params", mympd_api_settings_partition_set, partition_state, NULL, NULL, 1000, &parse_error);
             if (rc == true) {
-                settings_to_webserver(mympd_state);
-                response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_MPD);
+                rc = settings_to_webserver(mympd_state);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                    JSONRPC_FACILITY_MPD, "Could not push settings to webserver");
             }
             break;
         case MYMPD_API_PARTITION_RM:
