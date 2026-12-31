@@ -111,6 +111,8 @@ bool http_client_cache_write(struct t_config *config, const char *uri, struct mg
         return true;
     }
     if (mg_client_response->header.length > UINT32_MAX / 2) {
+        MYMPD_LOG_WARN(NULL, "HTTP response headers are too large to cache for \"%s\" (%u headers)",
+            uri, mg_client_response->header.length);
         return false;
     }
     sds hash = sds_hash_sha256(uri);
