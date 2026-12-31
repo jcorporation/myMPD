@@ -84,14 +84,12 @@ int getenv_int(const char *env_var, int default_value, int min, int max, bool *r
     }
     int value;
     enum str2int_errno crc = str2int(&value, env_value);
-    if (crc != STR2INT_SUCCESS) {
+    if (crc != STR2INT_SUCCESS || value < min || value > max) {
+        MYMPD_LOG_WARN(NULL, "Invalid value \"%s\" for \"%s\" using default", env_value, env_var);
         return default_value;
     }
-    if (value >= min && value <= max) {
-        *rc = true;
-        return value;
-    }
-    MYMPD_LOG_WARN(NULL, "Invalid value for \"%s\" using default", env_var);
+    *rc = true;
+    return value;
     return default_value;
 }
 
@@ -112,14 +110,12 @@ unsigned getenv_uint(const char *env_var, unsigned default_value, unsigned min, 
     }
     unsigned value;
     enum str2int_errno crc = str2uint(&value, env_value);
-    if (crc != STR2INT_SUCCESS) {
+    if (crc != STR2INT_SUCCESS || value < min || value > max) {
+        MYMPD_LOG_WARN(NULL, "Invalid value \"%s\" for \"%s\" using default", env_value, env_var);
         return default_value;
     }
-    if (value >= min && value <= max) {
-        *rc = true;
-        return value;
-    }
-    MYMPD_LOG_WARN(NULL, "Invalid value for \"%s\" using default", env_var);
+    *rc = true;
+    return value;
     return default_value;
 }
 
