@@ -15,6 +15,7 @@
 #include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 
+#include <errno.h>
 #include <limits.h>
 #include <string.h>
 
@@ -794,8 +795,10 @@ bool list_write_to_disk(sds filepath, struct t_list *l, list_node_to_line_callba
     bool write_rc = true;
     while (current != NULL) {
         buffer = node_to_line_cb(buffer, current, true);
+        errno = 0;
         if (fputs(buffer, fp) == EOF) {
-            MYMPD_LOG_ERROR(NULL, "Could not write data to file");
+            MYMPD_LOG_ERROR(NULL, "Could not write data to file \"%s\"", tmp_file);
+            MYMPD_LOG_ERRNO(NULL, errno);
             write_rc = false;
             break;
         }
