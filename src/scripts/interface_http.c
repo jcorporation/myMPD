@@ -205,6 +205,9 @@ int lua_http_download(lua_State *lua_vm) {
             {
                 rc = 0;
             }
+            else {
+                MYMPD_LOG_ERROR(NULL, "Lua - http_download: failed writing response from \"%s\" to \"%s\"", uri, out);
+            }
             if (out[0] == '\0' ||
                 cache == true)
             {
@@ -218,6 +221,9 @@ int lua_http_download(lua_State *lua_vm) {
             write_data_to_file(out, mg_client_response->body, sdslen(mg_client_response->body)) == true)
         {
             rc = 0;
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Lua - http_download: failed writing cached response from \"%s\" to \"%s\"", uri, out);
         }
     }
     sds output_path = sdsnew(out);
