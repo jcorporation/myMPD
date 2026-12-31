@@ -191,7 +191,8 @@ static bool album_cache_create(struct t_mympd_worker_state *mympd_worker_state, 
             mpd_search_add_expression(mympd_worker_state->partition_state->conn, search_expression) == false ||
             mympd_client_add_search_window(mympd_worker_state->partition_state->conn, start, end) == false)
         {
-            MYMPD_LOG_ERROR("default", "Cache update failed");
+            MYMPD_LOG_ERROR(mympd_worker_state->partition_state->name, "Album cache search setup failed: %s",
+                mpd_connection_get_error_message(mympd_worker_state->partition_state->conn));
             mpd_search_cancel(mympd_worker_state->partition_state->conn);
             FREE_SDS(key);
             return false;
@@ -333,7 +334,8 @@ static bool album_cache_create_simple(struct t_mympd_worker_state *mympd_worker_
             mympd_client_add_search_group_param(mympd_worker_state->partition_state->conn, mympd_worker_state->config->albums.group_tag) == false ||
             mympd_client_add_search_window_param_mpd_025(mympd_worker_state->partition_state, start, end) == false)
         {
-            MYMPD_LOG_ERROR("default", "Cache update failed");
+            MYMPD_LOG_ERROR(mympd_worker_state->partition_state->name, "Album cache search setup failed: %s",
+                mpd_connection_get_error_message(mympd_worker_state->partition_state->conn));
             mpd_search_cancel(mympd_worker_state->partition_state->conn);
             FREE_SDS(key);
             FREE_SDS(album_name);
