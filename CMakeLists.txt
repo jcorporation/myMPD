@@ -31,11 +31,11 @@ message("CMAKE_C_FLAGS: ${CMAKE_C_FLAGS}")
 message("CMAKE_EXE_LINKER_FLAGS: ${CMAKE_EXE_LINKER_FLAGS}")
 message("Arch: ${CMAKE_C_LIBRARY_ARCHITECTURE}")
 
-# reset cmake default flags
-#set(CMAKE_C_FLAGS_DEBUG "")
-#set(CMAKE_C_FLAGS_RELEASE "")
-#set(CMAKE_C_FLAGS_RELWITHDEBINFO "")
-#set(CMAKE_C_FLAGS_MINSIZEREL "")
+# log cmake default flags
+message("CMAKE_C_FLAGS_DEBUG: ${CMAKE_C_FLAGS_DEBUG}")
+message("CMAKE_C_FLAGS_RELEASE: ${CMAKE_C_FLAGS_RELEASE}")
+message("CMAKE_C_FLAGS_RELWITHDEBINFO: ${CMAKE_C_FLAGS_RELWITHDEBINFO}")
+message("CMAKE_C_FLAGS_MINSIZEREL: ${CMAKE_C_FLAGS_MINSIZEREL}")
 
 # default is to deliver the assets from htdocs for Debug
 # and embedded assets for all other build types
