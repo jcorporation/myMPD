@@ -18,6 +18,7 @@
 #include "src/lib/mem.h"
 
 #include <errno.h>
+#include <stdlib.h>
 
 /*
  Message queue implementation to transfer messages between threads asynchronously
@@ -55,8 +56,16 @@ struct t_mympd_queue *mympd_queue_create(const char *name, enum mympd_queue_type
     queue->stopped = false;
     queue->name = name;
     queue->type = type;
-    pthread_mutex_init(&queue->mutex, NULL);
-    pthread_cond_init(&queue->wakeup, NULL);
+    int rc = pthread_mutex_init(&queue->mutex, NULL);
+    if (rc != 0) {
+        MYMPD_LOG_EMERG(NULL, "Error initializing message queue mutex: %d", rc);
+        abort();
+    }
+    rc = pthread_cond_init(&queue->wakeup, NULL);
+    if (rc != 0) {
+        MYMPD_LOG_EMERG(NULL, "Error initializing message queue condition variable: %d", rc);
+        abort();
+    }
     queue->event_fd = event == true
         ? event_eventfd_create()
         : -1;
