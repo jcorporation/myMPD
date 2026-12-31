@@ -260,13 +260,12 @@ int state_file_rw_int(sds workdir, const char *dir, const char *name, int def_va
     FREE_SDS(def_value_str);
     int value;
     enum str2int_errno rc = str2int(&value, line);
-    FREE_SDS(line);
-    if (rc != STR2INT_SUCCESS) {
-        return def_value;
-    }
-    if (value >= min && value <= max) {
+    if (rc == STR2INT_SUCCESS && value >= min && value <= max) {
+        FREE_SDS(line);
         return value;
     }
+    MYMPD_LOG_WARN(NULL, "Invalid value \"%s\" for state \"%s\", using default", line, name);
+    FREE_SDS(line);
     return def_value;
 }
 
@@ -287,13 +286,12 @@ unsigned state_file_rw_uint(sds workdir, const char *dir, const char *name, unsi
     FREE_SDS(def_value_str);
     unsigned value;
     enum str2int_errno rc = str2uint(&value, line);
-    FREE_SDS(line);
-    if (rc != STR2INT_SUCCESS) {
-        return def_value;
-    }
-    if (value >= min && value <= max) {
+    if (rc == STR2INT_SUCCESS && value >= min && value <= max) {
+        FREE_SDS(line);
         return value;
     }
+    MYMPD_LOG_WARN(NULL, "Invalid value \"%s\" for state \"%s\", using default", line, name);
+    FREE_SDS(line);
     return def_value;
 }
 
