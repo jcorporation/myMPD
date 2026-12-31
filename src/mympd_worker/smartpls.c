@@ -551,6 +551,9 @@ static bool mympd_worker_smartpls_update_newest(struct t_mympd_worker_state *mym
     time_t value_max = mympd_client_get_db_mtime(mympd_worker_state->partition_state);
     //prevent overflow
     if ((time_t)timerange > value_max) {
+        MYMPD_LOG_WARN(mympd_worker_state->partition_state->name,
+            "Smart playlist \"%s\" timerange %u exceeds database update time %lld",
+            playlist, timerange, (long long)value_max);
         return false;
     }
     value_max = value_max - timerange;
