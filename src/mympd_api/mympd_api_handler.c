@@ -545,18 +545,20 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     jukebox_disable(partition_state);
                 }
                 // save options as preset if name is found and not empty
-                if (json_find_key(request->data, "$.params.name") == true && // prevent warning message
-                    json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true &&
-                    sdslen(sds_buf1) > 0)
-                {
-                    sds_buf2 = json_get_key_as_sds(request->data, "$.params");
-                    rc = preset_save(&partition_state->preset_list, sds_buf1, sds_buf2, &error);
-                    if (rc == true) {
-                        rc = preset_list_save(partition_state);
+                if (json_find_key(request->data, "$.params.name") == true) {
+                    if (json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == false) {
+                        break;
                     }
-                    response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_MPD, error);
-                    break;
+                    if (sdslen(sds_buf1) > 0) {
+                        sds_buf2 = json_get_key_as_sds(request->data, "$.params");
+                        rc = preset_save(&partition_state->preset_list, sds_buf1, sds_buf2, &error);
+                        if (rc == true) {
+                            rc = preset_list_save(partition_state);
+                        }
+                        response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
+                            JSONRPC_FACILITY_MPD, error);
+                        break;
+                    }
                 }
                 response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_MPD);
             }
