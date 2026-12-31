@@ -72,12 +72,23 @@ bool signal_eventfd_init(void) {
     sigemptyset(&sa_ignore.sa_mask);
     sa_ignore.sa_flags = SA_RESTART; // Restart functions if interrupted by handler
 
-    if (sigaction(SIGTERM, &sa, NULL) == -1 ||
-        sigaction(SIGINT, &sa, NULL) == -1 ||
-        sigaction(SIGHUP, &sa, NULL) == -1 ||
-        sigaction(SIGPIPE, &sa_ignore, NULL) == -1)
-    {
-        MYMPD_LOG_ERROR(NULL, "sigaction failed");
+    int failed_signal = 0;
+    if (sigaction(SIGTERM, &sa, NULL) == -1) {
+        failed_signal = SIGTERM;
+    }
+    else if (sigaction(SIGINT, &sa, NULL) == -1) {
+        failed_signal = SIGINT;
+    }
+    else if (sigaction(SIGHUP, &sa, NULL) == -1) {
+        failed_signal = SIGHUP;
+    }
+    else if (sigaction(SIGPIPE, &sa_ignore, NULL) == -1) {
+        failed_signal = SIGPIPE;
+    }
+    if (failed_signal != 0) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "sigaction for %s failed", signal_name(failed_signal));
+        MYMPD_LOG_ERRNO(NULL, errnum);
         signal_eventfd_close();
         return false;
     }
