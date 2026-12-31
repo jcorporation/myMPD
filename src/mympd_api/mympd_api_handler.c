@@ -380,7 +380,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 }
                 else {
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
-                        request->id, false, JSONRPC_FACILITY_GENERAL, "Can not initialize overview page");
+                        request->id, false, JSONRPC_FACILITY_GENERAL, parse_error.message != NULL ?
+                        parse_error.message : "Can not initialize overview page");
                 }
             }
             break;
