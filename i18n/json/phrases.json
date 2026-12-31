@@ -344,6 +344,7 @@
 {"term":"Error getting database update id"},
 {"term":"Error getting mympd state for script execution"},
 {"term":"Error loading stream"},
+{"term":"Error starting MPD command list"},
 {"term":"Error starting the jukebox"},
 {"term":"Error starting worker thread"},
 {"term":"Event"},

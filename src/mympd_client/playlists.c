@@ -388,6 +388,7 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
     for (size_t i = 0; i < plist_array->length; i += MPD_COMMANDS_MAX) {
         if (mpd_command_list_begin(partition_state->conn, false) != true) {
             MYMPD_LOG_ERROR(partition_state->name, "Error starting command list mpd_command_list_begin");
+            *error = sdscat(*error, "Error starting MPD command list");
             rc = false;
             break;
         }
@@ -798,6 +799,7 @@ static bool playlist_sort(struct t_partition_state *partition_state, const char 
     while (i < plist->length) {
         if (mpd_command_list_begin(partition_state->conn, false) == false) {
             MYMPD_LOG_ERROR(partition_state->name, "Error starting command list mpd_command_list_begin");
+            *error = sdscat(*error, "Error starting MPD command list");
             rc = false;
             break;
         }
