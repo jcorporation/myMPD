@@ -233,6 +233,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
         }
     }
     if (mympd_check_error_and_recover(mympd_state->partition_state, NULL, "mpd_send_listpartitions") == false) {
+        MYMPD_LOG_WARN(mympd_state->partition_state->name, "Partition list reconciliation skipped after MPD error");
         sds_array_free(mpd_partitions);
         return false;
     }
