@@ -65,6 +65,9 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
             }
             cache_release_lock(mympd_worker_state->album_cache);
         }
+        else {
+            MYMPD_LOG_WARN(partition, "Could not acquire album cache lock for random selection");
+        }
     }
     else if  (mode == JUKEBOX_ADD_SONG){
         new_length = random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
