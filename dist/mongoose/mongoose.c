@@ -2146,13 +2146,12 @@ bool mg_dns_parse(const uint8_t *buf, size_t len, struct mg_dns_message *dm) {
   dm->txnid = mg_ntohs(h->txnid);
   is_response = mg_ntohs(h->flags) & 0x8000;
 
-  for (i = 0; i < mg_ntohs(h->num_questions); i++) { // advance past queries
+  for (i = 0; i < mg_ntohs(h->num_questions); i++) {
     if ((n = mg_dns_parse_rr(buf, len, ofs, true, &rr)) == 0) return false;
     // MG_INFO(("Q %lu %lu %hu/%hu", ofs, n, rr.atype, rr.aclass));
-    dm->addr.is_ip6 = (rr.atype == MG_DNS_RTYPE_AAAA);
     mg_dns_parse_name(buf, len, ofs, dm->name, sizeof(dm->name));
     ofs += n;
-  } // on unresolved responses, we got the name and query type, at least
+  }
 
   if (!is_response) {
     // For queries, there is no need to parse the answers. In this way,
@@ -5304,7 +5303,7 @@ static void http_cb(struct mg_connection *c, int ev, void *ev_data) {
     size_t ofs = 0;  // Parsing offset
     // c->pfn_data is the "response generation in progress" marker. While it
     // is set, don't parse the next pipelined request, to keep responses in order
-    while (c->pfn_data == NULL && ofs < c->recv.len) {
+    while (!c->is_websocket && c->pfn_data == NULL && ofs < c->recv.len) {
       const char *buf = (char *) c->recv.buf + ofs;
       int n = mg_http_parse(buf, c->recv.len - ofs, &hm);
       struct mg_str *te;  // Transfer - encoding header
@@ -16401,9 +16400,9 @@ static long recv_raw(struct mg_connection *c, void *buf, size_t len) {
   long n = 0;
   if (c->is_udp) {
     union usa usa;
-    socklen_t slen = sizeof(usa);
+    socklen_t slen = tousa(&c->rem, &usa);
     n = recvfrom(FD(c), (char *) buf, len, 0, &usa.sa, &slen);
-    if (n > 0) tomgaddr(&usa, &c->rem, usa.sa.sa_family == AF_INET6);
+    if (n > 0) tomgaddr(&usa, &c->rem, slen != sizeof(usa.sin));
   } else {
     n = recv(FD(c), (char *) buf, len, MSG_NONBLOCKING);
   }
@@ -19167,8 +19166,8 @@ static bool mg_tls_server_send_hello(struct mg_connection *c) {
 
   // calculate P-256 keyshare and the shared secret
   pub[0] = 0x04;  // uncompressed point 0x04 || X || Y
-  if (mg_p256_make_key(pub + 1, prv) == 0 ||
-      mg_p256_shared_secret(tls->p256_peer, prv, tls->ecdhe_sec) == 0) {
+  if (!mg_p256_make_key(pub + 1, prv) ||
+      !mg_p256_shared_secret(tls->p256_peer, prv, tls->ecdhe_sec)) {
     mg_bzero(prv, sizeof(prv));
     mg_error(c, "bad key");
     return false;
@@ -19583,7 +19582,7 @@ static bool mg_tls_send_cert_verify(struct mg_connection *c, bool is_client) {
     size_t sigsz, verifysz = 0;
     int adj1, adj2;
     uint8_t sig[64] = {0};
-    if (mg_p256_sign(tls->ec_key, hash, sizeof(hash), sig) != 1) {
+    if (!mg_p256_sign(tls->ec_key, hash, sizeof(hash), sig)) {
       mg_error(c, "P-256 sign");
       return false;
     }
@@ -19715,7 +19714,7 @@ static bool mg_tls_client_send_hello(struct mg_connection *c) {
   }
 
   // calc+fill keyshare; X || Y, sent as an uncompressed point 0x04 || X || Y
-  if (mg_p256_make_key(msg_client_hello + 95, tls->p256_cli) == 0) {
+  if (!mg_p256_make_key(msg_client_hello + 95, tls->p256_cli)) {
     mg_error(c, "P-256 key");
     return false;
   }
@@ -19805,8 +19804,8 @@ static int mg_tls_client_recv_hello(struct mg_connection *c) {
       return -1;
     }
     if (key_exchange_len != 65 || key_exchange[0] != 0x04 ||
-        mg_p256_shared_secret(key_exchange + 1, tls->p256_cli,
-                               tls->ecdhe_sec) == 0) {  // Validates the point
+        !mg_p256_shared_secret(key_exchange + 1, tls->p256_cli,
+                               tls->ecdhe_sec)) {  // Validates the point
       mg_error(c, "bad key");
       return -1;
     }
@@ -20187,14 +20186,14 @@ static bool mg_tls_verify_cert_signature(const struct mg_tls_cert *cert,
   }
 }
 
-static bool mg_tls_verify_cert_cn(struct mg_der_tlv *subj, const char *host) {
+static int mg_tls_verify_cert_cn(struct mg_der_tlv *subj, const char *host) {
   struct mg_der_tlv v;
-  bool matched = false;
+  int matched = 0;
   if (mg_der_find_oid(subj, (uint8_t *) "\x55\x04\x03", 3, &v) > 0) {
     struct mg_str hn, cn;
     MG_VERBOSE(("using CN: %.*s <-> %s", v.len, v.value, host));
     hn = mg_str(host), cn = mg_str_n((char *) v.value, v.len);
-    matched = (countdots(hn) == countdots(cn) && mg_match(hn, cn, NULL));
+    matched = (int) (countdots(hn) == countdots(cn) && mg_match(hn, cn, NULL));
   }
   return matched;
 }
@@ -20317,8 +20316,8 @@ static int mg_tls_recv_cert(struct mg_connection *c, bool is_client) {
           san = mg_tls_verify_cert_san(cert, certsz, tls->hostname,
                                        is_addr ? &addr : NULL);
           if (san < 0 ||  // RFC 6125 6.4.4 allow legacy fallback to CN
-              (san == 0 &&
-               (is_addr || !mg_tls_verify_cert_cn(&ci->subj, tls->hostname)))) {
+              (san == 0 && (is_addr || mg_tls_verify_cert_cn(
+                                           &ci->subj, tls->hostname) <= 0))) {
             mg_error(c, "failed to verify host");
             return -1;
           }
@@ -21154,8 +21153,8 @@ void mg_tls_init(struct mg_connection *c, const struct mg_tls_opts *opts) {
       mg_error(c, "hostname too long");
       return;
     }
-    memcpy(tls->hostname, opts->name.buf, opts->name.len);
-    tls->hostname[opts->name.len] = '\0';
+    strncpy((char *) tls->hostname, opts->name.buf, sizeof(tls->hostname) - 1);
+    tls->hostname[opts->name.len] = 0;
   }
 
   // server CA certificate; parse PEM [bundle] or DER
