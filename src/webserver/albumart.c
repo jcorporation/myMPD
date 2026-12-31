@@ -106,6 +106,15 @@ void webserver_send_albumart(struct mg_connection *nc, sds data, sds binary) {
         FREE_SDS(headers);
     }
     else {
+        if (len == 0) {
+            MYMPD_LOG_DEBUG(NULL, "Album art response is empty, serving placeholder");
+        }
+        else if (mime_type == NULL) {
+            MYMPD_LOG_WARN(NULL, "Album art response has no valid MIME type, serving placeholder");
+        }
+        else {
+            MYMPD_LOG_WARN(NULL, "Album art MIME type \"%s\" is not an image, serving placeholder", mime_type);
+        }
         webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
     }
     FREE_SDS(mime_type);
