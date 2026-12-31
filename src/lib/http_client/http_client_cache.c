@@ -91,6 +91,7 @@ struct mg_client_response_t *http_client_cache_read(const char *filepath) {
         return mg_client_response;
     }
     // Return NULL on error
+    MYMPD_LOG_WARN(NULL, "Removing invalid HTTP cache file \"%s\"", filepath);
     rm_file(filepath);
     http_client_response_clear(mg_client_response);
     FREE_PTR(mg_client_response);

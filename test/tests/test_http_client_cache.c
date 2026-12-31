@@ -11,9 +11,22 @@
 #include "dist/utest/utest.h"
 #include "src/lib/http_client/http_client.h"
 #include "src/lib/http_client/http_client_cache.h"
+#include "src/lib/filehandler.h"
 #include "src/lib/list/list.h"
 
 #include <assert.h>
+
+UTEST(http_client, test_http_client_cache_corrupt_file) {
+    init_testenv();
+
+    const char *filepath = "/tmp/mympd-test/http/corrupt-cache";
+    ASSERT_TRUE(write_data_to_file(filepath, "invalid mpack", sizeof("invalid mpack") - 1));
+    struct mg_client_response_t *cached = http_client_cache_read(filepath);
+    ASSERT_TRUE(cached == NULL);
+    ASSERT_FALSE(is_file_silent(filepath, false));
+
+    clean_testenv();
+}
 
 UTEST(http_client, test_http_client_cache) {
     init_testenv();
