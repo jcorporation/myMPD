@@ -428,8 +428,9 @@ bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir) {
             break;
         }
         if (validate_json_object(line) == false) {
-            MYMPD_LOG_ERROR(NULL, "Invalid line");
-            break;
+            MYMPD_LOG_ERROR(NULL, "Invalid trigger definition on line %u; skipping", (unsigned)(i + 1));
+            i++;
+            continue;
         }
         sds name = NULL;
         sds partition = NULL;

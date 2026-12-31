@@ -13,6 +13,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
+#include "src/mympd_api/trigger.h"
 #include "src/config/statefiles_def.h"
 
 #include <string.h>
@@ -23,6 +24,37 @@ static sds get_file_content(void) {
     int nread = 0;
     sds line = sds_getfile(sdsempty(), "/tmp/mympd-test/state/test", 1000, true, true, &nread);
     return line;
+}
+
+UTEST(state_files, test_trigger_file_read_skips_malformed_line) {
+    init_testenv();
+
+    sds trigger_file = sdsnew(
+        "{\"name\":\"first\",\"event\":1,\"partition\":\"default\",\"script\":\"first.lua\",\"arguments\":{}}\n"
+        "not valid json\n"
+        "{\"name\":\"second\",\"event\":1,\"partition\":\"default\",\"script\":\"second.lua\",\"arguments\":{}}\n");
+    ASSERT_TRUE(state_file_write_sds(workdir, DIR_WORK_STATE, FILENAME_TRIGGER, trigger_file));
+
+    struct t_list triggers;
+    list_init(&triggers);
+    ASSERT_TRUE(mympd_api_trigger_file_read(&triggers, workdir));
+    ASSERT_EQ(2U, triggers.length);
+    ASSERT_TRUE(list_get_node(&triggers, "first") != NULL);
+    ASSERT_TRUE(list_get_node(&triggers, "second") != NULL);
+
+    ASSERT_TRUE(mympd_api_trigger_file_save(&triggers, workdir));
+    mympd_api_trigger_list_clear(&triggers);
+    list_clear(&triggers);
+    list_init(&triggers);
+    ASSERT_TRUE(mympd_api_trigger_file_read(&triggers, workdir));
+    ASSERT_EQ(2U, triggers.length);
+    ASSERT_TRUE(list_get_node(&triggers, "first") != NULL);
+    ASSERT_TRUE(list_get_node(&triggers, "second") != NULL);
+
+    mympd_api_trigger_list_clear(&triggers);
+    list_clear(&triggers);
+    FREE_SDS(trigger_file);
+    clean_testenv();
 }
 
 UTEST(state_files, test_state_files_cleanup) {
