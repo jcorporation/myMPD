@@ -168,7 +168,6 @@ enum str2int_errno str2float(float *out, const char *s) {
         MYMPD_LOG_ERROR(NULL, "Inconvertible string: %s", s);
         return STR2INT_INCONVERTIBLE;
     }
-    errno = 0;
     char *end;
     double l = strtod(s, &end);
     if (l > FLT_MAX) {
