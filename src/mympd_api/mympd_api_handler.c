@@ -1042,7 +1042,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 rc = stickerdb_set(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, sds_buf4);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_DEC:
@@ -1053,7 +1053,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 rc = stickerdb_dec(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, uint_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_INC:
@@ -1064,7 +1064,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);
                 rc = stickerdb_inc(mympd_state->stickerdb, sticker_type, sds_buf1, sds_buf3, uint_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_PLAYCOUNT:
@@ -1072,7 +1072,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
                 rc = stickerdb_inc_play_count(mympd_state->stickerdb, sds_buf1, partition_state->song_start_time);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_RESET_PLAYED:
@@ -1080,7 +1080,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
                 rc = stickerdb_reset_played(mympd_state->stickerdb, sds_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_SET_PLAYED:
@@ -1088,7 +1088,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (json_get_string(request->data, "$.params.uri", 1, FILEPATH_LEN_MAX, &sds_buf1, vcb_ispathfilename, &parse_error) == true) {
                 rc = stickerdb_set_played(mympd_state->stickerdb, sds_buf1);
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
-                        JSONRPC_FACILITY_STICKER, error);
+                        JSONRPC_FACILITY_STICKER, "Failed to update sticker");
             }
             break;
         case MYMPD_API_STICKER_NAMES:
