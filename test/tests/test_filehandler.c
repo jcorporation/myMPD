@@ -161,6 +161,16 @@ UTEST(filehandler, test_is_dir) {
     clean_testenv();
 }
 
+UTEST(filehandler, test_update_mtime) {
+    init_testenv();
+    ASSERT_TRUE(create_testfile());
+
+    ASSERT_TRUE(update_mtime("/tmp/mympd-test/state/test"));
+    ASSERT_FALSE(update_mtime("/tmp/mympd-test/state/not-found"));
+
+    clean_testenv();
+}
+
 UTEST(filehandler, test_get_mtime_at) {
     init_testenv();
     create_testfile();

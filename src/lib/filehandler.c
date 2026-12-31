@@ -35,9 +35,12 @@ bool update_mtime(const char *filename) {
     struct utimbuf new_times;
     new_times.actime = mtime;
     new_times.modtime = mtime;
+    errno = 0;
     if (utime(filename, &new_times) == 0) {
         return true;
     }
+    MYMPD_LOG_ERROR(NULL, "Error updating mtime for \"%s\"", filename);
+    MYMPD_LOG_ERRNO(NULL, errno);
     return false;
 }
 
