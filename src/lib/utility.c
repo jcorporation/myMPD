@@ -238,7 +238,7 @@ static sds get_local_ip(void) {
                     host, NI_MAXHOST,
                     NULL, 0, NI_NUMERICHOST);
             if (s != 0) {
-                MYMPD_LOG_ERROR(NULL, "getnameinfo() failed: %s\n", gai_strerror(s));
+                MYMPD_LOG_ERROR(NULL, "getnameinfo() failed: %s", gai_strerror(s));
                 continue;
             }
             char *crap;
