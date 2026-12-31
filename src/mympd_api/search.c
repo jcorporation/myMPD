@@ -14,6 +14,7 @@
 #include "src/lib/api/api.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
+#include "src/lib/log.h"
 #include "src/mympd_api/sticker.h"
 #include "src/mympd_client/errorhandler.h"
 #include "src/mympd_client/search.h"
@@ -51,6 +52,12 @@ sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_s
         mympd_client_add_search_window(partition_state->conn, offset, real_limit) == false)
     {
         mpd_search_cancel(partition_state->conn);
+        *result = mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id,
+            "mpd_search_db_songs");
+        if (*result == false) {
+            return buffer;
+        }
+        MYMPD_LOG_WARN(partition_state->name, "Could not create MPD search command");
         *result = false;
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
                 JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Error creating MPD search command");
