@@ -218,7 +218,14 @@ bool create_tmp_file(const char *filepath) {
         MYMPD_LOG_ERRNO(NULL, errno);
         return false;
     }
-    close(fd);
+    errno = 0;
+    if (close(fd) != 0) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error closing file descriptor for \"%s\"", filepath);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+        rm_file(filepath);
+        return false;
+    }
     return true;
 }
 
