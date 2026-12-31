@@ -246,8 +246,12 @@ bool mympd_api_settings_set(const char *path, sds key, sds value, enum json_vtyp
         set_invalid_field(error, path, key);
         return false;
     }
-    return mympd_api_settings_statefile_write(mympd_state->config->workdir, DIR_WORK_STATE,
+    bool rc = mympd_api_settings_statefile_write(mympd_state->config->workdir, DIR_WORK_STATE,
         state_filename, value, MPD_PARTITION_ALL);
+    if (rc == false) {
+        MYMPD_LOG_ERROR(NULL, "Failed to write setting \"%s\" to state file \"%s\"", key, state_filename);
+    }
+    return rc;
 }
 
 /** @cond INTERNAL */
