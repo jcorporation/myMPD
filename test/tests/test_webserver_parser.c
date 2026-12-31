@@ -163,6 +163,14 @@ UTEST(webserver_parser, test_webserver_parse_arguments_trailing_separator) {
     list_free(args);
 }
 
+UTEST(webserver_parser, test_webserver_parse_arguments_missing_equals) {
+    struct mg_str query = mg_str("malformed&param2=value2");
+    ASSERT_TRUE(webserver_parse_arguments(&query) == NULL);
+
+    query = mg_str("param1=value1&malformed&param2=value2");
+    ASSERT_TRUE(webserver_parse_arguments(&query) == NULL);
+}
+
 UTEST(webserver_parser, test_webserver_parse_arguments_special_cases) {
     // One param with no empty value
     struct mg_str query = mg_str("param4=");

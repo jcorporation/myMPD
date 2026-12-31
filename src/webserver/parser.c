@@ -24,7 +24,7 @@
  * Extract arguments from query parameters.
  * Keys and values are decodeded.
  * @param query Query string to parse
- * @return Parsed arguments as t_list struct.
+ * @return Parsed arguments as t_list struct, or NULL for invalid input.
  */
 struct t_list *webserver_parse_arguments(struct mg_str *query) {
     assert(query != NULL);
@@ -42,20 +42,22 @@ struct t_list *webserver_parse_arguments(struct mg_str *query) {
     while (pos < end) {
         // Find key boundaries
         const char *key_start = pos;
-        const char *key_end = memchr(pos, '=', (size_t)(end - pos));
-        if (key_end == NULL) {
-            // No '=' found, skip malformed parameter
-            MYMPD_LOG_WARN(NULL, "Malformed query parameter: '%.*s'", (int)(end - pos), pos);
-            break;
-        }
-
-        // Find value boundaries
-        const char *val_start = key_end + 1;
-        const char *val_end = memchr(val_start, '&', (size_t)(end - val_start));
+        const char *val_end = memchr(pos, '&', (size_t)(end - pos));
         if (val_end == NULL) {
             // Last query parameter
             val_end = end;
         }
+        const char *key_end = memchr(pos, '=', (size_t)(val_end - pos));
+        if (key_end == NULL) {
+            MYMPD_LOG_WARN(NULL, "Malformed query parameter: '%.*s'", (int)(val_end - pos), pos);
+            FREE_SDS(decoded_key);
+            FREE_SDS(decoded_value);
+            list_free(arguments);
+            return NULL;
+        }
+
+        // Find value boundaries
+        const char *val_start = key_end + 1;
 
         // Decode key and value only if they're not empty
         size_t key_len = (size_t)(key_end - key_start);
