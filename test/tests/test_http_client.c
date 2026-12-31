@@ -11,6 +11,46 @@
 #include "dist/sds/sds.h"
 #include "src/lib/http_client/http_client.h"
 
+#include <arpa/inet.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+static void *serve_truncated_http_response(void *arg) {
+    int listener = *(int *) arg;
+    int client = accept(listener, NULL, NULL);
+    if (client != -1) {
+        char request[1024];
+        size_t request_len = 0;
+        while (request_len < sizeof(request) - 1) {
+            ssize_t bytes_read = recv(client, request + request_len, sizeof(request) - request_len - 1, 0);
+            if (bytes_read <= 0) {
+                break;
+            }
+            request_len += (size_t) bytes_read;
+            request[request_len] = '\0';
+            if (strstr(request, "\r\n\r\n") != NULL) {
+                const char response[] = "HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nshort";
+                size_t response_len = sizeof(response) - 1;
+                size_t response_sent = 0;
+                while (response_sent < response_len) {
+                    ssize_t bytes_sent = send(client, response + response_sent, response_len - response_sent, 0);
+                    if (bytes_sent <= 0) {
+                        break;
+                    }
+                    response_sent += (size_t) bytes_sent;
+                }
+                break;
+            }
+        }
+        (void) close(client);
+    }
+    (void) close(listener);
+    return NULL;
+}
+
 UTEST(http_client, content_type_lookup) {
     struct mg_client_response_t response;
     http_client_response_init(&response);
@@ -19,6 +59,45 @@ UTEST(http_client, content_type_lookup) {
 
     ASSERT_STREQ(http_client_get_content_type(&response), "application/json");
     http_client_response_clear(&response);
+}
+
+UTEST(http_client, truncated_content_length) {
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    ASSERT_NE(-1, listener);
+
+    struct sockaddr_in address = {
+        .sin_family = AF_INET,
+        .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+        .sin_port = 0,
+    };
+    ASSERT_EQ(0, bind(listener, (struct sockaddr *) &address, sizeof(address)));
+    ASSERT_EQ(0, listen(listener, 1));
+    socklen_t address_len = sizeof(address);
+    ASSERT_EQ(0, getsockname(listener, (struct sockaddr *) &address, &address_len));
+
+    pthread_t server_thread;
+    ASSERT_EQ(0, pthread_create(&server_thread, NULL, serve_truncated_http_response, &listener));
+
+    char uri[64];
+    (void) snprintf(uri, sizeof(uri), "http://127.0.0.1:%u/truncated", ntohs(address.sin_port));
+    struct mg_client_request_t request = {
+        .method = "GET",
+        .uri = uri,
+        .extra_headers = "",
+        .post_data = "",
+        .cert_check = false,
+    };
+    struct mg_client_response_t response;
+    http_client_response_init(&response);
+    http_client_request(&request, &response);
+
+    int join_rc = pthread_join(server_thread, NULL);
+    int response_rc = response.rc;
+    int response_code = response.response_code;
+    http_client_response_clear(&response);
+    ASSERT_EQ(0, join_rc);
+    ASSERT_EQ(200, response_code);
+    ASSERT_NE(0, response_rc);
 }
 
 UTEST(http_client, test_http_client) {

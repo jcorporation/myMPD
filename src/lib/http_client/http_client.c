@@ -27,6 +27,8 @@
 static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_data);
 static sds resolve_redirect(sds connect_uri, sds redirect_uri);
 
+#define HTTP_CLIENT_TIMEOUT_MS 30000
+
 /**
  * Public functions
  */
@@ -128,8 +130,17 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
             MYMPD_LOG_ERROR(NULL, "HTTP client could not create connection to \"%s\"", mg_client_request->connect_uri);
             break;
         }
+        uint64_t deadline = mg_millis() + HTTP_CLIENT_TIMEOUT_MS;
         while (mg_client_response->rc == -1) {
-            mg_mgr_poll(&mgr_client, 1000);
+            uint64_t now = mg_millis();
+            if (now >= deadline) {
+                mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
+                mg_client_response->rc = 2;
+                MYMPD_LOG_ERROR(NULL, "HTTP client request to \"%s\" timed out", mg_client_request->connect_uri);
+                break;
+            }
+            uint64_t remaining = deadline - now;
+            mg_mgr_poll(&mgr_client, remaining < 1000 ? (int) remaining : 1000);
         }
         if (mg_client_response->response_code >= 300 &&
             mg_client_response->response_code < 400)
@@ -340,5 +351,13 @@ static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_da
         mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
         mg_client_response->rc = 2;
         MYMPD_LOG_ERROR(NULL, "HTTP client connection to \"%s\" failed", mg_client_request->connect_uri);
+    }
+    else if (ev == MG_EV_CLOSE) {
+        struct mg_client_response_t *mg_client_response = (struct mg_client_response_t *) nc->fn_data;
+        if (mg_client_response->rc == -1) {
+            mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
+            mg_client_response->rc = 2;
+            MYMPD_LOG_ERROR(NULL, "HTTP client connection to \"%s\" closed before a complete response", mg_client_request->connect_uri);
+        }
     }
 }
