@@ -75,24 +75,31 @@ bool mympd_api_settings_view_profiles_save(struct t_mympd_state *mympd_state) {
  * Adds one validated profile line unless it is a duplicate.
  * @param mympd_state central state
  * @param line JSONL profile line
+ * @param line_number one-based source line number
  */
-static void view_profile_read_line(struct t_mympd_state *mympd_state, sds line)
+static void view_profile_read_line(struct t_mympd_state *mympd_state, sds line, unsigned int line_number)
 {
     sds view = NULL;
     sds name = NULL;
     sds settings = json_get_key_as_sds(line, "$.settings");
-    if (validate_json_object(line) == true &&
-        json_get_string(line, "$.view", 1, NAME_LEN_MAX, &view, vcb_isalnum, NULL) == true &&
-        json_get_string(line, "$.name", 1, NAME_LEN_MAX, &name, vcb_isname, NULL) == true &&
-        settings != NULL && validate_json_object(settings) == true)
+    if (validate_json_object(line) == false ||
+        json_get_string(line, "$.view", 1, NAME_LEN_MAX, &view, vcb_isalnum, NULL) == false ||
+        json_get_string(line, "$.name", 1, NAME_LEN_MAX, &name, vcb_isname, NULL) == false ||
+        settings == NULL || validate_json_object(settings) == false)
     {
-        if (list_get_node_by_key_value_p(&mympd_state->view_profiles, view, name) == NULL &&
-            mympd_state->view_profiles.length < VIEW_PROFILE_MAX)
-        {
-            if (list_push(&mympd_state->view_profiles, view, 0, name, settings) == true) {
-                settings = NULL;
-            }
-        }
+        MYMPD_LOG_WARN(NULL, "Skipping invalid view profile at line %u", line_number);
+    }
+    else if (list_get_node_by_key_value_p(&mympd_state->view_profiles, view, name) != NULL) {
+        MYMPD_LOG_WARN(NULL, "Skipping duplicate view profile at line %u", line_number);
+    }
+    else if (mympd_state->view_profiles.length >= VIEW_PROFILE_MAX) {
+        MYMPD_LOG_WARN(NULL, "Skipping view profile beyond limit at line %u", line_number);
+    }
+    else if (list_push(&mympd_state->view_profiles, view, 0, name, settings) == true) {
+        settings = NULL;
+    }
+    else {
+        MYMPD_LOG_WARN(NULL, "Could not add view profile at line %u", line_number);
     }
     FREE_SDS(view);
     FREE_SDS(name);
@@ -106,8 +113,16 @@ static void view_profile_read_line(struct t_mympd_state *mympd_state, sds line)
  */
 static void view_profiles_read_fp(struct t_mympd_state *mympd_state, FILE *fp) {
     sds line = sdsempty();
-    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
-        view_profile_read_line(mympd_state, line);
+    unsigned int line_number = 0;
+    int nread;
+    while ((nread = sds_getline(fp, LINE_LENGTH_MAX, &line)) >= 0) {
+        line_number++;
+        view_profile_read_line(mympd_state, line, line_number);
+    }
+    if (nread == -2) {
+        int errnum = errno;
+        MYMPD_LOG_ERROR(NULL, "Error reading view profiles file at line %u", line_number + 1);
+        MYMPD_LOG_ERRNO(NULL, errnum);
     }
     FREE_SDS(line);
 }
