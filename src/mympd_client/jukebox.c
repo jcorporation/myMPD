@@ -257,7 +257,7 @@ bool jukebox_add_to_queue(struct t_partition_state *partition_state,
     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_JUKEBOX, partition_state->name);
 
     if (added == 0 || partition_state->conn_state != MPD_CONNECTED) {
-        MYMPD_LOG_ERROR(partition_state->name, "Error adding song(s)");
+        MYMPD_LOG_ERROR(partition_state->name, "Error adding song(s), %u successfully added", added);
         if (sdslen(*error) == 0) {
             *error = sdscat(*error, "Adding songs from jukebox to queue failed");
         }
