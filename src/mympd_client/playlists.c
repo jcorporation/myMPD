@@ -262,7 +262,7 @@ int64_t mympd_client_playlist_dedup(struct t_partition_state *partition_state, c
                 rc = -1;
                 break;
             }
-            MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": duplicate entry \"%s\" removed", playlist, duplicate->key);
+            MYMPD_LOG_WARN(partition_state->name, "Playlist \"%s\": duplicate entry \"%s\" removed", playlist, duplicate->key);
         }
     }
     array_free(duplicates, NULL);
@@ -333,10 +333,10 @@ int mympd_client_playlist_validate(struct t_partition_state *partition_state, co
                     rc = -1;
                     break;
                 }
-                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s removed", playlist, uri);
+                MYMPD_LOG_WARN(partition_state->name, "Playlist \"%s\": %s removed", playlist, uri);
             }
             else {
-                MYMPD_LOG_WARN(MPD_PARTITION_DEFAULT, "Playlist \"%s\": %s not found", playlist, uri);
+                MYMPD_LOG_WARN(partition_state->name, "Playlist \"%s\": %s not found", playlist, uri);
             }
             rc++;
         }
