@@ -320,7 +320,10 @@ void webserver_send_cors_reply(struct mg_connection *nc) {
                 (p->compressed == true ? EXTRA_HEADER_CONTENT_ENCODING : "")
             );
             //send data
-            mg_send(nc, p->data, size);
+            if (mg_send(nc, p->data, size) == false) {
+                MYMPD_LOG_ERROR(NULL, "Failed to send embedded asset \"%s\" (%lu bytes) to connection %lu",
+                    uri_decoded, (unsigned long)size, nc->id);
+            }
             webserver_handle_connection_close(nc);
             FREE_SDS(uri_decoded);
             return true;
