@@ -1997,6 +1997,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 webradios_release_lock(mympd_state->webradiodb);
                 send_jsonrpc_notify(JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_INFO, MPD_PARTITION_ALL, "WebradioDB updated");
             }
+            else {
+                MYMPD_LOG_ERROR(partition_state->name, "Received WebradioDB-created message without a database payload");
+            }
             break;
         case MYMPD_API_WEBRADIODB_RADIO_GET_BY_NAME:
             if (json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true) {
