@@ -131,7 +131,7 @@ bool list_sort_by_callback(struct t_list *l, enum list_sort_direction direction,
     l->head = head;
     l->tail = tail;
 
-    free(merged_result);
+    FREE_PTR(merged_result);
     return true;
 }
 

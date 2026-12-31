@@ -44,7 +44,8 @@ bool list_shuffle(struct t_list *l) {
     l->tail = node_array[l->length - 1];
 
     // Free temporary array
-    free((void *)node_array);
+    void *node_array_ptr = (void *)node_array;
+    FREE_PTR(node_array_ptr);
 
     return true;
 }
@@ -77,7 +78,8 @@ struct t_list_node **list_shuffle_to_array(struct t_list *l) {
         // Generate a random number between 0 and i (inclusive)
         unsigned j = randrange_fast(0, i + 1);
         if (errno != 0) {
-            free((void *)node_array);
+            void *node_array_ptr = (void *)node_array;
+            FREE_PTR(node_array_ptr);
             return NULL;
         }
         // Swap nodes
