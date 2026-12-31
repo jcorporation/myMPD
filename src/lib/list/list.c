@@ -416,6 +416,7 @@ bool list_push_len(struct t_list *l, const char *key, size_t key_len, int64_t va
         const char *value_p, size_t value_len, void *user_data)
 {
     if (l->length >= list_max_size) {
+        MYMPD_LOG_WARN(NULL, "List capacity limit reached while appending (%u)", list_max_size);
         return false;
     }
     //create new node
@@ -455,6 +456,7 @@ bool list_insert(struct t_list *l, const char *key, int64_t value_i,
         const char *value_p, void *user_data)
 {
     if (l->length >= list_max_size) {
+        MYMPD_LOG_WARN(NULL, "List capacity limit reached while inserting (%u)", list_max_size);
         return false;
     }
     //create new node
