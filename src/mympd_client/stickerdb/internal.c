@@ -88,16 +88,17 @@ struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mymp
         const char *uri, struct t_sticker *sticker, bool user_defined)
 {
     struct mpd_pair *pair;
-    sticker_struct_init(sticker);
     if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
-        return sticker;
+        return NULL;
     }
     assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
-        return sticker;
+        return NULL;
     }
-    if (mpd_send_sticker_list(stickerdb->conn, type_name, uri)) {
+    sticker_struct_init(sticker);
+    bool send_success = mpd_send_sticker_list(stickerdb->conn, type_name, uri);
+    if (send_success == true) {
         while ((pair = mpd_recv_sticker(stickerdb->conn)) != NULL) {
             enum mympd_sticker_names sticker_name = sticker_name_parse(pair->name);
             if (sticker_name != STICKER_UNKNOWN) {
@@ -117,7 +118,11 @@ struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mymp
             mpd_return_sticker(stickerdb->conn, pair);
         }
     }
-    stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    bool response_success = stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    if (send_success == false || response_success == false) {
+        sticker_struct_clear(sticker);
+        return NULL;
+    }
     return sticker;
 }
 

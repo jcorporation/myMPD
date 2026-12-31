@@ -144,17 +144,18 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
         buffer = print_song_tags(buffer, partition_state->mpd_state, &tagcols->mpd_tags, song);
         if (print_stickers == true) {
             struct t_sticker sticker;
-            stickerdb_get_all_batch(mympd_state->stickerdb, STICKER_TYPE_SONG, song_uri, &sticker, false);
-            buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
+            if (stickerdb_get_all_batch(mympd_state->stickerdb, STICKER_TYPE_SONG, song_uri, &sticker, false) != NULL) {
+                buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
 
-            if (sticker.mympd[STICKER_LAST_PLAYED] > last_played_max) {
-                last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
-                last_played_song_uri = sds_replace(last_played_song_uri, song_uri);
-                sdsclear(last_played_song_title);
-                last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, last_played_song_title);
-                last_played_song_pos = i - 1;
+                if (sticker.mympd[STICKER_LAST_PLAYED] > last_played_max) {
+                    last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
+                    last_played_song_uri = sds_replace(last_played_song_uri, song_uri);
+                    sdsclear(last_played_song_title);
+                    last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, last_played_song_title);
+                    last_played_song_pos = i - 1;
+                }
+                sticker_struct_clear(&sticker);
             }
-            sticker_struct_clear(&sticker);
         }
         buffer = sdscatlen(buffer, "}", 1);
         if (partition_state->config->albums.mode == ALBUM_MODE_SIMPLE) {

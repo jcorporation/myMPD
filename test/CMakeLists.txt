@@ -147,6 +147,7 @@ set(TEST_SOURCES
   tests/test_sds_utf8.c
   tests/test_search.c
   tests/test_state_files.c
+  tests/test_stickerdb.c
   tests/test_tags.c
   tests/test_timer.c
   tests/test_thread.c
@@ -255,6 +256,7 @@ list(APPEND test_categories
   "sds_utf8"
   "search_local"
   "state_files"
+  "stickerdb"
   "tags"
   "timer"
   "thread"

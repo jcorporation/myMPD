@@ -45,18 +45,18 @@ sds print_plist_entry(sds buffer, struct mpd_song *song, unsigned pos, bool stic
     buffer = tojson_uint(buffer, "Pos", pos, true);
     buffer = print_song_tags(buffer, partition_state->mpd_state, &tagcols->mpd_tags, song);
     if (stickers == true) {
-        buffer = sdscatlen(buffer, ",", 1);
         struct t_sticker sticker;
-        stickerdb_get_all_batch(stickerdb, STICKER_TYPE_SONG, uri, &sticker, false);
-        buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
-        if (sticker.mympd[STICKER_LAST_PLAYED] > *last_played_max) {
-            *last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
-            *last_played_pos = pos;
-            *last_played_song_uri = sds_replace(*last_played_song_uri, uri);
-            sdsclear(*last_played_song_title);
-            *last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, *last_played_song_title);
+        if (stickerdb_get_all_batch(stickerdb, STICKER_TYPE_SONG, uri, &sticker, false) != NULL) {
+            buffer = mympd_api_sticker_print(buffer, &sticker, &tagcols->stickers);
+            if (sticker.mympd[STICKER_LAST_PLAYED] > *last_played_max) {
+                *last_played_max = (time_t)sticker.mympd[STICKER_LAST_PLAYED];
+                *last_played_pos = pos;
+                *last_played_song_uri = sds_replace(*last_played_song_uri, uri);
+                sdsclear(*last_played_song_title);
+                *last_played_song_title = mympd_client_get_tag_value_string(song, MPD_TAG_TITLE, *last_played_song_title);
+            }
+            sticker_struct_clear(&sticker);
         }
-        sticker_struct_clear(&sticker);
     }
     buffer = sdscatlen(buffer, "}", 1);
     return buffer;
