@@ -139,7 +139,9 @@ bool request_handler_api(struct mg_connection *nc, sds body, struct mg_str *auth
                 FREE_SDS(session);
                 FREE_SDS(cmd);
                 FREE_SDS(jsonrpc);
-                return false;
+                webserver_send_jsonrpc_response(nc, cmd_id, request_id,
+                    JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Internal server error");
+                return true;
             }
         }
     }

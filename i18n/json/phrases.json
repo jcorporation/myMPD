@@ -444,6 +444,7 @@
 {"term":"Insert function"},
 {"term":"Insert mode"},
 {"term":"Interface layout"},
+{"term":"Internal server error"},
 {"term":"Interval"},
 {"term":"Invalid API request"},
 {"term":"Invalid MPD search expression"},
