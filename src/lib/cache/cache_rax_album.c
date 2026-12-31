@@ -459,7 +459,7 @@ struct t_album *album_cache_get_album(struct t_cache *album_cache, sds key) {
     //try to get album
     void *data;
     if (raxFind(album_cache->cache, (unsigned char*)key, sdslen(key), &data) == 0) {
-        MYMPD_LOG_ERROR(NULL, "Album for key \"%s\" not found in cache", key);
+        MYMPD_LOG_DEBUG(NULL, "Album for key \"%s\" not found in cache", key);
         return NULL;
     }
     return (struct t_album *) data;
