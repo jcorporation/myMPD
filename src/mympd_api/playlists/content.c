@@ -307,13 +307,17 @@ sds mympd_api_playlist_content_search(struct t_partition_state *partition_state,
                 mpd_search_cancel(partition_state->conn);
                 FREE_SDS(last_played_song_uri);
                 FREE_SDS(last_played_song_title);
-                sdsclear(buffer);
-                buffer = jsonrpc_respond_message(buffer, cmd_id, request_id,
-                        JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Error creating MPD playlist search command");
                 if (print_stickers == true) {
                     stickerdb_enter_idle(stickerdb);
                 }
-                return buffer;
+                if (mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id,
+                        "mpd_playlist_search_begin or mpd_search_add_window") == false)
+                {
+                    return buffer;
+                }
+                MYMPD_LOG_WARN(partition_state->name, "Could not create MPD playlist search command");
+                return jsonrpc_respond_message(buffer, cmd_id, request_id,
+                        JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Error creating MPD playlist search command");
             }
             if (mpd_search_commit(partition_state->conn) == true) {
                 while ((song = mpd_recv_song(partition_state->conn)) != NULL) {
