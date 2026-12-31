@@ -421,6 +421,9 @@ static void ev_handler(struct mg_connection *nc, int ev, void *ev_data) {
     struct t_mg_user_data *mg_user_data = (struct t_mg_user_data *) nc->mgr->userdata;
     struct t_config *config = mg_user_data->config;
     switch(ev) {
+        case MG_EV_ERROR:
+            MYMPD_LOG_ERROR(NULL, "Webserver connection error: %s", ev_data != NULL ? (char *)ev_data : "Unknown error");
+            break;
         case MG_EV_OPEN: {
             if (nc->is_listening) {
                 MYMPD_LOG_DEBUG(NULL, "Main listening connection opened");
@@ -745,6 +748,9 @@ static void ev_handler_redirect(struct mg_connection *nc, int ev, void *ev_data)
     struct t_config *config = mg_user_data->config;
 
     switch(ev) {
+        case MG_EV_ERROR:
+            MYMPD_LOG_ERROR(NULL, "Webserver redirect connection error: %s", ev_data != NULL ? (char *)ev_data : "Unknown error");
+            break;
         case MG_EV_OPEN:
             if (nc->is_listening) {
                 MYMPD_LOG_DEBUG(NULL, "Redirect listening connection opened");
