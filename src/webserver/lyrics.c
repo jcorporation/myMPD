@@ -25,6 +25,7 @@
 #include "src/webserver/mg_user_data.h"
 #include "src/webserver/response.h"
 
+#include <errno.h>
 #include <string.h>
 
 //optional includes
@@ -74,7 +75,9 @@ bool webserver_lyrics_get(struct mg_connection *nc, unsigned request_id, sds bod
     // check cache
     sds cache_file = cache_disk_lyrics_get_name(config->cachedir, uri);
     int nread = 0;
+    errno = 0;
     sds content = sds_getfile(sdsempty(), cache_file, CONTENT_LEN_MAX, true, false, &nread);
+    int errnum = errno;
     if (nread > 0) {
         if (validate_json_object(content) == true) {
             MYMPD_LOG_DEBUG(NULL, "Found cached lyrics");
@@ -84,6 +87,13 @@ bool webserver_lyrics_get(struct mg_connection *nc, unsigned request_id, sds bod
             MYMPD_LOG_WARN(NULL, "Invalid cached lyrics found, removing file");
             rm_file(cache_file);
         }
+    }
+    else if (nread == FILE_ERROR) {
+        MYMPD_LOG_WARN(NULL, "Error reading lyrics cache file \"%s\"", cache_file);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+    }
+    else if (nread == FILE_TO_BIG) {
+        MYMPD_LOG_WARN(NULL, "Lyrics cache file \"%s\" is too big", cache_file);
     }
     FREE_SDS(cache_file);
     FREE_SDS(content);
@@ -188,7 +198,9 @@ static void lyrics_fromfile(struct t_list *extracted, sds mediafile, const char 
     sds lyricsfile = sds_replace_file_extension(mediafile, ext);
     MYMPD_LOG_DEBUG(NULL, "Trying to open lyrics file: %s", lyricsfile);
     int nread = 0;
+    errno = 0;
     sds text = sds_getfile(sdsempty(), lyricsfile, LYRICS_SIZE_MAX, false, false, &nread);
+    int errnum = errno;
     if (nread > 0) {
         sds buffer = sdsempty();
         buffer = sdscatlen(buffer, "{", 1);
@@ -197,8 +209,15 @@ static void lyrics_fromfile(struct t_list *extracted, sds mediafile, const char 
         buffer = tojson_char_len(buffer, "desc", "", 0, true);
         buffer = tojson_sds(buffer, "text", text, false);
         buffer = sdscatlen(buffer, "}", 1);
-        list_push(extracted, buffer, 0 , NULL, NULL);
+        list_push(extracted, buffer, 0, NULL, NULL);
         FREE_SDS(buffer);
+    }
+    else if (nread == FILE_ERROR) {
+        MYMPD_LOG_WARN(NULL, "Error reading lyrics file \"%s\"", lyricsfile);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+    }
+    else if (nread == FILE_TO_BIG) {
+        MYMPD_LOG_WARN(NULL, "Lyrics file \"%s\" is too big", lyricsfile);
     }
     FREE_SDS(text);
     FREE_SDS(lyricsfile);
