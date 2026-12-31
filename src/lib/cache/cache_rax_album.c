@@ -36,6 +36,7 @@ enum { ALBUM_CACHE_VERSION = 1 }; //!< Internal album cache version
 
 static struct t_album *album_from_mpack_node(mpack_node_t album_node, const struct t_mympd_mpd_tags *tags,
         sds *key, const struct t_albums_config *album_config);
+static void album_cache_discard_if_not_io(mpack_error_t tree_error, sds workdir);
 
 /**
  * Public functions
@@ -85,6 +86,20 @@ bool album_cache_remove(sds workdir) {
 }
 
 /**
+ * Discard the cache after errors other than transient file I/O failures.
+ * @param tree_error MPack error returned while reading the cache
+ * @param workdir myMPD working directory
+ */
+static void album_cache_discard_if_not_io(mpack_error_t tree_error, sds workdir) {
+    if (tree_error == mpack_error_io) {
+        MYMPD_LOG_ERROR("default", "Album cache I/O failed, keeping cache file");
+    }
+    else {
+        album_cache_remove(workdir);
+    }
+}
+
+/**
  * Reads the album cache from disc
  * @param album_cache pointer to t_cache struct
  * @param workdir myMPD working directory
@@ -105,44 +120,60 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
 
     mpack_tree_t tree;
     mpack_tree_init_filename(&tree, filepath, 0);
+    int error_number = errno;
     mpack_tree_set_error_handler(&tree, log_mpack_node_error);
     FREE_SDS(filepath);
+    mpack_error_t tree_error = mpack_tree_error(&tree);
+    if (tree_error != mpack_ok) {
+        tree_error = mpack_tree_destroy(&tree);
+        MYMPD_LOG_ERROR("default", "Opening album cache failed: %s", mpack_error_to_string(tree_error));
+        MYMPD_LOG_ERRNO("default", error_number);
+        album_cache_discard_if_not_io(tree_error, workdir);
+        return false;
+    }
     mpack_tree_parse(&tree);
+    tree_error = mpack_tree_error(&tree);
+    if (tree_error != mpack_ok) {
+        tree_error = mpack_tree_destroy(&tree);
+        MYMPD_LOG_ERROR("default", "Reading album cache failed: %s", mpack_error_to_string(tree_error));
+        album_cache_discard_if_not_io(tree_error, workdir);
+        return false;
+    }
     mpack_node_t root = mpack_tree_root(&tree);
 
     // check for expected cache version
     int album_cache_version = mpack_node_int(mpack_node_map_cstr(root, "cacheVersion"));
     if (album_cache_version != ALBUM_CACHE_VERSION) {
-        mpack_tree_destroy(&tree);
+        tree_error = mpack_tree_destroy(&tree);
+        album_cache_discard_if_not_io(tree_error, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected cache version");
-        album_cache_remove(workdir);
         return false;
     }
 
     // check for expected album_mode
     enum album_modes album_mode = (enum album_modes)mpack_node_int(mpack_node_map_cstr(root, "albumMode"));
     if (album_mode != album_config->mode) {
-        mpack_tree_destroy(&tree);
+        tree_error = mpack_tree_destroy(&tree);
+        album_cache_discard_if_not_io(tree_error, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album mode, discarding cache");
-        album_cache_remove(workdir);
         return false;
     }
 
     // check for expected album_group_tag
     enum mpd_tag_type group_tag = (enum mpd_tag_type)mpack_node_int(mpack_node_map_cstr(root, "albumGroupTag"));
     if (group_tag != album_config->group_tag) {
-        mpack_tree_destroy(&tree);
+        tree_error = mpack_tree_destroy(&tree);
+        album_cache_discard_if_not_io(tree_error, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album group tag, discarding cache");
-        album_cache_remove(workdir);
         return false;
     }
 
     // check for expected album_unknown setting
     bool album_unknown = mpack_node_bool(mpack_node_map_cstr(root, "albumUnknown"));
     if (album_unknown != album_config->unknown) {
-        mpack_tree_destroy(&tree);
+        tree_error = mpack_tree_destroy(&tree);
+        album_cache_discard_if_not_io(tree_error, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album_unknown setting, discarding cache");
-        album_cache_remove(workdir);
         return false;
     }
 
@@ -196,12 +227,11 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     }
     FREE_SDS(key);
     // clean up and check for errors
-    bool rc = mpack_tree_destroy(&tree) != mpack_ok
-        ? false
-        : true;
+    tree_error = mpack_tree_destroy(&tree);
+    bool rc = tree_error == mpack_ok;
     if (rc == false) {
-        MYMPD_LOG_ERROR("default", "Reading album cache failed, discarding cache");
-        album_cache_remove(workdir);
+        MYMPD_LOG_ERROR("default", "Reading album cache failed: %s", mpack_error_to_string(tree_error));
+        album_cache_discard_if_not_io(tree_error, workdir);
         album_cache_free(album_cache);
     }
     else {

@@ -9,13 +9,68 @@
 
 #include "src/lib/album.h"
 #include "src/lib/cache/cache_rax_album.h"
+#include "src/lib/filehandler.h"
 #include "src/lib/sds/sds_extras.h"
 #include "utility.h"
 
+#include <errno.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
+
+UTEST(album_cache, test_album_cache_read_removes_corrupt_cache) {
+    init_testenv();
+    ASSERT_EQ(mkdir("/tmp/mympd-test/tags", 0770), 0);
+
+    const char corrupt_cache[] = {(char)0xc1};
+    ASSERT_TRUE(write_data_to_file("/tmp/mympd-test/tags/album_cache.mpack",
+        corrupt_cache, sizeof(corrupt_cache)));
+
+    struct t_albums_config album_config = {
+        .group_tag = MPD_TAG_ALBUM,
+        .mode = ALBUM_MODE_ADV,
+    };
+    struct t_cache cache = {0};
+    sds cache_workdir = sdsnew("/tmp/mympd-test");
+    ASSERT_FALSE(album_cache_read(&cache, cache_workdir, &album_config));
+
+    struct stat status;
+    ASSERT_EQ(-1, stat("/tmp/mympd-test/tags/album_cache.mpack", &status));
+    ASSERT_EQ(ENOENT, errno);
+
+    FREE_SDS(cache_workdir);
+    clean_testenv();
+}
+
+UTEST(album_cache, test_album_cache_read_preserves_cache_on_open_io_error) {
+    init_testenv();
+    ASSERT_EQ(mkdir("/tmp/mympd-test/tags", 0770), 0);
+    ASSERT_TRUE(write_data_to_file("/tmp/mympd-test/tags/album_cache.mpack", "cache", 5));
+
+    struct t_albums_config album_config = {
+        .group_tag = MPD_TAG_ALBUM,
+        .mode = ALBUM_MODE_ADV,
+    };
+    struct t_cache cache = {0};
+    sds cache_workdir = sdsnew("/tmp/mympd-test");
+    struct rlimit original_limit;
+    ASSERT_EQ(0, getrlimit(RLIMIT_NOFILE, &original_limit));
+    struct rlimit no_open_files = original_limit;
+    no_open_files.rlim_cur = 0;
+    ASSERT_EQ(0, setrlimit(RLIMIT_NOFILE, &no_open_files));
+
+    bool rc = album_cache_read(&cache, cache_workdir, &album_config);
+    ASSERT_EQ(0, setrlimit(RLIMIT_NOFILE, &original_limit));
+    ASSERT_FALSE(rc);
+
+    struct stat status;
+    ASSERT_EQ(0, stat("/tmp/mympd-test/tags/album_cache.mpack", &status));
+
+    FREE_SDS(cache_workdir);
+    clean_testenv();
+}
 
 UTEST(album_cache, test_album_cache_write_keeps_live_cache) {
     init_testenv();
