@@ -214,7 +214,10 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
         }
         case MG_EV_ERROR: {
             MYMPD_LOG_ERROR(NULL, "HTTP connection to \"%s\", connection %lu failed", backend_nc_data->uri, nc->id);
-            if (backend_nc_data->frontend_nc != NULL) {
+            if (backend_nc_data->frontend_nc != NULL &&
+                backend_nc_data->response_started == false)
+            {
+                backend_nc_data->response_started = true;
                 webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
             }
             break;
@@ -224,6 +227,7 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
                 MYMPD_LOG_DEBUG(NULL, "Discarding response, no frontend connection found");
                 break;
             }
+            backend_nc_data->response_started = true;
             struct mg_http_message *hm = (struct mg_http_message *) ev_data;
             int response_code = 0;
             if (mg_str_to_num(hm->uri, 10, &response_code, sizeof(response_code)) == false) {
@@ -286,6 +290,12 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
             break;
         }
         case MG_EV_CLOSE: {
+            if (backend_nc_data->frontend_nc != NULL &&
+                backend_nc_data->response_started == false)
+            {
+                backend_nc_data->response_started = true;
+                webserver_redirect_placeholder_image(backend_nc_data->frontend_nc, PLACEHOLDER_NA);
+            }
             handle_backend_close(nc);
             break;
         }
