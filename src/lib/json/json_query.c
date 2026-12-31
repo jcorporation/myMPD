@@ -776,6 +776,7 @@ static void set_missing_or_invalid_type(sds s, const char *path, const char *exp
 static bool json_get_string_unescape(sds s, const char *path, size_t min, size_t max, sds *result, validate_callback vcb, struct t_json_parse_error *error) {
     if (*result != NULL) {
         MYMPD_LOG_ERROR(NULL, "Result parameter must be NULL, path: \"%s\"", path);
+        set_parse_error(error, path, "", "Result parameter must be NULL");
         return false;
     }
 

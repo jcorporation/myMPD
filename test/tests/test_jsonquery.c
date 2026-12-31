@@ -58,6 +58,21 @@ UTEST(jsonquery, test_json_get_wrong_type) {
     FREE_SDS(data);
 }
 
+UTEST(jsonquery, test_json_get_string_result_not_null) {
+    struct t_json_parse_error error;
+    json_parse_error_init(&error);
+    sds data = sdsnew("{\"key1\": \"value\"}");
+    sds result = sdsnew("existing");
+
+    ASSERT_FALSE(json_get_string(data, "$.key1", 0, 20, &result, vcb_isname, &error));
+    ASSERT_STREQ("Result parameter must be NULL", error.message);
+    ASSERT_STREQ("$.key1", error.path);
+
+    FREE_SDS(result);
+    json_parse_error_clear(&error);
+    FREE_SDS(data);
+}
+
 UTEST(jsonquery, test_json_get_int_max) {
     int result;
     //valid

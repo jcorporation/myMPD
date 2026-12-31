@@ -833,6 +833,7 @@
 {"term":"Response"},
 {"term":"Response code: %{code}"},
 {"term":"Result"},
+{"term":"Result parameter must be NULL"},
 {"term":"Resume"},
 {"term":"Returns an Jsonrpc response for a script dialog."},
 {"term":"Returns the active state of a GPIO."},
