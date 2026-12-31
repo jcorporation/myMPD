@@ -354,7 +354,6 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
             break;
         }
     }
-    raxStop(&iter);
     FREE_SDS(album_exp);
     if (print_stickers == true) {
         stickerdb_enter_idle(mympd_state->stickerdb);
