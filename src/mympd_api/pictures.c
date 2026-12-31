@@ -53,13 +53,15 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
         MYMPD_LOG_ERRNO(NULL, errno);
         closedir(pic_dir);
         FREE_SDS(pic_dirname);
-        return buffer;
+        return jsonrpc_respond_message(buffer, cmd_id, request_id,
+            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Can not read directory pics");
     }
 
     buffer = jsonrpc_respond_start(buffer, cmd_id, request_id);
     buffer = sdscat(buffer, "\"data\":[");
     unsigned total_entities = 0;
     unsigned returned_entities = 0;
+    bool read_error = false;
     struct dirent *next_file;
     while (true) {
         errno = 0;
@@ -68,6 +70,7 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
             if (errno != 0) {
                 MYMPD_LOG_ERROR(NULL, "Error reading pics directory \"%s\"", pic_dirname);
                 MYMPD_LOG_ERRNO(NULL, errno);
+                read_error = true;
             }
             break;
         }
@@ -87,6 +90,11 @@ sds mympd_api_settings_picture_list(sds workdir, sds buffer, unsigned request_id
     }
     closedir(pic_dir);
     FREE_SDS(pic_dirname);
+    if (read_error == true) {
+        sdsclear(buffer);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id,
+            JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Can not read directory pics");
+    }
     buffer = sdscatlen(buffer, "],", 2);
     buffer = tojson_uint(buffer, "totalEntities", total_entities, true);
     buffer = tojson_uint(buffer, "returnedEntities", returned_entities, true);
