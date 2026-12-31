@@ -22,6 +22,7 @@
 #include "src/lib/log.h"
 #include "src/lib/mem.h"
 #include "src/lib/mimetype.h"
+#include "src/lib/mpdclient.h"  // IWYU pragma: keep
 #include "src/lib/sds/sds_extras.h"
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/errorhandler.h"
@@ -133,7 +134,16 @@ sds mympd_api_albumart_getcover_by_uri(struct t_mympd_state *mympd_state, struct
         offset += (unsigned)recv_len;
     }
     if (recv_len < 0) {
-        MYMPD_LOG_DEBUG(partition_state->name, "MPD returned -1 for albumart command for uri \"%s\"", uri);
+        if (mpd_connection_get_error(partition_state->conn) == MPD_ERROR_SERVER) {
+            MYMPD_LOG_WARN(partition_state->name, "MPD albumart command failed for uri \"%s\": %s", uri,
+                mpd_connection_get_error_message(partition_state->conn));
+        }
+        else {
+            mympd_check_error_and_recover_respond(partition_state, &buffer,
+                INTERNAL_API_ALBUMART_BY_URI, request_id, "mpd_run_albumart");
+            FREE_PTR(binary_buffer);
+            return buffer;
+        }
     }
 
     // Get by MPD readpicture command
@@ -153,7 +163,16 @@ sds mympd_api_albumart_getcover_by_uri(struct t_mympd_state *mympd_state, struct
             offset += (unsigned)recv_len;
         }
         if (recv_len < 0) {
-            MYMPD_LOG_DEBUG(partition_state->name, "MPD returned -1 for readpicture command for uri \"%s\"", uri);
+            if (mpd_connection_get_error(partition_state->conn) == MPD_ERROR_SERVER) {
+                MYMPD_LOG_WARN(partition_state->name, "MPD readpicture command failed for uri \"%s\": %s", uri,
+                    mpd_connection_get_error_message(partition_state->conn));
+            }
+            else {
+                mympd_check_error_and_recover_respond(partition_state, &buffer,
+                    INTERNAL_API_ALBUMART_BY_URI, request_id, "mpd_run_readpicture");
+                FREE_PTR(binary_buffer);
+                return buffer;
+            }
         }
     }
     FREE_PTR(binary_buffer);
