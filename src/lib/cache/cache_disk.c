@@ -118,6 +118,11 @@ static int crop_dir(sds cache_basedir, const char *type, int keepdays) {
         }
         struct stat st;
         if (fstatat(dir_fd, next_file->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
+            int errnum = errno;
+            if (errnum != ENOENT) {
+                MYMPD_LOG_WARN(NULL, "Error getting status for cache file \"%s/%s\"", cache_path, next_file->d_name);
+                MYMPD_LOG_ERRNO(NULL, errnum);
+            }
             continue;
         }
         if (S_ISREG(st.st_mode) == false) {
