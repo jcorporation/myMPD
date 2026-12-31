@@ -93,6 +93,7 @@ function cropDiskcache(target) {
  * @param {Node} target triggering element
  * @returns {void}
  */
+//eslint-disable-next-line no-unused-vars
 function cleanupPartitions(target) {
     if (target) {
         btnWaiting(target, true);
