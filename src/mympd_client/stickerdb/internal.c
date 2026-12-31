@@ -132,20 +132,21 @@ struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mymp
  * @param type MPD sticker type
  * @param uri sticker uri
  * @param name sticker name
- * @return string
+ * @return string on success, or NULL if the read fails
  */
 sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name) {
-    struct mpd_pair *pair;
-    sds value = sdsempty();
     if (stickerdb->conn == NULL || stickerdb->conn_state != MPD_CONNECTED) {
-        return value;
+        return NULL;
     }
     assert_stickerdb_command_mode(stickerdb);
     const char *type_name = mympd_sticker_type_name_lookup(type);
     if (type_name == NULL) {
-        return value;
+        return NULL;
     }
-    if (mpd_send_sticker_list(stickerdb->conn, type_name, uri)) {
+    sds value = sdsempty();
+    bool send_success = mpd_send_sticker_list(stickerdb->conn, type_name, uri);
+    if (send_success == true) {
+        struct mpd_pair *pair;
         while ((pair = mpd_recv_sticker(stickerdb->conn)) != NULL) {
             if (strcmp(pair->name, name) == 0) {
                 value = sdscat(value, pair->value);
@@ -153,7 +154,11 @@ sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_ty
             mpd_return_sticker(stickerdb->conn, pair);
         }
     }
-    stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    bool response_success = stickerdb_check_error_and_recover(stickerdb, "mpd_send_sticker_list");
+    if (send_success == false || response_success == false) {
+        FREE_SDS(value);
+        return NULL;
+    }
     return value;
 }
 

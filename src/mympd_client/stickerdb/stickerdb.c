@@ -60,7 +60,7 @@ sds stickerdb_get(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type t
         return sdsempty();
     }
     if (stickerdb_connect(stickerdb) == false) {
-        return sdsempty();
+        return NULL;
     }
     sds value = get_sticker_value(stickerdb, type, uri, name);
     stickerdb_enter_idle(stickerdb);

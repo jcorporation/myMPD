@@ -46,7 +46,7 @@ sds mympd_api_sticker_get(struct t_stickerdb_state *stickerdb, sds buffer, unsig
     sds value = stickerdb_get(stickerdb, type, uri, name);
     if (value == NULL) {
         return jsonrpc_respond_message(buffer, MYMPD_API_STICKER_GET, request_id,
-            JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "Sticker not found");
+            JSONRPC_FACILITY_STICKER, JSONRPC_SEVERITY_ERROR, "Failed to read sticker");
     }
     buffer = jsonrpc_respond_start(buffer, MYMPD_API_STICKER_GET, request_id);
     buffer = tojson_sds(buffer, "value", value, false);

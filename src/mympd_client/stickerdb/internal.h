@@ -29,6 +29,7 @@ bool sticker_search_add_sort(struct t_stickerdb_state *stickerdb, enum mpd_stick
 bool sticker_search_add_window(struct t_stickerdb_state *stickerdb, unsigned start, unsigned end);
 
 struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, struct t_sticker *sticker, bool user_defined);
+// Returns an empty string when the sticker is missing, or NULL if the read fails.
 sds get_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name);
 bool get_sticker_int64(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, int64_t *value);
 bool set_sticker_value(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type, const char *uri, const char *name, const char *value);

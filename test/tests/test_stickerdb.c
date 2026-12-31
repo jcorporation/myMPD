@@ -15,3 +15,9 @@ UTEST(stickerdb, test_get_sticker_all_without_connection) {
 
     ASSERT_TRUE(get_sticker_all(&stickerdb, STICKER_TYPE_SONG, "song.flac", &sticker, false) == NULL);
 }
+
+UTEST(stickerdb, test_get_sticker_value_without_connection) {
+    struct t_stickerdb_state stickerdb = {0};
+
+    ASSERT_TRUE(get_sticker_value(&stickerdb, STICKER_TYPE_SONG, "song.flac", "rating") == NULL);
+}
