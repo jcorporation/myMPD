@@ -14,7 +14,6 @@
 #include "src/lib/log.h"
 #include "src/lib/sds/sds_extras.h"
 
-#include <assert.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -268,7 +267,6 @@ bool rename_tmp_file(FILE *fp, sds tmp_file, bool write_rc) {
         return false;
     }
     size_t tmp_len = sdslen(tmp_file);
-    assert(tmp_len > 7);
     errno = 0;
     if (fclose(fp) != 0) {
         int errnum = errno;
@@ -278,7 +276,7 @@ bool rename_tmp_file(FILE *fp, sds tmp_file, bool write_rc) {
         return false;
     }
     if (write_rc == false ||
-        tmp_len < 7)
+        tmp_len <= 7)
     {
         MYMPD_LOG_ERROR(NULL, "Error writing data to file \"%s\"", tmp_file);
         rm_file(tmp_file);

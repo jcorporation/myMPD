@@ -311,6 +311,14 @@ UTEST(filehandler, tmp_file_publish_and_discard) {
     ASSERT_FALSE(is_file(tmp_file, false));
     FREE_SDS(tmp_file);
 
+    tmp_file = sdsnew("tXXXXXX");
+    fp = open_tmp_file(tmp_file);
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_TRUE(fputs("suffix only", fp) >= 0);
+    ASSERT_FALSE(rename_tmp_file(fp, tmp_file, true));
+    ASSERT_FALSE(is_file(tmp_file, false));
+    FREE_SDS(tmp_file);
+
     tmp_file = sdscatfmt(sdsempty(), "%s.close-error.XXXXXX", destination);
     FILE *tmp_fp = open_tmp_file(tmp_file);
     ASSERT_TRUE(tmp_fp != NULL);
