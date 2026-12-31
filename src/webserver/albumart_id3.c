@@ -17,6 +17,7 @@
 #include "src/lib/sds/sds_extras.h"
 
 #include <id3tag.h>
+#include <errno.h>
 #include <stdlib.h>
 
 /**
@@ -34,9 +35,12 @@ bool handle_coverextract_id3(sds cachedir, const char *uri, const char *media_fi
 {
     bool rc = false;
     MYMPD_LOG_DEBUG(NULL, "Exctracting coverimage from %s", media_file);
+    errno = 0;
     struct id3_file *file_struct = id3_file_open(media_file, ID3_FILE_MODE_READONLY);
     if (file_struct == NULL) {
+        int errnum = errno;
         MYMPD_LOG_WARN(NULL, "Can't parse id3_file: %s", media_file);
+        MYMPD_LOG_ERRNO(NULL, errnum);
         return false;
     }
     struct id3_tag *tags = id3_file_tag(file_struct);
