@@ -238,6 +238,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
     }
     // Remove obsolete partitions
     // Skip default partition (first entry)
+    bool removed_partition = false;
     struct t_partition_state *current = mympd_state->partition_state->next;
     struct t_partition_state *previous = mympd_state->partition_state;
     for (; current != NULL; previous = current, current = current->next) {
@@ -255,6 +256,7 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
             mympd_api_timer_remove_partition(&mympd_state->timer_list, current->name);
             // Remove all triggers that are associated with this partition  from the central trigger list
             mympd_api_trigger_delete_partition(&mympd_state->trigger_list, current->name);
+            removed_partition = true;
             // Poll entries reference the partition and its timer fds.
             mympd_state->pfds.repopulate = true;
             // Free partition state
@@ -263,6 +265,14 @@ bool partitions_populate(struct t_mympd_state *mympd_state) {
             previous->next = next;
             // Go back to previous node
             current = previous;
+        }
+    }
+    if (removed_partition == true) {
+        if (mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir) == false) {
+            MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Could not save timers after partition removal");
+        }
+        if (mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir) == false) {
+            MYMPD_LOG_ERROR(MPD_PARTITION_DEFAULT, "Could not save triggers after partition removal");
         }
     }
     sds_array_free(mpd_partitions);

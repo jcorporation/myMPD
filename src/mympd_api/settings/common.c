@@ -10,8 +10,10 @@
 
 #include "src/mympd_api/settings/common.h"
 
+#include "src/config/state_files.h"
 #include "src/config/statefiles_def.h"
 #include "src/lib/json/json_query.h"
+#include "src/lib/json/json_rpc.h"
 #include "src/lib/log.h"
 #include "src/mympd_api/jukebox.h"
 #include "src/mympd_client/errorhandler.h"
@@ -52,6 +54,24 @@ const char *mympd_api_statefile_name(const char *key) {
         }
     }
     return NULL;
+}
+
+/**
+ * Writes a setting state file and notifies connected clients on failure.
+ * @param workdir working directory
+ * @param dir state directory
+ * @param filename state filename
+ * @param value setting value
+ * @param partition partition for the notification
+ * @return true on success, else false
+ */
+bool mympd_api_settings_statefile_write(sds workdir, const char *dir, const char *filename, sds value, const char *partition) {
+    bool rc = state_file_write_sds(workdir, dir, filename, value);
+    if (rc == false) {
+        send_jsonrpc_notify(JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, partition,
+            "Settings could not be saved");
+    }
+    return rc;
 }
 
 /**

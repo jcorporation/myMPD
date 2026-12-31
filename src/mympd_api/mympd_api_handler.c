@@ -366,6 +366,11 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 bool created = false;
                 rc = mympd_api_overview_page_init(&mympd_state->overview_pages, sds_buf1,
                     request->data, &parse_error, &created);
+                if (rc == true && created == true &&
+                    mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir) == false)
+                {
+                    rc = false;
+                }
                 if (rc == true) {
                     response->data = mympd_api_overview_page_init_response(&mympd_state->overview_pages,
                         sds_buf1, response->data, request->id);
@@ -400,6 +405,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 if (sds_buf0 != NULL) {
                     rc = mympd_api_overview_item_save(&mympd_state->overview_pages,
                         sds_buf1, bool_buf1, uint_buf1, sds_buf0);
+                    if (rc == true) {
+                        rc = mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir);
+                    }
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
                         request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not save overview item");
                     if (rc == true) {
@@ -421,6 +429,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     &uint_buf2, &parse_error) == true)
             {
                 rc = mympd_api_overview_item_move(&mympd_state->overview_pages, sds_buf1, uint_buf1, uint_buf2);
+                if (rc == true && uint_buf1 != uint_buf2) {
+                    rc = mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
                     request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not move overview item");
                 if (rc == true && uint_buf1 != uint_buf2) {
@@ -435,6 +446,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     &uint_buf1, &parse_error) == true)
             {
                 rc = mympd_api_overview_item_delete(&mympd_state->overview_pages, sds_buf1, uint_buf1);
+                if (rc == true) {
+                    rc = mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id,
                     request->id, rc, JSONRPC_FACILITY_GENERAL, "Can not remove overview item");
                 if (rc == true) {
@@ -476,6 +490,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 sds_buf3 = json_get_key_as_sds(request->data, "$.params.settings");
                 if (sds_buf3 != NULL && validate_json_object(sds_buf3) == true) {
                     rc = mympd_api_settings_view_save(mympd_state, sds_buf1, sds_buf4, sds_buf3);
+                    if (rc == true) {
+                        rc = mympd_api_settings_view_profiles_save(mympd_state);
+                    }
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_GENERAL, "Could not save view");
                 }
@@ -486,6 +503,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf2, vcb_isname, &parse_error) == true)
             {
                 rc = mympd_api_settings_view_profile_delete(mympd_state, sds_buf1, sds_buf2);
+                if (rc == true) {
+                    rc = mympd_api_settings_view_profiles_save(mympd_state);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_GENERAL, "Could not delete view");
             }
@@ -531,6 +551,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 {
                     sds_buf2 = json_get_key_as_sds(request->data, "$.params");
                     rc = preset_save(&partition_state->preset_list, sds_buf1, sds_buf2, &error);
+                    if (rc == true) {
+                        rc = preset_list_save(partition_state);
+                    }
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_MPD, error);
                     break;
@@ -542,6 +565,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_PRESET_RM:
             if (json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true) {
                 rc = preset_delete(&partition_state->preset_list, sds_buf1);
+                if (rc == true) {
+                    rc = preset_list_save(partition_state);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_MPD, "Could not delete preset");
             }
@@ -603,10 +629,14 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_uint(request->data, "$.params.timerid", 0, USER_TIMER_ID_MAX, &uint_buf1, &parse_error) == true &&
                 (timer_def = mympd_api_timer_parse(request->data, partition_state->name, &parse_error)) != NULL)
             {
-                rc = mympd_api_timer_save(partition_state, &mympd_state->timer_list, int_buf1, uint_buf1, timer_def, &error);
+                bool timer_saved = mympd_api_timer_save(partition_state, &mympd_state->timer_list, int_buf1, uint_buf1, timer_def, &error);
+                rc = timer_saved;
+                if (timer_saved == true && mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir) == false) {
+                    rc = false;
+                }
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TIMER, "Timer saved successfully", error);
-                if (rc == false) {
+                if (timer_saved == false) {
                     mympd_api_timer_free_definition(timer_def);
                 }
             }
@@ -625,6 +655,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_TIMER_RM:
             if (json_get_uint(request->data, "$.params.timerid", USER_TIMER_ID_MIN, USER_TIMER_ID_MAX, &uint_buf1, &parse_error) == true) {
                 rc = mympd_api_timer_remove(&mympd_state->timer_list, uint_buf1);
+                if (rc == true) {
+                    rc = mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TIMER, "Timer with given id not found");
             }
@@ -632,6 +665,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_TIMER_TOGGLE:
             if (json_get_uint(request->data, "$.params.timerid", USER_TIMER_ID_MIN, USER_TIMER_ID_MAX, &uint_buf1, &parse_error) == true) {
                 rc = mympd_api_timer_toggle(&mympd_state->timer_list, uint_buf1, &error);
+                if (rc == true) {
+                    rc = mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TIMER, error);
             }
@@ -763,10 +799,14 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                             JSONRPC_FACILITY_TRIGGER, JSONRPC_SEVERITY_ERROR, "Too many triggers defined");
                 }
                 else {
-                    rc = mympd_api_trigger_save(&mympd_state->trigger_list, sds_buf1, int_buf1, int_buf2, sds_buf2, trigger_data, &error);
+                    bool trigger_saved = mympd_api_trigger_save(&mympd_state->trigger_list, sds_buf1, int_buf1, int_buf2, sds_buf2, trigger_data, &error);
+                    rc = trigger_saved;
+                    if (trigger_saved == true && mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir) == false) {
+                        rc = false;
+                    }
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_TRIGGER, error);
-                    if (rc == true) {
+                    if (trigger_saved == true) {
                         //trigger_data is now referenced by the trigger list
                         break;
                     }
@@ -779,6 +819,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case MYMPD_API_TRIGGER_RM:
             if (json_get_uint(request->data, "$.params.id", 0, LIST_TRIGGER_MAX, &uint_buf1, &parse_error) == true) {
                 rc = mympd_api_trigger_delete(&mympd_state->trigger_list, uint_buf1, &error);
+                if (rc == true) {
+                    rc = mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir);
+                }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TRIGGER, error);
             }
@@ -2002,10 +2045,16 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     json_get_string(request->data, "$.params.region", 0, CONTENT_LEN_MAX, &webradio->region, vcb_isname, &parse_error) == true)
                 {
                     list_push(&webradio->uris, sds_buf1, int_buf1, sds_buf3, NULL);
-                    rc = mympd_api_webradio_favorite_save(mympd_state->webradio_favorites, webradio, sds_buf2, &error);
+                    bool favorite_saved = mympd_api_webradio_favorite_save(mympd_state->webradio_favorites, webradio, sds_buf2, &error);
+                    rc = favorite_saved;
+                    if (favorite_saved == true && webradios_save_to_disk(mympd_state->config,
+                        mympd_state->webradio_favorites, FILENAME_WEBRADIO_FAVORITES) == false)
+                    {
+                        rc = false;
+                    }
                     response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_DATABASE, "Webradio favorite successfully saved", error);
-                    if (rc == false) {
+                    if (favorite_saved == false) {
                         webradio_data_free(webradio);
                     }
                 }
@@ -2030,7 +2079,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     }
                     else {
                         int_buf1 = mympd_api_webradio_favorite_delete(mympd_state->webradio_favorites, names);
-                        response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, (int_buf1 > 0 ? true : false),
+                        rc = int_buf1 > 0;
+                        if (rc == true) {
+                            rc = webradios_save_to_disk(mympd_state->config, mympd_state->webradio_favorites,
+                                FILENAME_WEBRADIO_FAVORITES);
+                        }
+                        response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                             JSONRPC_FACILITY_DATABASE, "Could not delete webradio favorite");
                     }
                 }

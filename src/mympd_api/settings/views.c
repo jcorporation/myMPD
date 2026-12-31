@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/views.h"
 
-#include "src/config/state_files.h"
+#include "src/mympd_api/settings/common.h"
 
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"
@@ -61,8 +61,8 @@ bool mympd_api_settings_view_profiles_save(struct t_mympd_state *mympd_state) {
         data = sdscatlen(data, "\n", 1);
         node = node->next;
     }
-    bool rc = state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE,
-        FILENAME_VIEW_PROFILES, data);
+    bool rc = mympd_api_settings_statefile_write(mympd_state->config->workdir, DIR_WORK_STATE,
+        FILENAME_VIEW_PROFILES, data, MPD_PARTITION_ALL);
     if (rc == false) {
         MYMPD_LOG_ERROR(NULL, "Could not save view profiles");
     }

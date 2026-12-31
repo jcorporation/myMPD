@@ -1059,6 +1059,7 @@
     "Set priority": "Setze Priorität",
     "Sets the active state of a GPIO.": "Setzt den aktiven Zustand eines GPIOs.",
     "Settings": "Einstellungen",
+    "Settings could not be saved": "Einstellungen konnten nicht gespeichert werden",
     "SHA1 hash of string.": "SHA1 Hash",
     "SHA256 hash of string.": "SHA256 Hash",
     "Shortcut: ?": "Tastaturkürzel: ? ",

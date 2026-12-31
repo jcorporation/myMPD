@@ -21,21 +21,17 @@
 #include "src/mympd_api/settings/views.h"
 #include "src/mympd_api/timer.h"
 #include "src/mympd_api/trigger.h"
-#include "src/mympd_client/presets.h"
 
 #include <string.h>
 
 /**
- * Saves the disk-backed state owned by a partition.
+ * Saves the deferred disk-backed state owned by a partition.
  * @param partition_state pointer to partition state
  * @return true if all state files were saved, else false
  */
 bool mympd_partition_state_save(struct t_partition_state *partition_state) {
     bool rc = true;
     if (last_played_file_save(partition_state) == false) {
-        rc = false;
-    }
-    if (preset_list_save(partition_state) == false) {
         rc = false;
     }
     if (jukebox_file_save(partition_state) == false) {
@@ -48,8 +44,8 @@ bool mympd_partition_state_save(struct t_partition_state *partition_state) {
 }
 
 /**
- * Saves in-memory states to disc. This is done on shutdown and on SIGHUP.
- * The album cache is persisted by the worker when it is rebuilt.
+ * Saves deferred in-memory states to disc. This is done on shutdown, on SIGHUP,
+ * and by the periodic state-save timer. The album cache is persisted by the worker when rebuilt.
  * @param mympd_state pointer to central myMPD state
  * @param free_data true=free the struct, else not
  */
@@ -61,21 +57,6 @@ void mympd_state_save(struct t_mympd_state *mympd_state, bool free_data) {
             rc = false;
         }
         partition_state = partition_state->next;
-    }
-    if (mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir) == false) {
-        rc = false;
-    }
-    if (mympd_api_settings_view_profiles_save(mympd_state) == false) {
-        rc = false;
-    }
-    if (mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir) == false) {
-        rc = false;
-    }
-    if (mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir) == false) {
-        rc = false;
-    }
-    if (webradios_save_to_disk(mympd_state->config, mympd_state->webradio_favorites, FILENAME_WEBRADIO_FAVORITES) == false) {
-        rc = false;
     }
     if (rc == false) {
         MYMPD_LOG_ERROR(NULL, "Failed to save one or more myMPD state files");

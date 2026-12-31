@@ -321,3 +321,4 @@ Can not set script worker thread to detached.
 Can not initialize script worker thread attributes.
 Save as
 Partition state cleanup is only available on the default partition
+Settings could not be saved

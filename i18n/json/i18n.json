@@ -2,8 +2,8 @@
     "default": {"desc":"Browser default", "missingPhrases": 0},
     "de-DE": {"desc":"Deutsch (de-DE)", "missingPhrases": 0},
     "en-US": {"desc":"English (en-US)", "missingPhrases": 0},
-    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 74},
-    "fr-FR": {"desc":"Français (fr-FR)", "missingPhrases": 90},
-    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 65},
-    "nl-NL": {"desc":"Nederlands (nl-NL)", "missingPhrases": 90}
+    "es-AR": {"desc":"Español (es-AR)", "missingPhrases": 75},
+    "fr-FR": {"desc":"Français (fr-FR)", "missingPhrases": 91},
+    "ko-KR": {"desc":"한국어 (ko-KR)", "missingPhrases": 66},
+    "nl-NL": {"desc":"Nederlands (nl-NL)", "missingPhrases": 91}
 }

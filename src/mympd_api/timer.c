@@ -86,6 +86,7 @@ bool mympd_api_timer_check(int fd, struct t_timer_list *timer_list, struct t_mym
             return false;
         }
     }
+    bool user_timer_changed = false;
     //execute callback function
     MYMPD_LOG_DEBUG(NULL, "Timer %s with id %" PRId64 " triggered", get_timer_name((unsigned)current->value_i), current->value_i);
     if (current_timer->callback) {
@@ -98,11 +99,18 @@ bool mympd_api_timer_check(int fd, struct t_timer_list *timer_list, struct t_mym
         //user defined "one shot and disable" timers
         MYMPD_LOG_DEBUG(NULL, "One shot timer %s with id %" PRId64 " is now disabled", get_timer_name((unsigned)current->value_i), current->value_i);
         current_timer->definition->enabled = false;
+        user_timer_changed = true;
     }
     else if (current_timer->interval <= TIMER_ONE_SHOT_REMOVE) {
         //"one shot and remove" timers
         MYMPD_LOG_DEBUG(NULL, "One shot timer %s with id %" PRId64 " is now removed", get_timer_name((unsigned)current->value_i), current->value_i);
+        user_timer_changed = current_timer->definition != NULL;
         mympd_api_timer_remove(timer_list, (unsigned)current->value_i);
+    }
+    if (user_timer_changed == true &&
+        mympd_api_timer_file_save(timer_list, mympd_state->config->workdir) == false)
+    {
+        MYMPD_LOG_ERROR(NULL, "Could not save timer state after timer execution");
     }
     return true;
 }

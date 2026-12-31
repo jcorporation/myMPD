@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/settings.h"
 
+
 #include "src/config/state_files.h"
 #include "src/config/statefiles_def.h"
 #include "src/lib/json/json_query.h"
@@ -245,7 +246,8 @@ bool mympd_api_settings_set(const char *path, sds key, sds value, enum json_vtyp
         set_invalid_field(error, path, key);
         return false;
     }
-    return state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
+    return mympd_api_settings_statefile_write(mympd_state->config->workdir, DIR_WORK_STATE,
+        state_filename, value, MPD_PARTITION_ALL);
 }
 
 /** @cond INTERNAL */

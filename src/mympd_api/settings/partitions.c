@@ -11,6 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/partitions.h"
 
+
 #include "src/config/state_files.h"
 #include "src/config/statefiles_def.h"
 #include "src/lib/json/json_query.h"
@@ -86,7 +87,8 @@ bool mympd_api_settings_partition_set(const char *path, sds key, sds value, enum
         set_invalid_field(error, path, key);
         return false;
     }
-    return state_file_write_sds(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
+    return mympd_api_settings_statefile_write(partition_state->config->workdir,
+        partition_state->state_dir, state_filename, value, partition_state->name);
 }
 
 /** @cond INTERNAL */

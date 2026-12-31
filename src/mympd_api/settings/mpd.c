@@ -11,7 +11,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/mpd.h"
 
-#include "src/config/state_files.h"
+
 #include "src/lib/api/notify.h"
 #include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
@@ -196,7 +196,8 @@ bool mympd_api_settings_connection_save(const char *path, sds key, sds value, en
         return false;
     }
 
-    return state_file_write_sds(mympd_state->config->workdir, DIR_WORK_STATE, state_filename, value);
+    return mympd_api_settings_statefile_write(mympd_state->config->workdir, DIR_WORK_STATE,
+        state_filename, value, MPD_PARTITION_ALL);
 }
 
 /**
@@ -467,7 +468,8 @@ bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, en
         mympd_api_jukebox_clear(partition_state->jukebox.queue, partition_state->name);
     }
     if (write_state_file == true) {
-        rc = state_file_write_sds(partition_state->config->workdir, partition_state->state_dir, state_filename, value);
+        rc = mympd_api_settings_statefile_write(partition_state->config->workdir,
+            partition_state->state_dir, state_filename, value, partition_state->name);
     }
     return rc;
 }

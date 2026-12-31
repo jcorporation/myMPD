@@ -891,6 +891,7 @@
 {"term":"Set priority"},
 {"term":"Sets the active state of a GPIO."},
 {"term":"Settings"},
+{"term":"Settings could not be saved"},
 {"term":"Shortcut"},
 {"term":"Shortcut: ?"},
 {"term":"Shortcut: A"},
