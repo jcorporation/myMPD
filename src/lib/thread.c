@@ -17,6 +17,10 @@ _Atomic int mympd_worker_threads;  //!< Count of running worker threads
 
 #ifdef __linux__
 
+#include "src/lib/log.h"
+
+#include <errno.h>
+#include <string.h>
 #include <sys/prctl.h>
 
 /**
@@ -24,7 +28,9 @@ _Atomic int mympd_worker_threads;  //!< Count of running worker threads
  * @param threadname name of thread
  */
 void set_threadname(const char *threadname) {
-    prctl(PR_SET_NAME, threadname, 0, 0, 0);
+    if (prctl(PR_SET_NAME, threadname, 0, 0, 0) == -1) {
+        MYMPD_LOG_DEBUG(NULL, "Unable to set thread name \"%s\": %s", threadname, strerror(errno));
+    }
 }
 
 #else
