@@ -121,5 +121,11 @@ int lua_mympd_api(lua_State *lua_vm) {
             return 2;
         }
     }
+    if (s_signal_received != 0) {
+        MYMPD_LOG_ERROR(partition, "Lua - mympd_api: interrupted while waiting for method \"%s\"", method);
+    }
+    else {
+        MYMPD_LOG_ERROR(partition, "Lua - mympd_api: timed out waiting for method \"%s\"", method);
+    }
     return luaL_error(lua_vm, "No API response, timeout after 60s");
 }
