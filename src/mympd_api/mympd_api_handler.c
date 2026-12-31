@@ -859,7 +859,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 json_get_bool(request->data, "$.params.enabled", &bool_buf1, &parse_error) == true)
             {
                 rc = mympd_api_output_toggle(partition_state, uint_buf1, bool_buf1, &error);
-                response->data = mympd_respond_with_error_or_ok(partition_state, response->data, request->cmd_id, request->id, "mpd_run_play_id", &rc);
+                response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc, JSONRPC_FACILITY_MPD, error);
             }
             break;
         case MYMPD_API_PLAYER_OUTPUT_ATTRIBUTES_SET: {
