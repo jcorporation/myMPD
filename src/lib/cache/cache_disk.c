@@ -141,7 +141,12 @@ static int crop_dir(sds cache_basedir, const char *type, int keepdays) {
     }
     closedir(cache_dir);
 
-    MYMPD_LOG_NOTICE(NULL, "Deleted %d files from %s cache", num_deleted, type);
+    if (rc == true) {
+        MYMPD_LOG_NOTICE(NULL, "Deleted %d files from %s cache", num_deleted, type);
+    }
+    else {
+        MYMPD_LOG_WARN(NULL, "Cache crop incomplete after deleting %d files from %s cache", num_deleted, type);
+    }
     FREE_SDS(cache_path);
     return rc == true ? num_deleted : -1;
 }
