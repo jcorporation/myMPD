@@ -115,6 +115,7 @@ int lua_caches_images_write(lua_State *lua_vm) {
         ? lua_tostring(lua_vm, 4)
         : get_mime_type_by_magic_file(src);
     if (mime_type == NULL) {
+        MYMPD_LOG_WARN(NULL, "Lua - caches_images_write: unknown file type for \"%s\"", src);
         lua_pop(lua_vm, n);
         lua_pushnumber(lua_vm, 1);
         lua_pushstring(lua_vm, "Unknown filetype");
@@ -122,6 +123,7 @@ int lua_caches_images_write(lua_State *lua_vm) {
     }
     const char *ext = get_ext_by_mime_type(mime_type);
     if (ext == NULL) {
+        MYMPD_LOG_WARN(NULL, "Lua - caches_images_write: no extension for MIME type \"%s\"", mime_type);
         lua_pop(lua_vm, n);
         lua_pushnumber(lua_vm, 1);
         lua_pushstring(lua_vm, "Unknown filetype");
@@ -130,6 +132,7 @@ int lua_caches_images_write(lua_State *lua_vm) {
     sds dst = cache_disk_images_get_basename(config->cachedir, type, uri, 0);
     dst = sdscatfmt(dst, ".%s", ext);
     if (is_image(dst) == false) {
+        MYMPD_LOG_WARN(NULL, "Lua - caches_images_write: rejecting non-image file \"%s\" (MIME type \"%s\")", src, mime_type);
         lua_pop(lua_vm, n);
         FREE_SDS(dst);
         lua_pushnumber(lua_vm, 1);
