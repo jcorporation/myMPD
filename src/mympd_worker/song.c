@@ -12,6 +12,7 @@
 
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
+#include "src/lib/log.h"
 #include "src/mympd_client/errorhandler.h"
 
 /**
@@ -32,6 +33,11 @@ sds mympd_worker_song_fingerprint(struct t_partition_state *partition_state, sds
     const char *fingerprint = mpd_run_getfingerprint_chromaprint(partition_state->conn, uri, fp_buffer, sizeof(fp_buffer));
     if (fingerprint == NULL) {
         mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_run_getfingerprint_chromaprint");
+        if (sdslen(buffer) == 0) {
+            MYMPD_LOG_ERROR(partition_state->name, "Could not retrieve song fingerprint for \"%s\"", uri);
+            buffer = jsonrpc_respond_message_phrase(buffer, cmd_id, request_id,
+                JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not retrieve song fingerprint", 0);
+        }
         return buffer;
     }
 

@@ -190,6 +190,7 @@
 {"term":"Could not reload scripts from disk"},
 {"term":"Could not remove obsolete partition state directories"},
 {"term":"Could not remove song from jukebox queue"},
+{"term":"Could not retrieve song fingerprint"},
 {"term":"Could not save script"},
 {"term":"Could not save trigger"},
 {"term":"Could not save view"},
