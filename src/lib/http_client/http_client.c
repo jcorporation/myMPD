@@ -148,6 +148,10 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
             // follow redirects
             struct t_list_node *location = list_get_node(&mg_client_response->header, "location");
             if (location == NULL) {
+                sdsclear(mg_client_response->body);
+                mg_client_response->body = sdscat(mg_client_response->body, "HTTP redirect without Location header");
+                mg_client_response->rc = 2;
+                MYMPD_LOG_ERROR(NULL, "HTTP client received redirect without Location header from \"%s\"", mg_client_request->connect_uri);
                 break;
             }
             mg_client_request->connect_uri = resolve_redirect(mg_client_request->connect_uri, location->value_p);
@@ -159,6 +163,11 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
         else {
             break;
         }
+    }
+    if (mg_client_response->rc == -1) {
+        mg_client_response->body = sdscat(mg_client_response->body, "Too many HTTP redirects");
+        mg_client_response->rc = 2;
+        MYMPD_LOG_ERROR(NULL, "HTTP client reached the redirect limit for \"%s\"", mg_client_request->uri);
     }
     FREE_SDS(dns_uri);
     FREE_SDS(mg_client_request->connect_uri);
