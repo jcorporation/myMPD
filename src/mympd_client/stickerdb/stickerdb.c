@@ -137,7 +137,7 @@ bool stickerdb_get_names(struct t_stickerdb_state *stickerdb, enum mympd_sticker
             mpd_return_pair(stickerdb->conn, pair);
         }
     }
-    bool rc = stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickernames");
+    bool rc = stickerdb_check_error_and_recover(stickerdb, "mpd_send_stickernamestypes");
     stickerdb_enter_idle(stickerdb);
     return rc && array_error == false;
 }
