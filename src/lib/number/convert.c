@@ -91,7 +91,7 @@ enum str2int_errno str2uint(unsigned *out, const char *s) {
     if (l > UINT_MAX ||
         (errno == ERANGE && l == ULONG_MAX))
     {
-        MYMPD_LOG_ERROR(NULL, "Unsigned integer overflow");
+        MYMPD_LOG_ERROR(NULL, "Unsigned integer overflow: %s", s);
         return STR2INT_OVERFLOW;
     }
     if (errno == ERANGE) {
