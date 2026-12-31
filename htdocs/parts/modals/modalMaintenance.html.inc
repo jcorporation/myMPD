@@ -125,9 +125,9 @@
         </div>
         <hr />
         <div class="mb-5 row">
-            <span id="modalMaintenanceCleanupPartitionsLabel" class="sm:col-4 col-form-label" data-phrase="Clear app cache and reload"></span>
+            <span id="modalMaintenanceCleanupPartitionsLabel" class="sm:col-4 col-form-label" data-phrase="Cleanup obsolete partition config"></span>
             <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceCleanupPartitionsLabel">
-                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "cleanupPartitions", "options": ["target"]}' data-phrase="Cleanup partitions"></button>
+                <button type="button" class="btn-solid theme-secondary myMPDbtnCleanup" data-href='{"cmd": "cleanupPartitions", "options": ["target"]}' data-phrase="Cleanup"></button>
             </div>
         </div>
     </div>
