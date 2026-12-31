@@ -140,8 +140,8 @@ void webserver_send_data(struct mg_connection *nc, const char *data, size_t len,
         (unsigned long)len,
         (nc->data[2] == 'C' ? "close" : "keep-alive")
     );
-    if (nc->data[1] != 'H') {
-        mg_send(nc, data, len);
+    if (nc->data[1] != 'H' && mg_send(nc, data, len) == false) {
+        MYMPD_LOG_ERROR(NULL, "Failed to send %lu bytes to connection %lu", (unsigned long)len, nc->id);
     }
     webserver_handle_connection_close(nc);
 }
@@ -154,7 +154,9 @@ void webserver_send_data(struct mg_connection *nc, const char *data, size_t len,
  */
 void webserver_send_raw(struct mg_connection *nc, const char *data, size_t len) {
     MYMPD_LOG_DEBUG(NULL, "Sending %lu bytes to %lu", (unsigned long)len, nc->id);
-    mg_send(nc, data, len);
+    if (mg_send(nc, data, len) == false) {
+        MYMPD_LOG_ERROR(NULL, "Failed to send %lu bytes to connection %lu", (unsigned long)len, nc->id);
+    }
     webserver_handle_connection_close(nc);
 }
 
