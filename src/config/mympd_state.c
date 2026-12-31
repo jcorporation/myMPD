@@ -116,8 +116,6 @@ void mympd_state_default(struct t_mympd_state *mympd_state, struct t_config *con
     mympd_state->timer_list.repopulate_pfds = &mympd_state->pfds.repopulate;
     //album cache
     cache_init(&mympd_state->album_cache);
-    //init last played songs list
-    mympd_state->last_played_count = MYMPD_LAST_PLAYED_COUNT;
     //poll fds
     event_pfd_init(&mympd_state->pfds);
     //webradios

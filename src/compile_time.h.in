@@ -103,6 +103,7 @@
 #define CFG_MYMPD_HTTP_HOST_IPV6 "[::]"
 #define CFG_MYMPD_LOG_TO_SYSLOG false
 #define CFG_MYMPD_LOGLEVEL 5
+#define CFG_LAST_PLAYED_COUNT 2000
 
 // Default whitelist for the proxy endpoints
 #define CFG_PROXY_ACL_WEBRADIO_PICS "https://jcorporation.github.io/webradiodb/#"
@@ -147,7 +148,6 @@
 #define MYMPD_TAG_LIST_SEARCH "Album,AlbumArtist,Artist,Genre,Title"
 #define MYMPD_TAG_LIST_BROWSE "Album,AlbumArtist,Artist,Genre"
 #define MYMPD_SMARTPLS_GENERATE_TAG_LIST ""
-#define MYMPD_LAST_PLAYED_COUNT 2000
 #define MYMPD_SMARTPLS true
 #define MYMPD_SMARTPLS_SORT ""
 #define MYMPD_SMARTPLS_PREFIX "myMPDsmart"

@@ -447,7 +447,6 @@
     "helpSettingsHelp": "Pokazywanie podpowiedzi takich, jak ta.",
     "helpSettingsImageNames": "Lista nazw plików lub nazw bazowych oddzielonych przecinkami.",
     "helpSettingsInfoTxtName": "Nazwa informacyjnego pliku tekstowego znajdującego się w tym samym folderze co album.",
-    "helpSettingsLastPlayedCount": "Maksymalna liczba utworów dostępna na liście \"Ostatnio grane\".",
     "helpSettingsLocalPlaybackAutoplay": "Automatycznie włącza odtwarzanie lokalne strumienia MPD.",
     "helpSettingsMaxElementsPerPage": "Maksymalna liczba elementów wyświetlanych na jednej stronie.",
     "helpSettingsMediaSession": "Włącza obsługę Web Media Session API.",

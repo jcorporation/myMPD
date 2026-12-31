@@ -50,6 +50,7 @@ struct t_config {
     unsigned jukebox_queue_length_album_min;  //!< Minimum length of the internal jukebox queue for albums
     unsigned plist_len_max;                   //!< Max. length of a playlist
     unsigned smartpls_per_tag_value_max;      //!< Max. number of tag values to create a smart playlist for
+    unsigned last_played_count;               //!< Number of songs to keep in the last played list (disk + memory)
     sds ca_certs;                   //!< System CA certificates
     sds ca_cert_store;              //!< System CA certificate store file
     sds custom_css;                 //!< User defined CSS

@@ -32,7 +32,7 @@ struct t_mympd_state {
     struct t_config *config;                        //!< pointer to static config
     struct t_mpd_state *mpd_state;                  //!< mpd state shared across partitions
     struct t_partition_state *partition_state;      //!< list of partition states
-    bool clear_partitions;                         //!< clear non-default partitions after event processing
+    bool clear_partitions;                          //!< clear non-default partitions after event processing
     struct t_stickerdb_state *stickerdb;            //!< states for stickerdb connection
     struct mympd_pfds pfds;                         //!< fds to poll in the event loop
     struct t_timer_list timer_list;                 //!< list of timers
@@ -61,7 +61,6 @@ struct t_mympd_state {
     sds booklet_name;                               //!< name of the booklet files
     sds info_txt_name;                              //!< name of album info files
     struct t_cache album_cache;                     //!< the album cache created by the mympd_worker thread
-    unsigned last_played_count;                     //!< number of songs to keep in the last played list (disk + memory)
     struct t_webradios *webradiodb;                 //!< WebradioDB
     struct t_webradios *webradio_favorites;         //!< webradio favorites
 };

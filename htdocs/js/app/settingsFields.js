@@ -165,14 +165,6 @@ const settingsFields = {
         "form": "modalSettingsLyricsCollapse",
         "help": "helpSettingsVorbisSylt"
     },
-    "lastPlayedCount": {
-        "defaultValue": defaults["MYMPD_LAST_PLAYED_COUNT"],
-        "inputType": "text",
-        "contentType": "number",
-        "title": "Last played list count",
-        "form": "modalSettingsStatisticsFrm",
-        "help": "helpSettingsLastPlayedCount"
-    },
     "bookletName": {
         "defaultValue": defaults["MYMPD_BOOKLET_NAME"],
         "inputType": "text",

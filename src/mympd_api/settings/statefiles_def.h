@@ -26,7 +26,6 @@
 
 #define MYMPD_GLOBAL_STATE_SETTINGS_BEFORE_VIEWS(X) \
     X("tagList", "tag_list", STRING_SDS, mympd_state->mpd_state->tag_list, mympd_state->mpd_state->tag_list, vcb_istaglist, 0, 0) \
-    X("lastPlayedCount", "last_played_count", UINT, mympd_state->last_played_count, mympd_state->last_played_count, NULL, 0, MPD_PLIST_LENGTH_MAX) \
     X("bookletName", "booklet_name", STRING_SDS, mympd_state->booklet_name, mympd_state->booklet_name, vcb_isfilename, 0, 0) \
     X("infoTxtName", "info_txt_name", STRING_SDS, mympd_state->info_txt_name, mympd_state->info_txt_name, vcb_isfilename, 0, 0) \
     X("tagListSearch", "tag_list_search", STRING_SDS, mympd_state->tag_list_search, mympd_state->tag_list_search, vcb_istaglist, 0, 0) \

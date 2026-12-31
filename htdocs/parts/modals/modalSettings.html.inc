@@ -10,38 +10,37 @@
                 <input data-is="mympd-input-clear" data-clear-event="input" data-placeholder-phrase="Search" class="form-control rounded-end" id="modalSettingsSearchInput" />
             </div>
             <nav id="modalSettingsNav" class="nav flex-row flex-wrap md:flex-column" aria-label="Settings">
-                <a class="nav-link" href="#modalSettingsStartup" data-phrase="Startup & navigation"></a>
+                <a class="nav-link" href="#modalSettingsStartup" data-phrase="Startup"></a>
                 <a class="nav-link" href="#modalSettingsDefaultActions" data-phrase="Default actions"></a>
-                <a class="nav-link" href="#modalSettingsAppearance" data-phrase="Appearance & language"></a>
+                <a class="nav-link" href="#modalSettingsLocalization" data-phrase="Localization"></a>
+                <a class="nav-link" href="#modalSettingsAppearance" data-phrase="Appearance"></a>
                 <a class="nav-link" href="#modalSettingsLayout" data-phrase="Interface layout"></a>
                 <a class="nav-link" href="#modalSettingsLibrary" data-phrase="Library browsing"></a>
-                <a class="nav-link" href="#modalSettingsAlbumDetails" data-phrase="Album details & artwork"></a>
-                <a class="nav-link" href="#modalSettingsRatings" data-phrase="Ratings & smart playlists"></a>
+                <a class="nav-link" href="#modalSettingsAlbumDetails" data-phrase="Album details"></a>
+                <a class="nav-link myMPDfeatStickers" href="#modalSettingsRating" data-phrase="Rating"></a>
+                <a class="nav-link myMPDfeatSmartplsAvailable" href="#modalSettingsSmartPlaylists" data-phrase="Smart playlists"></a>
                 <a class="nav-link" href="#modalSettingsPlayback" data-phrase="Playback"></a>
                 <a class="nav-link" href="#modalSettingsLyrics" data-phrase="Lyrics"></a>
                 <a class="nav-link" href="#modalSettingsNotifications" data-phrase="Notifications"></a>
-                <a class="nav-link myMPDfeatScripting" href="#modalSettingsScripting" data-phrase="Scripting"></a>
             </nav>
         </div>
         <div class="col-12 md:col-8 lg:col-9 min-w-0">
             <section class="myMPDsettingsSection mb-5" id="modalSettingsStartup" aria-labelledby="modalSettingsStartupTitle">
-                <h3 id="modalSettingsStartupTitle" class="mb-5" data-phrase="Startup & navigation"></h3>
+                <h3 id="modalSettingsStartupTitle" class="mb-5" data-phrase="Startup"></h3>
                 <h4 data-phrase="Startup"></h4>
                 <div id="modalSettingsStartupFrm"></div>
-                <hr />
-                <h4 data-phrase="Navigation"></h4>
-                <div id="modalSettingsNavigationFrm"></div>
             </section>
             <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsDefaultActions" aria-labelledby="modalSettingsDefaultActionsTitle">
                 <h3 id="modalSettingsDefaultActionsTitle" class="mb-5" data-phrase="Default actions"></h3>
                 <div id="modalSettingsDefaultActionsFrm"></div>
             </section>
-            <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsAppearance" aria-labelledby="modalSettingsAppearanceTitle">
-                <h3 id="modalSettingsAppearanceTitle" class="mb-5" data-phrase="Appearance & language"></h3>
-                <h4 data-phrase="Locale"></h4>
+            <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsLocalization" aria-labelledby="modalSettingsLocalizationTitle">
+                <h3 id="modalSettingsLocalizationTitle" class="mb-5" data-phrase="Localization"></h3>
                 <div id="modalSettingsLocaleFrm"></div>
                 <div id="modalSettingsMissingPhrasesWarn" class="alert theme-warning d-none mt-3 bi bi-exclamation-triangle"></div>
-                <hr />
+            </section>
+            <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsAppearance" aria-labelledby="modalSettingsAppearanceTitle">
+                <h3 id="modalSettingsAppearanceTitle" class="mb-5" data-phrase="Appearance"></h3>
                 <h4 data-phrase="Theme"></h4>
                 <div id="modalSettingsThemeFrm1"></div>
                 <div id="modalSettingsThemeFrm2"></div>
@@ -75,11 +74,20 @@
             </section>
             <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsLayout" aria-labelledby="modalSettingsLayoutTitle">
                 <h3 id="modalSettingsLayoutTitle" class="mb-5" data-phrase="Interface layout"></h3>
+                <h4 data-phrase="Navigation"></h4>
+                <div id="modalSettingsNavigationFrm"></div>
+                <hr />
                 <h4 data-phrase="Footer"></h4>
                 <div id="modalSettingsFooterFrm"></div>
                 <hr />
                 <h4 data-phrase="Lists"></h4>
                 <div id="modalSettingsListsFrm"></div>
+                <div class="featScripting">
+                    <hr />
+                    <h4 data-phrase="Widgets"></h4>
+                    <small class="myMPDhelp mb-5" data-phrase="helpSettingsScriptWidgets"></small>
+                    <div id="modalSettingsScriptWidgetsFrm"></div>
+                </div>
             </section>
             <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsLibrary" aria-labelledby="modalSettingsLibraryTitle">
                 <h3 id="modalSettingsLibraryTitle" class="mb-5" data-phrase="Library browsing"></h3>
@@ -128,7 +136,7 @@
                 </div>
             </section>
             <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsAlbumDetails" aria-labelledby="modalSettingsAlbumDetailsTitle">
-                <h3 id="modalSettingsAlbumDetailsTitle" class="mb-5" data-phrase="Album details & artwork"></h3>
+                <h3 id="modalSettingsAlbumDetailsTitle" class="mb-5" data-phrase="Album details"></h3>
                 <div class="myMPDfeatLibrary">
                     <h4 data-phrase="Album details"></h4>
                     <div id="modalSettingsAlbumDetailFrm"></div>
@@ -141,11 +149,9 @@
                 <div class="alert theme-warning myMPDnotFeatLibrary bi bi-exclamation-triangle" data-phrase="Music directory not available"></div>
                 <div id="modalSettingsAlbumartFrm"></div>
             </section>
-            <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsRatings" aria-labelledby="modalSettingsRatingsTitle">
-                <h3 id="modalSettingsRatingsTitle" class="mb-5" data-phrase="Ratings & smart playlists"></h3>
-                <h4 data-phrase="Statistics"></h4>
-                <div id="modalSettingsStatisticsFrm"></div>
-                <div class="mb-5 row myMPDfeatStickers">
+            <section class="myMPDsettingsSection myMPDfeatStickers border-top pt-5 mb-5" id="modalSettingsRating" aria-labelledby="modalSettingsRatingTitle">
+                <h3 id="modalSettingsRatingTitle" class="mb-5" data-phrase="Rating"></h3>
+                <div class="mb-5 row">
                     <span id="modalSettingsFeedbackLabel" class="sm:col-4 col-form-label" data-phrase="Feedback"></span>
                     <div class="sm:col-8">
                         <div class="btn-group" id="modalSettingsFeedbackGroup" role="group" aria-labelledby="modalSettingsFeedbackLabel">
@@ -167,43 +173,42 @@
                         <small class="myMPDhelp" data-phrase="helpSettingsFeedback"></small>
                     </div>
                 </div>
-                <div class="myMPDfeatSmartplsAvailable">
-                    <hr />
-                    <h4 data-phrase="Smart playlists"></h4>
-                    <div id="modalSettingsSmartplsWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="MPD does not support playlists"></div>
+            </section>
+            <section class="myMPDsettingsSection border-top pt-5 mb-5 myMPDfeatSmartplsAvailable" id="modalSettingsSmartPlaylists" aria-labelledby="modalSettingsSmartPlaylistsTitle">
+                <h3 id="modalSettingsSmartPlaylistsTitle" class="mb-5" data-phrase="Smart playlists"></h3>
+                <div id="modalSettingsSmartplsWarn" class="alert theme-warning d-none bi bi-exclamation-triangle" data-phrase="MPD does not support playlists"></div>
+                <div class="mb-5 row">
+                    <label class="sm:col-4 col-form-label" for="modalSettingsSmartplsInput" data-phrase="Smart playlists"></label>
+                    <div class="sm:col-8">
+                        <input
+                            id="modalSettingsSmartplsInput"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#modalSettingsSmartplsCollapse"
+                            type="checkbox"
+                            class="check theme-secondary"
+                        />
+                    </div>
+                </div>
+                <div class="collapse" id="modalSettingsSmartplsCollapse">
                     <div class="mb-5 row">
-                        <label class="sm:col-4 col-form-label" for="modalSettingsSmartplsInput" data-phrase="Smart playlists"></label>
+                        <label class="sm:col-4 col-form-label" for="modalSettingsGeneratePlsTagsBtn" data-phrase="Generate smart playlist per"></label>
                         <div class="sm:col-8">
-                            <input
-                                id="modalSettingsSmartplsInput"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#modalSettingsSmartplsCollapse"
-                                type="checkbox"
-                                class="check theme-secondary"
-                            />
-                        </div>
-                    </div>
-                    <div class="collapse" id="modalSettingsSmartplsCollapse">
-                        <div class="mb-5 row">
-                            <label class="sm:col-4 col-form-label" for="modalSettingsGeneratePlsTagsBtn" data-phrase="Generate smart playlist per"></label>
-                            <div class="sm:col-8">
-                                <div class="input-group">
-                                    <input class="form-control" id="modalSettingsGeneratePlsTagsInput" readonly="readonly" />
-                                    <div class="btn-group">
-                                        <button
-                                            id="modalSettingsGeneratePlsTagsBtn"
-                                            type="button"
-                                            data-bs-toggle="menu"
-                                            class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"
-                                        ></button>
-                                        <div id="modalSettingsGeneratePlsTagsList" class="menu p-3"></div>
-                                    </div>
+                            <div class="input-group">
+                                <input class="form-control" id="modalSettingsGeneratePlsTagsInput" readonly="readonly" />
+                                <div class="btn-group">
+                                    <button
+                                        id="modalSettingsGeneratePlsTagsBtn"
+                                        type="button"
+                                        data-bs-toggle="menu"
+                                        class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"
+                                    ></button>
+                                    <div id="modalSettingsGeneratePlsTagsList" class="menu p-3"></div>
                                 </div>
-                                <small class="myMPDhelp" data-phrase="helpSettingsGeneratePlsTags"></small>
                             </div>
+                            <small class="myMPDhelp" data-phrase="helpSettingsGeneratePlsTags"></small>
                         </div>
-                        <div id="modalSettingsSmartplsFrm"></div>
                     </div>
+                    <div id="modalSettingsSmartplsFrm"></div>
                 </div>
             </section>
             <section class="myMPDsettingsSection border-top pt-5 mb-5" id="modalSettingsPlayback" aria-labelledby="modalSettingsPlaybackTitle">
@@ -255,11 +260,6 @@
                 <hr />
                 <h4 data-phrase="Facilities"></h4>
                 <div id="modalSettingsFacilitiesFrm"></div>
-            </section>
-            <section class="myMPDsettingsSection border-top pt-5 mb-5 myMPDfeatScripting" id="modalSettingsScripting" aria-labelledby="modalSettingsScriptingTitle">
-                <h3 id="modalSettingsScriptingTitle" data-phrase="Scripting"></h3>
-                <small class="myMPDhelp mb-5" data-phrase="helpSettingsScriptWidgets"></small>
-                <div id="modalSettingsScriptWidgetsFrm"></div>
             </section>
         </div>
     </div>

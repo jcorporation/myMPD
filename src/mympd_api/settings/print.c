@@ -75,7 +75,6 @@ sds mympd_api_settings_get(struct t_mympd_state *mympd_state, struct t_partition
     buffer = tojson_sds(buffer, "smartplsSort", mympd_state->smartpls_sort, true);
     buffer = tojson_sds(buffer, "smartplsPrefix", mympd_state->smartpls_prefix, true);
     buffer = tojson_int(buffer, "smartplsInterval", mympd_state->smartpls_interval, true);
-    buffer = tojson_uint(buffer, "lastPlayedCount", mympd_state->last_played_count, true);
     buffer = tojson_sds(buffer, "musicDirectory", mympd_state->music_directory, true);
     buffer = tojson_sds(buffer, "playlistDirectory", mympd_state->playlist_directory, true);
     buffer = tojson_sds(buffer, "bookletName", mympd_state->booklet_name, true);

@@ -95,15 +95,6 @@ bool mympd_api_settings_set(const char *path, sds key, sds value, enum json_vtyp
             return false;
         }
     }
-    else if (strcmp(key, "lastPlayedCount") == 0 && vtype == JSON_TOK_NUMBER) {
-        unsigned last_played_count;
-        enum str2int_errno rc = str2uint(&last_played_count, value);
-        if (rc != STR2INT_SUCCESS || last_played_count > MPD_PLIST_LENGTH_MAX) {
-            set_invalid_value(error, path, key, value, "Must be zero or a positive number");
-            return false;
-        }
-        mympd_state->last_played_count = last_played_count;
-    }
     else if (strcmp(key, "volumeMin") == 0 && vtype == JSON_TOK_NUMBER) {
         unsigned volume_min;
         enum str2int_errno rc = str2uint(&volume_min, value);

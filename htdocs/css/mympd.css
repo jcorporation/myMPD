@@ -1316,5 +1316,8 @@ iframe.myMPDwidgetIframe {
   .myMPDmodalSettingsSidebar {
     position: sticky;
     top: 0;
+    max-height: max(0px, calc(100dvh - 2 * var(--bs-dialog-margin) - 10rem));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 }
