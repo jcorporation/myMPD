@@ -756,19 +756,29 @@ static X509 *sign_certificate_request(EVP_PKEY *ca_key, X509 *ca_cert, X509_REQ 
  * @return newly allocated key or NULL on error
  */
 static EVP_PKEY *generate_keypair(int key_type, unsigned key_bits) {
+    ERR_clear_error();
     #ifdef OPENSSL_VERSION_MAJOR
+        EVP_PKEY *pkey = NULL;
         if (key_type == EVP_PKEY_RSA) {
-            return EVP_RSA_gen(key_bits);
+            pkey = EVP_RSA_gen(key_bits);
         }
-        if (key_type == EVP_PKEY_EC) {
+        else if (key_type == EVP_PKEY_EC) {
             switch (key_bits) {
-                case 256: return EVP_EC_gen("P-256");
-                case 384: return EVP_EC_gen("P-384");
+                case 256: pkey = EVP_EC_gen("P-256"); break;
+                case 384: pkey = EVP_EC_gen("P-384"); break;
                 default:
                     MYMPD_LOG_ERROR(NULL, "Invalid private key length");
                     return NULL;
             }
         }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Invalid private key type");
+            return NULL;
+        }
+        if (pkey == NULL) {
+            MYMPD_LOG_ERROR(NULL, "Error generating private key: %s", ERR_error_string(ERR_get_error(), NULL));
+        }
+        return pkey;
     #else
         // Support older versions of OpenSSL.
         // Ignore key type, always use rsa keys.
@@ -776,25 +786,27 @@ static EVP_PKEY *generate_keypair(int key_type, unsigned key_bits) {
         EVP_PKEY *pkey = NULL;
         EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);
         if (!ctx) {
+            MYMPD_LOG_ERROR(NULL, "Error creating private key context: %s", ERR_error_string(ERR_get_error(), NULL));
             return NULL;
         }
         if (EVP_PKEY_keygen_init(ctx) <= 0) {
+            MYMPD_LOG_ERROR(NULL, "Error initializing private key generation: %s", ERR_error_string(ERR_get_error(), NULL));
             EVP_PKEY_CTX_free(ctx);
             return NULL;
         }
         if (EVP_PKEY_CTX_set_rsa_keygen_bits(ctx, (int)key_bits) <= 0) {
+            MYMPD_LOG_ERROR(NULL, "Error setting private key length: %s", ERR_error_string(ERR_get_error(), NULL));
             EVP_PKEY_CTX_free(ctx);
             return NULL;
         }
         if (EVP_PKEY_keygen(ctx, &pkey) <= 0) {
+            MYMPD_LOG_ERROR(NULL, "Error generating private key: %s", ERR_error_string(ERR_get_error(), NULL));
             EVP_PKEY_CTX_free(ctx);
             return NULL;
         }
         EVP_PKEY_CTX_free(ctx);
         return pkey;
     #endif
-    MYMPD_LOG_ERROR(NULL, "Invalid private key type");
-    return NULL;
 }
 
 /**
