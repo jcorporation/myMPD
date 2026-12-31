@@ -23,6 +23,9 @@
     #include "src/webserver/mg_user_data.h"
 #endif
 
+#include <errno.h>
+#include <sys/stat.h>
+
 /**
  * Sends a raw http response message
  * @param mgr mongoose mgr
@@ -191,6 +194,13 @@ void webserver_serve_file(struct mg_connection *nc, struct mg_http_message *hm,
         const char *headers, const char *file)
 {
     MYMPD_LOG_DEBUG(NULL, "Serving file %s", file);
+    struct stat file_stat;
+    errno = 0;
+    if (stat(file, &file_stat) != 0) {
+        int errnum = errno;
+        MYMPD_LOG_WARN(NULL, "Can not stat file \"%s\" for HTTP response", file);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+    }
     static struct mg_http_serve_opts s_http_server_opts;
     sds send_headers = sdsnew(headers);
     send_headers = sdscatfmt(send_headers, "Connection: %s\r\n",
