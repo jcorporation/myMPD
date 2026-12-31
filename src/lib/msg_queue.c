@@ -174,7 +174,6 @@ void *mympd_queue_shift(struct t_mympd_queue *queue, int timeout_ms, unsigned id
             if (rc != 0) {
                 if (rc != ETIMEDOUT) {
                     MYMPD_LOG_ERROR(NULL, "Error in pthread_cond_timedwait: %d", rc);
-                    MYMPD_LOG_ERRNO(NULL, errno);
                 }
                 unlock_mutex(&queue->mutex);
                 return NULL;
