@@ -185,7 +185,10 @@ void forward_backend_to_frontend_stream(struct mg_connection *nc, int ev, void *
         case MG_EV_READ:
             if (backend_nc_data->frontend_nc != NULL) {
                 backend_nc_data->response_started = true;
-                mg_send(backend_nc_data->frontend_nc, nc->recv.buf, nc->recv.len);
+                if (mg_send(backend_nc_data->frontend_nc, nc->recv.buf, nc->recv.len) == false) {
+                    MYMPD_LOG_ERROR(NULL, "Failed to forward %lu bytes from backend connection %lu to frontend connection %lu for \"%s\"",
+                        (unsigned long)nc->recv.len, nc->id, backend_nc_data->frontend_nc->id, backend_nc_data->uri);
+                }
             }
             mg_iobuf_del(&nc->recv, 0, nc->recv.len);
             break;
