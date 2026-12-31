@@ -57,7 +57,7 @@ bool mympd_timer_read(int fd) {
 
 /**
  * Sets the relative timeout and interval for a timer fd.
- * Closes it on error.
+ * The caller retains ownership of the descriptor, including on error.
  * @param timer_fd timer fd
  * @param timeout relative timeout in seconds
  * @param interval interval in seconds
@@ -78,7 +78,6 @@ bool mympd_timer_set(int timer_fd, int timeout, int interval) {
     if (timerfd_settime(timer_fd, 0, &its, NULL) == -1) {
         MYMPD_LOG_ERROR(NULL, "Can not set expiration for timer");
         MYMPD_LOG_ERRNO(NULL, errno);
-        close(timer_fd);
         return false;
     }
     return true;

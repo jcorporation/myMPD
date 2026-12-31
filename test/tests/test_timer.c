@@ -8,10 +8,22 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/timer.h"
 #include "src/mympd_api/timer.h"
 #include "src/mympd_api/timer_handlers.h"
 
 #include <sys/stat.h>
+#include <sys/timerfd.h>
+
+UTEST(timer, test_timer_set_failure_keeps_fd_open) {
+    int fd = mympd_timer_create(CLOCK_MONOTONIC, 0, 0);
+    ASSERT_NE(fd, -1);
+    ASSERT_FALSE(mympd_timer_set(fd, -1, 0));
+
+    struct itimerspec its;
+    ASSERT_EQ(timerfd_gettime(fd, &its), 0);
+    mympd_timer_close(fd);
+}
 
 UTEST(timer, test_timer_add_replace_remove) {
     bool repopulate = false;
