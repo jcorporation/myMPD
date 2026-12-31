@@ -496,6 +496,7 @@ static bool icb_json_get_array_int64(const char *path, sds key, sds value, enum 
     int64_t value_int64;
     enum str2int_errno rc = str2int64(&value_int64, value);
     if (rc != STR2INT_SUCCESS) {
+        set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
         return false;
     }
     struct t_int_array *a = (struct t_int_array *)userdata;
@@ -541,6 +542,7 @@ static bool icb_json_get_array_uint(const char *path, sds key, sds value, enum j
     unsigned value_uint;
     enum str2int_errno rc = str2uint(&value_uint, value);
     if (rc != STR2INT_SUCCESS) {
+        set_parse_error(error, path, "", "Validation of value \"%s\" has failed", value);
         return false;
     }
     struct t_int_array *a = (struct t_int_array *)userdata;
