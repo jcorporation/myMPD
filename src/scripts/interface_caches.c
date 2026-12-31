@@ -126,14 +126,16 @@ int lua_caches_images_write(lua_State *lua_vm) {
     }
     sds dst = cache_disk_images_get_basename(config->cachedir, type, uri, 0);
     dst = sdscatfmt(dst, ".%s", ext);
-    lua_pop(lua_vm, n);
     if (is_image(dst) == false) {
+        lua_pop(lua_vm, n);
         FREE_SDS(dst);
         lua_pushnumber(lua_vm, 1);
         lua_pushstring(lua_vm, "File is not an image");
         return 2;
     }
-    if (rename_file(src, dst) == false) {
+    bool rename_rc = rename_file(src, dst);
+    lua_pop(lua_vm, n);
+    if (rename_rc == false) {
         FREE_SDS(dst);
         lua_pushnumber(lua_vm, 1);
         lua_pushstring(lua_vm, "Failure renaming file");
