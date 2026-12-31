@@ -144,8 +144,14 @@ bool jukebox_file_read(struct t_partition_state *partition_state) {
     // check for expected jukebox_mode
     enum jukebox_modes jukebox_mode = (enum jukebox_modes)mpack_node_int(mpack_node_map_cstr(root, "jukeboxMode"));
     if (jukebox_mode != partition_state->jukebox.mode) {
+        mpack_error_t tree_error = mpack_tree_error(&tree);
         mpack_tree_destroy(&tree);
-        MYMPD_LOG_INFO(NULL, "Unexpected jukebox mode, ignoring saved jukebox queue");
+        if (tree_error != mpack_ok) {
+            MYMPD_LOG_WARN(partition_state->name, "Can not read saved jukebox queue: %s", mpack_error_to_string(tree_error));
+        }
+        else {
+            MYMPD_LOG_INFO(partition_state->name, "Unexpected jukebox mode, ignoring saved jukebox queue");
+        }
         return false;
     }
 
@@ -166,6 +172,11 @@ bool jukebox_file_read(struct t_partition_state *partition_state) {
     bool rc = mpack_tree_destroy(&tree) != mpack_ok
         ? false
         : true;
-    MYMPD_LOG_INFO(NULL, "Read %u jukebox queue entries from disc", partition_state->jukebox.queue->length);
+    if (rc == true) {
+        MYMPD_LOG_INFO(partition_state->name, "Read %u jukebox queue entries from disc", partition_state->jukebox.queue->length);
+    }
+    else {
+        MYMPD_LOG_WARN(partition_state->name, "Reading jukebox queue from disc failed");
+    }
     return rc;
 }

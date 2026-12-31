@@ -110,6 +110,11 @@ bool last_played_file_read(struct t_partition_state *partition_state) {
     bool rc = mpack_tree_destroy(&tree) != mpack_ok
         ? false
         : true;
-    MYMPD_LOG_INFO(partition_state->name, "Read %u last_played entries from disc", partition_state->last_played.length);
+    if (rc == true) {
+        MYMPD_LOG_INFO(partition_state->name, "Read %u last_played entries from disc", partition_state->last_played.length);
+    }
+    else {
+        MYMPD_LOG_WARN(partition_state->name, "Reading last played list from disc failed");
+    }
     return rc;
 }
