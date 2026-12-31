@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "WebradioDBを更新",
     "Updating caches": "キャッシュを更新中",
     "Updating MPD database": "MPDデータベースを更新中",
-    "Updating smart playlist %{playlist} failed": "スマートプレイリスト %{playlist} の更新に失敗しました",
+    "Updating smart playlist %{playlist} failed: %{error}": "スマートプレイリスト %{playlist} の更新に失敗しました: %{error}",
     "Uri": "URI",
     "URI": "",
     "URI is already saved as webradio favorite": "",

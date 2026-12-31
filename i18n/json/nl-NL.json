@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "WebradioDB updaten",
     "Updating caches": "Caches worden geüpdatet",
     "Updating MPD database": "MPD Database wordt bijgewerkt",
-    "Updating smart playlist %{playlist} failed": "Updaten slimmme afspeellijst %{playlist} mislukt ",
+    "Updating smart playlist %{playlist} failed: %{error}": "Updaten slimmme afspeellijst %{playlist} mislukt: %{error}",
     "Uri": "Url",
     "URI": "URI",
     "URI is already saved as webradio favorite": "",

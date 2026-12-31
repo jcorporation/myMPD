@@ -374,7 +374,7 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                 break;
             }
             if (json_get_string(request->data, "$.params.plist", 1, 200, &sds_buf1, vcb_isfilename, &parse_error) == true) {
-                rc = mympd_worker_smartpls_update(mympd_worker_state, sds_buf1);
+                rc = mympd_worker_smartpls_update(mympd_worker_state, sds_buf1, &error);
                 if (rc == true) {
                     response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_INFO, "Smart playlist %{playlist} updated", 2, "playlist", sds_buf1);
@@ -383,8 +383,9 @@ void mympd_worker_api(struct t_mympd_worker_state *mympd_worker_state) {
                     send_jsonrpc_event(JSONRPC_EVENT_UPDATE_STORED_PLAYLIST, MPD_PARTITION_ALL);
                 }
                 else {
+                    MYMPD_LOG_ERROR(NULL, "Updating smart playlist \"%s\" failed: %s", sds_buf1, error);
                     response->data = jsonrpc_respond_message_phrase(response->data, request->cmd_id, request->id,
-                        JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, "Updating smart playlist %{playlist} failed", 2, "playlist", sds_buf1);
+                        JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, "Updating smart playlist %{playlist} failed: %{error}", 4, "playlist", sds_buf1, "error", error);
                 }
             }
             break;

@@ -1231,7 +1231,7 @@
     "Update WebradioDB": "",
     "Updating caches": "",
     "Updating MPD database": "Päivitetään MPD tietokantaa",
-    "Updating smart playlist %{playlist} failed": "Älykkään soittolistan %{playlist} päivitys epäonnistui",
+    "Updating smart playlist %{playlist} failed: %{error}": "Älykkään soittolistan %{playlist} päivitys epäonnistui: %{error}",
     "Uri": "",
     "URI": "",
     "URI is already saved as webradio favorite": "",

@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "更新网络电台数据库",
     "Updating caches": "正在更新缓存",
     "Updating MPD database": "正在更新 MPD 数据库",
-    "Updating smart playlist %{playlist} failed": "更新智能播放列表%{playlist}失败",
+    "Updating smart playlist %{playlist} failed: %{error}": "更新智能播放列表%{playlist}失败: %{error}",
     "Uri": "定址",
     "URI": "定址",
     "URI is already saved as webradio favorite": "",

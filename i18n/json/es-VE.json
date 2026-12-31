@@ -1231,7 +1231,7 @@
     "Update WebradioDB": "",
     "Updating caches": "",
     "Updating MPD database": "Actualizando base de datos MPD",
-    "Updating smart playlist %{playlist} failed": "Error actualizando de lista de reproducción inteligente %{playlist} ",
+    "Updating smart playlist %{playlist} failed: %{error}": "Error actualizando de lista de reproducción inteligente %{playlist}: %{error}",
     "Uri": "",
     "URI": "",
     "URI is already saved as webradio favorite": "",

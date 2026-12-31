@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "Aktualizacja WebradioDB",
     "Updating caches": "Aktualizowanie pamięci podręcznej",
     "Updating MPD database": "Aktualizacja bazy MPD",
-    "Updating smart playlist %{playlist} failed": "Aktualizacja dynamicznej playlisty %{playlist} nie powiodła się",
+    "Updating smart playlist %{playlist} failed: %{error}": "Aktualizacja dynamicznej playlisty %{playlist} nie powiodła się: %{error}",
     "Uri": "URL",
     "URI": "URI",
     "URI is already saved as webradio favorite": "",

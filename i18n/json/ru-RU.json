@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "Обновить БД Webradio",
     "Updating caches": "Обновление кэша",
     "Updating MPD database": "Обновление базы данных MPD",
-    "Updating smart playlist %{playlist} failed": "Умный плейлист %{playlist} не может быть обновлен",
+    "Updating smart playlist %{playlist} failed: %{error}": "Умный плейлист %{playlist} не может быть обновлен: %{error}",
     "Uri": "URL",
     "URI": "URL",
     "URI is already saved as webradio favorite": "",

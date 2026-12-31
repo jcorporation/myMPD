@@ -339,6 +339,7 @@ int mympd_client_playlist_validate(struct t_partition_state *partition_state, co
  * @return true on success else false
  */
 bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, const char *playlist, sds *error) {
+    assert(error != NULL && *error != NULL);
     MYMPD_LOG_INFO(partition_state->name, "Shuffling playlist %s", playlist);
     // Get the whole playlist as array
     struct t_sds_array *plist_array = mympd_client_playlist_get_array(partition_state, playlist, error);
@@ -420,6 +421,7 @@ bool mympd_client_playlist_shuffle(struct t_partition_state *partition_state, co
  * @return true on success else false
  */
 bool mympd_client_playlist_sort(struct t_partition_state *partition_state, const char *playlist, const char *tagstr, bool sortdesc, sds *error) {
+    assert(error != NULL && *error != NULL);
     bool rc = playlist_sort(partition_state, playlist, tagstr, sortdesc, error);
     enable_mpd_tags(partition_state, &partition_state->mpd_state->tags_mympd);
     return rc;
@@ -673,6 +675,7 @@ enum playlist_sort_types playlist_parse_sort(const char *str) {
  * @return true on success else false
  */
 static bool playlist_sort(struct t_partition_state *partition_state, const char *playlist, const char *tagstr, bool sortdesc, sds *error) {
+    assert(error != NULL && *error != NULL);
     MYMPD_LOG_INFO(partition_state->name, "Sorting playlist \"%s\" by tag \"%s\"", playlist, tagstr);
     struct t_mympd_mpd_tags sort_tags = {
         .len = 1,

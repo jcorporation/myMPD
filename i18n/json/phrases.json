@@ -1064,7 +1064,7 @@
 {"term":"Updates the timestamp of a file."},
 {"term":"Updating MPD database"},
 {"term":"Updating caches"},
-{"term":"Updating smart playlist %{playlist} failed"},
+{"term":"Updating smart playlist %{playlist} failed: %{error}"},
 {"term":"Uri"},
 {"term":"Uri not found in WebradioDB"},
 {"term":"Use different MPD host for sticker database"},

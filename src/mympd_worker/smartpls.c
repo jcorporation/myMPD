@@ -30,6 +30,7 @@
 #include "src/mympd_client/shortcuts.h"
 #include "src/mympd_client/stickerdb/stickerdb.h"
 
+#include <assert.h>
 #include <dirent.h>
 #include <errno.h>
 #include <limits.h>
@@ -127,13 +128,15 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
             db_mtime > playlist_mtime ||
             smartpls_mtime > playlist_mtime)
         {
-            if (mympd_worker_smartpls_update(mympd_worker_state, next_file->d_name) == true) {
+            sds error = sdsempty();
+            if (mympd_worker_smartpls_update(mympd_worker_state, next_file->d_name, &error) == true) {
                 updated++;
             }
             else {
-                MYMPD_LOG_WARN(NULL, "Smart playlist update failed: %s", next_file->d_name);
+                MYMPD_LOG_WARN(NULL, "Smart playlist update failed: %s: %s", next_file->d_name, error);
                 all_success = false;
             }
+            FREE_SDS(error);
         }
         else {
             MYMPD_LOG_INFO(NULL, "Update of smart playlist %s skipped, already up to date", next_file->d_name);
@@ -150,9 +153,11 @@ bool mympd_worker_smartpls_update_all(struct t_mympd_worker_state *mympd_worker_
  * Updates a smart playlist
  * @param mympd_worker_state pointer to the t_mympd_worker_state struct
  * @param playlist smart playlist to update
+ * @param error pointer to an initialized sds string for the error message
  * @return true on success, else false
  */
-bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_state, const char *playlist) {
+bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_state, const char *playlist, sds *error) {
+    assert(error != NULL && *error != NULL);
     if (mympd_worker_state->partition_state->mpd_state->feat.playlists == false) {
         MYMPD_LOG_WARN(NULL, "Playlists are disabled");
         return true;
@@ -162,6 +167,7 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
     int nread = 0;
     sds content = sds_getfile(sdsempty(), filename, SMARTPLS_SIZE_MAX, true, true, &nread);
     if (nread <= 0) {
+        *error = sdscatfmt(*error, "Could not read smart playlist \"%s\"", playlist);
         FREE_SDS(filename);
         FREE_SDS(content);
         return false;
@@ -180,6 +186,7 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
     // first get the type
     if (json_get_string(content, "$.type", 1, 200, &smartpltype, vcb_isalnum, NULL) != true) {
         MYMPD_LOG_ERROR(NULL, "Cant read smart playlist type from \"%s\"", filename);
+        *error = sdscatfmt(*error, "Could not parse smart playlist \"%s\"", playlist);
         FREE_SDS(filename);
         FREE_SDS(content);
         return false;
@@ -264,13 +271,13 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
         sdslen(sort) > 0)
     {
         if (strcmp(sort, "shuffle") == 0) {
-            rc = mympd_client_playlist_shuffle(mympd_worker_state->partition_state, temp_playlist, NULL);
+            rc = mympd_client_playlist_shuffle(mympd_worker_state->partition_state, temp_playlist, error);
         }
         else if (strcmp(smartpltype, "sticker") == 0 &&
                  sticker_sort_parse(sort) == MPD_STICKER_SORT_UNKNOWN)
         {
             // resort sticker based smart playlists by sort tag
-            rc = mympd_client_playlist_sort(mympd_worker_state->partition_state, temp_playlist, sort, sortdesc, NULL);
+            rc = mympd_client_playlist_sort(mympd_worker_state->partition_state, temp_playlist, sort, sortdesc, error);
         }
     }
 
@@ -288,6 +295,9 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
             // A successful search with no matches does not create an MPD playlist.
             rc = mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, playlist);
         }
+    }
+    if (rc == false && sdslen(*error) == 0) {
+        *error = sdscatfmt(*error, "Smart playlist update failed for \"%s\"", playlist);
     }
     if (rc == false && temp_playlist != NULL) {
         mympd_client_playlist_delete_if_exists(mympd_worker_state->partition_state, temp_playlist);

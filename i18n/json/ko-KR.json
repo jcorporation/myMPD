@@ -1226,7 +1226,7 @@
     "Update WebradioDB": "웹라디오 DB 업데이트",
     "Updating caches": "캐시 업데이트 중",
     "Updating MPD database": "MPD 데이터베이스 업데이트 중",
-    "Updating smart playlist %{playlist} failed": "%{playlist} 스마트 연주목록 업데이트 실패",
+    "Updating smart playlist %{playlist} failed: %{error}": "%{playlist} 스마트 연주목록 업데이트 실패: %{error}",
     "Uri": "Url",
     "URI": "URI",
     "URI is already saved as webradio favorite": "URI는 이미 웹 라디오 즐겨찾기에 저장되었습니다",
