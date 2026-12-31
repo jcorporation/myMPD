@@ -12,6 +12,7 @@
 
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_rpc.h"
+#include "src/lib/log.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/mympd_client/errorhandler.h"
 
@@ -49,6 +50,9 @@ sds mympd_api_mounts_list(struct t_partition_state *partition_state, sds buffer,
                     returned_entities++;
                 }
                 total_entities++;
+            }
+            else {
+                MYMPD_LOG_DEBUG(partition_state->name, "Skipping MPD mount without a URI or storage");
             }
             mpd_mount_free(mount);
         }
