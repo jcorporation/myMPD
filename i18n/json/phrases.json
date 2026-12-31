@@ -794,6 +794,7 @@
 {"term":"Radio favorites"},
 {"term":"Random"},
 {"term":"Random albums"},
+{"term":"Random selection failed"},
 {"term":"Rating"},
 {"term":"Read an ascii file."},
 {"term":"Reconnect"},

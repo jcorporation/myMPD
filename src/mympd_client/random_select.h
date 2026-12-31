@@ -35,8 +35,8 @@ struct t_random_add_constraints {
 
 unsigned random_select_albums(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         struct t_cache *album_cache, unsigned add_albums, struct t_list *queue_list, struct t_list *add_list,
-        struct t_random_add_constraints *constraints);
+        struct t_random_add_constraints *constraints, bool *success);
 unsigned random_select_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         unsigned add_songs, const char *playlist, struct t_list *queue_list, struct t_list *add_list,
-        struct t_random_add_constraints *constraints);
+        struct t_random_add_constraints *constraints, bool *success);
 #endif

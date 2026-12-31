@@ -54,25 +54,36 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
 
     unsigned new_length = 0;
     bool add_success = true;
+    bool selection_success = true;
     sds error = sdsempty();
     if (mode == JUKEBOX_ADD_ALBUM) {
         if (cache_get_read_lock(mympd_worker_state->album_cache) == true) {
             new_length = random_select_albums(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
-                mympd_worker_state->album_cache, add, NULL, &add_list, &constraints);
-            if (new_length > 0) {
+                mympd_worker_state->album_cache, add, NULL, &add_list, &constraints, &selection_success);
+            if (selection_success == true && new_length > 0) {
                 add_success = mympd_client_add_album_list_to_queue(mympd_worker_state->partition_state,
                     mympd_worker_state->album_cache, &add_list, UINT_MAX, MPD_POSITION_ABSOLUTE, &error);
+            }
+            else if (selection_success == false) {
+                add_success = false;
+                error = sdscat(error, "Random selection failed");
             }
             cache_release_lock(mympd_worker_state->album_cache);
         }
         else {
             MYMPD_LOG_WARN(partition, "Could not acquire album cache lock for random selection");
+            add_success = false;
+            error = sdscat(error, "Can not get lock for album cache");
         }
     }
     else if  (mode == JUKEBOX_ADD_SONG){
         new_length = random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
-            add, plist, NULL, &add_list, &constraints);
-        if (new_length > 0) {
+            add, plist, NULL, &add_list, &constraints, &selection_success);
+        if (selection_success == false) {
+            add_success = false;
+            error = sdscat(error, "Random selection failed");
+        }
+        else if (new_length > 0) {
             add_success = mympd_client_add_uri_list_to_queue(mympd_worker_state->partition_state,
                 &add_list, UINT_MAX, MPD_POSITION_ABSOLUTE, &error);
         }
@@ -113,6 +124,7 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
 sds mympd_worker_list_random(struct t_mympd_worker_state *mympd_worker_state, sds buffer, unsigned request_id,
         unsigned quantity, unsigned mode, sds plist)
 {
+    bool selection_success = true;
     struct t_random_add_constraints constraints = {
         .filter_include = NULL,
         .filter_exclude = NULL,
@@ -129,7 +141,14 @@ sds mympd_worker_list_random(struct t_mympd_worker_state *mympd_worker_state, sd
     if (mode == JUKEBOX_ADD_ALBUM) {
         if (cache_get_read_lock(mympd_worker_state->album_cache) == true) {
             random_select_albums(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
-                mympd_worker_state->album_cache, quantity, NULL, &add_list, &constraints);
+                mympd_worker_state->album_cache, quantity, NULL, &add_list, &constraints, &selection_success);
+            if (selection_success == false) {
+                cache_release_lock(mympd_worker_state->album_cache);
+                list_clear(&add_list);
+                buffer = jsonrpc_respond_message_phrase(buffer, MYMPD_API_DATABASE_LIST_RANDOM, request_id,
+                    JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Random selection failed", 0);
+                return buffer;
+            }
             buffer = jsonrpc_respond_start(buffer, MYMPD_API_DATABASE_LIST_RANDOM, request_id);
             buffer = sdscat(buffer, "\"data\":[");
             struct t_list_node *current = add_list.head;
@@ -162,7 +181,13 @@ sds mympd_worker_list_random(struct t_mympd_worker_state *mympd_worker_state, sd
     }
     else if (mode == JUKEBOX_ADD_SONG){
         random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb,
-            quantity, plist, NULL, &add_list, &constraints);
+            quantity, plist, NULL, &add_list, &constraints, &selection_success);
+        if (selection_success == false) {
+            list_clear(&add_list);
+            buffer = jsonrpc_respond_message_phrase(buffer, MYMPD_API_DATABASE_LIST_RANDOM, request_id,
+                JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "Random selection failed", 0);
+            return buffer;
+        }
         buffer = jsonrpc_respond_start(buffer, MYMPD_API_DATABASE_LIST_RANDOM, request_id);
         buffer = sdscat(buffer, "\"data\":[");
         struct t_list_node *current = add_list.head;

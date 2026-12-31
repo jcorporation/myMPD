@@ -64,14 +64,17 @@ enum random_add_uniq_result {
  * @param queue_list list of current songs in mpd queue and last played
  * @param add_list list to add the albums
  * @param constraints constraints for album selection
+ * @param success set to false if random selection failed
  * @return new length of add_list
  */
 unsigned random_select_albums(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         struct t_cache *album_cache, unsigned add_albums, struct t_list *queue_list, struct t_list *add_list,
-        struct t_random_add_constraints *constraints)
+        struct t_random_add_constraints *constraints, bool *success)
 {
+    *success = true;
     if (album_cache->cache == NULL) {
         MYMPD_LOG_WARN(partition_state->name, "Album cache is null, can not add random albums");
+        *success = false;
         return add_list->length;
     }
 
@@ -131,6 +134,7 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
             unsigned random_album = randrange_fast(0, lineno);
             if (errno != 0) {
                 MYMPD_LOG_ERROR(partition_state->name, "Can not generate random album index");
+                *success = false;
                 break;
             }
             if (random_album < add_albums) {
@@ -138,6 +142,7 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
                     // append to fill the queue
                     if (list_push(add_list, albumid, lineno, tag_value, NULL) == false) {
                         MYMPD_LOG_ERROR(partition_state->name, "Can't push element to list");
+                        *success = false;
                     }
                 }
                 else {
@@ -149,12 +154,14 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
                         unsigned random_pos = randrange_fast(0, add_albums);
                         if (errno != 0) {
                             MYMPD_LOG_ERROR(partition_state->name, "Can not generate random album position");
+                            *success = false;
                             break;
                         }
                         pos += random_pos;
                     }
                     if (list_replace(add_list, pos, albumid, lineno, tag_value, NULL) == false) {
                         MYMPD_LOG_ERROR(partition_state->name, "Can't replace list element pos %u", pos);
+                        *success = false;
                     }
                 }
             }
@@ -185,12 +192,14 @@ unsigned random_select_albums(struct t_partition_state *partition_state, struct 
  * @param queue_list list of current songs in mpd queue and last played
  * @param add_list list to add the songs
  * @param constraints constraints for song selection
+ * @param success set to false if random selection failed
  * @return new length of add_list
  */
 unsigned random_select_songs(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         unsigned add_songs, const char *playlist, struct t_list *queue_list, struct t_list *add_list,
-        struct t_random_add_constraints *constraints)
+        struct t_random_add_constraints *constraints, bool *success)
 {
+    *success = true;
     unsigned initial_length = add_list->length;
     unsigned add_list_expected_len = add_songs;
     if (add_list->length >= add_songs) {
@@ -252,6 +261,7 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
             {
                 MYMPD_LOG_ERROR(partition_state->name, "Error creating MPD db search command");
                 mpd_search_cancel(partition_state->conn);
+                *success = false;
                 break;
             }
             mpd_search_commit(partition_state->conn);
@@ -265,6 +275,7 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
             {
                 MYMPD_LOG_ERROR(partition_state->name, "Error creating MPD playlist search command");
                 mpd_search_cancel(partition_state->conn);
+                *success = false;
                 break;
             }
             mpd_search_commit(partition_state->conn);
@@ -272,6 +283,7 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
         else {
             if (mympd_send_list_playlist_range_meta(partition_state, playlist, start, end) == false) {
                 MYMPD_LOG_ERROR(partition_state->name, "Error in response to command: mympd_send_list_playlist_range_meta");
+                *success = false;
                 break;
             }
         }
@@ -297,6 +309,8 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
                 unsigned random_song = randrange_fast(0, lineno);
                 if (errno != 0) {
                     MYMPD_LOG_ERROR(partition_state->name, "Can not generate random song index");
+                    *success = false;
+                    mpd_song_free(song);
                     break;
                 }
                 if (random_song < add_songs) {
@@ -304,6 +318,7 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
                         // append to fill the queue
                         if (list_push(add_list, uri, lineno, tag_value, NULL) == false) {
                             MYMPD_LOG_ERROR(partition_state->name, "Can't push element to list");
+                            *success = false;
                         }
                     }
                     else {
@@ -315,12 +330,15 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
                             unsigned random_pos = randrange_fast(0, add_songs);
                             if (errno != 0) {
                                 MYMPD_LOG_ERROR(partition_state->name, "Can not generate random song position");
+                                *success = false;
+                                mpd_song_free(song);
                                 break;
                             }
                             pos += random_pos;
                         }
                         if (list_replace(add_list, pos, uri, lineno, tag_value, NULL) == false) {
                             MYMPD_LOG_ERROR(partition_state->name, "Can't replace list element pos %u", pos);
+                            *success = false;
                         }
                     }
                 }
@@ -332,6 +350,7 @@ unsigned random_select_songs(struct t_partition_state *partition_state, struct t
             mpd_song_free(song);
         }
         if (mympd_check_error_and_recover(partition_state, NULL, "mpd_search_db_songs") == false) {
+            *success = false;
             break;
         }
         start = end;

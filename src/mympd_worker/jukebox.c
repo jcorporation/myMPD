@@ -88,11 +88,12 @@ bool mympd_worker_jukebox_queue_fill(struct t_mympd_worker_state *mympd_worker_s
 
     unsigned expected_length;
     unsigned new_length = 0;
+    bool selection_success = true;
     if (mympd_worker_state->partition_state->jukebox.mode == JUKEBOX_ADD_ALBUM) {
         expected_length = mympd_worker_state->config->jukebox_queue_length_album + add_songs;
         if (cache_get_read_lock(mympd_worker_state->album_cache) == true) {
             new_length = random_select_albums(mympd_worker_state->partition_state, mympd_worker_state->stickerdb, mympd_worker_state->album_cache,
-                expected_length, queue_list, mympd_worker_state->partition_state->jukebox.queue, &constraints);
+                expected_length, queue_list, mympd_worker_state->partition_state->jukebox.queue, &constraints, &selection_success);
             cache_release_lock(mympd_worker_state->album_cache);
         }
         else {
@@ -103,13 +104,18 @@ bool mympd_worker_jukebox_queue_fill(struct t_mympd_worker_state *mympd_worker_s
     else if (mympd_worker_state->partition_state->jukebox.mode == JUKEBOX_ADD_SONG) {
         expected_length = mympd_worker_state->config->jukebox_queue_length_song + add_songs;
         new_length = random_select_songs(mympd_worker_state->partition_state, mympd_worker_state->stickerdb, expected_length,
-            mympd_worker_state->partition_state->jukebox.playlist, queue_list, mympd_worker_state->partition_state->jukebox.queue, &constraints);
+            mympd_worker_state->partition_state->jukebox.playlist, queue_list, mympd_worker_state->partition_state->jukebox.queue,
+            &constraints, &selection_success);
     }
     else {
         *error = sdscat(*error, "Jukebox is disabled");
         return false;
     }
 
+    if (selection_success == false) {
+        *error = sdscat(*error, "Random selection failed");
+        return false;
+    }
     if (new_length < expected_length) {
         MYMPD_LOG_WARN(mympd_worker_state->partition_state->name, "Jukebox queue didn't contain %u entries", expected_length);
         *error = sdscat(*error, "Filling jukebox queue failed");
