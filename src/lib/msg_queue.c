@@ -82,6 +82,14 @@ struct t_mympd_queue *mympd_queue_create(const char *name, enum mympd_queue_type
 void *mympd_queue_free(struct t_mympd_queue *queue) {
     mympd_queue_expire_age(queue, 0);
     event_fd_close(queue->event_fd);
+    int rc = pthread_cond_destroy(&queue->wakeup);
+    if (rc != 0) {
+        MYMPD_LOG_ERROR(NULL, "Error destroying message queue condition variable for %s: %d", queue->name, rc);
+    }
+    rc = pthread_mutex_destroy(&queue->mutex);
+    if (rc != 0) {
+        MYMPD_LOG_ERROR(NULL, "Error destroying message queue mutex for %s: %d", queue->name, rc);
+    }
     FREE_PTR(queue);
     return NULL;
 }
