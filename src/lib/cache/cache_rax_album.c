@@ -156,12 +156,14 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
         mpack_node_t value_node = mpack_node_array_at(tags_node, i);
         char *value = mpack_node_cstr_alloc(value_node, JSONRPC_STR_MAX);
         if (value == NULL) {
+            MYMPD_LOG_WARN(NULL, "Can not read album cache tag at index %zu", i);
             break;
         }
         enum mpd_tag_type tag = mpd_tag_name_parse(value);
         if (tag != MPD_TAG_UNKNOWN) {
             if (album_tags->len >= MPD_TAG_COUNT) {
-                MYMPD_LOG_ERROR(NULL, "Excessive tag count");
+                MYMPD_LOG_ERROR(NULL, "Ignoring album cache tag \"%s\" at index %zu; maximum tag count %d exceeded",
+                    value, i, MPD_TAG_COUNT);
             } else {
                 album_tags->tags[album_tags->len++] = tag;
             }
@@ -187,6 +189,9 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
                 MYMPD_LOG_ERROR(NULL, "Duplicate key in album cache file found: %s", key);
                 album_free(album);
             }
+        }
+        else {
+            MYMPD_LOG_WARN(NULL, "Skipping album cache entry at index %zu without a URI", i);
         }
     }
     FREE_SDS(key);
