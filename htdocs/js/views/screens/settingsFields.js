@@ -29,9 +29,9 @@ function createFieldItem(field) {
     return elCreateNodes('li', {"class": ["list-group-item", "myMPDclickable"], "draggable": "true", "data-field": field}, [
         document.createTextNode(tn(field)),
         elCreateNodes('div', {'class': ["btn-group", "float-end", "myMPDfieldsEnabledBtns"]}, [
-            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'x-lg'),
-            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow-up'),
-            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow-down')
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'remove', 'title': tn('Remove')}, 'x-lg'),
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'up', 'title': tn('Move up')}, 'arrow-up'),
+            elCreateIcon('button', {"type": "button", "class": ["btn-solid", "btn-sm", "theme-secondary", "myMPDicon", "myMPDiconSm", "pt-0", "pb-0"], 'data-action':'down', 'title': tn('Move down')}, 'arrow-down')
         ])
     ]);
 }

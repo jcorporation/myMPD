@@ -20,12 +20,17 @@
   --bs-menu-divider-margin-x: 0;
   --bs-z-menu: 1080;
   --bs-focus-ring-width: 1px;
-  --bs-primary-focus-ring: var(--mympd-highlightcolor);
   --bs-primary-base: var(--mympd-highlightcolor);
   --bs-primary-fg: var(--mympd-highlightcolor-contrast);
-  --bs-link-decoration: none;
+  --bs-primary-fg-emphasis: var(--mympd-highlightcolor-contrast);
   --bs-primary-bg: var(--mympd-highlightcolor);
+  --bs-primary-bg-subtle: var(--mympd-highlightcolor);
+  --bs-primary-bg-muted: var(--mympd-highlightcolor);
+  --bs-primary-border: var(--mympd-highlightcolor);
+  --bs-primary-focus-ring: var(--mympd-highlightcolor);
+  --bs-primary-contrast: var(--mympd-highlightcolor-contrast);
   --bs-theme-bg: var(--mympd-navbar-bg);
+  --bs-theme-contrast: var(--bs-theme-fg);
 }
 
 .input-group {
