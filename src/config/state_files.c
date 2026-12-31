@@ -109,11 +109,16 @@ bool check_partition_state_dir(sds workdir, sds partition) {
         return false;
     }
     sds state_dir_name = sdscatfmt(sdsempty(), "%S/%s/%S", workdir, DIR_WORK_STATE_PARTITIONS, partition);
+    errno = 0;
     DIR *state_dir = opendir(state_dir_name);
-    FREE_SDS(state_dir_name);
     if (state_dir == NULL) {
+        int errnum = errno;
+        MYMPD_LOG_DEBUG(NULL, "Error opening partition state directory \"%s\"", state_dir_name);
+        MYMPD_LOG_ERRNO(NULL, errnum);
+        FREE_SDS(state_dir_name);
         return false;
     }
+    FREE_SDS(state_dir_name);
     closedir(state_dir);
     return true;
 }
