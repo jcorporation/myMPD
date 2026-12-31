@@ -267,6 +267,7 @@ bool jukebox_add_to_queue(struct t_partition_state *partition_state,
     // start playback
     mympd_client_queue_status_update(partition_state);
     if (partition_state->conn_state != MPD_CONNECTED) {
+        MYMPD_LOG_ERROR(partition_state->name, "Connection lost before jukebox playback could start");
         *error = sdscat(*error, "Start playing failed");
         return false;
     }
