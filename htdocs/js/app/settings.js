@@ -35,7 +35,7 @@ function validateWebuiSettings(obj) {
         obj.webuiSettings.maxElementsPerPage < 25 ||
         obj.webuiSettings.maxElementsPerPage > 1000)
     {
-        obj.webuiSettings.maxElementsPerPage = 1;
+        obj.webuiSettings.maxElementsPerPage = settingsWebuiFields.maxElementsPerPage.defaultValue;
     }
     if (Object.prototype.hasOwnProperty.call(
         settingsWebuiFields.initialSidebarState.validValues,
