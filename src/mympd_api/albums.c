@@ -316,12 +316,17 @@ sds mympd_api_album_list(struct t_mympd_state *mympd_state, struct t_partition_s
         ? array_sort_by_value_i_key_value_p(albums, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC)
         : array_sort_by_key_value_p_value_i(albums, sortdesc == true ? ARRAY_SORT_DESC : ARRAY_SORT_ASC);
 
-    if (array_error == true ||
-        sort_rc == false)
-    {
+    if (array_error == true) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not build album results");
         array_free(albums, NULL);
-        return jsonrpc_respond_message(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
-            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not sort album results");
+        return jsonrpc_respond_message_phrase(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
+            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not build album results", 0);
+    }
+    if (sort_rc == false) {
+        MYMPD_LOG_ERROR(partition_state->name, "Could not sort album results");
+        array_free(albums, NULL);
+        return jsonrpc_respond_message_phrase(buffer, MYMPD_API_DATABASE_ALBUM_LIST, request_id,
+            JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Could not sort album results", 0);
     }
 
     //print album list
