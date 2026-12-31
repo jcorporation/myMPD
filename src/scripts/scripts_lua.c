@@ -99,11 +99,13 @@ bool script_start(struct t_scripts_state *scripts_state, sds scriptname, struct 
         MYMPD_LOG_DEBUG(partition, "Compiling lua script");
         rc = script_load(script_arg, data->script);
         if (rc == 0) {
-            if (save_bytecode(script_arg->lua_vm, data) == 0) {
+            int dump_rc = save_bytecode(script_arg->lua_vm, data);
+            if (dump_rc == 0) {
                 MYMPD_LOG_DEBUG(partition, "Lua byte code cached successfully");
             }
             else {
-                MYMPD_LOG_ERROR(partition, "Error caching lua bytecode");
+                MYMPD_LOG_ERROR(partition, "Error caching Lua bytecode for script \"%s\": lua_dump returned %d",
+                    script_arg->script_name, dump_rc);
             }
         }
     }
