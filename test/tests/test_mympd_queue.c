@@ -12,6 +12,7 @@
 #include "src/lib/api/request.h"
 #include "src/lib/event.h"
 #include "src/lib/msg_queue.h"
+#include "src/lib/sds/sds_extras.h"
 
 #include <pthread.h>
 
@@ -134,6 +135,22 @@ UTEST(mympd_queue, event) {
     ASSERT_TRUE(rc);
     rc = event_eventfd_read(test_queue->event_fd);
     ASSERT_TRUE(rc);
+    mympd_queue_free(test_queue);
+}
+
+UTEST(mympd_queue, push_after_stop_preserves_data) {
+    struct t_mympd_queue *test_queue = mympd_queue_create("test", QUEUE_TYPE_REQUEST, false);
+    sds test_data = sdsnew("test");
+
+    mympd_queue_stop(test_queue);
+
+    ASSERT_FALSE(mympd_queue_push(test_queue, test_data, 0));
+    ASSERT_STREQ("test", test_data);
+    ASSERT_EQ(0U, test_queue->length);
+    ASSERT_TRUE(test_queue->head == NULL);
+    ASSERT_TRUE(test_queue->tail == NULL);
+
+    FREE_SDS(test_data);
     mympd_queue_free(test_queue);
 }
 

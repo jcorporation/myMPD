@@ -117,12 +117,16 @@ void mympd_queue_stop(struct t_mympd_queue *queue) {
  * @param queue pointer to the queue
  * @param data struct t_work_request or t_work_response
  * @param id id of the queue entry
- * @return true on success else false
+ * @return true on success; false if stopped, with data ownership retained by the caller
  */
 bool mympd_queue_push(struct t_mympd_queue *queue, void *data, unsigned id) {
     int rc = pthread_mutex_lock(&queue->mutex);
     if (rc != 0) {
         MYMPD_LOG_ERROR(NULL, "Error in pthread_mutex_lock: %d", rc);
+        return false;
+    }
+    if (queue->stopped == true) {
+        unlock_mutex(&queue->mutex);
         return false;
     }
     struct t_mympd_msg* new_node = malloc_assert(sizeof(struct t_mympd_msg));
