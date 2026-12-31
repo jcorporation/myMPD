@@ -812,6 +812,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     bool trigger_saved = mympd_api_trigger_save(&mympd_state->trigger_list, sds_buf1, int_buf1, int_buf2, sds_buf2, trigger_data, &error);
                     rc = trigger_saved;
                     if (trigger_saved == true && mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir) == false) {
+                        MYMPD_LOG_ERROR(partition_state->name, "Could not persist trigger \"%s\"", sds_buf1);
+                        error = sdscat(error, "Could not save trigger");
                         rc = false;
                     }
                     response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
@@ -831,6 +833,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 rc = mympd_api_trigger_delete(&mympd_state->trigger_list, uint_buf1, &error);
                 if (rc == true) {
                     rc = mympd_api_trigger_file_save(&mympd_state->trigger_list, mympd_state->config->workdir);
+                    if (rc == false) {
+                        MYMPD_LOG_ERROR(partition_state->name, "Could not persist trigger list after deleting trigger %u", uint_buf1);
+                        error = sdscat(error, "Could not save trigger");
+                    }
                 }
                 response->data = jsonrpc_respond_with_ok_or_error(response->data, request->cmd_id, request->id, rc,
                         JSONRPC_FACILITY_TRIGGER, error);
