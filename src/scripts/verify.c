@@ -15,6 +15,7 @@
 #include "src/lib/mem.h"
 
 #include <assert.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 
@@ -75,7 +76,26 @@ bool script_sig_verify(sds script, sds signature_base64) {
         MYMPD_LOG_ERROR(NULL, "Failure decoding signature");
         goto cleanup;
     }
-    verified = EVP_DigestVerifyFinal(verify_ctx, signature, (size_t)signature_len) == 1;
+    ERR_clear_error();
+    int verify_rc = EVP_DigestVerifyFinal(verify_ctx, signature, (size_t)signature_len);
+    if (verify_rc == 1) {
+        verified = true;
+    }
+    else if (verify_rc == 0) {
+        MYMPD_LOG_INFO(NULL, "Script signature does not match");
+    }
+    else {
+        unsigned long errnum = ERR_get_error();
+        if (errnum != 0) {
+            char errbuf[256];
+            ERR_error_string_n(errnum, errbuf, sizeof(errbuf));
+            MYMPD_LOG_ERROR(NULL, "OpenSSL error verifying script signature: %s", errbuf);
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "OpenSSL error verifying script signature");
+        }
+        ERR_clear_error();
+    }
 
 cleanup:
     FREE_PTR(signature);
