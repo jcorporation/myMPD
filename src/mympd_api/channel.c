@@ -91,6 +91,6 @@ sds mympd_api_channel_messages_read(struct t_partition_state *partition_state, s
         buffer = tojson_uint(buffer, "totalEntities", entity_count, false);
         buffer = jsonrpc_end(buffer);
     }
-    mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_channels");
+    mympd_check_error_and_recover_respond(partition_state, &buffer, cmd_id, request_id, "mpd_send_read_messages");
     return buffer;
 }
