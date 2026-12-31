@@ -41,7 +41,7 @@ static void push_san(struct t_list *san_list, const char *san);
 static sds get_san(sds buffer);
 static bool generate_set_random_serial(X509 *cert);
 static X509_REQ *generate_request(EVP_PKEY *pkey);
-static void add_extension(X509V3_CTX *ctx, X509 *cert, int nid, const char *value);
+static bool add_extension(X509V3_CTX *ctx, X509 *cert, int nid, const char *value);
 static X509 *sign_certificate_request(EVP_PKEY *ca_key, X509 *ca_cert, X509_REQ *req, sds san);
 static EVP_PKEY *generate_keypair(int key_type, unsigned key_bits);
 static X509 *generate_selfsigned_cert(EVP_PKEY *pkey);
@@ -692,15 +692,20 @@ static X509_REQ *generate_request(EVP_PKEY *pkey) {
  * @param cert pointer to X509 struct to add the extension
  * @param nid X509V3 extension to set
  * @param value value for the extension nid
+ * @return true on success, else false
  */
-static void add_extension(X509V3_CTX *ctx, X509 *cert, int nid, const char *value) {
+static bool add_extension(X509V3_CTX *ctx, X509 *cert, int nid, const char *value) {
     X509_EXTENSION *ex = X509V3_EXT_conf_nid(NULL, ctx, nid, value);
     if (!ex) {
-        MYMPD_LOG_ERROR(NULL, "Error adding extension with value: %s", value);
-        return;
+        MYMPD_LOG_ERROR(NULL, "Error creating extension with value: %s", value);
+        return false;
     }
-    X509_add_ext(cert, ex, -1);
+    bool rc = X509_add_ext(cert, ex, -1) == 1;
     X509_EXTENSION_free(ex);
+    if (rc == false) {
+        MYMPD_LOG_ERROR(NULL, "Error attaching extension with value: %s", value);
+    }
+    return rc;
 }
 
 /**
@@ -746,10 +751,14 @@ static X509 *sign_certificate_request(EVP_PKEY *ca_key, X509 *ca_cert, X509_REQ 
     X509V3_CTX ctx;
     X509V3_set_ctx_nodb(&ctx);
     X509V3_set_ctx(&ctx, ca_cert, cert, NULL, NULL, 0);
-    add_extension(&ctx, cert, NID_basic_constraints, "CA:false");
-    add_extension(&ctx, cert, NID_key_usage, "Digital Signature, Key Encipherment, Data Encipherment");
-    add_extension(&ctx, cert, NID_ext_key_usage, "TLS Web Server Authentication");
-    add_extension(&ctx, cert, NID_subject_alt_name, san);
+    if (add_extension(&ctx, cert, NID_basic_constraints, "CA:false") == false ||
+        add_extension(&ctx, cert, NID_key_usage, "Digital Signature, Key Encipherment, Data Encipherment") == false ||
+        add_extension(&ctx, cert, NID_ext_key_usage, "TLS Web Server Authentication") == false ||
+        add_extension(&ctx, cert, NID_subject_alt_name, san) == false)
+    {
+        X509_free(cert);
+        return NULL;
+    }
 
     /* Now perform the actual signing with the CA. */
     if (X509_sign(cert, ca_key, EVP_sha256()) == 0) {
@@ -868,8 +877,12 @@ static X509 *generate_selfsigned_cert(EVP_PKEY *pkey) {
     X509V3_CTX ctx;
     X509V3_set_ctx_nodb(&ctx);
     X509V3_set_ctx(&ctx, cert, cert, NULL, NULL, 0);
-    add_extension(&ctx, cert, NID_basic_constraints, "critical, CA:true");
-    add_extension(&ctx, cert, NID_key_usage, "critical, Certificate Sign, CRL Sign");
+    if (add_extension(&ctx, cert, NID_basic_constraints, "critical, CA:true") == false ||
+        add_extension(&ctx, cert, NID_key_usage, "critical, Certificate Sign, CRL Sign") == false)
+    {
+        X509_free(cert);
+        return NULL;
+    }
 
     //Self sign the certificate with our key.
     if (!X509_sign(cert, pkey, EVP_sha256())) {

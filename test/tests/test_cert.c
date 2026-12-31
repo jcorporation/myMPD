@@ -97,6 +97,20 @@ UTEST(cert, test_server_certificate_recreated_when_private_key_mismatches) {
     clean_testenv();
 }
 
+UTEST(cert, test_no_server_certificate_when_server_extension_creation_fails) {
+    init_testenv();
+
+    sds ssl_san = sdsnew("invalid-san");
+    ASSERT_FALSE(certificates_check(workdir, ssl_san));
+    FREE_SDS(ssl_san);
+    ASSERT_EQ(0, access("/tmp/mympd-test/ssl/ca.pem", F_OK));
+    ASSERT_EQ(0, access("/tmp/mympd-test/ssl/ca.key", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/ssl/server.key", F_OK));
+    ASSERT_EQ(-1, access("/tmp/mympd-test/ssl/server.pem", F_OK));
+
+    clean_testenv();
+}
+
 UTEST(cert, test_no_server_certificate_when_ca_creation_fails) {
     init_testenv();
     ASSERT_EQ(0, mkdir("/tmp/mympd-test/ssl", 0770));
