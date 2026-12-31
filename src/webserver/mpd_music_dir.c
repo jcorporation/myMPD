@@ -67,7 +67,7 @@ bool request_handler_mpd_music_directory(struct mg_connection *nc, struct mg_htt
         return true;
     }
 
-    MYMPD_LOG_ERROR(NULL, "File \"%s\" not found.", music_dir_file);
+    MYMPD_LOG_DEBUG(NULL, "File \"%s\" not found.", music_dir_file);
     if (is_image(music_dir_file) == true) {
         webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
     }
