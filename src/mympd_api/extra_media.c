@@ -196,9 +196,12 @@ static int get_embedded_covers_count(const char *media_file) {
 static int get_embedded_covers_count_id3(const char *media_file) {
     int count = 0;
     #ifdef MYMPD_ENABLE_LIBID3TAG
+    errno = 0;
     struct id3_file *file_struct = id3_file_open(media_file, ID3_FILE_MODE_READONLY);
     if (file_struct == NULL) {
+        int errnum = errno;
         MYMPD_LOG_ERROR(NULL, "Can't parse id3_file: %s", media_file);
+        MYMPD_LOG_ERRNO(NULL, errnum);
         return 0;
     }
     struct id3_tag *tags = id3_file_tag(file_struct);
