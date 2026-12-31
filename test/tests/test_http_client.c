@@ -18,8 +18,14 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-static void *serve_truncated_http_response(void *arg) {
-    int listener = *(int *) arg;
+struct test_http_response {
+    int listener;
+    const char *response;
+};
+
+static void *serve_http_response(void *arg) {
+    struct test_http_response *test_response = arg;
+    int listener = test_response->listener;
     int client = accept(listener, NULL, NULL);
     if (client != -1) {
         char request[1024];
@@ -32,8 +38,8 @@ static void *serve_truncated_http_response(void *arg) {
             request_len += (size_t) bytes_read;
             request[request_len] = '\0';
             if (strstr(request, "\r\n\r\n") != NULL) {
-                const char response[] = "HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nshort";
-                size_t response_len = sizeof(response) - 1;
+                const char *response = test_response->response;
+                size_t response_len = strlen(response);
                 size_t response_sent = 0;
                 while (response_sent < response_len) {
                     ssize_t bytes_sent = send(client, response + response_sent, response_len - response_sent, 0);
@@ -75,11 +81,58 @@ UTEST(http_client, truncated_content_length) {
     socklen_t address_len = sizeof(address);
     ASSERT_EQ(0, getsockname(listener, (struct sockaddr *) &address, &address_len));
 
+    struct test_http_response test_response = {
+        .listener = listener,
+        .response = "HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\nshort",
+    };
     pthread_t server_thread;
-    ASSERT_EQ(0, pthread_create(&server_thread, NULL, serve_truncated_http_response, &listener));
+    ASSERT_EQ(0, pthread_create(&server_thread, NULL, serve_http_response, &test_response));
 
     char uri[64];
     (void) snprintf(uri, sizeof(uri), "http://127.0.0.1:%u/truncated", ntohs(address.sin_port));
+    struct mg_client_request_t request = {
+        .method = "GET",
+        .uri = uri,
+        .extra_headers = "",
+        .post_data = "",
+        .cert_check = false,
+    };
+    struct mg_client_response_t response;
+    http_client_response_init(&response);
+    http_client_request(&request, &response);
+
+    int join_rc = pthread_join(server_thread, NULL);
+    int response_rc = response.rc;
+    int response_code = response.response_code;
+    http_client_response_clear(&response);
+    ASSERT_EQ(0, join_rc);
+    ASSERT_EQ(200, response_code);
+    ASSERT_NE(0, response_rc);
+}
+
+UTEST(http_client, malformed_content_length) {
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    ASSERT_NE(-1, listener);
+
+    struct sockaddr_in address = {
+        .sin_family = AF_INET,
+        .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+        .sin_port = 0,
+    };
+    ASSERT_EQ(0, bind(listener, (struct sockaddr *) &address, sizeof(address)));
+    ASSERT_EQ(0, listen(listener, 1));
+    socklen_t address_len = sizeof(address);
+    ASSERT_EQ(0, getsockname(listener, (struct sockaddr *) &address, &address_len));
+
+    struct test_http_response test_response = {
+        .listener = listener,
+        .response = "HTTP/1.1 200 OK\r\nContent-Length: 4294967296\r\nConnection: close\r\n\r\nbody",
+    };
+    pthread_t server_thread;
+    ASSERT_EQ(0, pthread_create(&server_thread, NULL, serve_http_response, &test_response));
+
+    char uri[64];
+    (void) snprintf(uri, sizeof(uri), "http://127.0.0.1:%u/malformed", ntohs(address.sin_port));
     struct mg_client_request_t request = {
         .method = "GET",
         .uri = uri,

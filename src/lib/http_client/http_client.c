@@ -312,6 +312,7 @@ static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_da
         struct mg_http_message *hm = (struct mg_http_message *) ev_data;
         struct mg_client_response_t *mg_client_response = (struct mg_client_response_t *) nc->fn_data;
         unsigned content_length = 0;
+        bool invalid_content_length = false;
         mg_client_response->body = sdscatlen(mg_client_response->body, hm->body.buf, hm->body.len);
         //headers list
         sds name = sdsempty();
@@ -323,6 +324,7 @@ static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_da
             sdstolower(name);
             if (strcmp(name, "content-length") == 0) {
                 if (mg_str_to_num(hm->headers[i].value, 10, &content_length, sizeof(content_length)) == false) {
+                    invalid_content_length = true;
                     MYMPD_LOG_ERROR(NULL, "HTTP client invalid content-length");
                 }
             }
@@ -336,8 +338,8 @@ static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_da
             mg_client_response->response_code = 0;
         }
         //set response code
-        if (content_length > 0 &&
-            content_length != hm->body.len)
+        if (invalid_content_length ||
+            (content_length > 0 && content_length != hm->body.len))
         {
             mg_client_response->rc = 1;
             MYMPD_LOG_ERROR(NULL, "HTTP client response code \"%d\"", mg_client_response->response_code);
