@@ -35,6 +35,10 @@ sds mympd_worker_playlist_content_enumerate(struct t_partition_state *partition_
         buffer = tojson_sds(buffer, "plist", plist, false);
         buffer = jsonrpc_end(buffer);
     }
+    else if (sdslen(error) == 0) {
+        buffer = jsonrpc_respond_message_phrase(buffer, cmd_id, request_id, JSONRPC_FACILITY_PLAYLIST,
+            JSONRPC_SEVERITY_ERROR, "Playlist enumeration failed for %{plist}", 2, "plist", plist);
+    }
     else {
         buffer = jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_PLAYLIST, JSONRPC_SEVERITY_ERROR, error);
     }
