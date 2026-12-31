@@ -161,7 +161,9 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
                 response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                     JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "MPD disconnected");
                 MYMPD_LOG_DEBUG(partition_state->name, "Send http response to connection %lu: %s", request->conn_id, response->data);
-                push_response(response);
+                if (push_response(response) == false) {
+                    MYMPD_LOG_ERROR(partition_state->name, "Failed to push disconnect response for connection %lu", request->conn_id);
+                }
             }
             else {
                 MYMPD_LOG_WARN(partition_state->name, "Discarding request %s, MPD disconnected.", get_cmd_id_method_name(request->cmd_id));
@@ -240,7 +242,9 @@ static void mympd_client_idle_partition(struct t_mympd_state *mympd_state, struc
             struct t_work_response *response = create_response(request);
             response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                 JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "MPD disconnected");
-            push_response(response);
+            if (push_response(response) == false) {
+                MYMPD_LOG_ERROR(partition_state->name, "Failed to push disconnect response for connection %lu", request->conn_id);
+            }
             free_request(request);
         }
         partition_state->waiting_events &= ~(unsigned)PFD_TYPE_QUEUE;
@@ -277,7 +281,9 @@ static void mympd_client_idle_transition_failure(struct t_partition_state *parti
             struct t_work_response *response = create_response(request);
             response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                 JSONRPC_FACILITY_MPD, JSONRPC_SEVERITY_ERROR, "MPD idle transition failed; reconnecting");
-            push_response(response);
+            if (push_response(response) == false) {
+                MYMPD_LOG_ERROR(partition_state->name, "Failed to push idle transition response for connection %lu", request->conn_id);
+            }
         }
         free_request(request);
         partition_state->waiting_events &= ~(unsigned)PFD_TYPE_QUEUE;
