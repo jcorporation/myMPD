@@ -54,27 +54,39 @@ static bool playlist_content_enumerate_manual(struct t_partition_state *partitio
  * Check if playlist exists
  * @param partition_state Pointer to partition state
  * @param plist Playlist name
- * @return true if exists, else false
+ * @param exists output whether the playlist exists
+ * @param error pointer to an already allocated sds string for the error message or NULL
+ * @return true if the check succeeded, else false
  */
-bool mympd_client_playlist_exists(struct t_partition_state *partition_state, const char *plist) {
-    struct mpd_playlist *pl;
-    bool exists = false;
-    if (mpd_send_list_playlists(partition_state->conn)) {
-        while ((pl = mpd_recv_playlist(partition_state->conn)) != NULL) {
-            const char *plpath = mpd_playlist_get_path(pl);
-            if (strcmp(plist, plpath) == 0) {
-                exists = true;
-            }
-            mpd_playlist_free(pl);
-            if (exists == true) {
-                break;
-            }
-        }
-    }
-    if (mympd_check_error_and_recover(partition_state, NULL, "mpd_send_list_playlists") == false) {
+bool mympd_client_playlist_exists(struct t_partition_state *partition_state, const char *plist,
+        bool *exists, sds *error)
+{
+    *exists = false;
+    if (partition_state->conn == NULL) {
         return false;
     }
-    return exists;
+
+    struct mpd_playlist *pl;
+    bool found = false;
+    if (mpd_send_list_playlists(partition_state->conn) == false) {
+        mympd_check_error_and_recover(partition_state, error, "mpd_send_list_playlists");
+        return false;
+    }
+    while ((pl = mpd_recv_playlist(partition_state->conn)) != NULL) {
+        const char *plpath = mpd_playlist_get_path(pl);
+        if (strcmp(plist, plpath) == 0) {
+            found = true;
+        }
+        mpd_playlist_free(pl);
+        if (found == true) {
+            break;
+        }
+    }
+    if (mympd_check_error_and_recover(partition_state, error, "mpd_send_list_playlists") == false) {
+        return false;
+    }
+    *exists = found;
+    return true;
 }
 
 /**
@@ -84,8 +96,10 @@ bool mympd_client_playlist_exists(struct t_partition_state *partition_state, con
  * @return true on success, else false
  */
 bool mympd_client_playlist_delete_if_exists(struct t_partition_state *partition_state, const char *plist) {
-
-    bool exists = mympd_client_playlist_exists(partition_state, plist);
+    bool exists = false;
+    if (mympd_client_playlist_exists(partition_state, plist, &exists, NULL) == false) {
+        return false;
+    }
     if (exists == true) {
         mpd_run_rm(partition_state->conn, plist);
         return mympd_check_error_and_recover(partition_state, NULL, "mpd_run_rm");
@@ -837,9 +851,11 @@ static bool playlist_replace(struct t_partition_state *partition_state, const ch
     //rename new playlist to original playlist
     mpd_run_rename(partition_state->conn, new_pl, to_replace_pl);
     if (mympd_check_error_and_recover(partition_state, error, "mpd_run_rename") == false) {
-        //restore original playlist
-        mpd_run_rename(partition_state->conn, backup_pl, to_replace_pl);
-        mympd_check_error_and_recover(partition_state, error, "mpd_run_rename");
+        //restore original playlist if the connection is still usable
+        if (partition_state->conn != NULL) {
+            mpd_run_rename(partition_state->conn, backup_pl, to_replace_pl);
+            mympd_check_error_and_recover(partition_state, error, "mpd_run_rename");
+        }
         FREE_SDS(backup_pl);
         return false;
     }
@@ -860,8 +876,15 @@ static bool playlist_replace(struct t_partition_state *partition_state, const ch
 bool mympd_client_playlist_replace_if_exists(struct t_partition_state *partition_state, const char *new_pl,
         const char *to_replace_pl, sds *error)
 {
-    if (mympd_client_playlist_exists(partition_state, to_replace_pl) == true) {
+    bool exists = false;
+    if (mympd_client_playlist_exists(partition_state, to_replace_pl, &exists, error) == false) {
+        return false;
+    }
+    if (exists == true) {
         return playlist_replace(partition_state, new_pl, to_replace_pl, error);
+    }
+    if (partition_state->conn == NULL) {
+        return false;
     }
     mpd_run_rename(partition_state->conn, new_pl, to_replace_pl);
     return mympd_check_error_and_recover(partition_state, error, "mpd_run_rename");

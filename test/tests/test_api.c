@@ -11,6 +11,22 @@
 #include "src/lib/api/api.h"
 #include "src/lib/api/request.h"
 #include "src/lib/api/response.h"
+#include "src/lib/sds/sds_extras.h"
+#include "src/config/partition_state.h"
+#include "src/mympd_client/playlists.h"
+
+UTEST(api, test_playlist_operations_stop_without_mpd_connection) {
+    struct t_partition_state partition_state = {0};
+    sds error = sdsempty();
+    bool exists = true;
+
+    ASSERT_FALSE(mympd_client_playlist_exists(&partition_state, "target", &exists, &error));
+    ASSERT_FALSE(exists);
+    ASSERT_FALSE(mympd_client_playlist_replace_if_exists(&partition_state, "new", "target", &error));
+    ASSERT_FALSE(mympd_client_playlist_delete_if_exists(&partition_state, "target"));
+
+    FREE_SDS(error);
+}
 
 UTEST(api, test_get_cmd_id) {
     enum mympd_cmd_ids cmd_id = get_cmd_id("MYMPD_API_VIEW_SAVE");

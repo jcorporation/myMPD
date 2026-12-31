@@ -288,8 +288,14 @@ bool mympd_worker_smartpls_update(struct t_mympd_worker_state *mympd_worker_stat
         rc = mympd_client_playlist_crop(mympd_worker_state->partition_state, temp_playlist, max_entries);
     }
     if (rc == true) {
-        if (mympd_client_playlist_exists(mympd_worker_state->partition_state, temp_playlist) == true) {
-            rc = mympd_client_playlist_replace_if_exists(mympd_worker_state->partition_state, temp_playlist, playlist, NULL);
+        bool temp_playlist_exists = false;
+        if (mympd_client_playlist_exists(mympd_worker_state->partition_state, temp_playlist,
+                &temp_playlist_exists, error) == false)
+        {
+            rc = false;
+        }
+        else if (temp_playlist_exists == true) {
+            rc = mympd_client_playlist_replace_if_exists(mympd_worker_state->partition_state, temp_playlist, playlist, error);
         }
         else {
             // A successful search with no matches does not create an MPD playlist.
