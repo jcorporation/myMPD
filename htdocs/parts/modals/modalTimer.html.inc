@@ -23,8 +23,8 @@
                     <label class="sm:col-4 col-form-label" data-phrase="Start" for="modalTimerstartHourInput"></label>
                     <div class="sm:col-8">
                         <div class="input-group">
-                            <select class="form-control" id="modalTimerstartHourInput"></select>
-                            <select class="form-control" id="modalTimerstartMinuteInput"></select>
+                            <select class="form-control" id="modalTimerstartHourInput" data-title-phrase="Hour"></select>
+                            <select class="form-control" id="modalTimerstartMinuteInput" data-title-phrase="Minute"></select>
                         </div>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
                     <div class="sm:col-4">
                         <div class="input-group d-none" id="modalTimerIntervalRepeatGroup">
                             <input class="form-control" id="modalTimerIntervalRepeatInput" />
-                            <select class="form-control" id="modalTimerIntervalRepeatUnit">
+                            <select class="form-control" id="modalTimerIntervalRepeatUnit" data-title-phrase="Interval">
                                 <option value="1" data-phrase="Seconds"></option>
                                 <option value="60" data-phrase="Minutes"></option>
                                 <option value="3600" data-phrase="Hours"></option>

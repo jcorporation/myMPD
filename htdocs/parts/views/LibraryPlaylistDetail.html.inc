@@ -18,7 +18,7 @@
                 </button>
                 <div class="menu p-3" id="LibraryPlaylistDetailSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibraryPlaylistDetailSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibraryPlaylistDetailSearchMatch" data-title-phrase="Operator">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with"></option>
                 <option value="==">==</option>
@@ -35,7 +35,7 @@
                     class="btn-solid theme-secondary myMPDicon bi bi-clipboard-check"
                     data-href='{"cmd": "currentPlaylistValidateDedup", "options": [true]}'
                 ></button>
-                <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
+                <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu" data-title-phrase="More"></button>
                 <div class="menu p-3">
                     <div class="d-grid gap-3">
                         <button data-phrase="Validate" data-href='{"cmd": "currentPlaylistValidate", "options": [true]}' type="button" class="btn-solid theme-secondary btn-sm"></button>

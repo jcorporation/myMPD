@@ -94,7 +94,7 @@
                 <span id="modalMaintenanceDeletePlaylistsLabel" class="sm:col-4 col-form-label" data-phrase="Delete playlists"></span>
                 <div class="sm:col-8" role="group" aria-labelledby="modalMaintenanceDeletePlaylistsLabel">
                     <div class="input-group">
-                        <select id="modalMaintenancePlistTypeInput" class="form-control">
+                        <select id="modalMaintenancePlistTypeInput" class="form-control" data-title-phrase="Delete playlists">
                             <option value="deleteEmptyPlaylists" data-phrase="Delete empty playlists"></option>
                             <option value="deleteSmartPlaylists" data-phrase="Delete all smart playlists"></option>
                             <option value="deleteAllPlaylists" data-phrase="Delete all playlists"></option>
@@ -111,7 +111,7 @@
             >
             <div class="sm:col-8">
                 <div class="input-group">
-                    <select id="modalMaintenanceLoglevelInput" class="form-control"></select>
+                    <select id="modalMaintenanceLoglevelInput" class="form-control" data-title-phrase="Loglevel"></select>
                     <button type="button" class="btn-solid theme-secondary myMPDprotected bi bi-lock" data-href='{"cmd": "setLoglevel", "options": ["target"]}' data-phrase="Set"></button>
                 </div>
             </div>

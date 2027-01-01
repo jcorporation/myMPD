@@ -79,7 +79,7 @@
                                     <button type="button" class="btn-solid theme-secondary rounded-end" id="addScriptArgument" data-href='{"cmd": "addScriptArgument", "options": []}'>+</button>
                                     <div class="invalid-feedback" data-phrase="Invalid script argument"></div>
                                 </div>
-                                <select class="mt-3 form-control" id="modalScriptsArgumentsInput" size="3"></select>
+                                <select class="mt-3 form-control" id="modalScriptsArgumentsInput" size="3" data-title-phrase="Arguments"></select>
                                 <small class="myMPDhelp" data-phrase="helpScriptArguments"></small>
                             </div>
                         </div>
@@ -92,7 +92,7 @@
                             <div class="menu p-3" id="modalScriptsAddAPIcallDropdown">
                                 <form>
                                     <div class="input-group">
-                                        <select class="form-control" id="modalScriptsAPIcallSelect"></select>
+                                        <select class="form-control" id="modalScriptsAPIcallSelect" data-title-phrase="Insert API call"></select>
                                         <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsAPIdesc" class="mt-3 ps-1"></div>
@@ -113,7 +113,7 @@
                             <div class="menu p-3" id="modalScriptsAddFunctionDropdown">
                                 <form>
                                     <div class="input-group">
-                                        <select class="form-control" id="modalScriptsFunctionSelect"></select>
+                                        <select class="form-control" id="modalScriptsFunctionSelect" data-title-phrase="Insert function"></select>
                                         <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsFunctionDesc" class="mt-3 ps-1"></div>

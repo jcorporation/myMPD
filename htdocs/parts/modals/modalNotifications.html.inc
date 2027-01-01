@@ -47,7 +47,7 @@
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
         <div>
-            <select class="form-control" id="modalNotificationsSeveritySelect"></select>
+            <select class="form-control" id="modalNotificationsSeveritySelect" data-title-phrase="Loglevel"></select>
         </div>
         <div>
             <button type="button" class="btn-solid theme-secondary me-3" data-href='{"cmd": "refreshMessages", "options": ["target"]}' data-phrase="Refresh"></button>

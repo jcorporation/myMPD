@@ -9,7 +9,7 @@
                 </button>
                 <div class="menu p-3" id="LibrarySearchSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibrarySearchSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="LibrarySearchSearchMatch" data-title-phrase="Operator">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with" class="myMPDfeatPcreOrStartsWith"></option>
                 <option value="==">==</option>

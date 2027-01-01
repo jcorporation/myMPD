@@ -60,7 +60,7 @@
             </div>
         </div>
         <div class="card-footer d-flex justify-content-between">
-            <div><select class="form-control w-100" data-overview-role="preset"></select></div>
+            <div><select class="form-control w-100" data-overview-role="preset" data-title-phrase="Load preset"></select></div>
             <div><button type="button" class="btn-solid theme-secondary w-100" data-bs-toggle="dialog" data-bs-target="#modalPlayback" data-title-phrase="Playback settings"><span class="myMPDicon bi bi-sliders me-3" aria-hidden="true"></span></button></div>
         </div>
     </div>

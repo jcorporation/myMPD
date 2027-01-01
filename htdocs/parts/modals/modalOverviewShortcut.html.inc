@@ -39,7 +39,7 @@
                                         <input data-is="mympd-input-clear" data-clear-event="keyup" id="modalOverviewShortcutIconSearch" class="form-control" data-placeholder-phrase="Filter" />
                                     </div>
                                     <div class="col">
-                                        <select id="modalOverviewShortcutSearchCat" class="form-control"></select>
+                                        <select id="modalOverviewShortcutSearchCat" class="form-control" data-title-phrase="Category"></select>
                                     </div>
                                 </div>
                                 <div id="modalOverviewShortcutIconList" class="myMPDoverviewShortcutIconList"></div>

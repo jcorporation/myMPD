@@ -9,7 +9,7 @@
                 </button>
                 <div class="menu p-3" id="PlaybackQueueJukeboxSongSearchTags"></div>
             </div>
-            <select class="form-control rounded-0 myMPDnoFlex d-none" id="PlaybackQueueJukeboxSongSearchMatch">
+            <select class="form-control rounded-0 myMPDnoFlex d-none" id="PlaybackQueueJukeboxSongSearchMatch" data-title-phrase="Operator">
                 <option data-phrase="contains" value="contains"></option>
                 <option data-phrase="starts_with" value="starts_with"></option>
                 <option value="==">==</option>
