@@ -125,7 +125,6 @@ function deletePartitionCheckError(obj) {
  */
 function switchPartition(partition) {
     //save localSettings in browsers localStorage
-    localSettings.partition = partition;
     try {
         localStorage.setItem('partition', partition);
     }
@@ -141,6 +140,7 @@ function switchPartition(partition) {
         showModalAlert(obj);
         return;
     }
+    localSettings.partition = partition;
     //reconnect websocket to new ws endpoint
     setTimeout(function() {
         webSocketClose();
