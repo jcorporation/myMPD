@@ -135,6 +135,17 @@ function saveTimer(target) {
         btnWaiting(target, false);
         return;
     }
+    if (elGetById('modalTimerNameInput').value === '') {
+        setIsInvalidId('modalTimerNameInput');
+        btnWaiting(target, false);
+        return;
+    }
+    const modalTimerActionInput = elGetById('modalTimerActionInput');
+    if (modalTimerActionInput.selectedIndex < 0) {
+        setIsInvalid(modalTimerActionInput);
+        btnWaiting(target, false);
+        return;
+    }
 
     const args = formToScriptArgs(elGetById('modalTimerScriptActionArguments'));
     let interval = Number(getSelectValueId('modalTimerIntervalInput'));
@@ -156,7 +167,6 @@ function saveTimer(target) {
         //set to empty string, else the jsonrpc parameter is not set
         preset = '';
     }
-    const modalTimerActionInput = elGetById('modalTimerActionInput');
     sendAPI("MYMPD_API_TIMER_SAVE", {
         "timerid": getDataId('modalTimerEditTab', 'id'),
         "name": elGetById('modalTimerNameInput').value,

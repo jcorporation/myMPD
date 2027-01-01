@@ -93,6 +93,11 @@ function populateStickerSelect(obj, stickerSelectId, selectedSticker) {
 function saveSticker(target) {
     cleanupModalId('modalSticker');
     btnWaiting(target, true);
+    if (elGetById('modalStickerNameInput').value === '') {
+        setIsInvalidId('modalStickerNameInput');
+        btnWaiting(target, false);
+        return;
+    }
     sendAPI("MYMPD_API_STICKER_SET", {
         "uri": getDataId('modalSticker', 'uri'),
         "type": getDataId('modalSticker', 'type'),
@@ -102,7 +107,7 @@ function saveSticker(target) {
 }
 
 /**
- * Handler for the MYMPD_API_SCRIPT_SAVE jsonrpc response
+ * Handler for the MYMPD_API_STICKER_SET jsonrpc response
  * @param {object} obj jsonrpc response
  * @returns {void}
  */
@@ -120,7 +125,7 @@ function saveStickerCheckError(obj) {
  */
 //eslint-disable-next-line no-unused-vars
 function showStickerModal(uri, type) {
-    setDataId('modalSticker', 'uri', uri),
+    setDataId('modalSticker', 'uri', uri);
     setDataId('modalSticker', 'type', type);
     uiElements.modalSticker.show();
     showListSticker();
