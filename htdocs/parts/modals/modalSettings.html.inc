@@ -82,7 +82,7 @@
                 <hr />
                 <h4 data-phrase="Lists"></h4>
                 <div id="modalSettingsListsFrm"></div>
-                <div class="featScripting">
+                <div class="myMPDfeatScripting">
                     <hr />
                     <h4 data-phrase="Widgets"></h4>
                     <small class="myMPDhelp mb-5" data-phrase="helpSettingsScriptWidgets"></small>
