@@ -6,7 +6,7 @@
         </div>
         <div class="dialog-body">
             <div class="mb-5 row">
-                <label class="sm:col-4 col-form-label" data-phrase="Pin"></label>
+                <span class="sm:col-4 col-form-label" data-phrase="Pin"></span>
                 <div class="sm:col-8">
                     <input data-pin-role="input" class="form-control border-secondary" type="password" autocomplete="off" />
                 </div>

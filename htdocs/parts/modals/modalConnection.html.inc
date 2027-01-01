@@ -22,7 +22,7 @@
         <div class="mb-5 row">
             <div class="sm:col-4"></div>
             <div class="sm:col-8">
-                <button
+                <button type="button"
                     data-href='{"cmd": "toggleBtn", "options": ["target"]}'
                     data-bs-toggle="collapse"
                     data-bs-target="#modalConnectionAdvCollapse"

@@ -39,10 +39,10 @@
     </div>
     <div id="modalVariablesListFooter" class="dialog-footer justify-content-between d-none">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-        <button data-href='{"cmd":"showVariablesEdit","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New variable"></button>
+        <button type="button" data-href='{"cmd":"showVariablesEdit","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New variable"></button>
     </div>
     <div id="modalVariablesEditFooter" class="dialog-footer justify-content-between d-none">
         <button data-href='{"cmd":"showVariablesList","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-        <button data-href='{"cmd":"setVariables","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button type="button" data-href='{"cmd":"setVariables","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

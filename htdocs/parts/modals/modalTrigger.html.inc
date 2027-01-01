@@ -69,7 +69,7 @@
     </div>
     <div class="dialog-footer justify-content-between" id="modalTriggerListFooter">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-        <button data-href='{"cmd":"showEditTrigger","options":[-1]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New trigger"></button>
+        <button type="button" data-href='{"cmd":"showEditTrigger","options":[-1]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New trigger"></button>
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalTriggerEditFooter">
         <button data-href='{"cmd":"showListTrigger","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>

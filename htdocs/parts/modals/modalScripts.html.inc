@@ -172,9 +172,9 @@
     <div id="modalScriptsListFooter" class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
         <div>
-            <button data-href='{"cmd":"showImportScript","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="Import"></button>
-            <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
-            <button data-href='{"cmd":"showEditScript","options":["","undefined"]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New"></button>
+            <button type="button" data-href='{"cmd":"showImportScript","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="Import"></button>
+            <button type="button" data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
+            <button type="button" data-href='{"cmd":"showEditScript","options":["","undefined"]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New"></button>
         </div>
     </div>
     <div id="modalScriptsEditFooter" class="dialog-footer justify-content-between d-none">
@@ -182,7 +182,7 @@
             <button data-href='{"cmd":"showListScripts","options":[]}' type="button" class="btn-solid theme-secondary me-3" data-phrase="Cancel"></button>
         </div>
         <div>
-            <button data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
+            <button type="button" data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
             <button data-href='{"cmd":"saveScript","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
         </div>
     </div>

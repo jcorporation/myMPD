@@ -31,7 +31,7 @@
     </div>
     <div class="dialog-footer justify-content-between" id="modalPartitionsListFooter">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-        <button data-href='{"cmd":"showNewPartition","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New partition"></button>
+        <button type="button" data-href='{"cmd":"showNewPartition","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New partition"></button>
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalPartitionsNewFooter">
         <button data-href='{"cmd":"showListPartitions","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>

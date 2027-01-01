@@ -41,7 +41,7 @@
     </div>
     <div class="dialog-footer justify-content-between" id="modalStickerListFooter">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Close"></button>
-        <button data-href='{"cmd":"showEditSticker","options":["", ""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New sticker"></button>
+        <button type="button" data-href='{"cmd":"showEditSticker","options":["", ""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="New sticker"></button>
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalStickerEditFooter">
         <button data-href='{"cmd":"showListSticker","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>

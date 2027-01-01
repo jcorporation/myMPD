@@ -26,7 +26,7 @@
                         <div class="myMPDalbumCover myMPDcoverLoading"></div>
                         <div class="mt-3">
                             <div class="btn-group">
-                                <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'></button>
+                                <button type="button" data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'></button>
                                 <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
                                 <div class="menu p-3">
                                     <div class="d-grid gap-3">
@@ -70,7 +70,7 @@
                                 </div>
                             </div>
                             <div class="btn-group myMPDfeatStickers">
-                                <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'></button>
+                                <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "songDetailStickerEdit", "options": []}'></button>
                             </div>
                         </div>
                     </div>

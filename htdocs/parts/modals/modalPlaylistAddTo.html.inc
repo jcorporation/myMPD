@@ -16,13 +16,13 @@
                 <span id="modalPlaylistAddToDestinationLabel" class="sm:col-4 col-form-label" data-phrase="Add to"></span>
                 <div class="sm:col-8">
                     <div class="btn-group d-flex" role="group" aria-labelledby="modalPlaylistAddToDestinationLabel">
-                        <button
+                        <button type="button"
                             id="modalPlaylistAddToQueueBtn"
                             class="btn-solid theme-secondary active text-truncate"
                             data-href='{"cmd": "toggleAddToPlaylistFrm", "options":["target"]}'
                             data-phrase="Queue"
                         ></button>
-                        <button
+                        <button type="button"
                             id="modalPlaylistAddToPlaylistBtn"
                             class="btn-solid theme-secondary text-truncate"
                             data-href='{"cmd": "toggleAddToPlaylistFrm", "options":["target"]}'
