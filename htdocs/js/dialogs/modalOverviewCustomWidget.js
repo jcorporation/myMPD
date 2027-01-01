@@ -64,7 +64,7 @@ function addCustomOverviewWidget(type, pageId) {
 //eslint-disable-next-line no-unused-vars
 function editOverviewWidget(pos, replace, pageId) {
     pageId ??= getCurrentOverviewPageId();
-    elGetById('modalOverviewCustomWidgetTitle').textContent = replace === true ? 'Edit widget' : 'Duplicate widget';
+    elGetById('modalOverviewCustomWidgetTitle').textContent = replace === true ? tn('Edit widget') : tn('Duplicate widget');
     sendAPI('MYMPD_API_OVERVIEW_ITEM_GET', {"pageId": pageId, "pos": pos}, function(obj) {
         const modal = elGetById('modalOverviewCustomWidget');
         const item = obj.result.data;
