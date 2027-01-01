@@ -295,6 +295,101 @@ UTEST(state_files, test_state_file_rw_tag) {
     clean_testenv();
 }
 
+UTEST(state_files, test_state_file_rw_int_reads_existing_value) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "15"));
+    int value = state_file_rw_int(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ(15, value);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_int_invalid_uses_default_without_rewrite) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "abc"));
+    int value = state_file_rw_int(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ(10, value);
+    sds content = get_file_content();
+    ASSERT_STREQ("abc", content);
+    sdsfree(content);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_int_out_of_range_uses_default_without_rewrite) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "50"));
+    int value = state_file_rw_int(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ(10, value);
+    sds content = get_file_content();
+    ASSERT_STREQ("50", content);
+    sdsfree(content);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_int_missing_without_write_does_not_create) {
+    init_testenv();
+
+    int value = state_file_rw_int(workdir, "state", "test", 10, 1, 20, false);
+    ASSERT_EQ(10, value);
+    ASSERT_EQ(-1, access("/tmp/mympd-test/state/test", F_OK));
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_uint_reads_existing_value) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "15"));
+    unsigned value = state_file_rw_uint(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ((unsigned)15, value);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_uint_invalid_uses_default_without_rewrite) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "abc"));
+    unsigned value = state_file_rw_uint(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ((unsigned)10, value);
+    sds content = get_file_content();
+    ASSERT_STREQ("abc", content);
+    sdsfree(content);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_uint_out_of_range_uses_default_without_rewrite) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "50"));
+    unsigned value = state_file_rw_uint(workdir, "state", "test", 10, 1, 20, true);
+    ASSERT_EQ((unsigned)10, value);
+    sds content = get_file_content();
+    ASSERT_STREQ("50", content);
+    sdsfree(content);
+
+    clean_testenv();
+}
+
+UTEST(state_files, test_state_file_rw_tag_unknown_uses_default_without_rewrite) {
+    init_testenv();
+
+    ASSERT_TRUE(state_file_write(workdir, "state", "test", "NoSuchTag"));
+    enum mpd_tag_type tag = state_file_rw_tag(workdir, "state", "test", MPD_TAG_ALBUM, true);
+    ASSERT_EQ(MPD_TAG_ALBUM, tag);
+    sds content = get_file_content();
+    ASSERT_STREQ("NoSuchTag", content);
+    sdsfree(content);
+
+    clean_testenv();
+}
+
 UTEST(state_files, test_state_file_write) {
     init_testenv();
 

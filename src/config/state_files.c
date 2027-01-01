@@ -219,7 +219,8 @@ sds state_file_rw_string(sds workdir, const char *dir, const char *name, const c
 }
 
 /**
- * Reads a bool from a file or writes the file with a default value if not exists or value is invalid
+ * Reads a bool from a file or uses the default if the file is missing.
+ * Any value not starting with 't' is read as false. The default is only written if the file does not exist and write is true.
  * @param workdir mympd working directory
  * @param dir subdir
  * @param name filename to read/write
@@ -240,7 +241,8 @@ bool state_file_rw_bool(sds workdir, const char *dir, const char *name, bool def
 }
 
 /**
- * Reads a tag name from a file, parses it to a mpd_tag_type or writes the file with a default value if not exists or value is invalid
+ * Reads a tag name from a file and parses it to a mpd_tag_type.
+ * Uses the default if the file is missing or the value is unknown. Writes the default only if the file does not exist and write is true.
  * @param workdir mympd working directory
  * @param dir subdir
  * @param name filename to read/write
@@ -260,15 +262,16 @@ enum mpd_tag_type state_file_rw_tag(sds workdir, const char *dir, const char *na
 }
 
 /**
- * Reads an int value from a file or writes the file with a default value if not exists or value is invalid
+ * Reads an int value from a file or uses the default if the file is missing or the value is invalid or out of range.
+ * Invalid values in an existing file are not rewritten. The default is only written if the file does not exist and write is true.
  * @param workdir mympd working directory
  * @param dir subdir
  * @param name filename to read/write
- * @param def_value default value as sds string (is freed by this function)
+ * @param def_value default value
  * @param min minimum value
  * @param max maximum value
  * @param write if true create the file if not exists
- * @return newly allocated sds string
+ * @return parsed int value or default
  */
 int state_file_rw_int(sds workdir, const char *dir, const char *name, int def_value, int min, int max, bool write) {
     sds def_value_str = sdsfromlonglong((long long)def_value);
@@ -286,15 +289,16 @@ int state_file_rw_int(sds workdir, const char *dir, const char *name, int def_va
 }
 
 /**
- * Reads an unsigned value from a file or writes the file with a default value if not exists or value is invalid
+ * Reads an unsigned value from a file or uses the default if the file is missing or the value is invalid or out of range.
+ * Invalid values in an existing file are not rewritten. The default is only written if the file does not exist and write is true.
  * @param workdir mympd working directory
  * @param dir subdir
  * @param name filename to read/write
- * @param def_value default value as sds string (is freed by this function)
+ * @param def_value default value
  * @param min minimum value
  * @param max maximum value
  * @param write if true create the file if not exists
- * @return newly allocated sds string
+ * @return parsed unsigned value or default
  */
 unsigned state_file_rw_uint(sds workdir, const char *dir, const char *name, unsigned def_value, unsigned min, unsigned max, bool write) {
     sds def_value_str = sdsfromlonglong((long long)def_value);
