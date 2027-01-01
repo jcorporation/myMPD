@@ -553,7 +553,7 @@ function elGetIndex(el) {
  */
 function btnWaiting(btn, waiting) {
     if (waiting === true) {
-        const spinner = elCreateEmpty('span', {"class": ["spinner-border", "spinner-border-sm", "me-3"]});
+        const spinner = elCreateEmpty('span', {"class": ["spinner-border", "me-3"]});
         btn.insertBefore(spinner, btn.firstChild);
         elDisable(btn);
     }

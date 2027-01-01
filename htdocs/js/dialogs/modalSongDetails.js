@@ -25,7 +25,7 @@ function initModalSongDetails() {
                     }
                 }, true);
                 event.preventDefault();
-                const spinner = elCreateEmpty('div', {"class": ["spinner-border", "spinner-border-sm"]});
+                const spinner = elCreateEmpty('div', {"class": ["spinner-border"]});
                 elHide(event.target);
                 event.target.parentNode.appendChild(spinner);
             }
