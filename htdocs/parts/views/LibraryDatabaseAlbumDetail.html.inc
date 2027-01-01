@@ -2,10 +2,10 @@
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-journal-album me-6" aria-hidden="true"></span><span id="LibraryDatabaseAlbumDetailTitle"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-view-list" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'></button>
+            <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-view-list" data-title-phrase="Back to album list" data-href='{"cmd": "backToAlbumGrid", "options": []}'></button>
         </div>
         <div class="btn-group">
-            <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'></button>
+            <button type="button" data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentAlbumAdd", "options": ["appendQueue"]}'></button>
             <button data-title-phrase="Actions" class="btn-solid theme-secondary rounded-end bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
             <div class="menu p-3">
                 <div class="d-grid gap-3">
@@ -67,7 +67,7 @@
         </div>
         <div id="LibraryDatabaseAlbumDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div class="input-group myMPDfeatStickerAdv">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
+            <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showAlbumSticker", "options": ["event"]}'></button>
         </div>
         <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
     </div>

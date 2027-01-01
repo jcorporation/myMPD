@@ -6,7 +6,7 @@
             <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibraryFilesystemSearchStr" />
         </div>
         <div class="btn-group" id="LibraryFilesystemAddAllSongsGrp">
-            <button
+            <button type="button"
                 data-title-phrase="Append to queue"
                 data-href='{"cmd": "addAllFromFilesystem", "options": ["append"]}'
                 id="LibraryFilesystemAddAllSongs"

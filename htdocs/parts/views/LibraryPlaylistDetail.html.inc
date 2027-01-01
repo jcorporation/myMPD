@@ -12,7 +12,7 @@
                 ></button>
             </div>
             <div class="btn-group">
-                <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
+                <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                     <span data-phrase="Any Tag" id="LibraryPlaylistDetailSearchTagsDesc" class="me-3"></span>
                 </button>
@@ -30,7 +30,7 @@
         </div>
         <div id="LibraryPlaylistDetailContentBtns">
             <div class="btn-group me-2">
-                <button
+                <button type="button"
                     data-title-phrase="Validate and deduplicate playlist"
                     class="btn-solid theme-secondary myMPDicon bi bi-clipboard-check"
                     data-href='{"cmd": "currentPlaylistValidateDedup", "options": [true]}'
@@ -72,7 +72,7 @@
             </div>
         </div>
         <div class="btn-group">
-            <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'></button>
+            <button type="button" data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "currentPlaylistAddTo", "options": ["appendQueue"]}'></button>
             <button data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
             <div class="menu p-3">
                 <div class="d-grid gap-3">
@@ -133,7 +133,7 @@
         </div>
         <div id="LibraryPlaylistDetailFeedback" class="btn-group myMPDnotClickable myMPDfeatStickerAdv" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div class="input-group myMPDfeatStickerAdv">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
+            <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showPlaylistSticker", "options": ["event"]}'></button>
         </div>
         <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="LibraryPlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>

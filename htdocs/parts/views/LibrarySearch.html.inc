@@ -3,7 +3,7 @@
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
             <div class="btn-group">
-                <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
+                <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                     <span data-phrase="Any Tag" id="LibrarySearchSearchTagsDesc" class="me-3"></span>
                 </button>
@@ -20,7 +20,7 @@
             <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibrarySearchSearchStr" />
         </div>
         <div class="btn-group">
-            <button data-title-phrase="Append to queue" id="LibrarySearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
+            <button type="button" data-title-phrase="Append to queue" id="LibrarySearchAddAllSongsBtn" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "addAllFromSearch", "options": ["append"]}'></button>
             <button id="LibrarySearchAddAllSongsDropdownBtn" data-title-phrase="Actions" class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>
             <div class="menu p-3 gap-3">
                 <button data-href='{"cmd": "addAllFromSearch", "options": ["append"]}' data-phrase="Append to queue" type="button" class="btn-solid theme-secondary btn-sm"></button>

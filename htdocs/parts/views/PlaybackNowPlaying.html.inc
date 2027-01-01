@@ -3,10 +3,10 @@
     <div class="btn-toolbar myMPDcardToolbar">
         <div id="PlaybackNowPlayingSongFeedback" class="btn-group myMPDnotClickable myMPDfeatStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
         <div id="PlaybackNowPlayingSongSticker" class="input-group myMPDfeatStickerAdv">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'></button>
+            <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-pin-angle" data-title-phrase="Sticker" data-href='{"cmd": "showCurrentSongSticker", "options": ["event"]}'></button>
         </div>
         <div class="btn-group myMPDfeatPlaylists">
-            <button
+            <button type="button"
                 id="PlaybackNowPlayingAddToPlaylist"
                 data-title-phrase="Add to playlist"
                 data-href='{"cmd": "showAddToPlaylistCurrentSong", "options": []}'

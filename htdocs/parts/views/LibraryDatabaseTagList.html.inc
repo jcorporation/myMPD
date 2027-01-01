@@ -13,7 +13,7 @@
             <input data-is="mympd-input-clear" data-clear-event="keydown" data-placeholder-phrase="Search" class="form-control rounded-end" id="LibraryDatabaseTagSearchStr" />
         </div>
         <div class="btn-group">
-            <button class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" id="LibraryDatabaseTagListSortDesc" data-title-phrase="Sort"></button>
+            <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" id="LibraryDatabaseTagListSortDesc" data-title-phrase="Sort"></button>
         </div>
         <!-- @include: parts/shared/ViewSettingsButton.html.inc -->
         <div id="LibraryDatabaseTagListPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>

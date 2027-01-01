@@ -232,17 +232,17 @@
                             <div class="menu-item"><span data-phrase="Volume"></span>: <span id="volumePrct"></span></div>
                             <div id="volumeControl" class="px-5 pt-0 pb-5">
                                 <form class="btn-group w-100">
-                                    <button id="btnChVolumeDown" data-title-phrase="Volume down" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <button type="button" id="btnChVolumeDown" data-title-phrase="Volume down" data-href='{"cmd": "volumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
                                     <div class="bg-secondary form-range theme-primary pt-3">
                                         <input type="range" min="0" max="100" step="1" class="form-range-input" id="volumeBar" data-title-phrase="Volume" />
                                     </div>
-                                    <button id="btnChVolumeUp" data-title-phrase="Volume up" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                    <button type="button" id="btnChVolumeUp" data-title-phrase="Volume up" data-href='{"cmd": "volumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </form>
                             </div>
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatLocalPlayback">
-                        <button data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
+                        <button type="button" data-title-phrase="Local playback" id="localPlaybackMenu" class="btn-solid px-3 myMPDicon bi bi-cast" data-bs-toggle="menu"></button>
                         <div class="menu">
                             <h5 class="menu-header"><span class="myMPDicon myMPDiconSm me-3 bi bi-cast"></span><span data-phrase="Local playback"></span></h5>
                             <hr class="mt-0" />
@@ -250,23 +250,23 @@
                             <audio id="localPlayer" preload="none"></audio>
                             <form class="d-grid mx-5 mb-5">
                                 <div class="mb-5"><span data-phrase="Duration"></span>: <span id="localPlayerProgress"></span></div>
-                                <button id="localPlaybackBtn" data-title-phrase="Local playback" class="btn-solid theme-primary myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
+                                <button type="button" id="localPlaybackBtn" data-title-phrase="Local playback" class="btn-solid theme-primary myMPDicon mb-5 bi bi-play-fill" data-href='{"cmd": "createLocalPlaybackEl", "options": ["event"]}'></button>
                                 <select id="localPlayerDeviceSelect" data-title-phrase="Default output device" class="form-control mb-5 myMPDfeatLocalPlaybackOutput">
                                     <option value="" data-phrase="Default output device"></option>
                                 </select>
                                 <div class="mb-5 myMPDfeatLocalPlaybackVolume"><span data-phrase="Volume"></span>: <span id="localPlaybackVolume"></span></div>
                                 <div class="btn-group myMPDfeatLocalPlaybackVolume">
-                                    <button data-title-phrase="Volume down" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
+                                    <button type="button" data-title-phrase="Volume down" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["down"]}' class="btn-solid theme-secondary">&minus;</button>
                                     <div class="bg-secondary form-range theme-primary pt-3">
                                         <input type="range" min="0" max="1" step="0.01" class="form-range-input" id="localPlaybackVolumeBar" data-title-phrase="Volume" />
                                     </div>
-                                    <button data-title-phrase="Volume up" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
+                                    <button type="button" data-title-phrase="Volume up" data-href='{"cmd": "localPlaybackVolumeStep", "options": ["up"]}' class="btn-solid theme-secondary">+</button>
                                 </div>
                             </form>
                         </div>
                     </div>
                     <div class="btn-group myMPDfeatFooterNotifications" id="footerNotifications">
-                        <button data-title-phrase="Notifications" class="btn-solid myMPDicon bi bi-chat-left" data-bs-toggle="dialog" data-bs-target="#modalNotifications"></button>
+                        <button type="button" data-title-phrase="Notifications" class="btn-solid myMPDicon bi bi-chat-left" data-bs-toggle="dialog" data-bs-target="#modalNotifications"></button>
                     </div>
                 </div>
             </nav>

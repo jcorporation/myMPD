@@ -6,7 +6,7 @@
                 <button data-title-phrase="WebradioDB" data-href='{"cmd": "appGoto", "options": [{"view": "RadioWebradiodb"}]}' type="button" class="btn-solid theme-secondary myMPDicon bi bi-globe"></button>
             </div>
             <div class="btn-group">
-                <button class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
+                <button type="button" class="btn-solid theme-secondary myMPDicon bi bi-search" data-title-phrase="Advanced search" data-href='{"cmd": "toggleSearchExpr", "options": ["event"]}'></button>
                 <button data-title-phrase="Select tag to search" class="btn-solid theme-secondary rounded-end-0 d-none" type="button" data-bs-toggle="menu">
                     <span data-phrase="Name" id="RadioFavoritesSearchTagsDesc" class="me-3"></span>
                 </button>

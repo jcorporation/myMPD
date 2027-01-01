@@ -9,8 +9,8 @@
             <button id="btnLibraryPlaylistListSortDropdown" data-title-phrase="Sort by" class="btn-solid theme-secondary myMPDicon bi bi-arrow-down-up" type="button" data-bs-toggle="menu"></button>
             <div class="menu p-3" id="LibraryPlaylistListSortTags">
                 <div id="LibraryPlaylistListSortTagsList" class="d-grid gap-3">
-                    <button class="btn-solid theme-secondary btn-sm" data-tag="Name" data-phrase="Name"></button>
-                    <button class="btn-solid theme-secondary btn-sm" data-tag="Last-Modified" data-phrase="Last-Modified"></button>
+                    <button type="button" class="btn-solid theme-secondary btn-sm" data-tag="Name" data-phrase="Name"></button>
+                    <button type="button" class="btn-solid theme-secondary btn-sm" data-tag="Last-Modified" data-phrase="Last-Modified"></button>
                 </div>
                 <hr class="menu-divider"/>
                 <div class="form-field d-flex align-items-center">
