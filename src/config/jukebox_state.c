@@ -55,6 +55,7 @@ void jukebox_state_default(struct t_jukebox_state *jukebox_state) {
     atomic_init(&jukebox_state->filling_state->references, 1);
     atomic_init(&jukebox_state->filling_state->filling, false);
     jukebox_state->last_error = sdsempty();
+    jukebox_state->consecutive_errors = 0;
     jukebox_state->autostart = true;
 }
 

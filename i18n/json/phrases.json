@@ -491,6 +491,7 @@
 {"term":"Jukebox Queue"},
 {"term":"Jukebox Queue (albums)"},
 {"term":"Jukebox Queue (songs)"},
+{"term":"Jukebox disabled after repeated errors"},
 {"term":"Jukebox is disabled"},
 {"term":"Jukebox mode"},
 {"term":"Keep queue length"},

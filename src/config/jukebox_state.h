@@ -38,6 +38,7 @@ struct t_jukebox_state {
     unsigned max_song_duration;    //!< maximum song duration
     struct t_jukebox_filling_state *filling_state; //!< shared filling state for API and worker threads
     sds last_error;                //!< last jukebox error message
+    unsigned consecutive_errors;   //!< failed queue refills in a row, reset on success
     bool autostart;                //!< Run jukebox after MPD connection is established
 };
 

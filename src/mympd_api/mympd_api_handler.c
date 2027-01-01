@@ -761,6 +761,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
         case INTERNAL_API_JUKEBOX_CREATED:
             if (request->extra != NULL) {
                 sdsclear(partition_state->jukebox.last_error);
+                partition_state->jukebox.consecutive_errors = 0;
                 list_free(partition_state->jukebox.queue);
                 partition_state->jukebox.queue = (struct t_list *)request->extra;
                 request->extra = NULL;
@@ -776,7 +777,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case INTERNAL_API_JUKEBOX_ERROR:
             jukebox_state_set_filling(&partition_state->jukebox, false);
-            partition_state->jukebox.mode = JUKEBOX_OFF;
+            partition_state->jukebox.consecutive_errors++;
             if (json_get_string_max(request->data, "$.params.error", &sds_buf1, vcb_isname, &parse_error) == true) {
                 send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, sds_buf1);
                 partition_state->jukebox.last_error = sds_replace(partition_state->jukebox.last_error, sds_buf1);
@@ -784,6 +785,12 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             else {
                 MYMPD_LOG_ERROR(partition_state->name, "Invalid jukebox error message payload: %s",
                     parse_error.message != NULL ? parse_error.message : "unknown parse error");
+            }
+            if (partition_state->jukebox.consecutive_errors >= JUKEBOX_MAX_CONSECUTIVE_ERRORS) {
+                MYMPD_LOG_WARN(partition_state->name, "Jukebox disabled after %u failed refills in a row", partition_state->jukebox.consecutive_errors);
+                partition_state->jukebox.mode = JUKEBOX_OFF;
+                send_jsonrpc_notify(JSONRPC_FACILITY_JUKEBOX, JSONRPC_SEVERITY_ERROR, partition_state->name, "Jukebox disabled after repeated errors");
+                send_jsonrpc_event(JSONRPC_EVENT_UPDATE_JUKEBOX, partition_state->name);
             }
             if (response->type != RESPONSE_TYPE_DISCARD) {
                 response->data = jsonrpc_respond_ok(response->data, request->cmd_id, request->id, JSONRPC_FACILITY_JUKEBOX);

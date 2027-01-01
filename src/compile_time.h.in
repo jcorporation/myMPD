@@ -337,6 +337,7 @@
 #define JUKEBOX_MIN_SONG_DURATION_MAX INT_MAX
 #define JUKEBOX_MAX_SONG_DURATION_MAX INT_MAX
 #define JUKEBOX_ADD_SONG_OFFSET 10 // add new song 10 seconds before current song ends
+#define JUKEBOX_MAX_CONSECUTIVE_ERRORS 3 // disable the jukebox after this many failed refills in a row
 #define SCROBBLE_TIME_MIN 10 //minimum song length in seconds for the scrobble event
 #define SCROBBLE_TIME_MAX 240 //maximum elapsed seconds before scrobble event occurs
 #define SCROBBLE_TIME_TOTAL 480 //if the song is longer then this value, scrobble at SCROBBLE_TIME_MAX
