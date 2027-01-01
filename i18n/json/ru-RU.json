@@ -329,7 +329,6 @@
     "Error getting database update id": "Ошибка при получении идентификатора обновления базы данных",
     "Error getting mympd state for script execution": "Ошибка получения состояния MyMPD для выполнения скрипта",
     "Error loading stream": "Ошибка загрузки потока",
-    "Error sorting tag results": "",
     "Error starting the jukebox": "Ошибка при запуске Jukebox",
     "Error starting worker thread": "Рабочий поток не удалось запустить",
     "Event": "Событие",

@@ -329,7 +329,6 @@
     "Error getting database update id": "Kon de updatestatus van de database niet bepalen",
     "Error getting mympd state for script execution": "Kan status MPD",
     "Error loading stream": "Fout bij laden stream",
-    "Error sorting tag results": "",
     "Error starting the jukebox": "Fout bij het opstarten van de Jukebox",
     "Error starting worker thread": "Fout bij het starten van werkthread",
     "Event": "Gebeurtenis",

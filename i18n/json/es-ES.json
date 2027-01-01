@@ -329,7 +329,6 @@
     "Error getting database update id": "",
     "Error getting mympd state for script execution": "Error obteniendo el estado de myMPD para la ejecución del script",
     "Error loading stream": "Error cargando flujo",
-    "Error sorting tag results": "",
     "Error starting the jukebox": "",
     "Error starting worker thread": "",
     "Event": "Evento",

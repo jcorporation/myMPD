@@ -329,7 +329,6 @@
     "Error getting database update id": "Error al obtener ID de actualización de base de datos",
     "Error getting mympd state for script execution": "Error al obtener el estado de myMPD para la ejecución del script",
     "Error loading stream": "Error al cargar transmisión",
-    "Error sorting tag results": "Error al ordenar los resultados de las etiquetas",
     "Error starting the jukebox": "Error al iniciar la rockola",
     "Error starting worker thread": "Error al iniciar el hilo de trabajo",
     "Event": "Evento",

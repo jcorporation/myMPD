@@ -329,7 +329,6 @@
     "Error getting database update id": "データベース更新IDの取得中にエラーが発生しました",
     "Error getting mympd state for script execution": "スクリプトの実行でmympdの状態取得中にエラーが発生しました",
     "Error loading stream": "ストリームの読み込み中にエラーが発生しました",
-    "Error sorting tag results": "",
     "Error starting the jukebox": "ジュークボックスの開始中にエラーが発生しました",
     "Error starting worker thread": "ワーカースレッドの開始中にエラーが発生しました",
     "Event": "イベント",

@@ -329,7 +329,6 @@
     "Error getting database update id": "데이터베이스 업데이트 ID 오류",
     "Error getting mympd state for script execution": "스크립트 실행을 위한 myMPD 상태를 알 수 없음",
     "Error loading stream": "스트림 읽기 오류",
-    "Error sorting tag results": "태그 검색 결과 정렬 오류",
     "Error starting the jukebox": "뮤직박스 시작 오류",
     "Error starting worker thread": "작업 스레드 시작 오류",
     "Event": "이벤트",
