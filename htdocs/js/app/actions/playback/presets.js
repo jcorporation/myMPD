@@ -15,8 +15,8 @@ function initPresets() {
             event.preventDefault();
             if (event.target.nodeName === 'BUTTON') {
                 applyPreset(event.target.textContent);
-                const d = event.target.parentNode.parentNode.previousElementSibling;
-                MympdBootstrap.Menu.getOrCreateInstance(d).hide();
+                const menu = event.target.closest('.menu');
+                MympdBootstrap.Menu.getOrCreateInstance(menu.previousElementSibling).hide();
             }
         }, false);
     }

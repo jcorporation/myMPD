@@ -25,10 +25,11 @@ function initOutputs() {
     registerWebsocketNotification('update_volume', handleVolumeUpdatedNotification);
 
     elGetById('outputs').addEventListener('click', function(event) {
-        if (event.target.nodeName === 'A') {
+        const attributesBtn = event.target.closest('.myMPDoutputAttributes');
+        if (attributesBtn !== null) {
             event.preventDefault();
             MympdBootstrap.Menu.getOrCreateInstance(elGetById('volumeMenu')).toggle();
-            showModalOutputAttributes(getData(event.target.parentNode, 'output-name'));
+            showModalOutputAttributes(getData(attributesBtn, 'output-name'));
         }
         else {
             const target = event.target.nodeName === 'BUTTON' ? event.target : event.target.parentNode;
@@ -94,17 +95,18 @@ function parseOutputs(obj) {
             ? settings.webuiSettings.outputIcons[obj.result.data[i].plugin]
             : settings.webuiSettings.outputIcons.default;
         const buttonTitle = tn('Plugin') + ': ' + tn(obj.result.data[i].plugin);
-        const btn = elCreateNodes('button', {"class": ["btn-solid", "theme-secondary", "d-flex", "justify-content-between"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
+        const btn = elCreateNodes('button', {"type": "button", "class": ["btn-solid", "theme-secondary", "d-flex", "justify-content-between", "flex-grow-1"], "title": buttonTitle, "id": "btnOutput" + obj.result.data[i].id}, [
             elCreateIcon('span', {"class": ["myMPDicon", "align-self-center"]}, icon),
-            elCreateText('span', {"class": ["mx-3", "align-self-center"]}, obj.result.data[i].name),
-            elCreateIcon('a', {"class": ["myMPDicon", "align-self-center"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'gear')
+            elCreateText('span', {"class": ["mx-3", "align-self-center"]}, obj.result.data[i].name)
         ]);
         setData(btn, 'output-name', obj.result.data[i].name);
         setData(btn, 'output-id', obj.result.data[i].id);
         if (obj.result.data[i].enabled === true) {
             btn.classList.add("active");
         }
-        outputList.appendChild(btn);
+        const attributesBtn = elCreateIcon('button', {"type": "button", "class": ["btn-solid", "theme-secondary", "myMPDicon", "myMPDoutputAttributes", "ms-2"], "data-title-phrase": titlePhrase, "title": tn(titlePhrase)}, 'gear');
+        setData(attributesBtn, 'output-name', obj.result.data[i].name);
+        outputList.appendChild(elCreateNodes('div', {"class": ["d-flex"]}, [btn, attributesBtn]));
     }
     //prevent overflow of dropup
     const outputsEl = elGetById('outputs');
