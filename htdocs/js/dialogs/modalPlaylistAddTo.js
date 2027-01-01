@@ -107,7 +107,7 @@ function addToPlaylist(target) {
     const type = getDataId('modalPlaylistAddToUrisInput', 'type');
     const entities = getDataId('modalPlaylistAddToUrisInput', 'entities');
     const mode = getRadioBoxValueId('modalPlaylistAddToPos');
-    if (type === 'stream') {
+    if (type === 'stream' && entities.length === 0) {
         const streamUrlEl = elGetById('modalPlaylistAddToUrisInput');
         if (validateStreamEl(streamUrlEl) === false) {
             return;

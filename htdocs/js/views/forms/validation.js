@@ -188,9 +188,6 @@ function validateFloatEl(el) {
  * @returns {boolean} true = valid stream uri, else false
  */
 function validateStreamEl(el) {
-    if (el.value.length === 0) {
-        return true;
-    }
     if (isStreamUri(el.value) === true) {
         return true;
     }
