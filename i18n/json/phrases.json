@@ -733,6 +733,7 @@
 {"term":"Parsing error: %{message}"},
 {"term":"Partition"},
 {"term":"Partition created successfully"},
+{"term":"Partition deleted, but failed to remove state directory"},
 {"term":"Partition must be connected"},
 {"term":"Partition name"},
 {"term":"Partition name is reserved"},

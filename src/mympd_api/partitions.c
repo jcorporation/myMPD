@@ -260,6 +260,9 @@ sds mympd_api_partition_rm(struct t_mympd_state *mympd_state, struct t_partition
         sds dirpath = sdscatfmt(sdsempty(), "%S/%S", partition_state->config->workdir, partition_to_remove->state_dir);
         if (clean_rm_directory(dirpath) == false) {
             MYMPD_LOG_WARN(partition_state->name, "Partition deleted, but failed to remove state directory \"%s\"", dirpath);
+            sdsclear(buffer);
+            buffer = jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_MPD,
+                    JSONRPC_SEVERITY_ERROR, "Partition deleted, but failed to remove state directory");
         }
         FREE_SDS(dirpath);
     }
