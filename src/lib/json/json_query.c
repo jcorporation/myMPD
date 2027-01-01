@@ -737,8 +737,7 @@ static void set_parse_error(struct t_json_parse_error *error, const char *path, 
         sds error_path = key[0] != '\0'
             ? sdscatfmt(sdsempty(), "%s.%s", path, key)
             : sdsnew(path);
-        FREE_SDS(error->message);
-        FREE_SDS(error->path);
+        json_parse_error_clear(error);
         error->message = message;
         error->path = error_path;
         MYMPD_LOG_WARN(NULL, "%s: %s", error->path, error->message);
