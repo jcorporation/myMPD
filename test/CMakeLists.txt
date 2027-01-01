@@ -131,6 +131,7 @@ set(TEST_SOURCES
   tests/test_int_array.c
   tests/test_jsonprint.c
   tests/test_jsonquery.c
+  tests/test_last_played.c
   tests/test_list.c
   tests/test_list_sort.c
   tests/test_list_shuffle.c
@@ -241,6 +242,7 @@ list(APPEND test_categories
   "int_array"
   "jsonprint"
   "jsonquery"
+  "last_played"
   "list"
   "list_sort"
   "list_shuffle"

@@ -55,7 +55,6 @@ struct t_list *list_dup(struct t_list *l) {
  */
 bool list_append(struct t_list *dst, struct t_list *src) {
     if (dst == src ||
-        dst->length > list_max_size ||
         src->length > list_max_size - dst->length)
     {
         return false;
@@ -132,9 +131,8 @@ void list_free_void(void *l) {
  */
 void list_clear_user_data(struct t_list *l, list_free_user_data_callback free_cb) {
     struct t_list_node *current = l->head;
-    struct t_list_node *tmp = NULL;
     while (current != NULL) {
-        tmp = current;
+        struct t_list_node *tmp = current;
         current = current->next;
         list_node_free_user_data(tmp, free_cb);
     }
@@ -345,15 +343,10 @@ bool list_move_node(struct t_list *l, unsigned from, unsigned to) {
         return false;
     }
 
-    struct t_list_node *old = list_node_at(l, from);
     struct t_list_node *new = list_node_at(l, to);
 
-    if (!old || !new) {
-        return false;
-    }
-
     // Extract the node
-    struct t_list_node *extracted = list_node_extract(l, old);
+    struct t_list_node *extracted = list_node_extract(l, list_node_at(l, from));
 
     // Insert before 'new' or after, depending on direction
     struct t_list_node *insert_after = from < to
@@ -570,14 +563,12 @@ bool list_replace_len_user_data(struct t_list *l, unsigned idx, const char *key,
     if (value_p != NULL) {
         current->value_p = sds_replacelen(current->value_p, value_p, value_len);
     }
-    else if (current->value_p != NULL) {
+    else {
         FREE_SDS(current->value_p);
     }
 
-    if (current->user_data != NULL &&
-        current->user_data != user_data)
-    {
-        if (free_cb != NULL) {
+    if (current->user_data != user_data) {
+        if (free_cb != NULL && current->user_data != NULL) {
             //callback to free old user_data
             free_cb(current);
         }
@@ -608,13 +599,11 @@ void *list_node_free(struct t_list_node *n) {
 void *list_node_free_user_data(struct t_list_node *n, list_free_user_data_callback free_cb) {
     FREE_SDS(n->key);
     FREE_SDS(n->value_p);
-    if (n->user_data != NULL &&
-        free_cb != NULL)
-    {
+    if (free_cb != NULL && n->user_data != NULL) {
         //callback to free user_data
         free_cb(n);
     }
-    else if (n->user_data != NULL) {
+    else {
         FREE_PTR(n->user_data);
     }
     FREE_PTR(n);
@@ -674,12 +663,8 @@ bool list_remove_node_by_key_user_data(struct t_list *l, const char *key, list_f
         if (sdslen(current->key) == key_len &&
             strncmp(current->key, key, key_len) == 0)
         {
-            struct t_list_node *extracted = list_node_extract(l, current);
-            if (extracted != NULL) {
-                list_node_free_user_data(extracted, free_cb);
-                return true;
-            }
-            return false;
+            list_node_free_user_data(list_node_extract(l, current), free_cb);
+            return true;
         }
         current = current->next;
     }
@@ -700,12 +685,8 @@ bool list_remove_node_by_key_value_p_user_data(struct t_list *l, const char *key
     struct t_list_node *current = l->head;
     while (current != NULL) {
         if (list_node_matches_key_value_p(current, key, value_p) == true) {
-            struct t_list_node *extracted = list_node_extract(l, current);
-            if (extracted != NULL) {
-                list_node_free_user_data(extracted, free_cb);
-                return true;
-            }
-            return false;
+            list_node_free_user_data(list_node_extract(l, current), free_cb);
+            return true;
         }
         current = current->next;
     }
@@ -729,15 +710,7 @@ struct t_list_node *list_shift_first(struct t_list *l) {
  * @return pointer to list node
  */
 struct t_list_node *list_node_extract_at(struct t_list *l, unsigned idx) {
-    if (l->head == NULL ||
-        idx >= l->length)
-    {
-        return NULL;
-    }
-
-    //get the node at idx and the previous node
-    struct t_list_node *current = list_node_at(l, idx);
-    return list_node_extract(l, current);
+    return list_node_extract(l, list_node_at(l, idx));
 }
 
 /**
@@ -831,8 +804,7 @@ void list_crop(struct t_list *l, unsigned length, list_free_user_data_callback f
         return;
     }
     // Find the new last node
-    unsigned idx = length - 1;
-    struct t_list_node *last = list_node_at(l, idx);
+    struct t_list_node *last = list_node_at(l, length - 1);
 
     // Free all nodes after the new last
     struct t_list_node *current = last->next;

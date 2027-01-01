@@ -68,10 +68,6 @@ struct t_list_node **list_shuffle_to_array(struct t_list *l) {
         current = current->next;
     }
 
-    if (l->length < 2) {
-        return node_array;
-    }
-
     // Fisher-Yates shuffle
     errno = 0;
     for (unsigned i = l->length - 1; i > 0; i--) {

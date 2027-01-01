@@ -54,9 +54,7 @@ bool last_played_file_save(struct t_partition_state *partition_state) {
     }
     mpack_finish_array(&writer);
     // finish writing
-    bool rc = mpack_writer_destroy(&writer) != mpack_ok
-        ? false
-        : true;
+    bool rc = mpack_writer_destroy(&writer) == mpack_ok;
 
     if (rc == false) {
         rm_file(tmp_file);
@@ -97,7 +95,6 @@ bool last_played_file_read(struct t_partition_state *partition_state) {
     FREE_SDS(filepath);
     mpack_tree_parse(&tree);
     struct t_list staged_last_played = {0};
-    list_init(&staged_last_played);
     bool rc = mpack_tree_error(&tree) == mpack_ok;
     size_t len = 0;
     if (rc == true) {
@@ -121,9 +118,8 @@ bool last_played_file_read(struct t_partition_state *partition_state) {
         rc = false;
     }
     if (rc == true) {
-        struct t_list old_last_played = partition_state->last_played;
+        list_clear(&partition_state->last_played);
         partition_state->last_played = staged_last_played;
-        list_clear(&old_last_played);
         MYMPD_LOG_INFO(partition_state->name, "Read %u last_played entries from disc", partition_state->last_played.length);
     }
     else {

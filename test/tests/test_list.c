@@ -12,6 +12,8 @@
 #include "src/lib/mem.h"
 
 #include <limits.h>
+#include <stdio.h>
+#include <string.h>
 
 static unsigned freed_user_data_count;
 
@@ -654,6 +656,100 @@ UTEST(list, test_list_node_extract) {
     list_node_free(node);
     expected_len--;
     ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+
+    list_clear(&test_list);
+}
+
+static bool test_list_has_populate_order(const struct t_list *l) {
+    unsigned idx = 0;
+    for (const struct t_list_node *current = l->head; current != NULL; current = current->next) {
+        char expected[16];
+        snprintf(expected, sizeof(expected), "key%u", idx);
+        if (strcmp(current->key, expected) != 0) {
+            return false;
+        }
+        idx++;
+    }
+    return idx == l->length;
+}
+
+UTEST(list, test_list_node_extract_at_out_of_range) {
+    struct t_list test_list;
+    unsigned expected_len = populate_list(&test_list);
+
+    ASSERT_TRUE(list_node_extract_at(&test_list, expected_len) == NULL);
+    ASSERT_TRUE(list_node_extract_at(&test_list, expected_len + 5) == NULL);
+    ASSERT_EQ(test_list.length, expected_len);
+    ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+    list_clear(&test_list);
+
+    struct t_list empty;
+    list_init(&empty);
+    ASSERT_TRUE(list_node_extract_at(&empty, 0) == NULL);
+    ASSERT_EQ(empty.length, 0U);
+    ASSERT_EQ(check_list_integrity(&empty, 0), true);
+    list_clear(&empty);
+}
+
+UTEST(list, test_list_move_node_invalid_args_keep_order) {
+    struct t_list test_list;
+    unsigned expected_len = populate_list(&test_list);
+
+    ASSERT_FALSE(list_move_node(&test_list, expected_len, 0));
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+    ASSERT_FALSE(list_move_node(&test_list, 0, expected_len));
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+    ASSERT_FALSE(list_move_node(&test_list, expected_len + 5, 1));
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+    ASSERT_FALSE(list_move_node(&test_list, 2, 2));
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+    ASSERT_FALSE(list_move_node(NULL, 0, 1));
+    ASSERT_EQ(test_list.length, expected_len);
+    ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_remove_node_by_key_missing) {
+    struct t_list test_list;
+    unsigned expected_len = populate_list(&test_list);
+
+    ASSERT_FALSE(list_remove_node_by_key(&test_list, "missing"));
+    ASSERT_FALSE(list_remove_node_by_key(&test_list, "key"));
+    ASSERT_EQ(test_list.length, expected_len);
+    ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
+
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_remove_node_by_key_value_p_missing) {
+    struct t_list test_list;
+    list_init(&test_list);
+    ASSERT_TRUE(list_push(&test_list, "same", 1, "first", NULL));
+    ASSERT_TRUE(list_push(&test_list, "other", 2, "second", NULL));
+
+    ASSERT_FALSE(list_remove_node_by_key_value_p_user_data(&test_list, "missing", "first",
+        list_free_cb_ignore_user_data));
+    ASSERT_FALSE(list_remove_node_by_key_value_p_user_data(&test_list, "same", "second",
+        list_free_cb_ignore_user_data));
+    ASSERT_EQ(test_list.length, 2U);
+    ASSERT_EQ(check_list_integrity(&test_list, 2), true);
+    ASSERT_TRUE(list_get_node_by_key_value_p(&test_list, "same", "first") != NULL);
+    ASSERT_TRUE(list_get_node_by_key_value_p(&test_list, "other", "second") != NULL);
+
+    list_clear(&test_list);
+}
+
+UTEST(list, test_list_append_to_self) {
+    struct t_list test_list;
+    unsigned expected_len = populate_list(&test_list);
+
+    ASSERT_FALSE(list_append(&test_list, &test_list));
+    ASSERT_EQ(test_list.length, expected_len);
+    ASSERT_EQ(check_list_integrity(&test_list, expected_len), true);
+    ASSERT_TRUE(test_list_has_populate_order(&test_list));
 
     list_clear(&test_list);
 }
