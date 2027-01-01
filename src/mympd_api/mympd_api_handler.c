@@ -858,6 +858,10 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 if (n > 1) {
                     MYMPD_LOG_WARN(partition_state->name, "More than one script triggered for bgimage.");
                 }
+                else if (n == 0) {
+                    // no script answers the request, the webserver sends the placeholder image
+                    response->type = RESPONSE_TYPE_DEFAULT;
+                }
             }
             else if (mympd_api_event_name(data->event) != NULL) {
                 mympd_api_trigger_execute(&mympd_state->trigger_list, data->event, partition_state->name, NULL);

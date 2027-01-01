@@ -76,6 +76,9 @@ void webserver_send_api_response(struct mg_mgr *mgr, struct t_work_response *res
             case INTERNAL_API_TAGART:
                 webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
                 break;
+            case INTERNAL_API_TRIGGER_EVENT_EMIT:
+                webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
+                break;
             case INTERNAL_API_PLAYLISTART:
                 if (strcmp(response->data, "smartpls") == 0) {
                     webserver_redirect_placeholder_image(nc, PLACEHOLDER_SMARTPLS);
