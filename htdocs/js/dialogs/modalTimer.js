@@ -140,7 +140,13 @@ function saveTimer(target) {
     let interval = Number(getSelectValueId('modalTimerIntervalInput'));
     if (interval === -2) {
         //repeat
-        interval = Number(elGetById('modalTimerIntervalRepeatInput').value);
+        const repeatEl = elGetById('modalTimerIntervalRepeatInput');
+        interval = Number(repeatEl.value);
+        if (Number.isInteger(interval) === false || interval < 1) {
+            repeatEl.classList.add('is-invalid');
+            btnWaiting(target, false);
+            return;
+        }
         //convert interval to seconds
         const unit = Number(getSelectValueId('modalTimerIntervalRepeatUnit'));
         interval = interval * unit;
