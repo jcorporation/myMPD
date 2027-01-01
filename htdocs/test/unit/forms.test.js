@@ -43,6 +43,7 @@ const context = vm.createContext({
     }
 });
 loadScript(context, 'views/forms/forms.js');
+loadScript(context, 'views/forms/validation.js');
 const formToJson = vm.runInContext('formToJson', context);
 const jsonToForm = vm.runInContext('jsonToForm', context);
 
@@ -155,6 +156,32 @@ test('formToJson commits values after successful validation', () => {
     assert.strictEqual(validatedElement, element);
     assert.deepEqual({ ...params }, { name: 'Favorites' });
     assert.deepEqual(Array.from(loggedErrors), []);
+});
+
+test('formToJson serializes numeric and optional empty values as expected', () => {
+    resetFormFixtures();
+    elements.set('modalCountInput', { value: '25' });
+    elements.set('modalEmptyCountInput', { value: '' });
+    elements.set('modalMalformedCountInput', { value: 'not-a-number' });
+    elements.set('modalBgImageInput', { value: 'None', data: { value: '' } });
+    validators.set('validatePlistEl', vm.runInContext('validatePlistEl', context));
+    const params = {};
+
+    assert.equal(formToJson('modal', params, {
+        count: { inputType: 'text', contentType: 'number' },
+        emptyCount: { inputType: 'text', contentType: 'number' },
+        malformedCount: { inputType: 'text', contentType: 'number' },
+        bgImage: {
+            inputType: 'mympd-select-search',
+            validate: { cmd: 'validatePlistEl', options: [] }
+        }
+    }), true);
+
+    assert.equal(params.count, 25);
+    assert.equal(params.emptyCount, 0);
+    assert.equal(Number.isNaN(params.malformedCount), true);
+    assert.equal(params.bgImage, '');
+    assert.equal(JSON.stringify(params), '{"count":25,"emptyCount":0,"malformedCount":null,"bgImage":""}');
 });
 
 test('formToJson invokes validators and leaves invalid values uncommitted', () => {

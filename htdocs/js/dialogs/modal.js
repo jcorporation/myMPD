@@ -179,8 +179,8 @@ function _modalClose(obj, close, isForm) {
  * @returns {void}
  */
 function cleanupModal(el) {
-    //remove validation warnings
-    removeIsInvalid(el);
+    //remove validation warnings and field-level server errors
+    clearFormValidationErrors(el);
 
     //remove error messages
     hideModalAlert(el);

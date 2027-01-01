@@ -16,14 +16,13 @@ function mountLibraryOverviewWidget(card, item, subscriptions) {
     switch(item.type) {
         case 'builtin.library.search': {
             const form = card.querySelector('[data-overview-role="searchForm"]');
-            form.addEventListener('submit', function(event) {
-                event.preventDefault();
+            bindFormSubmit(form, function() {
                 const query = card.querySelector('[data-overview-role="search"]').value.trim();
                 const search = query === ''
                     ? ''
                     : createSearchExpression(document.createElement('div'), 'any', 'contains', query);
                 appGoto({"view": "LibrarySearch", "filter": "any", "search": search});
-            }, false);
+            });
             break;
         }
         case 'builtin.library.recent-albums':

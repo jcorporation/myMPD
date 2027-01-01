@@ -108,11 +108,7 @@ function saveSmartPlaylist(target) {
     const sortdesc = getCheckboxValueId('modalSmartPlaylistEditSortdescInput');
     const maxentriesEl = elGetById('modalSmartPlaylistEditMaxentriesInput');
     const maxentries = Number(maxentriesEl.value);
-    if (name === '') {
-        setIsInvalid(nameEl);
-        return;
-    }
-    if (Number.isInteger(maxentries) === false || maxentries < 0) {
+    if (maxentriesEl.value.trim() === '') {
         setIsInvalid(maxentriesEl);
         return;
     }

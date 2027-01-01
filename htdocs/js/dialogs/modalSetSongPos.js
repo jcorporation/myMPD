@@ -33,10 +33,6 @@ function setSongPos(target) {
     const inputEl = elGetById('modalSetSongPosToInput');
     //MPD is zero indexed, display is 1-indexed
     const newSongPos = Number(inputEl.value) - 1;
-    if (Number.isInteger(newSongPos) === false || newSongPos < 0) {
-        inputEl.classList.add('is-invalid');
-        return;
-    }
     btnWaiting(target, true);
     const plist = getData(modal, 'plist');
     if (plist === 'queue') {

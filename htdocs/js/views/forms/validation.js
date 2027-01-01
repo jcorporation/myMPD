@@ -6,44 +6,119 @@
 /** @module validate_js */
 
 /**
- * Highlight the input element with the invalid value
- * @param {string} prefix prefix for the input fields
- * @param {object} obj the jsonrpc error object
+ * Resolves an API error path to one unambiguous form control.
+ * @param {string} prefix form or modal id
+ * @param {string} path API error path
+ * @returns {Element | null} matching input element, or null if not found or ambiguous
+ */
+function resolveInvalidInput(prefix, path) {
+    if (typeof path !== 'string' || path === '') {
+        return null;
+    }
+    const form = elGetById(prefix);
+    if (form === null) {
+        return null;
+    }
+    const controls = Array.from(form.querySelectorAll('input, select, textarea'));
+    const pathParts = path.split('.').filter(part => part !== '' && part !== '$');
+    const fieldName = pathParts[pathParts.length - 1];
+    if (fieldName === undefined) {
+        return null;
+    }
+    const explicitMatches = controls.filter(function(el) {
+        const fieldPath = el.getAttribute('data-validation-path');
+        return fieldPath !== null &&
+            (fieldPath === path || fieldPath === fieldName || path.endsWith('.' + fieldPath));
+    });
+    if (explicitMatches.length > 0) {
+        return explicitMatches.length === 1 ? explicitMatches[0] : null;
+    }
+    const nameMatches = controls.filter(function(el) {
+        const name = el.getAttribute('name');
+        return name === path || name === fieldName;
+    });
+    if (nameMatches.length > 0) {
+        return nameMatches.length === 1 ? nameMatches[0] : null;
+    }
+    const id = prefix + ucFirst(fieldName) + 'Input';
+    const idMatches = controls.filter(el => el.id === id);
+    return idMatches.length === 1 ? idMatches[0] : null;
+}
+
+/**
+ * Removes server feedback and invalid styling when the user edits a field.
+ * @param {Element} col input container
+ * @returns {void}
+ */
+function clearInvalidInputError(col) {
+    removeIsInvalid(col);
+    col.classList.remove('is-invalid');
+    const serverError = col.querySelector('.myMPDinvalidServer');
+    if (serverError !== null) {
+        serverError.remove();
+    }
+}
+
+/**
+ * Adds input listeners once so server feedback does not remain stale after edits.
+ * @param {Element} el input element
+ * @param {Element} col input container
+ * @returns {void}
+ */
+function addInvalidInputListeners(el, col) {
+    if (el.getAttribute('data-validation-error-listeners') === 'true') {
+        return;
+    }
+    el.setAttribute('data-validation-error-listeners', 'true');
+    const clearError = function() {
+        clearInvalidInputError(col);
+    };
+    el.addEventListener('input', clearError);
+    el.addEventListener('change', clearError);
+}
+
+/**
+ * Highlights a field error from a JSON-RPC response while preserving static feedback.
+ * @param {string} prefix form or modal id
+ * @param {object} obj the JSON-RPC error object
  * @returns {boolean} true if input element was found, else false
  */
 function highlightInvalidInput(prefix, obj) {
-    if (obj.error.data.path === undefined) {
+    const path = obj.error.data === undefined || obj.error.data === null
+        ? undefined
+        : obj.error.data.path;
+    const el = resolveInvalidInput(prefix, path);
+    if (el === null) {
+        if (typeof path === 'string') {
+            logWarn('Element not found for API error path: ' + path);
+        }
         return false;
     }
-    // try to find the input element
-    const id = ucFirst(obj.error.data.path.split('.').pop());
-    const el = document.querySelector('#' + prefix + id + 'Input');
-    if (el) {
-        let col = el.closest('.sm\\:col-8');
-        if (col === null) {
-            col = el.parentNode;
-        }
-        setIsInvalid(el);
-        // append error message if there is no client-side invalid feedback defined
-        if (col.querySelector('.invalid-feedback') === null) {
-            const invalidServerEl = col.querySelector('.myMPDinvalidServer');
-            if (invalidServerEl === null) {
-                // Create new invalid feedback element
-                col.appendChild(
-                    elCreateTextTn('div', {"class": ["invalid-feedback", "myMPDinvalidServer"]}, tn(obj.error.message, obj.error.data))
-                );
-                return true;
-            }
-        }
-        const invalidServerEl = col.querySelector('.myMPDinvalidServer');
-        if (invalidServerEl !== null) {
-            // Update invalid feedback from server
-            invalidServerEl.textContent = tn(obj.error.message, obj.error.data);
-        }
-        return true;
+    setIsInvalid(el);
+    const col = el.closest('.sm\\:col-8') || el.parentElement;
+    if (col === null) {
+        return false;
     }
-    logWarn('Element not found: #' + prefix + id + 'Input');
-    return false;
+    const message = typeof obj.error.message === 'string'
+        ? tn(obj.error.message, obj.error.data)
+        : '';
+    const feedback = Array.from(col.querySelectorAll('.invalid-feedback'));
+    const staticFeedback = feedback.find(item => item.classList.contains('myMPDinvalidServer') === false);
+    let serverFeedback = col.querySelector('.myMPDinvalidServer');
+    if (message !== '' && (staticFeedback === undefined || staticFeedback.textContent.trim() !== message.trim())) {
+        if (serverFeedback === null) {
+            serverFeedback = elCreateTextTn('div', {"class": ["invalid-feedback", "myMPDinvalidServer"]}, message);
+            col.appendChild(serverFeedback);
+        }
+        else {
+            serverFeedback.textContent = message;
+        }
+    }
+    else if (serverFeedback !== null) {
+        serverFeedback.remove();
+    }
+    addInvalidInputListeners(el, col);
+    return true;
 }
 
 /**
@@ -55,6 +130,19 @@ function removeIsInvalid(el) {
     const els = el.querySelectorAll('.is-invalid');
     for (let i = 0, j = els.length; i < j; i++) {
         els[i].classList.remove("is-invalid");
+    }
+}
+
+/**
+ * Clears client and server validation feedback inside a form or modal.
+ * @param {Element} form form or modal element
+ * @returns {void}
+ */
+function clearFormValidationErrors(form) {
+    removeIsInvalid(form);
+    const serverErrors = form.querySelectorAll('.myMPDinvalidServer');
+    for (let i = 0, j = serverErrors.length; i < j; i++) {
+        serverErrors[i].remove();
     }
 }
 
@@ -76,8 +164,12 @@ function setIsInvalid(el) {
     //set is-invalid also on parent node
     el.classList.add("is-invalid");
     const col = el.closest('.sm\\:col-8');
-    col.classList.add("is-invalid");
-    col.firstElementChild.classList.add("is-invalid");
+    if (col !== null) {
+        col.classList.add("is-invalid");
+        if (col.firstElementChild !== null) {
+            col.firstElementChild.classList.add("is-invalid");
+        }
+    }
 }
 
 /**
@@ -182,18 +274,6 @@ function validateFloatEl(el) {
     return true;
 }
 
-/**
- * Checks if the the value of the input element is a valid stream uri
- * @param {Element} el input element
- * @returns {boolean} true = valid stream uri, else false
- */
-function validateStreamEl(el) {
-    if (isStreamUri(el.value) === true) {
-        return true;
-    }
-    setIsInvalid(el);
-    return false;
-}
 
 /**
  * Checks if the the value of the input element is a hex color

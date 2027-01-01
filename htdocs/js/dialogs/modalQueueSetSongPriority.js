@@ -30,7 +30,7 @@ function setSongPriority(target) {
     cleanupModal(modal);
     const inputEl = elGetById('modalQueueSetSongPriorityPriorityInput');
     const priority = Number(inputEl.value);
-    if (inputEl.value.trim() === '' || Number.isInteger(priority) === false || priority < 0 || priority > 255) {
+    if (inputEl.value.trim() === '') {
         inputEl.classList.add('is-invalid');
         return;
     }

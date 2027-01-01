@@ -135,11 +135,6 @@ function saveTimer(target) {
         btnWaiting(target, false);
         return;
     }
-    if (elGetById('modalTimerNameInput').value === '') {
-        setIsInvalidId('modalTimerNameInput');
-        btnWaiting(target, false);
-        return;
-    }
     const modalTimerActionInput = elGetById('modalTimerActionInput');
     if (modalTimerActionInput.selectedIndex < 0) {
         setIsInvalid(modalTimerActionInput);

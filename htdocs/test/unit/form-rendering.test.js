@@ -158,11 +158,13 @@ test('createForm orders fields, builds select options, and skips non-form contro
     assert.equal(container.children.length, 3);
     const select = findById(container, 'testModeInput');
     assert.equal(select.tagName, 'select');
+    assert.equal(select.attributes['data-validation-path'], 'mode');
     assert.deepEqual(select.children.map(option => [option.value, option.textContent]), [
         ['normal', 'normal'],
         ['random', 'random']
     ]);
     assert.equal(findById(container, 'testNameInput').tagName, 'input');
+    assert.equal(findById(container, 'testNameInput').attributes['data-validation-path'], 'name');
     assert.equal(findById(container, 'testNameInput').placeholder, 'Enter a name');
     assert.deepEqual(findById(container, 'testQualityInput').children.map(option => [option.value, option.textContent]), [
         ['lossless', 'Lossless'],

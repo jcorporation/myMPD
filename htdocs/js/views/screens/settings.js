@@ -98,23 +98,21 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const nameId = 'viewProfileSaveAsName';
     const name = /** @type {HTMLInputElement} */ (elCreateEmpty('input', {
         "id": nameId,
+        "data-validation-path": "name",
         "class": ["form-control"],
         "type": "text",
-        "maxlength": 64,
-        "required": true,
         "placeholder": tn('New profile name'),
         "aria-label": tn('New profile name')
     }));
-    const saveAsMenu = elCreateNodes('div', {"class": ["menu", "p-3"]}, [
-        elCreateNodes('form', {}, [
-            elCreateTextTn('label', {"for": nameId, "class": ["form-label"]}, 'New profile name'),
-            name,
-            elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name'),
-            elCreateNodes('div', {"class": ["d-flex", "justify-content-end", "mt-3"]}, [
-                elCreateTextTn('button', {"type": "submit", "class": ["btn-solid", "theme-primary"]}, 'Save')
-            ])
+    const saveAsForm = /** @type {HTMLFormElement} */ (elCreateNodes('form', {"id": 'viewProfileSaveAsForm'}, [
+        elCreateTextTn('label', {"for": nameId, "class": ["form-label"]}, 'New profile name'),
+        name,
+        elCreateTextTn('div', {"class": ["invalid-feedback"]}, 'Invalid name'),
+        elCreateNodes('div', {"class": ["d-flex", "justify-content-end", "mt-3"]}, [
+            elCreateTextTn('button', {"type": "submit", "class": ["btn-solid", "theme-primary"]}, 'Save')
         ])
-    ]);
+    ]));
+    const saveAsMenu = elCreateNodes('div', {"class": ["menu", "p-3"]}, [saveAsForm]);
     saveAsMenu.style.setProperty('--bs-menu-min-width', '18rem');
     saveAsGroup.append(saveAs, saveAsMenu);
     toolbarLeft.appendChild(saveAsGroup);
@@ -140,21 +138,11 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
         "placement": "top",
         "reference": saveAsMenuReference
     });
-    saveAsMenu.firstElementChild.addEventListener('submit', function(event) {
-        event.preventDefault();
+    bindFormSubmit(saveAsForm, function() {
         name.value = name.value.trim();
-        if (name.checkValidity() === false) {
-            name.classList.add('is-invalid');
-            name.focus();
-            return;
-        }
-        saveView(viewName, name.value);
-        saveAsMenuInstance.hide();
-    });
-    name.addEventListener('input', function() {
-        if (name.checkValidity() === true) {
-            name.classList.remove('is-invalid');
-        }
+        saveView(viewName, name.value, saveAsForm, function() {
+            saveAsMenuInstance.hide();
+        });
     });
 
     const addHome = elCreateIcon('button', {
@@ -372,9 +360,11 @@ function collectViewProfileSettings(viewName) {
  * Saves view settings or a named profile, then applies it.
  * @param {string} viewName route view ID
  * @param {string} [profileName] profile name, or empty for the reserved default profile
+ * @param {HTMLFormElement} [form] form whose errors should be shown inline
+ * @param {Function} [onSuccess] callback after successful save
  * @returns {void}
  */
-function saveView(viewName, profileName) {
+function saveView(viewName, profileName, form, onSuccess) {
     const settingsByView = collectViewProfileSettings(viewName);
     const applySavedView = function() {
         getSettings(function(obj) {
@@ -391,9 +381,19 @@ function saveView(viewName, profileName) {
             }
         });
     };
-    sendAPI('MYMPD_API_VIEW_SAVE', {
+    const params = {
         "view": 'view' + viewName,
         "name": profileName === undefined || profileName === '' ? 'Default' : profileName,
         "settings": settingsByView
-    }, applySavedView, false);
+    };
+    if (form === undefined) {
+        sendAPI('MYMPD_API_VIEW_SAVE', params, applySavedView, false);
+        return;
+    }
+    sendFormAPI('MYMPD_API_VIEW_SAVE', params, form, function() {
+        applySavedView();
+        if (typeof onSuccess === 'function') {
+            onSuccess();
+        }
+    });
 }

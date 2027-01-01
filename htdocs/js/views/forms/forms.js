@@ -6,6 +6,43 @@
 /** @module forms_js */
 
 /**
+ * Registers a JavaScript form handler and clears stale validation feedback before each submit.
+ * @param {HTMLFormElement} form form to handle
+ * @param {Function} callback submit callback
+ * @returns {void}
+ */
+function bindFormSubmit(form, callback) {
+    form.noValidate = true;
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        clearFormValidationErrors(form);
+        callback(form, event);
+    }, false);
+}
+
+/**
+ * Sends an API request from a form and routes field errors through the shared renderer.
+ * @param {string} method JSON-RPC method
+ * @param {object} params JSON-RPC parameters
+ * @param {HTMLFormElement} form submitting form
+ * @param {Function} onSuccess callback for successful API responses
+ * @param {Function} [onError] callback for API errors, with field-rendered status
+ * @returns {void}
+ */
+function sendFormAPI(method, params, form, onSuccess, onError) {
+    sendAPI(method, params, function(obj) {
+        if (obj.error) {
+            const fieldHandled = highlightInvalidInput(form.id, obj);
+            if (typeof onError === 'function') {
+                onError(obj, fieldHandled);
+            }
+            return;
+        }
+        onSuccess(obj);
+    }, true);
+}
+
+/**
  * Populates the settings json from input elements
  * @param {string} prefix for element ids
  * @param {object} settingsParams settings object to populate
@@ -87,7 +124,7 @@ function createForm(defaultFields, prefix, forms) {
         if (defaultFields[key].inputType === 'select') {
             // simple select
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
-            const select = elCreateEmpty('select', {"class": cssClass, "id": id});
+            const select = elCreateEmpty('select', {"class": cssClass, "id": id, "data-validation-path": key});
             if (Array.isArray(defaultFields[key].validValues)) {
                 for (const value of defaultFields[key].validValues) {
                     select.appendChild(
@@ -107,7 +144,7 @@ function createForm(defaultFields, prefix, forms) {
         else if (defaultFields[key].inputType === 'mympd-select-search') {
             // searchable select
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
-            const input = elCreateEmpty('input', {"class": cssClass, "id": id});
+            const input = elCreateEmpty('input', {"class": cssClass, "id": id, "data-validation-path": key});
             setData(input, 'cb-filter', defaultFields[key].cbCallback);
             setData(input, 'cb-filter-options', defaultFields[key].cbCallbackOptions);
             input.setAttribute('data-is', 'mympd-select-search');
@@ -122,7 +159,8 @@ function createForm(defaultFields, prefix, forms) {
             // checkbox
             const checkbox = elCreateCheckbox(defaultFields[key].defaultValue === true, {
                 "id": id,
-                "class": defaultFields[key].class
+                "class": defaultFields[key].class,
+                "data-validation-path": key
             });
             if (defaultFields[key].onChange !== undefined) {
                 // custom change handler
@@ -137,7 +175,7 @@ function createForm(defaultFields, prefix, forms) {
             // password field
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
             inputContainer.appendChild(
-                elCreateEmpty('input', {"id": id,
+                elCreateEmpty('input', {"id": id, "data-validation-path": key,
                     "value": settingsFields[key], "class": cssClass, "type": "password"})
             );
         }
@@ -146,7 +184,7 @@ function createForm(defaultFields, prefix, forms) {
             const cssClass = concatArrays(["form-control"], defaultFields[key].class);
             inputContainer.appendChild(
                 elCreateEmpty('input', {"is": "mympd-input-reset", "id": id, "data-default": defaultFields[key].defaultValue,
-                    "value": defaultFields[key].defaultValue, "class": cssClass, "type": defaultFields[key].inputType})
+                    "data-validation-path": key, "value": defaultFields[key].defaultValue, "class": cssClass, "type": defaultFields[key].inputType})
             );
         }
         else {
@@ -157,7 +195,7 @@ function createForm(defaultFields, prefix, forms) {
                 : defaultFields[key].defaultValue;
             inputContainer.appendChild(
                 elCreateEmpty('input', {"is": "mympd-input-reset", "id": id, "data-default": defaultFields[key].defaultValue,
-                    "placeholder": placeholder, "value": "", "class": cssClass, "type": defaultFields[key].inputType})
+                    "data-validation-path": key, "placeholder": placeholder, "value": "", "class": cssClass, "type": defaultFields[key].inputType})
             );
         }
         // unit
