@@ -28,10 +28,9 @@ _Atomic int mympd_worker_threads;  //!< Count of running worker threads
  * @param threadname name of thread
  */
 void set_threadname(const char *threadname) {
+    errno = 0;
     if (prctl(PR_SET_NAME, threadname, 0, 0, 0) == -1) {
-        char err_text[256];
-        int rc = strerror_r(errno, err_text, sizeof(err_text));
-        MYMPD_LOG_DEBUG(NULL, "Unable to set thread name \"%s\": %s", threadname, rc == 0 ? err_text : "Unknown error");
+        MYMPD_LOG_ERROR(NULL, "Unable to set thread name \"%s\"", threadname); MYMPD_LOG_ERRNO(NULL, errno);
     }
 }
 
@@ -75,4 +74,3 @@ bool worker_thread_reserve(_Atomic int *worker_threads, int max_threads) {
 void worker_thread_release(_Atomic int *worker_threads) {
     atomic_fetch_sub(worker_threads, 1);
 }
-
