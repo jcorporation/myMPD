@@ -87,7 +87,7 @@ function editOverviewWidget(pos, replace, pageId) {
         elGetById('modalOverviewCustomWidgetRefreshInput').value = item.refresh ?? 0;
         elGetById('modalOverviewCustomWidgetSizeInput').value = item.layout?.size ?? '2x2';
         if (item.type === 'widget_iframe') {
-            elGetById('modalOverviewCustomWidgetUriInput').value = item.uri;
+            elGetById('modalOverviewCustomWidgetUriInput').value = item.uri ?? '';
             elClearId('modalOverviewCustomWidgetArgumentsInput');
             elShowId('modalOverviewCustomWidgetIframe');
             elHideId('modalOverviewCustomWidgetScript');
