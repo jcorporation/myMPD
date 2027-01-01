@@ -32,7 +32,7 @@ function parseInfoTxt(text) {
         for (let i = 0, j = lines.length; i < j; i++) {
             const line = lines[i];
             // headings
-            const title = line.match(/^(#+)\s+(.*)/);
+            const title = line.match(/^(#{1,6})\s+(.*)/);
             if (title) {
                 const h = title[1].length;
                 infoTxtEl.appendChild(
@@ -76,10 +76,11 @@ function parseInfoTxt(text) {
             }
             // text lines
             const l = [];
-            while (i < j && lines[i].match(/^\s*$/) === null) {
+            while (i < j && lines[i].match(/^\s*$/) === null && lines[i].match(/^(#{1,6}\s|- |\d+\. )/) === null) {
                 l.push(lines[i]);
                 i++;
             }
+            i--;
             infoTxtEl.appendChild(
                 elCreateText('p', {}, l.join(' '))
             );
