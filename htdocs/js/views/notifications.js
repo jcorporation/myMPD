@@ -185,11 +185,14 @@ function showNotification(message, facility, severityName) {
             return;
         }
         // Disabled notification for facility in advanced setting
-        let show = settings.webuiSettings['notification' + facilities[facility]];
-        if (show === null ) {
+        let show;
+        if (facilities[facility] === undefined) {
             logDebug('Unknown facility: ' + facility);
             // Fallback to general
             show = settings.webuiSettings['notificationGeneral'];
+        }
+        else {
+            show = settings.webuiSettings['notification' + facilities[facility]];
         }
         if (show === false) {
             return;
