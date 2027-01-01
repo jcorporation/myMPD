@@ -138,11 +138,11 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
         "placement": "top",
         "reference": saveAsMenuReference
     });
-    bindFormSubmit(saveAsForm, function() {
+    submitFormAPI(saveAsForm, function(form) {
         name.value = name.value.trim();
-        saveView(viewName, name.value, saveAsForm, function() {
+        return createViewProfileSaveSubmission(viewName, name.value, function() {
             saveAsMenuInstance.hide();
-        });
+        }, form.id);
     });
 
     const addHome = elCreateIcon('button', {
@@ -357,14 +357,14 @@ function collectViewProfileSettings(viewName) {
 }
 
 /**
- * Saves view settings or a named profile, then applies it.
+ * Builds the API submission for saving and applying a view profile.
  * @param {string} viewName route view ID
  * @param {string} [profileName] profile name, or empty for the reserved default profile
- * @param {HTMLFormElement} [form] form whose errors should be shown inline
  * @param {Function} [onSuccess] callback after successful save
- * @returns {void}
+ * @param {string} [errorPrefix] form id used to resolve API field errors
+ * @returns {object} form API submission descriptor
  */
-function saveView(viewName, profileName, form, onSuccess) {
+function createViewProfileSaveSubmission(viewName, profileName, onSuccess, errorPrefix) {
     const settingsByView = collectViewProfileSettings(viewName);
     const applySavedView = function() {
         getSettings(function(obj) {
@@ -381,19 +381,33 @@ function saveView(viewName, profileName, form, onSuccess) {
             }
         });
     };
-    const params = {
-        "view": 'view' + viewName,
-        "name": profileName === undefined || profileName === '' ? 'Default' : profileName,
-        "settings": settingsByView
-    };
-    if (form === undefined) {
-        sendAPI('MYMPD_API_VIEW_SAVE', params, applySavedView, false);
-        return;
-    }
-    sendFormAPI('MYMPD_API_VIEW_SAVE', params, form, function() {
-        applySavedView();
-        if (typeof onSuccess === 'function') {
-            onSuccess();
+    return {
+        "requests": [{
+            "method": 'MYMPD_API_VIEW_SAVE',
+            "params": {
+                "view": 'view' + viewName,
+                "name": profileName === undefined || profileName === '' ? 'Default' : profileName,
+                "settings": settingsByView
+            }
+        }],
+        "errorPrefix": errorPrefix,
+        "onSuccess": function() {
+            applySavedView();
+            if (typeof onSuccess === 'function') {
+                onSuccess();
+            }
         }
-    });
+    };
+}
+
+/**
+ * Saves the current view settings to the selected profile and applies it.
+ * @param {string} viewName route view ID
+ * @param {string} profileName profile name, or Default
+ * @returns {void}
+ */
+function saveView(viewName, profileName) {
+    const submission = createViewProfileSaveSubmission(viewName, profileName);
+    const request = submission.requests[0];
+    sendAPI(request.method, request.params, submission.onSuccess, false);
 }

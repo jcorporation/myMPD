@@ -21,25 +21,85 @@ function bindFormSubmit(form, callback) {
 }
 
 /**
- * Sends an API request from a form and routes field errors through the shared renderer.
- * @param {string} method JSON-RPC method
- * @param {object} params JSON-RPC parameters
- * @param {HTMLFormElement} form submitting form
- * @param {Function} onSuccess callback for successful API responses
- * @param {Function} [onError] callback for API errors, with field-rendered status
+ * Binds a form to a sequential API submission and applies shared error and completion behavior.
+ * @param {HTMLFormElement} form form to submit
+ * @param {Function} createSubmission returns the API requests and completion callbacks
  * @returns {void}
  */
-function sendFormAPI(method, params, form, onSuccess, onError) {
-    sendAPI(method, params, function(obj) {
-        if (obj.error) {
-            const fieldHandled = highlightInvalidInput(form.id, obj);
-            if (typeof onError === 'function') {
-                onError(obj, fieldHandled);
-            }
+function submitFormAPI(form, createSubmission) {
+    form.noValidate = true;
+    let submitting = false;
+    form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        if (submitting === true) {
             return;
         }
-        onSuccess(obj);
-    }, true);
+        const modal = form.closest('dialog');
+        if (modal !== null) {
+            cleanupModal(modal);
+        }
+        else {
+            clearFormValidationErrors(form);
+        }
+        const submission = createSubmission(form, event);
+        if (submission === undefined || submission === null) {
+            return;
+        }
+        submitting = true;
+        const submitter = event.submitter ?? null;
+        if (submitter !== null) {
+            btnWaiting(submitter, true);
+        }
+        const submitSuccess = submitter === null || submitter.dataset.submitSuccess === undefined
+            ? form.dataset.submitSuccess
+            : submitter.dataset.submitSuccess;
+        const closeOnSuccess = submission.closeOnSuccess ?? submitSuccess === 'close';
+        const errorPrefix = submission.errorPrefix ?? form.id;
+        const requests = submission.requests;
+        const resetSubmitting = function() {
+            submitting = false;
+            if (submitter !== null) {
+                btnWaiting(submitter, false);
+            }
+        };
+        const handleError = function(obj, requestIndex) {
+            resetSubmitting();
+            const fieldHandled = highlightInvalidInput(errorPrefix, obj);
+            if (fieldHandled === false && modal !== null) {
+                showModalAlert(obj);
+            }
+            if (typeof submission.onError === 'function') {
+                submission.onError(obj, fieldHandled, requestIndex);
+            }
+        };
+        const sendRequest = function(requestIndex) {
+            const request = requests[requestIndex];
+            const callback = function(obj) {
+                if (obj.error) {
+                    handleError(obj, requestIndex);
+                    return;
+                }
+                if (requestIndex + 1 < requests.length) {
+                    sendRequest(requestIndex + 1);
+                    return;
+                }
+                resetSubmitting();
+                if (closeOnSuccess === true && modal !== null) {
+                    uiElements[modal.id].hide();
+                }
+                if (typeof submission.onSuccess === 'function') {
+                    submission.onSuccess(obj, { form: form, event: event, submitter: submitter });
+                }
+            };
+            if (request.partition !== undefined) {
+                sendAPIpartition(request.partition, request.method, request.params, callback, true);
+            }
+            else {
+                sendAPI(request.method, request.params, callback, true);
+            }
+        };
+        sendRequest(0);
+    }, false);
 }
 
 /**

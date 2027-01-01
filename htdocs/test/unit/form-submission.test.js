@@ -10,9 +10,16 @@ const { loadScript } = require('./helpers/load-script.js');
 const requests = [];
 const renderedErrors = [];
 const clearedForms = [];
+const waitingStates = [];
+const cleanedModals = [];
+const modalAlerts = [];
+const hiddenModals = [];
 const context = vm.createContext({
     sendAPI(method, params, callback, onerror) {
         requests.push({ method, params, callback, onerror });
+    },
+    sendAPIpartition(partition, method, params, callback, onerror) {
+        requests.push({ partition, method, params, callback, onerror });
     },
     highlightInvalidInput(formId, response) {
         renderedErrors.push({ formId, response });
@@ -28,9 +35,19 @@ context.highlightInvalidInput = function(formId, response) {
 context.clearFormValidationErrors = function(form) {
     clearedForms.push(form);
 };
+context.cleanupModal = function(modal) {
+    cleanedModals.push(modal);
+};
+context.btnWaiting = function(button, waiting) {
+    waitingStates.push({ button, waiting });
+};
+context.showModalAlert = function(response) {
+    modalAlerts.push(response);
+};
+context.uiElements = {};
 loadScript(context, 'views/screens/settings.js');
 const bindFormSubmit = vm.runInContext('bindFormSubmit', context);
-const sendFormAPI = vm.runInContext('sendFormAPI', context);
+const submitFormAPI = vm.runInContext('submitFormAPI', context);
 const saveView = vm.runInContext('saveView', context);
 const createViewProfileControls = vm.runInContext('createViewProfileControls', context);
 
@@ -43,7 +60,12 @@ function createForm(id) {
     return {
         id: id,
         noValidate: false,
+        dataset: {},
+        dialog: null,
         listeners: {},
+        closest(selector) {
+            return selector === 'dialog' ? this.dialog : null;
+        },
         addEventListener(type, callback) {
             this.listeners[type] = callback;
         }
@@ -60,6 +82,7 @@ function createUiElement(tagName, attributes = {}) {
     const element = {
         tagName: tagName,
         attributes: { ...attributes },
+        dataset: {},
         children: [],
         listeners: {},
         style: { setProperty() {} },
@@ -75,6 +98,9 @@ function createUiElement(tagName, attributes = {}) {
         },
         addEventListener(type, callback) {
             this.listeners[type] = callback;
+        },
+        closest() {
+            return null;
         },
         getBoundingClientRect() {
             return { "left": 0, "width": 0, "top": 0 };
@@ -106,56 +132,179 @@ test('bindFormSubmit disables native validation and clears state before the hand
     assert.strictEqual(submitted.event, event);
 });
 
-test('sendFormAPI dispatches success once and opts into error callbacks', () => {
+test('submitFormAPI intercepts submit and runs sequential API requests before completing', () => {
     requests.length = 0;
+    clearedForms.length = 0;
+    cleanedModals.length = 0;
+    waitingStates.length = 0;
     renderedErrors.length = 0;
-    const form = createForm('profileForm');
+    const form = createForm('modalSettingsForm');
+    const dialog = { id: 'modalSettings' };
+    form.dialog = dialog;
     let successes = 0;
-    let errors = 0;
+    let prevented = false;
+    const submitter = { dataset: { "submitSuccess": 'close' } };
+    context.uiElements.modalSettings = { hide() { hiddenModals.push(dialog.id); } };
 
-    sendFormAPI('MYMPD_API_VIEW_SAVE', { "name": 'Profile' }, form, function() {
-        successes++;
-    }, function() {
-        errors++;
+    submitFormAPI(form, function(submittedForm, event) {
+        assert.strictEqual(submittedForm, form);
+        assert.strictEqual(event.submitter, submitter);
+        return {
+            "requests": [
+                { "method": 'MYMPD_API_SETTINGS_SET', "params": { "theme": 'dark' } },
+                { "partition": 'default', "method": 'MYMPD_API_PARTITION_SAVE', "params": { "streamPort": 6600 } }
+            ],
+            "onSuccess"() { successes++; }
+        };
+    });
+    form.listeners.submit({
+        submitter,
+        preventDefault() { prevented = true; }
     });
 
+    assert.equal(form.noValidate, true);
+    assert.equal(prevented, true);
+    assert.strictEqual(cleanedModals.at(-1), dialog);
     assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_VIEW_SAVE');
-    assert.deepEqual({ ...requests[0].params }, { "name": 'Profile' });
+    assert.equal(requests[0].method, 'MYMPD_API_SETTINGS_SET');
     assert.equal(requests[0].onerror, true);
+    assert.equal(waitingStates[0].waiting, true);
+    requests[0].callback({ "result": { "message": 'ok' } });
+
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].partition, 'default');
+    assert.equal(requests[1].method, 'MYMPD_API_PARTITION_SAVE');
+    assert.deepEqual(hiddenModals, []);
+    requests[1].callback({ "result": { "message": 'ok' } });
+
+    assert.equal(successes, 1);
+    assert.deepEqual(hiddenModals, ['modalSettings']);
+    assert.equal(waitingStates.at(-1).waiting, false);
+});
+
+test('submitFormAPI stops a request sequence on field error and leaves the dialog open', () => {
+    requests.length = 0;
+    renderedErrors.length = 0;
+    waitingStates.length = 0;
+    modalAlerts.length = 0;
+    hiddenModals.length = 0;
+    const form = createForm('modalProfileForm');
+    const dialog = { id: 'modalProfile' };
+    form.dialog = dialog;
+    const submitter = { dataset: { "submitSuccess": 'close' } };
+    let successes = 0;
+    let failure;
+    const response = { "error": { "message": 'Invalid name' }, "fieldHandled": true };
+
+    submitFormAPI(form, function() {
+        return {
+            "requests": [
+                { "method": 'MYMPD_API_VIEW_SAVE', "params": { "name": '' } },
+                { "method": 'MYMPD_API_PARTITION_SAVE', "params": {} }
+            ],
+            "onSuccess"() { successes++; },
+            "onError"(obj, fieldHandled, requestIndex) {
+                failure = { obj, fieldHandled, requestIndex };
+            }
+        };
+    });
+    form.listeners.submit({ submitter, preventDefault() {} });
+    requests[0].callback(response);
+
+    assert.equal(requests.length, 1);
+    assert.equal(successes, 0);
+    assert.strictEqual(renderedErrors[0].formId, 'modalProfileForm');
+    assert.equal(failure.fieldHandled, true);
+    assert.equal(failure.requestIndex, 0);
+    assert.strictEqual(failure.obj, response);
+    assert.deepEqual(modalAlerts, []);
+    assert.deepEqual(hiddenModals, []);
+    assert.equal(waitingStates.at(-1).waiting, false);
+});
+
+test('submitFormAPI shows modal fallback for an unmapped error and supports keep-open submitters', () => {
+    requests.length = 0;
+    renderedErrors.length = 0;
+    modalAlerts.length = 0;
+    hiddenModals.length = 0;
+    const form = createForm('modalTimerForm');
+    const dialog = { id: 'modalTimer' };
+    form.dialog = dialog;
+    const submitter = { dataset: { "submitSuccess": 'keep-open' } };
+    const response = { "error": { "message": 'Unable to save' }, "fieldHandled": false };
+
+    submitFormAPI(form, function() {
+        return { "requests": [{ "method": 'MYMPD_API_TIMER_SAVE', "params": {} }] };
+    });
+    form.listeners.submit({ submitter, preventDefault() {} });
+    requests[0].callback(response);
+
+    assert.strictEqual(modalAlerts[0], response);
+    assert.deepEqual(hiddenModals, []);
+});
+
+test('submitFormAPI keeps the dialog open after a keep-open success', () => {
+    requests.length = 0;
+    hiddenModals.length = 0;
+    const form = createForm('modalTimerForm');
+    const dialog = { id: 'modalTimer' };
+    form.dialog = dialog;
+    const submitter = { dataset: { "submitSuccess": 'keep-open' } };
+    let successes = 0;
+
+    submitFormAPI(form, function() {
+        return {
+            "requests": [{ "method": 'MYMPD_API_TIMER_SAVE', "params": {} }],
+            "onSuccess"() { successes++; }
+        };
+    });
+    form.listeners.submit({ submitter, preventDefault() {} });
     requests[0].callback({ "result": { "message": 'ok' } });
 
     assert.equal(successes, 1);
-    assert.equal(errors, 0);
-    assert.equal(renderedErrors.length, 0);
+    assert.deepEqual(hiddenModals, []);
 });
 
-test('sendFormAPI routes field errors to the shared renderer and never calls success', () => {
+test('submitFormAPI honors form-level close mode when submit has no submitter', () => {
     requests.length = 0;
-    renderedErrors.length = 0;
-    const form = createForm('profileForm');
-    let successes = 0;
-    let errorResult;
-    const response = { "error": { "message": 'Invalid name' }, "fieldHandled": true };
+    hiddenModals.length = 0;
+    const form = createForm('modalPlaylistForm');
+    const dialog = { id: 'modalPlaylist' };
+    form.dialog = dialog;
+    form.dataset.submitSuccess = 'close';
+    context.uiElements.modalPlaylist = { hide() { hiddenModals.push(dialog.id); } };
 
-    sendFormAPI('MYMPD_API_VIEW_SAVE', { "name": '' }, form, function() {
-        successes++;
-    }, function(obj, fieldHandled) {
-        errorResult = { obj: obj, fieldHandled: fieldHandled };
+    submitFormAPI(form, function() {
+        return { "requests": [{ "method": 'MYMPD_API_PLAYLIST_RENAME', "params": {} }] };
     });
-    requests[0].callback(response);
+    form.listeners.submit({ preventDefault() {} });
+    requests[0].callback({ "result": { "message": 'ok' } });
 
-    assert.equal(successes, 0);
-    assert.strictEqual(renderedErrors[0].formId, 'profileForm');
-    assert.strictEqual(renderedErrors[0].response, response);
-    assert.strictEqual(errorResult.obj, response);
-    assert.equal(errorResult.fieldHandled, true);
+    assert.deepEqual(hiddenModals, ['modalPlaylist']);
 });
 
-test('profile Save As submits through JavaScript without native field constraints', () => {
+test('submitFormAPI lets client checks cancel before dispatch', () => {
+    requests.length = 0;
+    clearedForms.length = 0;
+    const form = createForm('profileForm');
+
+    submitFormAPI(form, function() {
+        return null;
+    });
+    form.listeners.submit({ preventDefault() {} });
+
+    assert.equal(form.noValidate, true);
+    assert.strictEqual(clearedForms.at(-1), form);
+    assert.equal(requests.length, 0);
+});
+
+test('profile Save As uses the shared API form lifecycle without native constraints', () => {
+    requests.length = 0;
+    waitingStates.length = 0;
     const created = new Map();
-    const saveCalls = [];
+    const routes = [];
     let menuHidden = 0;
+    let drawerHidden = 0;
     const createElement = (tagName, attributes, text) => {
         const element = createUiElement(tagName, attributes);
         if (text !== undefined) {
@@ -167,7 +316,7 @@ test('profile Save As submits through JavaScript without native field constraint
         return element;
     };
     context.settings = { "viewProfiles": [] };
-    context.app = { "current": { "profile": '' } };
+    context.app = { "current": { "view": 'LibrarySearch', "profile": '' } };
     context.tn = phrase => phrase;
     context.elCreateEmpty = createElement;
     context.elCreateText = createElement;
@@ -185,9 +334,18 @@ test('profile Save As submits through JavaScript without native field constraint
             getOrCreateInstance() {
                 return { hide() { menuHidden++; } };
             }
+        },
+        "Drawer": {
+            getOrCreateInstance() {
+                return { hide() { drawerHidden++; } };
+            }
         }
     };
-    context.saveView = (...args) => saveCalls.push(args);
+    context.collectViewProfileSettings = () => ({ "viewLibrarySearch": {} });
+    context.getSettings = callback => callback({});
+    context.parseSettings = () => true;
+    context.appGoto = route => routes.push(route);
+    context.elGetById = id => ({ id });
     const body = createUiElement('div');
     const footer = createUiElement('div');
 
@@ -203,18 +361,19 @@ test('profile Save As submits through JavaScript without native field constraint
     form.listeners.submit({ preventDefault() { prevented = true; } });
 
     assert.equal(prevented, true);
-    assert.equal(saveCalls.length, 1);
-    assert.equal(saveCalls[0][0], 'LibrarySearch');
-    assert.equal(saveCalls[0][1], 'New profile');
-    assert.strictEqual(saveCalls[0][2], form);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, 'MYMPD_API_VIEW_SAVE');
+    assert.equal(requests[0].params.name, 'New profile');
+    assert.equal(requests[0].onerror, true);
     assert.equal(menuHidden, 0);
-    saveCalls[0][3]();
+    requests[0].callback({ "result": { "message": 'ok' } });
     assert.equal(menuHidden, 1);
+    assert.equal(drawerHidden, 1);
+    assert.deepEqual(routes.map(route => ({ ...route })), [{ "view": 'LibrarySearch', "profile": 'New profile' }]);
 });
 
-test('saveView closes and applies the profile only after API success', () => {
-    let pendingSuccess;
-    let menuClosed = 0;
+test('saveView applies the profile only after API success', () => {
+    requests.length = 0;
     let drawerClosed = 0;
     const routes = [];
     context.collectViewProfileSettings = () => ({ "viewLibrarySearch": {} });
@@ -230,22 +389,15 @@ test('saveView closes and applies the profile only after API success', () => {
             }
         }
     };
-    context.sendFormAPI = function(method, params, form, onSuccess) {
-        assert.equal(method, 'MYMPD_API_VIEW_SAVE');
-        assert.equal(params.name, 'My profile');
-        assert.equal(form.id, 'profileForm');
-        pendingSuccess = onSuccess;
-    };
-
-    saveView('LibrarySearch', 'My profile', createForm('profileForm'), function() {
-        menuClosed++;
-    });
-    assert.equal(menuClosed, 0);
+    saveView('LibrarySearch', 'My profile');
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, 'MYMPD_API_VIEW_SAVE');
+    assert.equal(requests[0].params.name, 'My profile');
+    assert.equal(requests[0].onerror, false);
     assert.equal(routes.length, 0);
 
-    pendingSuccess({ "result": { "message": 'ok' } });
+    requests[0].callback({ "result": { "message": 'ok' } });
 
-    assert.equal(menuClosed, 1);
     assert.equal(drawerClosed, 1);
     assert.deepEqual(routes.map(route => ({ ...route })), [{ "view": 'LibrarySearch', "profile": 'My profile' }]);
 });
