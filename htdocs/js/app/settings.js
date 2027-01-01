@@ -648,6 +648,9 @@ function parseMPDSettings() {
         if (app.views.LibraryDatabaseAlbumList.sort.tag === 'AlbumArtist') {
             app.views.LibraryDatabaseAlbumList.sort.tag = tagAlbumArtist;
         }
+        if (settings.webuiSettings.browseDatabaseAlbumListSort === 'AlbumArtist') {
+            settings.webuiSettings.browseDatabaseAlbumListSort = tagAlbumArtist;
+        }
     }
 
     addTagList('LibraryDatabaseTagListTagDropdown', 'tagListBrowse');
