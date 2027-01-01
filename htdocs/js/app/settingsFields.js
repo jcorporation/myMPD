@@ -578,7 +578,7 @@ const settingsWebuiFields = {
         "form": "modalSettingsListsFrm",
         "invalid": "Must be a number and greater than zero",
         "validate": {
-            "cmd": "validateUintEl",
+            "cmd": "validatePositiveUintEl",
             "options": []
         },
         "unit": "Pixel",

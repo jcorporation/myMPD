@@ -245,33 +245,53 @@ function validatePlist(str) {
 }
 
 /**
- * Checks if the the value of the input element is an unsigned integer
+ * Checks if the input value is a nonempty unsigned safe integer.
  * @param {Element} el input element
- * @returns {boolean} true = unsigned integer, else false
+ * @returns {boolean} true = valid unsigned integer, else false
  */
 //eslint-disable-next-line no-unused-vars
 function validateUintEl(el) {
-    const value = el.value.replace(/[\d]/g, '');
-    if (value !== '') {
-        setIsInvalid(el);
-        return false;
+    const value = el.value.trim();
+    const number = Number(value);
+    if (value !== '' && /^\d+$/.test(value) && Number.isSafeInteger(number)) {
+        return true;
     }
-    return true;
+    setIsInvalid(el);
+    return false;
 }
 
 /**
- * Checks if the the value of the input element is a float
+ * Checks if the input value is a positive unsigned safe integer.
  * @param {Element} el input element
- * @returns {boolean} true = float, else false
+ * @returns {boolean} true = valid positive unsigned integer, else false
+ */
+//eslint-disable-next-line no-unused-vars
+function validatePositiveUintEl(el) {
+    const value = el.value.trim();
+    const number = Number(value);
+    if (value !== '' && /^\d+$/.test(value) && Number.isSafeInteger(number) && number > 0) {
+        return true;
+    }
+    setIsInvalid(el);
+    return false;
+}
+
+/**
+ * Checks if the input value is a finite positive decimal number.
+ * @param {Element} el input element
+ * @returns {boolean} true = valid positive number, else false
  */
 //eslint-disable-next-line no-unused-vars
 function validateFloatEl(el) {
-    const value = el.value.replace(/[\d-.]/g, '');
-    if (value !== '') {
-        setIsInvalid(el);
-        return false;
+    const value = el.value.trim();
+    const number = Number(value);
+    if (value !== '' && /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value) &&
+        Number.isFinite(number) && number > 0)
+    {
+        return true;
     }
-    return true;
+    setIsInvalid(el);
+    return false;
 }
 
 
