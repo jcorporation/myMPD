@@ -373,7 +373,7 @@ function showClearPlaylist() {
  */
 function isMPDplaylist(uri) {
     if (uri.charAt(1) === '/' ||
-        uri.match(/\.(m3u|pls|asx|xspf)/) !== null)
+        uri.match(/\.(m3u|pls|asx|xspf)$/) !== null)
     {
         return false;
     }

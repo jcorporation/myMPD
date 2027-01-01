@@ -221,8 +221,11 @@ function deleteOverviewItem(pos, pageId) {
 function executeOverviewShortcut(pos, pageId) {
     pageId ??= getCurrentOverviewPageId();
     const page = overviewPages.get(pageId);
-    const el = elGetById(page.listId).children[pos].firstChild;
-    parseCmd(null, getData(el, 'href'));
+    const item = elGetById(page.listId).children[pos];
+    if (item === undefined) {
+        return;
+    }
+    parseCmd(null, getData(item.firstChild, 'href'));
 }
 
 /**
@@ -238,8 +241,11 @@ function refreshOverviewWidgetAtPosition(pos, pageId) {
         return;
     }
     const page = overviewPages.get(pageId);
-    const card = elGetById(page.listId).children[pos].firstChild;
-    refreshOverviewWidget(card);
+    const item = elGetById(page.listId).children[pos];
+    if (item === undefined) {
+        return;
+    }
+    refreshOverviewWidget(item.firstChild);
 }
 
 /**

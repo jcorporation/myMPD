@@ -102,4 +102,6 @@ test('isMPDplaylist distinguishes stored playlist names from file paths and play
     assert.equal(helpers.isMPDplaylist('x/playlist.pls'), false);
     assert.equal(helpers.isMPDplaylist('x/playlist.asx'), false);
     assert.equal(helpers.isMPDplaylist('x/playlist.xspf'), false);
+
+    assert.equal(helpers.isMPDplaylist('Best .m3u mix'), true);
 });
