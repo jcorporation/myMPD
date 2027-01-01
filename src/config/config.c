@@ -93,7 +93,7 @@ static const char *config_default_ca_cert_store(bool silent) {
     X(CI_STICKERS_PAD_INT, "stickers_pad_int", CIT_B, b, false, 0, 0, NULL, BOOL, stickers_pad_int, NULL) \
     X(CI_WEBRADIODB, "webradiodb", CIT_B, b, true, 0, 0, NULL, BOOL, webradiodb, NULL) \
     X(CI_PROXY_ACL, "proxy_acl", CIT_S, s, CFG_PROXY_ACL, 0, 0, NULL, STRING, proxy_acl, NULL) \
-    X(CI_LAST_PLAYED_COUNT, "last_played_count", CIT_I, i, CFG_LAST_PLAYED_COUNT, 0, 0, NULL, UINT, last_played_count, NULL)
+    X(CI_LAST_PLAYED_COUNT, "last_played_count", CIT_I, i, CFG_LAST_PLAYED_COUNT, 0, CFG_LAST_PLAYED_COUNT_MAX, NULL, UINT, last_played_count, NULL)
 
 /** Expands a configuration definition into its enum identifier. */
 #define CONFIG_ITEM_ENUM(id, filename, value_type, value_member, default_value, minimum, maximum, validator, setter, field, default_string) id,

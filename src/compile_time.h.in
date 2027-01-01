@@ -104,6 +104,7 @@
 #define CFG_MYMPD_LOG_TO_SYSLOG false
 #define CFG_MYMPD_LOGLEVEL 5
 #define CFG_LAST_PLAYED_COUNT 2000
+#define CFG_LAST_PLAYED_COUNT_MAX INT_MAX
 
 // Default whitelist for the proxy endpoints
 #define CFG_PROXY_ACL_WEBRADIO_PICS "https://jcorporation.github.io/webradiodb/#"
