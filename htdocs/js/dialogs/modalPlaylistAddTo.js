@@ -27,7 +27,7 @@ function showAddToPlaylist(type, entities, entityNames) {
     setDataId('modalPlaylistAddToUrisInput', 'entities', entities);
     elGetById('modalPlaylistAddToPlistInput').value = '';
     elGetById('modalPlaylistAddToPlistInput').filterInput.value = '';
-    elGetById('modalPlaylistAddToPosAppend').checked = 'checked';
+    elGetById('modalPlaylistAddToPosAppend').checked = true;
     elGetById('modalPlaylistAddToUrisInput').value = '';
     if (entities.length === 0) {
         // manual add a stream

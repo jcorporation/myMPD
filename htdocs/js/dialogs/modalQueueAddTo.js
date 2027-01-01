@@ -54,11 +54,17 @@ function showAddRandomToQueue() {
 //eslint-disable-next-line no-unused-vars
 function addRandomToQueue(target) {
     cleanupModalId('modalQueueAddTo');
+    const quantityEl = elGetById('modalQueueAddToQuantityInput');
+    const quantity = Number(quantityEl.value);
+    if (Number.isInteger(quantity) === false || quantity < 1) {
+        setIsInvalid(quantityEl);
+        return;
+    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_QUEUE_ADD_RANDOM", {
         "mode": Number(getSelectValueId('modalQueueAddToModeInput')),
         "plist": getDataId('modalQueueAddToPlaylistInput', 'value'),
-        "quantity": Number(elGetById('modalQueueAddToQuantityInput').value),
+        "quantity": quantity,
         "play": false
     }, modalClose, true);
 }
