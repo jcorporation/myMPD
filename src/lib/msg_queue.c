@@ -96,6 +96,9 @@ void *mympd_queue_free(struct t_mympd_queue *queue) {
 
 /**
  * Stops queue consumers and wakes any thread waiting for an entry.
+ * Entries still in the queue are not returned by mympd_queue_shift() anymore.
+ * Subsequent mympd_queue_push() calls fail, so requests and responses sent during
+ * shutdown get no reply to the client.
  * @param queue pointer to the queue
  */
 void mympd_queue_stop(struct t_mympd_queue *queue) {
@@ -117,7 +120,9 @@ void mympd_queue_stop(struct t_mympd_queue *queue) {
  * @param queue pointer to the queue
  * @param data struct t_work_request or t_work_response
  * @param id id of the queue entry
- * @return true on success; false if stopped, with data ownership retained by the caller
+ * @return true on success; false if stopped, with data ownership retained by the caller.
+ *         A false return means the message is dropped without a reply to the client;
+ *         the caller must free the data (the callers in this project do).
  */
 bool mympd_queue_push(struct t_mympd_queue *queue, void *data, unsigned id) {
     int rc = pthread_mutex_lock(&queue->mutex);
