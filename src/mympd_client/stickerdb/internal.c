@@ -345,5 +345,11 @@ bool remove_sticker(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type
     }
     MYMPD_LOG_INFO(stickerdb->name, "Removing sticker: \"%s\" -> %s", uri, name);
     mpd_run_sticker_delete(stickerdb->conn, type_name, uri, name);
+    // Deleting a sticker that does not exist is not an error
+    if (mpd_connection_get_error(stickerdb->conn) == MPD_ERROR_SERVER &&
+        mpd_connection_get_server_error(stickerdb->conn) == MPD_SERVER_ERROR_NO_EXIST)
+    {
+        mpd_connection_clear_error(stickerdb->conn);
+    }
     return stickerdb_check_error_and_recover(stickerdb, "mpd_run_sticker_delete");
 }
