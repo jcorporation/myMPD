@@ -26,6 +26,12 @@
  */
 static void http_client_ev_handler(struct mg_connection *nc, int ev, void *ev_data);
 static sds resolve_redirect(sds connect_uri, sds redirect_uri);
+/**
+ * Replaces the response body with an error message and sets rc to 2 (error).
+ * @param mg_client_response pointer to mg_client response struct
+ * @param msg error message for the response body
+ */
+static void http_client_set_error(struct mg_client_response_t *mg_client_response, const char *msg);
 
 /** Timeout for HTTP client requests, in milliseconds. */
 #define HTTP_CLIENT_TIMEOUT_MS 30000
@@ -125,9 +131,7 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
     for (int i = 0; i < 10; i++) {
         MYMPD_LOG_DEBUG(NULL, "HTTP client connecting to \"%s\"", mg_client_request->connect_uri);
         if (mg_http_connect(&mgr_client, mg_client_request->connect_uri, http_client_ev_handler, mg_client_response) == NULL) {
-            sdsclear(mg_client_response->body);
-            mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
-            mg_client_response->rc = 2;
+            http_client_set_error(mg_client_response, "HTTP connection failed");
             MYMPD_LOG_ERROR(NULL, "HTTP client could not create connection to \"%s\"", mg_client_request->connect_uri);
             break;
         }
@@ -135,8 +139,7 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
         while (mg_client_response->rc == -1) {
             uint64_t now = mg_millis();
             if (now >= deadline) {
-                mg_client_response->body = sdscat(mg_client_response->body, "HTTP connection failed");
-                mg_client_response->rc = 2;
+                http_client_set_error(mg_client_response, "HTTP connection failed");
                 MYMPD_LOG_ERROR(NULL, "HTTP client request to \"%s\" timed out", mg_client_request->connect_uri);
                 break;
             }
@@ -149,9 +152,7 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
             // follow redirects
             struct t_list_node *location = list_get_node(&mg_client_response->header, "location");
             if (location == NULL) {
-                sdsclear(mg_client_response->body);
-                mg_client_response->body = sdscat(mg_client_response->body, "HTTP redirect without Location header");
-                mg_client_response->rc = 2;
+                http_client_set_error(mg_client_response, "HTTP redirect without Location header");
                 MYMPD_LOG_ERROR(NULL, "HTTP client received redirect without Location header from \"%s\"", mg_client_request->connect_uri);
                 break;
             }
@@ -166,8 +167,7 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
         }
     }
     if (mg_client_response->rc == -1) {
-        mg_client_response->body = sdscat(mg_client_response->body, "Too many HTTP redirects");
-        mg_client_response->rc = 2;
+        http_client_set_error(mg_client_response, "Too many HTTP redirects");
         MYMPD_LOG_ERROR(NULL, "HTTP client reached the redirect limit for \"%s\"", mg_client_request->uri);
     }
     mg_mgr_free(&mgr_client);
@@ -247,6 +247,12 @@ sds http_client_get_content_type(struct mg_client_response_t *response) {
 /**
  * Private functions
  */
+
+static void http_client_set_error(struct mg_client_response_t *mg_client_response, const char *msg) {
+    sdsclear(mg_client_response->body);
+    mg_client_response->body = sdscat(mg_client_response->body, msg);
+    mg_client_response->rc = 2;
+}
 
 /**
  * Event handler for the http request made by http_client_request
