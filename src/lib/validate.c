@@ -209,12 +209,12 @@ bool vcb_ishexcolor(sds data) {
     }
     size_t len = sdslen(data);
     if ((len != 4 && len != 7) || data[0] != '#') {
-        MYMPD_LOG_WARN(NULL, "Invalid hex color \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Invalid hex color");
         return false;
     }
     for (size_t i = 1; i < len; i++) {
         if (isxdigit((unsigned char)data[i]) == 0) {
-            MYMPD_LOG_WARN(NULL, "Found non-hex character in \"%s\"", data);
+            MYMPD_LOG_WARN(NULL, "Found non-hex character in hex color");
             return false;
         }
     }
@@ -354,7 +354,7 @@ bool vcb_isfilepath(sds data) {
     }
     if (check_dir_traversal(data) == false) {
         //prevent dir traversal
-        MYMPD_LOG_WARN(NULL, "Found dir traversal in path \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Found dir traversal in path");
         return false;
     }
     bool rc = check_for_invalid_chars(data, invalid_filepath_chars);
@@ -395,7 +395,7 @@ bool vcb_isfield(sds data) {
     {
         return true;
     }
-    MYMPD_LOG_WARN(NULL, "Unknown column: %s", data);
+    MYMPD_LOG_WARN(NULL, "Unknown column");
     return false;
 }
 
@@ -421,7 +421,7 @@ bool vcb_istaglist(sds data) {
         sdstrim(tokens[i], " ");
         enum mpd_tag_type tag = mpd_tag_name_iparse(tokens[i]);
         if (tag == MPD_TAG_UNKNOWN) {
-            MYMPD_LOG_WARN(NULL, "Unknown tag %s", tokens[i]);
+            MYMPD_LOG_WARN(NULL, "Unknown tag in tag list");
             sdsfreesplitres(tokens, tokens_count);
             return false;
         }
@@ -442,7 +442,7 @@ bool vcb_ismpdtag(sds data) {
     }
     enum mpd_tag_type tag = mpd_tag_name_iparse(data);
     if (tag == MPD_TAG_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown tag %s", data);
+        MYMPD_LOG_WARN(NULL, "Unknown tag");
         return false;
     }
     return true;
@@ -477,7 +477,7 @@ bool vcb_ismpdstickertype(sds data) {
         return false;
     }
     if (mympd_sticker_type_name_parse(data) == STICKER_TYPE_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown MPD sticker type \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Unknown MPD sticker type");
         return false;
     }
     return true;
@@ -502,7 +502,7 @@ bool vcb_ismpdsort(sds data) {
         strcmp(data, "Date") != 0 &&
         strcmp(data, "Priority") != 0)
     {
-        MYMPD_LOG_WARN(NULL, "Unknown sort tag \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Unknown sort tag");
         return false;
     }
     return true;
@@ -519,7 +519,7 @@ bool vcb_isplaylistsort(sds data) {
         return false;
     }
     if (playlist_parse_sort(data) == PLSORT_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown playlist sort \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Unknown playlist sort");
         return false;
     }
     return true;
@@ -537,7 +537,7 @@ bool vcb_iswebradiosort(sds data) {
     }
     enum webradio_tag_type tag = webradio_tag_name_parse(data);
     if (tag == WEBRADIO_TAG_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown sort tag \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Unknown sort tag");
         return false;
     }
     return true;
@@ -552,7 +552,7 @@ bool vcb_isstickersort(sds data) {
     assert(data);
     if (validate_input_utf8(data) == false ||
         sticker_sort_parse(data) == MPD_STICKER_SORT_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown sticker sort: %s", data);
+        MYMPD_LOG_WARN(NULL, "Unknown sticker sort");
         return false;
     }
     return true;
@@ -585,7 +585,7 @@ bool vcb_isstickerop(sds data) {
     assert(data);
     if (validate_input_utf8(data) == false ||
         sticker_oper_parse(data) == MPD_STICKER_OP_UNKNOWN) {
-        MYMPD_LOG_WARN(NULL, "Unknown compare operator: %s", data);
+        MYMPD_LOG_WARN(NULL, "Unknown compare operator");
         return false;
     }
     return true;
@@ -607,7 +607,7 @@ bool vcb_issearchexpression_song(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
-        MYMPD_LOG_WARN(NULL, "Invalid character in song search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Invalid character in song search expression");
         return false;
     }
     if (len < 2 ||
@@ -635,13 +635,13 @@ bool vcb_issearchexpression_webradio(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
-        MYMPD_LOG_WARN(NULL, "Invalid character in webradio search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Invalid character in webradio search expression");
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_WEBRADIO);
     if (expr == NULL) {
-        MYMPD_LOG_WARN(NULL, "Can not parse webradio search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Can not parse webradio search expression");
         return false;
     }
     search_expression_free(expr);
@@ -663,13 +663,13 @@ bool vcb_issearchexpression_album(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
-        MYMPD_LOG_WARN(NULL, "Invalid character in album search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Invalid character in album search expression");
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_ALBUM);
     if (expr == NULL) {
-        MYMPD_LOG_WARN(NULL, "Can not parse album search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Can not parse album search expression");
         return false;
     }
     search_expression_free(expr);
@@ -691,13 +691,13 @@ bool vcb_issearchexpression_song_mympd(sds data) {
         return true;
     }
     if (check_for_invalid_chars(data, invalid_name_chars) == false) {
-        MYMPD_LOG_WARN(NULL, "Invalid character in myMPD song search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Invalid character in myMPD song search expression");
         return false;
     }
 
     struct t_list *expr = search_expression_parse(data, SEARCH_TYPE_SONG);
     if (expr == NULL) {
-        MYMPD_LOG_WARN(NULL, "Can not parse myMPD song search expression \"%s\"", data);
+        MYMPD_LOG_WARN(NULL, "Can not parse myMPD song search expression");
         return false;
     }
     search_expression_free(expr);
