@@ -29,7 +29,6 @@
 #include <string.h>
 #include <unistd.h>
 
-
 enum { VIEW_PROFILE_MAX = 100 };
 
 /**

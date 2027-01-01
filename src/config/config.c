@@ -290,7 +290,6 @@ void mympd_config_defaults_initial(struct t_config *config) {
     config->proxy_acl = NULL;
 }
 
-
 /**
  * Reads the myMPD configuration from environment or files
  * This function is used after reading command line arguments.

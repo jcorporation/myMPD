@@ -123,7 +123,6 @@ bool check_partition_state_dir(sds workdir, sds partition) {
     return true;
 }
 
-
 /**
  * Reads a string from a file or uses the default if the value is missing or invalid.
  * Frees the default value.

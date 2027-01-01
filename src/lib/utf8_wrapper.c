@@ -16,7 +16,6 @@
 #include <stdbool.h>
 #include <string.h>
 
-
 // Private definitions
 
 #ifdef MYMPD_ENABLE_UTF8

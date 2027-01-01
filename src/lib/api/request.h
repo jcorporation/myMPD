@@ -59,5 +59,4 @@ bool parse_sticker_uri_type(sds request, size_t uri_min, sds *uri, sds *type_nam
 bool parse_queue_position(sds request, unsigned *to, unsigned *whence,
         struct t_json_parse_error *parse_error);
 
-
 #endif

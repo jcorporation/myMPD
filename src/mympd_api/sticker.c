@@ -139,7 +139,6 @@ sds mympd_api_sticker_get_all(struct t_stickerdb_state *stickerdb, sds buffer, u
     return buffer;
 }
 
-
 /**
  * Sets the like sticker and triggers the feedback event
  * @param stickerdb pointer to stickerdb

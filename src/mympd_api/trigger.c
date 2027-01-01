@@ -369,7 +369,6 @@ sds mympd_api_trigger_list(struct t_list *trigger_list, sds buffer, unsigned req
     return buffer;
 }
 
-
 /**
  * Prints the trigger with given id as jsonrpc response
  * @param trigger_list trigger list

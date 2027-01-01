@@ -338,7 +338,6 @@ static void populate_lua_global_vars(struct t_scripts_state *scripts_state,
     lua_setglobal(script_arg->lua_vm, "mympd_arguments");
 }
 
-
 /**
  * Routes an error to the caller or notifies the client for asynchronous events.
  * @param start_event Event starting the script

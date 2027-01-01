@@ -589,7 +589,6 @@ bool mympd_send_list_playlist_range_meta(struct t_partition_state *partition_sta
         : mpd_send_list_playlist_meta(partition_state->conn, plist);
 }
 
-
 /**
  * Appends the song URIs of a playlist to an array.
  * Uses the range feature for MPD 0.24+.

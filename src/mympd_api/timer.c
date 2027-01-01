@@ -536,7 +536,6 @@ sds mympd_api_timer_list(struct t_timer_list *timer_list, sds buffer, unsigned r
     return buffer;
 }
 
-
 /**
  * Gets the timer with the given id as an jsonrpc response
  * @param timer_list timer list

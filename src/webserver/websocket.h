@@ -8,7 +8,6 @@
  * \brief websocket handling
  */
 
-
 #ifndef MYMPD_WEB_SERVER_WEBSOCKET_H
 #define MYMPD_WEB_SERVER_WEBSOCKET_H
 
