@@ -45,6 +45,8 @@ async function testPlaylistsSmart() {
         "maxentries": 100
     }, 'Create smart playlist search test');
 
+    // SAVE queues playlist regeneration in the background; avoid racing it with an explicit update.
+    await new Promise(resolve => setTimeout(resolve, 2000));
     await runApiTest(failures, 'MYMPD_API_SMARTPLS_UPDATE', {
         "plist": "myMPDsmart-search-test"
     }, 'Update smartplaylist myMPDsmart-search-test');
