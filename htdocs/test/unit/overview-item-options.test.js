@@ -106,6 +106,16 @@ test('overview script shortcut passes numeric-looking arguments as strings to th
     assert.equal(dialogFields.modalScriptExecArgumentsList.children[0].children[0].text, '42');
 });
 
+test('overview script shortcut splits comma-joined arguments into separate arguments', () => {
+    const href = storedHref('execScriptFromOptions', ['backup', 'first,second']);
+    dialogFields.modalScriptExecArgumentsList.children = [];
+
+    vm.runInContext('execScriptFromOptions', context)(...href.options);
+
+    const args = dialogFields.modalScriptExecArgumentsList.children.map(child => child.children[0].text);
+    assert.deepEqual(args, ['first', 'second']);
+});
+
 test('overview external link shortcut keeps the newWindow flag boolean', () => {
     opened.length = 0;
     context.window.location.href = '';
