@@ -204,6 +204,10 @@ static void read_queue(struct mg_mgr *mgr) {
                 MYMPD_LOG_DEBUG(response->partition, "Got redirect for id \"%lu\" to %s", response->conn_id, response->data);
                 webserver_send_redirect(mgr, response);
                 break;
+            case RESPONSE_TYPE_PLACEHOLDER_NA:
+                MYMPD_LOG_DEBUG(response->partition, "Got placeholder response for id \"%lu\"", response->conn_id);
+                webserver_send_placeholder(mgr, response);
+                break;
             case RESPONSE_TYPE_SCRIPT:
             case RESPONSE_TYPE_DISCARD:
                 //ignore

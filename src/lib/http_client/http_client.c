@@ -33,9 +33,6 @@ static sds resolve_redirect(sds connect_uri, sds redirect_uri);
  */
 static void http_client_set_error(struct mg_client_response_t *mg_client_response, const char *msg);
 
-/** Timeout for HTTP client requests, in milliseconds. */
-#define HTTP_CLIENT_TIMEOUT_MS 30000
-
 /**
  * Public functions
  */

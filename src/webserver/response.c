@@ -56,6 +56,22 @@ void webserver_send_redirect(struct mg_mgr *mgr, struct t_work_response *respons
 }
 
 /**
+ * Sends the not available placeholder image
+ * @param mgr mongoose mgr
+ * @param response jsonrpc response
+ */
+void webserver_send_placeholder(struct mg_mgr *mgr, struct t_work_response *response) {
+    struct mg_connection *nc = get_nc_by_id(mgr, response->conn_id);
+    if (nc != NULL) {
+        webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
+    }
+    else {
+        MYMPD_LOG_ERROR(NULL, "Connection for id \"%lu\" not found", response->conn_id);
+    }
+    free_response(response);
+}
+
+/**
  * Sends an api response
  * @param mgr mongoose mgr
  * @param response jsonrpc response
@@ -74,9 +90,6 @@ void webserver_send_api_response(struct mg_mgr *mgr, struct t_work_response *res
                 webserver_redirect_placeholder_image(nc, PLACEHOLDER_FOLDER);
                 break;
             case INTERNAL_API_TAGART:
-                webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
-                break;
-            case INTERNAL_API_TRIGGER_EVENT_EMIT:
                 webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
                 break;
             case INTERNAL_API_PLAYLISTART:

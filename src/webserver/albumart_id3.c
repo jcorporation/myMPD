@@ -16,8 +16,8 @@
 #include "src/lib/mimetype.h"
 #include "src/lib/sds/sds_extras.h"
 
-#include <id3tag.h>
 #include <errno.h>
+#include <id3tag.h>
 #include <stdlib.h>
 
 /**

@@ -114,6 +114,9 @@
 #define CFG_SMARTPLS_TAG 1000       // max. number of tag values for automatic smartpls creation
 #define CFG_SMARTPLS_TAG_MAX 10000  // max. number of tag values for automatic smartpls creation
 
+/** Timeout for HTTP client requests, in milliseconds. */
+#define HTTP_CLIENT_TIMEOUT_MS 30000
+
 //default partition state settings
 #define PARTITION_HIGHLIGHT_COLOR "#28a745"
 #define PARTITION_HIGHLIGHT_COLOR_CONTRAST "#f8f9fa"

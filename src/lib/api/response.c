@@ -73,6 +73,7 @@ bool push_response(struct t_work_response *response) {
         case RESPONSE_TYPE_PUSH_CONFIG:
         case RESPONSE_TYPE_SCRIPT_DIALOG:
         case RESPONSE_TYPE_REDIRECT:
+        case RESPONSE_TYPE_PLACEHOLDER_NA:
             MYMPD_LOG_DEBUG(NULL, "Push response to webserver queue for connection %lu: %s", response->conn_id, response->data);
             if (mympd_queue_push(webserver_queue, response, 0) == false) {
                 free_response(response);

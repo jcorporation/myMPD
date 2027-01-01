@@ -866,8 +866,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                     MYMPD_LOG_WARN(partition_state->name, "More than one script triggered for bgimage.");
                 }
                 else if (n == 0) {
-                    // no script answers the request, the webserver sends the placeholder image
-                    response->type = RESPONSE_TYPE_DEFAULT;
+                    response->type = RESPONSE_TYPE_PLACEHOLDER_NA;
                 }
             }
             else if (mympd_api_event_name(data->event) != NULL) {
@@ -878,7 +877,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             response->data = jsonrpc_respond_ok(response->data, INTERNAL_API_TRIGGER_EVENT_EMIT, request->id, JSONRPC_FACILITY_TRIGGER);
             break;
     // outputs
-    case MYMPD_API_PLAYER_OUTPUT_GET:
+        case MYMPD_API_PLAYER_OUTPUT_GET:
             if (json_get_string(request->data, "$.params.outputName", 1, NAME_LEN_MAX, &sds_buf1, vcb_isname, &parse_error) == true) {
                 response->data = mympd_api_output_get(partition_state, response->data, request->id, sds_buf1);
             }
