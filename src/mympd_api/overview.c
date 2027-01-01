@@ -191,6 +191,21 @@ bool mympd_api_overview_page_init(struct t_list *pages, const char *page_id, sds
 }
 
 /**
+ * Removes a page collection and its items.
+ * Used to roll back a page created by mympd_api_overview_page_init when persisting fails.
+ * @param pages list of page collections
+ * @param page_id page id
+ */
+void mympd_api_overview_page_remove(struct t_list *pages, const char *page_id) {
+    struct t_list_node *page = list_get_node(pages, page_id);
+    if (page == NULL) {
+        return;
+    }
+    list_free(page->user_data);
+    list_remove_node_by_key(pages, page_id);
+}
+
+/**
  * Builds the authoritative result for a page-init request.
  * @param pages list of page collections
  * @param page_id page id

@@ -123,6 +123,27 @@ UTEST(overview, page_init_is_atomic_and_preserves_existing_empty_pages) {
     mympd_api_overview_pages_clear(&pages);
 }
 
+UTEST(overview, page_remove_rolls_back_created_page) {
+    struct t_list pages;
+    list_init(&pages);
+    struct t_json_parse_error parse_error;
+    json_parse_error_init(&parse_error);
+    bool created = false;
+    sds defaults = sdsnew("{\"params\":{\"items\":[{\"type\":\"shortcut\",\"target\":\"albums\"}]}}");
+    ASSERT_TRUE(mympd_api_overview_page_init(&pages, "rollback", defaults, &parse_error, &created));
+    ASSERT_TRUE(created);
+
+    mympd_api_overview_page_remove(&pages, "rollback");
+    ASSERT_TRUE(mympd_api_overview_page_get(&pages, "rollback", false) == NULL);
+    sds response = mympd_api_overview_page_init_response(&pages, "rollback", sdsempty(), 95);
+    ASSERT_TRUE(strstr(response, "\"initialized\":false") != NULL);
+    FREE_SDS(response);
+
+    json_parse_error_clear(&parse_error);
+    FREE_SDS(defaults);
+    mympd_api_overview_pages_clear(&pages);
+}
+
 UTEST(overview, state_file_roundtrip_keeps_pages_and_order) {
     char tempdir[] = "/tmp/mympd-overview-test-XXXXXX";
     ASSERT_TRUE(mkdtemp(tempdir) != NULL);

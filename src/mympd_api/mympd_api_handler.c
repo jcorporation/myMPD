@@ -369,6 +369,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 if (rc == true && created == true &&
                     mympd_api_overview_file_save(&mympd_state->overview_pages, mympd_state->config->workdir) == false)
                 {
+                    mympd_api_overview_page_remove(&mympd_state->overview_pages, sds_buf1);
                     rc = false;
                 }
                 if (rc == true) {

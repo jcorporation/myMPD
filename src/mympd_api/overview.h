@@ -32,6 +32,7 @@ bool mympd_api_overview_item_move(struct t_list *pages, const char *page_id, uns
 bool mympd_api_overview_item_delete(struct t_list *pages, const char *page_id, unsigned pos);
 bool mympd_api_overview_page_init(struct t_list *pages, const char *page_id, sds request,
         struct t_json_parse_error *parse_error, bool *created);
+void mympd_api_overview_page_remove(struct t_list *pages, const char *page_id);
 sds mympd_api_overview_page_init_response(struct t_list *pages, const char *page_id, sds buffer,
         unsigned request_id);
 sds mympd_api_overview_item_list(struct t_list *pages, const char *page_id, sds buffer,
