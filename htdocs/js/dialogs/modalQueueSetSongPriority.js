@@ -28,10 +28,16 @@ function showSetSongPriority(songId) {
 function setSongPriority(target) {
     const modal = elGetById('modalQueueSetSongPriority');
     cleanupModal(modal);
+    const inputEl = elGetById('modalQueueSetSongPriorityPriorityInput');
+    const priority = Number(inputEl.value);
+    if (inputEl.value.trim() === '' || Number.isInteger(priority) === false || priority < 0 || priority > 255) {
+        inputEl.classList.add('is-invalid');
+        return;
+    }
     btnWaiting(target, true);
 
     sendAPI("MYMPD_API_QUEUE_PRIO_SET", {
         "songIds": [getData(modal, 'songId')],
-        "priority": Number(elGetById('modalQueueSetSongPriorityPriorityInput').value)
+        "priority": priority
     }, modalClose, true);
 }
