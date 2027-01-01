@@ -650,6 +650,7 @@
     "Memory allocation error creating Lua instance.": "",
     "Message": "Mensaje",
     "Method": "Método",
+    "Method %{method} is not defined": "El método %{method} no está definido",
     "Method not supported": "Método no soportado",
     "Min. song duration": "Duración mín.",
     "Minimum one weekday must be selected": "Debe seleccionar al menos un día de la semana",

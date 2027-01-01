@@ -1,5 +1,5 @@
 - bg-BG: 1250 missing phrases
-- es-AR: 101 missing phrases
+- es-AR: 100 missing phrases
 - es-ES: 1129 missing phrases
 - es-VE: 1091 missing phrases
 - fi-FI: 1088 missing phrases

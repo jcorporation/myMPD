@@ -657,6 +657,7 @@
     "Memory allocation error creating Lua instance.": "Speicherallokationsfehler beim Erstellen der Lua Instanz.",
     "Message": "Nachricht",
     "Method": "Methode",
+    "Method %{method} is not defined": "Methode %{method} ist nicht definiert",
     "Method not supported": "Methode ist nicht unterstützt",
     "Min. song duration": "Mindeste Liedlänge",
     "Minimum one weekday must be selected": "Es muss mindestens ein Wochentag ausgewählt sein.",
