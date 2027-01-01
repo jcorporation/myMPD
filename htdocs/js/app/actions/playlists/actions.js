@@ -236,6 +236,7 @@ function insertPlaylist(type, uris, plist, to, callback) {
             sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH", {
                 "expression": createBaseSearchExpression(uris[0], uris[1]),
                 "plist": plist,
+                "to": to,
                 "sort": uris[2],
                 "sortdesc": uris[3],
             }, callback, true);
