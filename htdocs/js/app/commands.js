@@ -39,7 +39,7 @@ function parseCmd(event, cmd) {
                     options[i] = event;
                 }
                 else if (options[i] === 'target') {
-                    options[i] = event.target;
+                    options[i] = isDefined(event) === true ? event.target : undefined;
                 }
                 else if (options[i] === 'undefined') {
                     options[i] = undefined;

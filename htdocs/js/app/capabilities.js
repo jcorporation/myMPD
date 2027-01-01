@@ -100,13 +100,7 @@ function applyFeatures() {
         }
     }
 
-    if (features.featScripting === false &&
-        features.featTimer === false)
-    {
-        elHideId('mainMenuDividerFeatures');
-    } else {
-        elShowId('mainMenuDividerFeatures');
-    }
+    elShowId('mainMenuDividerFeatures');
 }
 
 /**

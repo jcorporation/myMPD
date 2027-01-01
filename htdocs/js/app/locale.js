@@ -25,8 +25,7 @@ function checkSmartCount(number) {
  * @returns {string} translated phrase
  */
 function tn(phrase, data) {
-    // @ts-expect-error
-    if (isNaN(phrase) === false) {
+    if (typeof phrase === 'number') {
         //do not translate numbers
         return phrase;
     }
@@ -67,7 +66,7 @@ function tn(phrase, data) {
     if (data !== undefined) {
         const tnRegex = /%\{(\w+)\}/g;
         result = result.replace(tnRegex, function(m0, m1) {
-            return data[m1];
+            return data[m1] ?? m0;
         });
     }
     return result;
@@ -174,10 +173,15 @@ function setLocale(newLocale) {
     }
 
     //get phrases and translate dom
+    const requestedLocale = locale;
     httpGet(subdir + '/assets/i18n/' + locale + '.json', function(obj) {
         if (obj === null) {
             //download failed, httpGet already showed an error notification
             logError('Can not load locale "' + locale + '"');
+            return;
+        }
+        if (requestedLocale !== locale) {
+            logDebug('Ignoring outdated locale "' + requestedLocale + '"');
             return;
         }
         phrases = obj;
