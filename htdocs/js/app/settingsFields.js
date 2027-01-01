@@ -657,8 +657,7 @@ const settingsWebuiFields = {
         },
         "inputType": "select",
         "title": "Startup view",
-        "form": "modalSettingsStartupFrm",
-        "onChange": "eventChangeTheme"
+        "form": "modalSettingsStartupFrm"
     },
     "initialSidebarState": {
         "defaultValue": "auto",
