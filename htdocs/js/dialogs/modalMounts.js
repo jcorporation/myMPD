@@ -47,10 +47,8 @@ function initModalMounts() {
 
     elGetById('modalMountsNeighborsList').addEventListener('click', function (event) {
         event.preventDefault();
-        const target = event.target.nodeName === 'BUTTON'
-            ? event.target
-            : event.target.parentNode;
-        if (target.nodeName === 'BUTTON') {
+        const target = event.target.closest('button');
+        if (target !== null) {
             elGetById('modalMountsMountUrlInput').value = getData(target, 'value');
             uiElements.modalMountsNeighborsMenu.hide();
         }
