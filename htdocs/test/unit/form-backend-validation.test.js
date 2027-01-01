@@ -160,6 +160,105 @@ test('smart playlist name goes to the backend and blank maxentries cannot become
     assert.equal(requests[0].params.maxentries, 0);
 });
 
+test('playlist rename, copy, and move pass blank names to backend validation', () => {
+    const elements = {
+        modalPlaylistRenamePlistInput: { value: 'Original' },
+        modalPlaylistRenameNewNameInput: { value: '   ' },
+        modalPlaylistCopy: {},
+        modalPlaylistCopyDstPlistInput: { value: '   ' },
+        modalPlaylistMoveTo: {},
+        modalPlaylistMoveToDstPlistInput: { value: '   ' }
+    };
+    const { context, requests } = createAPIContext({
+        elGetById(id) {
+            return elements[id];
+        },
+        getData(_element, key) {
+            const values = { srcPlists: ['Original'], srcPlist: 'Original', positions: [0] };
+            return values[key];
+        },
+        getRadioBoxValueId() {
+            return '0';
+        }
+    });
+    loadScript(context, 'dialogs/modalPlaylistRename.js');
+    loadScript(context, 'dialogs/modalPlaylistCopy.js');
+    loadScript(context, 'dialogs/modalPlaylistMoveTo.js');
+
+    context.renamePlaylist({});
+    context.copyPlaylist({});
+    context.moveToPlaylist({});
+
+    assert.deepEqual(requests.map(request => request.method), [
+        'MYMPD_API_PLAYLIST_RENAME',
+        'MYMPD_API_PLAYLIST_COPY',
+        'MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST'
+    ]);
+    assert.equal(requests[0].params.newName, '');
+    assert.equal(requests[1].params.dstPlist, '');
+    assert.equal(requests[2].params.dstPlist, '');
+});
+
+test('queue save passes an empty playlist name to backend validation', () => {
+    const { context, requests } = createAPIContext({
+        cleanupModalId() {},
+        getDataId() {
+            return '';
+        },
+        getBtnGroupValueId() {
+            return 'create';
+        }
+    });
+    loadScript(context, 'dialogs/modalQueueSave.js');
+
+    context.saveQueue({});
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, 'MYMPD_API_QUEUE_SAVE');
+    assert.equal(requests[0].params.plist, '');
+});
+
+test('radio favorite delegates name, URI and bitrate range while retaining blank-to-zero protection', () => {
+    const elements = {
+        modalRadioFavoriteEditBitrateInput: { value: '', classList: { add() {} } },
+        modalRadioFavoriteEditNameInput: { value: '' },
+        modalRadioFavoriteEditStreamUriInput: { value: '' },
+        modalRadioFavoriteEditGenresInput: { value: '' },
+        modalRadioFavoriteEditImageInput: { value: '' },
+        modalRadioFavoriteEditHomepageInput: { value: '' },
+        modalRadioFavoriteEditCountryInput: { value: '' },
+        modalRadioFavoriteEditRegionInput: { value: '' },
+        modalRadioFavoriteEditLanguagesInput: { value: '' },
+        modalRadioFavoriteEditCodecInput: { value: '' },
+        modalRadioFavoriteEditDescriptionInput: { value: '' }
+    };
+    const { context, requests } = createAPIContext({
+        elGetById(id) {
+            return elements[id];
+        },
+        getDataId() {
+            return '';
+        },
+        stringToArray() {
+            return [];
+        },
+        setIsInvalid() {}
+    });
+    loadScript(context, 'dialogs/modalRadioFavoriteEdit.js');
+
+    context.saveRadioFavorite({});
+    assert.equal(requests.length, 0);
+
+    elements.modalRadioFavoriteEditBitrateInput.value = '4096';
+    context.saveRadioFavorite({});
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, 'MYMPD_API_WEBRADIO_FAVORITE_SAVE');
+    assert.equal(requests[0].params.name, '');
+    assert.equal(requests[0].params.streamUri, '');
+    assert.equal(requests[0].params.bitrate, 4096);
+});
+
 test('empty timer name goes to backend validation while weekdays remain a UI rule', () => {
     const inputs = {
         modalTimerNameInput: { value: '' },

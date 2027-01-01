@@ -28,12 +28,7 @@ function showCopyPlaylist(srcPlists) {
 function copyPlaylist(target) {
     const modal = elGetById('modalPlaylistCopy');
     cleanupModal(modal);
-    const inputEl = elGetById('modalPlaylistCopyDstPlistInput');
-    const dstPlist = inputEl.value.trim();
-    if (dstPlist === '') {
-        setIsInvalid(inputEl);
-        return;
-    }
+    const dstPlist = elGetById('modalPlaylistCopyDstPlistInput').value.trim();
     const mode = getRadioBoxValueId('modalPlaylistCopyMode');
     btnWaiting(target, true);
     sendAPI("MYMPD_API_PLAYLIST_COPY", {

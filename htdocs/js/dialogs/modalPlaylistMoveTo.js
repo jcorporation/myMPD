@@ -34,12 +34,7 @@ function showMoveToPlaylist(srcPlist, positions) {
 function moveToPlaylist(target) {
     const modal = elGetById('modalPlaylistMoveTo');
     cleanupModal(modal);
-    const inputEl = elGetById('modalPlaylistMoveToDstPlistInput');
-    const dstPlist = inputEl.value.trim();
-    if (dstPlist === '') {
-        setIsInvalid(inputEl);
-        return;
-    }
+    const dstPlist = elGetById('modalPlaylistMoveToDstPlistInput').value.trim();
     const mode = getRadioBoxValueId('modalPlaylistMoveToPos');
     btnWaiting(target, true);
     sendAPI("MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST", {

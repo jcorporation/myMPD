@@ -62,10 +62,6 @@ function toggleSaveQueueMode(target) {
 function saveQueue(target) {
     cleanupModalId('modalQueueSave');
     const plist = getDataId('modalQueueSavePlistInput', 'value').trim();
-    if (plist === '') {
-        setIsInvalidId('modalQueueSavePlistInput');
-        return;
-    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_QUEUE_SAVE", {
         "plist": plist,

@@ -91,20 +91,12 @@ function saveRadioFavorite(target) {
     cleanupModalId('modalRadioFavoriteEdit');
     const bitrateEl = elGetById('modalRadioFavoriteEditBitrateInput');
     const bitrate = Number(bitrateEl.value);
-    if (Number.isInteger(bitrate) === false || bitrate < 0) {
+    if (bitrateEl.value.trim() === '') {
         setIsInvalid(bitrateEl);
         return;
     }
     const nameEl = elGetById('modalRadioFavoriteEditNameInput');
-    if (nameEl.value === '') {
-        setIsInvalid(nameEl);
-        return;
-    }
     const streamUriEl = elGetById('modalRadioFavoriteEditStreamUriInput');
-    if (streamUriEl.value === '') {
-        setIsInvalid(streamUriEl);
-        return;
-    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_WEBRADIO_FAVORITE_SAVE", {
         "name": nameEl.value,
