@@ -44,13 +44,16 @@ function setLoglevel(target) {
     const loglevel = Number(getSelectValueId('modalMaintenanceLoglevelInput'));
     sendAPI("MYMPD_API_LOGLEVEL", {
         "loglevel": loglevel
-    }, function() {
-        settings.loglevel = loglevel;
-        // Set severity for filtering notifications and logs
-        elGetById('modalNotificationsSeveritySelect').value = settings.loglevel;
+    }, function(obj) {
         if (target) {
             btnWaiting(target, false);
         }
+        if (obj.error) {
+            return;
+        }
+        settings.loglevel = loglevel;
+        // Set severity for filtering notifications and logs
+        elGetById('modalNotificationsSeveritySelect').value = settings.loglevel;
     }, true);
 }
 
