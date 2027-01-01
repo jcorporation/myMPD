@@ -30,10 +30,15 @@ function showSetSongPos(plist, oldSongPos) {
 function setSongPos(target) {
     const modal = elGetById('modalSetSongPos');
     cleanupModal(modal);
+    const inputEl = elGetById('modalSetSongPosToInput');
+    //MPD is zero indexed, display is 1-indexed
+    const newSongPos = Number(inputEl.value) - 1;
+    if (Number.isInteger(newSongPos) === false || newSongPos < 0) {
+        inputEl.classList.add('is-invalid');
+        return;
+    }
     btnWaiting(target, true);
     const plist = getData(modal, 'plist');
-    //MPD is zero indexed, display is 1-indexed
-    const newSongPos = Number(elGetById('modalSetSongPosToInput').value) - 1;
     if (plist === 'queue') {
         sendAPI("MYMPD_API_QUEUE_MOVE_POSITION", {
             "from": getData(modal, 'songPosOld'),
