@@ -241,7 +241,7 @@ void forward_backend_to_frontend_covercache(struct mg_connection *nc, int ev, vo
                 unsigned content_length = 0;
                 if (content_length_str != NULL) {
                     if (mg_str_to_num(*content_length_str, 10, &content_length, sizeof(content_length)) == true) {
-                        MYMPD_LOG_DEBUG(NULL, "Connection \"%lu\": Content-Length: %d", nc->id, content_length);
+                        MYMPD_LOG_DEBUG(NULL, "Connection \"%lu\": Content-Length: %u", nc->id, content_length);
                     }
                     else {
                         MYMPD_LOG_ERROR(NULL, "Connection \"%lu\": Invalid content length", nc->id);
