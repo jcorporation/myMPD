@@ -388,6 +388,7 @@ bool write_data_to_file(const char *filepath, const char *data, size_t data_len)
         FREE_SDS(tmp_file);
         return false;
     }
+    errno = 0;
     size_t written = fwrite(data, 1, data_len, fp);
     bool write_rc = written == data_len ? true : false;
     bool rc = rename_tmp_file(fp, tmp_file, write_rc);

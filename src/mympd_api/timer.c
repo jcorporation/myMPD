@@ -661,6 +661,7 @@ bool mympd_api_timer_file_save(struct t_timer_list *timer_list, sds workdir) {
             buffer = tojson_sds(buffer, "partition", current_timer->definition->partition, true);
             buffer = print_timer_node(buffer, (unsigned)current->value_i, current_timer);
             buffer = sdscatlen(buffer, "}\n", 2);
+            errno = 0;
             if (fputs(buffer, fp) == EOF) {
                 MYMPD_LOG_ERROR(NULL, "Could not write timers to disc");
                 write_rc = false;

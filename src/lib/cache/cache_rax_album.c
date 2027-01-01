@@ -119,6 +119,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     album_cache->mtime = get_mtime(filepath);
 
     mpack_tree_t tree;
+    errno = 0;
     mpack_tree_init_filename(&tree, filepath, 0);
     int error_number = errno;
     mpack_tree_set_error_handler(&tree, log_mpack_node_error);

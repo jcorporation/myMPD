@@ -997,6 +997,7 @@ static bool write_to_disk(sds key_file, EVP_PKEY *pkey, sds cert_file, X509 *cer
         FREE_SDS(tmp_file);
         return false;
     }
+    errno = 0;
     bool write_rc = PEM_write_PrivateKey(fp, pkey, NULL, NULL, 0, NULL, NULL) == 0 ? false : true;
     bool rc = rename_tmp_file(fp, tmp_file, write_rc);
     if (rc == false) {
@@ -1012,6 +1013,7 @@ static bool write_to_disk(sds key_file, EVP_PKEY *pkey, sds cert_file, X509 *cer
         FREE_SDS(tmp_file);
         return false;
     }
+    errno = 0;
     write_rc = PEM_write_X509(fp, cert) == 0 ? false : true;
     rc = rename_tmp_file(fp, tmp_file, write_rc);
     FREE_SDS(tmp_file);
