@@ -51,12 +51,16 @@ test('togglePlaymode toggles random and repeat boolean values', () => {
 
         togglePlaymode(option);
 
-        assert.deepEqual(apiCalls, [{
+        assert.equal(apiCalls.length, 1);
+        assert.equal(typeof apiCalls[0].callback, 'function');
+        assert.deepEqual({ ...apiCalls[0], callback: null }, {
             method: 'MYMPD_API_PLAYER_OPTIONS_SET',
             params: { [option]: next },
             callback: null,
             isCurrent: false
-        }]);
+        });
+        assert.deepEqual(notifications, []);
+        apiCalls[0].callback();
         assert.deepEqual(notifications, [['translated:' + title, 'queue', 'info']]);
     }
 });
@@ -80,12 +84,16 @@ test('togglePlaymode follows consume and single mode transitions', () => {
 
         togglePlaymode(option);
 
-        assert.deepEqual(apiCalls, [{
+        assert.equal(apiCalls.length, 1);
+        assert.equal(typeof apiCalls[0].callback, 'function');
+        assert.deepEqual({ ...apiCalls[0], callback: null }, {
             method: 'MYMPD_API_PLAYER_OPTIONS_SET',
             params: { [option]: next },
             callback: null,
             isCurrent: false
-        }]);
+        });
+        assert.deepEqual(notifications, []);
+        apiCalls[0].callback();
         assert.deepEqual(notifications, [['translated:' + title, 'queue', 'info']]);
     }
     assert.deepEqual(errors, []);
