@@ -40,7 +40,6 @@ function initModalPartitionOutputs() {
                 "limit": 100
             }, function(partitionOutputs) {
                 parsePartitionOutputsList(allOutputs, partitionOutputs);
-                uiElements.modalPartitionOutputs.show();
             }, true);
         }, true);
     });
@@ -95,7 +94,7 @@ function parsePartitionOutputsList(allOutputs, partitionOutputs) {
         tbody.appendChild(errorMsgEl(partitionOutputs, 1, 'table'));
         return;
     }
-    /** @type {object} */
+    /** @type {string[]} */
     const curOutputs = [];
     for (let i = 0; i < partitionOutputs.result.returnedEntities; i++) {
         if (partitionOutputs.result.data[i].plugin !== 'dummy') {

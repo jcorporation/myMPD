@@ -18,7 +18,7 @@ function initModalPartitions() {
             const partition = getData(event.target.parentNode.parentNode, 'partition');
             switch(action) {
                 case 'delete':
-                    deletePartition(event.target, partition);
+                    deletePartition(partition);
                     break;
                 default:
                     logError('Invalid action: ' + action);
@@ -95,11 +95,10 @@ function showListPartitions() {
 
 /**
  * Deletes a partition
- * @param {EventTarget} el triggering element
  * @param {string} partition partition name to delete
  * @returns {void}
  */
-function deletePartition(el, partition) {
+function deletePartition(partition) {
     showConfirm(tn('Do you really want to delete the partition?'), tn('Yes, delete it'), function() {
         sendAPIpartition("default", "MYMPD_API_PARTITION_RM", {
             "name": partition
