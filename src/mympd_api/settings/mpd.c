@@ -11,8 +11,6 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/mpd.h"
 
-
-
 #include "src/lib/api/request.h"
 #include "src/lib/json/json_print.h"
 #include "src/lib/json/json_query.h"

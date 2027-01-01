@@ -11,7 +11,6 @@
 #include "compile_time.h"
 #include "src/mympd_api/settings/settings.h"
 
-
 #include "src/config/state_files.h"
 #include "src/config/statefiles_def.h"
 #include "src/lib/json/json_query.h"
