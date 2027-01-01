@@ -74,7 +74,7 @@ struct t_list *webserver_parse_arguments(struct mg_str *query) {
                 list_free(arguments);
                 return NULL;
             }
-            list_push(arguments, decoded_key, 0, decoded_value, NULL);
+            list_push_len(arguments, decoded_key, sdslen(decoded_key), 0, decoded_value, sdslen(decoded_value), NULL);
         }
         else {
             MYMPD_LOG_WARN(NULL, "Empty key in query parameter: '%.*s'", (int)(val_end - key_start), key_start);
