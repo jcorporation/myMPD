@@ -915,7 +915,7 @@ const settingsPlaybackFields = {
         "defaultValue": defaults["MYMPD_JUKEBOX_PLAYLIST"],
         "readOnly": true,
         "cbCallback": "filterPlaylistsSelect",
-        "cbCallbackOptions": [0, 'selectJukeboxPlaylist'],
+        "cbCallbackOptions": [0, 'modalPlaybackJukeboxPlaylistInput'],
         "title": "Playlist",
         "form": "modalPlaybackJukeboxCollapse",
         "help": "helpJukeboxPlaylist",
