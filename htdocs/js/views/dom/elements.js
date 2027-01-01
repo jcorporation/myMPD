@@ -288,7 +288,7 @@ function elDisableId(id) {
  */
 function elDisable(el) {
     el.setAttribute('disabled', 'disabled');
-    el.classList.replace('clickable', 'not-clickable');
+    el.classList.replace('myMPDclickable', 'myMPDnotClickable');
 }
 
 /**
@@ -307,7 +307,7 @@ function elEnableId(id) {
  */
 function elEnable(el) {
     el.removeAttribute('disabled');
-    el.classList.replace('not-clickable', 'clickable');
+    el.classList.replace('myMPDnotClickable', 'myMPDclickable');
 }
 
 /**
