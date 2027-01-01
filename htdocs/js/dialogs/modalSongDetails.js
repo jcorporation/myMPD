@@ -221,8 +221,9 @@ function parseSongDetails(obj) {
     {
         const a = elCreateTextTn('a', {"class": ["myMPDhighlight"], "id": "calcFingerprint", "href": "#"}, 'Calculate');
         setData(a, 'uri', obj.result.uri);
-        tbody.appendChild(songDetailsRow('Fingerprint', a));
-        tbody.lastChild.lastChild.setAttribute('id', 'fingerprint');
+        const fingerprintRow = songDetailsRow('Fingerprint', a);
+        fingerprintRow.lastChild.setAttribute('id', 'fingerprint');
+        tbody.appendChild(fingerprintRow);
     }
     if (obj.result.bookletPath !== '') {
         tbody.appendChild(

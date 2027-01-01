@@ -8548,7 +8548,7 @@
     },
     {
       "name": "MYMPD_API_PLAYER_OPTIONS_SET",
-      "description": "Sets MPD and jukebox options.",
+      "description": "Sets MPD and jukebox options. Only the given options are changed; omitted options keep their values.",
       "paramStructure": "by-name",
       "params": [
         {
@@ -8561,7 +8561,7 @@
               "default"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "consume",
@@ -8578,7 +8578,7 @@
               "1"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "random",
@@ -8590,7 +8590,7 @@
               false
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "single",
@@ -8607,7 +8607,7 @@
               "1"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "repeat",
@@ -8619,7 +8619,7 @@
               false
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "replaygain",
@@ -8637,7 +8637,7 @@
               "off"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "crossfade",
@@ -8650,7 +8650,7 @@
               0
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "mixrampDb",
@@ -8662,7 +8662,7 @@
               0
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "mixrampDelay",
@@ -8674,7 +8674,7 @@
               0
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxMode",
@@ -8691,7 +8691,7 @@
               "off"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxPlaylist",
@@ -8703,7 +8703,7 @@
               "Database"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxQueueLength",
@@ -8716,7 +8716,7 @@
               1
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxLastPlayed",
@@ -8729,7 +8729,7 @@
               24
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxUniqueTag",
@@ -8741,7 +8741,7 @@
               "Album"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxIgnoreHated",
@@ -8753,7 +8753,7 @@
               true
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxAutostart",
@@ -8765,7 +8765,7 @@
               true
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxFilterInclude",
@@ -8777,7 +8777,7 @@
               "((any contains 'ende'))"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxFilterExclude",
@@ -8789,7 +8789,7 @@
               "((any contains 'ende'))"
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "jukeboxMinSongDuration",
@@ -8802,7 +8802,7 @@
               60
             ]
           },
-          "required": true
+          "required": false
         },
         {
           "name": "autoPlay",
@@ -8814,7 +8814,7 @@
               false
             ]
           },
-          "required": true
+          "required": false
         }
       ],
       "result": {

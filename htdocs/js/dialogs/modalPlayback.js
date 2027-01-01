@@ -136,6 +136,9 @@ function togglePlaymode(option) {
         default:
             logError('Invalid playmode option: ' + option);
     }
+    if (value === undefined) {
+        return;
+    }
     const params = {};
     params[option] = value;
     sendAPI('MYMPD_API_PLAYER_OPTIONS_SET', params, function() {

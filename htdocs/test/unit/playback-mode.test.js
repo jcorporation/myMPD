@@ -98,3 +98,14 @@ test('togglePlaymode follows consume and single mode transitions', () => {
     }
     assert.deepEqual(errors, []);
 });
+
+test('togglePlaymode sends no request for an unexpected consume state', () => {
+    apiCalls.length = 0;
+    notifications.length = 0;
+    context.settings.partition.consume = 'unknown';
+
+    togglePlaymode('consume');
+
+    assert.deepEqual(apiCalls, []);
+    assert.deepEqual(notifications, []);
+});
