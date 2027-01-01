@@ -276,7 +276,11 @@ static int dump_cb(lua_State *lua_vm, const void* p, size_t sz, void* ud) {
 static int save_bytecode(lua_State *lua_vm, struct t_script_list_data *data) {
     FREE_SDS(data->bytecode);
     data->bytecode = sdsempty();
-    return lua_dump(lua_vm, dump_cb, data, false);
+    int rc = lua_dump(lua_vm, dump_cb, data, false);
+    if (rc != 0) {
+        FREE_SDS(data->bytecode);
+    }
+    return rc;
 }
 
 /**
