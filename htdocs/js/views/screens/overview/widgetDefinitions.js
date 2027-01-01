@@ -157,7 +157,7 @@ function renderLibraryOverviewAlbumList(albums, card, showCover) {
         return;
     }
     if (albums.length === 0) {
-        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "px-4", "text-body-secondary"]}, 'Empty list'));
+        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "px-4"]}, 'Empty list'));
         return;
     }
     for (const album of albums) {
@@ -182,7 +182,7 @@ function renderLibraryOverviewAlbumList(albums, card, showCover) {
         details.appendChild(elCreateText('span', {"class": ["d-block"]}, album.Album || ''));
         const artist = joinArray(album[tagAlbumArtist]);
         if (artist !== '') {
-            details.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary"]}, artist));
+            details.appendChild(elCreateText('small', {"class": ["d-block"]}, artist));
         }
         link.appendChild(details);
         item.appendChild(link);
@@ -228,7 +228,7 @@ function renderLibraryOverviewPlaylists(playlists, card) {
         return;
     }
     if (playlists.length === 0) {
-        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "px-4", "text-body-secondary"]}, 'Empty list'));
+        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "px-4"]}, 'Empty list'));
         return;
     }
     for (const playlist of playlists) {
@@ -239,7 +239,7 @@ function renderLibraryOverviewPlaylists(playlists, card) {
             "data-uri": playlist.uri
         });
         link.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, playlist.Name || ''));
-        const modified = elCreateText('small', {"class": ["d-block", "text-body-secondary"]}, '');
+        const modified = elCreateText('small', {"class": ["d-block"]}, '');
         modified.appendChild(printValue('Last-Modified', playlist['Last-Modified']));
         link.appendChild(modified);
         item.appendChild(link);
@@ -396,7 +396,7 @@ function renderPlaybackOverviewList(list, songs, jukeboxMode) {
         return;
     }
     if (songs.length === 0) {
-        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "px-4", "text-body-secondary"]}, 'Empty list'));
+        list.appendChild(elCreateTextTn('li', {"class": ["list-group-item", "list-group-item-action", "px-4"]}, 'Empty list'));
         return;
     }
     for (const song of songs) {
@@ -412,7 +412,7 @@ function renderPlaybackOverviewList(list, songs, jukeboxMode) {
             : elCreateEmpty('div', {"class": ["d-block"]});
         entry.appendChild(elCreateText('span', {"class": ["d-block", "text-break"]}, title || ''));
         if (artist !== '') {
-            entry.appendChild(elCreateText('small', {"class": ["d-block", "text-body-secondary", "text-break"]}, artist));
+            entry.appendChild(elCreateText('small', {"class": ["d-block", "text-break"]}, artist));
         }
         if (linkable === true) {
             entry.addEventListener('click', function(event) {
