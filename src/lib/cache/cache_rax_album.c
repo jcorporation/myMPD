@@ -37,6 +37,7 @@ enum { ALBUM_CACHE_VERSION = 1 }; //!< Internal album cache version
 static struct t_album *album_from_mpack_node(mpack_node_t album_node, const struct t_mympd_mpd_tags *tags,
         sds *key, const struct t_albums_config *album_config);
 static void album_cache_discard_if_not_io(mpack_error_t tree_error, sds workdir);
+static void album_cache_reject(mpack_tree_t *tree, sds workdir);
 
 /**
  * Public functions
@@ -100,6 +101,16 @@ static void album_cache_discard_if_not_io(mpack_error_t tree_error, sds workdir)
 }
 
 /**
+ * Destroys the mpack tree and discards the cache after a rejected cache version, mode or setting.
+ * @param tree mpack tree to destroy
+ * @param workdir myMPD working directory
+ */
+static void album_cache_reject(mpack_tree_t *tree, sds workdir) {
+    mpack_error_t tree_error = mpack_tree_destroy(tree);
+    album_cache_discard_if_not_io(tree_error, workdir);
+}
+
+/**
  * Reads the album cache from disc
  * @param album_cache pointer to t_cache struct
  * @param workdir myMPD working directory
@@ -145,8 +156,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     // check for expected cache version
     int album_cache_version = mpack_node_int(mpack_node_map_cstr(root, "cacheVersion"));
     if (album_cache_version != ALBUM_CACHE_VERSION) {
-        tree_error = mpack_tree_destroy(&tree);
-        album_cache_discard_if_not_io(tree_error, workdir);
+        album_cache_reject(&tree, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected cache version");
         return false;
     }
@@ -154,8 +164,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     // check for expected album_mode
     enum album_modes album_mode = (enum album_modes)mpack_node_int(mpack_node_map_cstr(root, "albumMode"));
     if (album_mode != album_config->mode) {
-        tree_error = mpack_tree_destroy(&tree);
-        album_cache_discard_if_not_io(tree_error, workdir);
+        album_cache_reject(&tree, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album mode, discarding cache");
         return false;
     }
@@ -163,8 +172,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     // check for expected album_group_tag
     enum mpd_tag_type group_tag = (enum mpd_tag_type)mpack_node_int(mpack_node_map_cstr(root, "albumGroupTag"));
     if (group_tag != album_config->group_tag) {
-        tree_error = mpack_tree_destroy(&tree);
-        album_cache_discard_if_not_io(tree_error, workdir);
+        album_cache_reject(&tree, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album group tag, discarding cache");
         return false;
     }
@@ -172,8 +180,7 @@ bool album_cache_read(struct t_cache *album_cache, sds workdir, const struct t_a
     // check for expected album_unknown setting
     bool album_unknown = mpack_node_bool(mpack_node_map_cstr(root, "albumUnknown"));
     if (album_unknown != album_config->unknown) {
-        tree_error = mpack_tree_destroy(&tree);
-        album_cache_discard_if_not_io(tree_error, workdir);
+        album_cache_reject(&tree, workdir);
         MYMPD_LOG_WARN(NULL, "Unexpected album_unknown setting, discarding cache");
         return false;
     }
