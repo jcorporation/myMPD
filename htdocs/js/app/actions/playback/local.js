@@ -283,11 +283,12 @@ function createLocalPlaybackEl(createEvent) {
                 const errorName = typeof err === 'object' && err !== null && 'name' in err
                     ? String(err.name)
                     : '';
-                if (errorName !== 'NotAllowedError') {
-                    logError('localPlayer play failed', err);
-                    return;
+                if (errorName === 'NotAllowedError') {
+                    showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
                 }
-                showNotification(tn('Autoplay blocked by browser'), 'player', 'warn');
+                else {
+                    logError('localPlayer play failed', err);
+                }
                 btnWaiting(el, false);
                 elReplaceChild(el,
                     elCreateIcon('span', {"class": ["myMPDicon"]}, 'play-fill')
