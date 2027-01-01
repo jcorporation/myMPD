@@ -32,7 +32,7 @@ async function testPlaylistContentAlbumTag() {
             "albumid": albums.obj.result.data[i].AlbumId,
             "sort": "Track",
             "sortdesc": false,
-            "fields": ["AlbumArtist", "Album"]
+            "fields": ["AlbumArtist", "Album", "Disc"]
         }, 'Get details for all albums'));
     }
 
