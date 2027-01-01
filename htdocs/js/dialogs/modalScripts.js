@@ -173,7 +173,7 @@ function exploreAPIparamsToForm(params, key) {
             form.appendChild(
                 elCreateNodes('div', {'class': ["row"]}, [
                     elCreateText('label', {'class': ["sm:col-4", "col-form-label"]}, descriptor.name),
-                    elCreateNode('col', {'class': ["sm:col-8"]}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
+                    elCreateNode('div', {'class': ["sm:col-8"]}, exploreAPIparamsToForm(nestedParams, key + descriptor.name))
                 ])
             );
         }
@@ -209,7 +209,7 @@ function exploreAPIparamsToForm(params, key) {
                         document.createTextNode(descriptor.name),
                         elCreateText('small', {}, ' (' + (schema.type || 'any') + ')')
                     ]),
-                    elCreateNodes('col', {'class': ["sm:col-8"]}, [
+                    elCreateNodes('div', {'class': ["sm:col-8"]}, [
                         input,
                         elCreateText('small', {}, descriptor.description || schema.description || '')
                     ])
