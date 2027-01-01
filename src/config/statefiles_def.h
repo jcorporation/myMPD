@@ -4,8 +4,8 @@
  https://github.com/jcorporation/mympd
 */
 
-#ifndef MYMPD_API_SETTINGS_STATEFILES_DEF_H
-#define MYMPD_API_SETTINGS_STATEFILES_DEF_H
+#ifndef MYMPD_CONFIG_STATEFILES_DEF_H
+#define MYMPD_CONFIG_STATEFILES_DEF_H
 
 /** @cond INTERNAL */
 #define MYMPD_GLOBAL_STATE_MPD_ITEMS(X) \
