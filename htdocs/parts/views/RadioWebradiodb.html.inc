@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="RadioWebradiodb">
+<div class="d-none" id="RadioWebradiodb">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-globe me-6" aria-hidden="true"></span><span data-phrase="WebradioDB"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="LibraryDatabaseAlbumList">
+<div class="d-none" id="LibraryDatabaseAlbumList">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-journal-album me-6" aria-hidden="true"></span><span data-phrase="Albums"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

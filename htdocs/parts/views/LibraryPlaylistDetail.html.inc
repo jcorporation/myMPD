@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="LibraryPlaylistDetail">
+<div class="d-none" id="LibraryPlaylistDetail">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-card-list me-6" aria-hidden="true"></span><span id="LibraryPlaylistDetailTitle"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">
@@ -139,7 +139,7 @@
         <div id="LibraryPlaylistDetailPaginationTop" class="btn-group pagination myMPDfeatPagination"></div>
     </div>
     <div class="breadcrumb p-3 rounded-4 bg-secondary d-none" id="LibraryPlaylistDetailSearchCrumb"></div>
-    <div id="playlistDetailAlert" class="alert theme-warning myMPDalertDismissible d-none bi bi-exclamation-triangle">
+    <div id="playlistDetailAlert" class="alert theme-warning d-none bi bi-exclamation-triangle">
         <span></span>
         <button type="button" class="btn btn-sm rounded-circle bi bi-x-lg myMPDdialogHeaderButton" data-title-phrase="Close" data-href='{"cmd": "hideAlert", "options": ["target"]}'></button>
     </div>

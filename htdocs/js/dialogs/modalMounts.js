@@ -224,7 +224,7 @@ function parseNeighbors(obj) {
     }
 
     for (let i = 0; i < obj.result.returnedEntities; i++) {
-        const menuItem = elCreateNode('button', {"class": ["menu-item", "button"], "type": "button"},
+        const menuItem = elCreateNode('button', {"class": ["menu-item"], "type": "button"},
             elCreateNodes('span', { "class": ["menu-item-content", "text-nowrap"] }, [
                 document.createTextNode(obj.result.data[i].displayName),
                 elCreateText('small', {"class": ["menu-item-description"]}, obj.result.data[i].uri)

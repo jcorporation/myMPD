@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="LibraryFilesystem">
+<div class="d-none" id="LibraryFilesystem">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-folder me-6" aria-hidden="true"></span><span data-phrase="Filesystem"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="PlaybackQueueLastPlayed">
+<div class="d-none" id="PlaybackQueueLastPlayed">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-clock-history me-6" aria-hidden="true"></span><span data-phrase="Last played"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

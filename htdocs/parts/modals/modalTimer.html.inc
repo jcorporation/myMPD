@@ -102,7 +102,7 @@
                                 <input type="range" min="0" max="100" step="1" class="form-range-input" id="modalTimerVolumeInput" />
                             </div>
                         </div>
-                        <div class="sm:col-1 mt-3 ps-0 myMPDtextRight" id="textTimerVolume"></div>
+                        <div class="sm:col-1 mt-3 ps-0" id="textTimerVolume"></div>
                     </div>
                     <div class="mb-5 row">
                         <label class="sm:col-4 col-form-label" for="modalTimerPresetInput" data-phrase="Load preset"></label>

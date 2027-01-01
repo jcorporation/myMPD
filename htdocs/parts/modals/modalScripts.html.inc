@@ -86,7 +86,7 @@
                     </div>
                 </div>
                 <div>
-                    <div class="myMPDtoolbar mb-1 border-top pt-3">
+                    <div class="mb-1 border-top pt-3">
                         <div class="btn-group">
                             <button id="modalScriptsAddAPIcallBtn" data-title-phrase="Insert API call" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-braces" type="button" data-bs-toggle="menu"></button>
                             <div class="menu p-3" id="modalScriptsAddAPIcallDropdown">

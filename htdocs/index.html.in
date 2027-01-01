@@ -148,7 +148,7 @@
         <!-- Main content end -->
         <!-- Footer start -->
         <footer class="fixed-bottom">
-            <div id="footerProgressPos" class="px-3 py-1 myMPDroundedSm"></div>
+            <div id="footerProgressPos" class="px-3 py-1"></div>
             <div id="footerProgress" class="progress myMPDclickable align-items-center">
                 <div id="footerProgressBar" class="progress-bar myMPDhighlightBg"></div>
             </div>
@@ -169,7 +169,7 @@
                             data-href='{"cmd": "togglePlay", "options": []}'
                             id="footerPlayBtn"
                             type="button"
-                            class="myMPDfooterPlayBtn btn-solid btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
+                            class="btn-solid btn-lg px-1 myMPDicon myMPDiconLg rounded-4 bi bi-pause"
                         ></button>
                         <button
                             data-title-phrase="Fast forward"

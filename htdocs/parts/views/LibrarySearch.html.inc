@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="LibrarySearch">
+<div class="d-none" id="LibrarySearch">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-search me-6" aria-hidden="true"></span><span data-phrase="Search songs"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

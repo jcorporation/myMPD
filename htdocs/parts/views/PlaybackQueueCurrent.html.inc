@@ -1,4 +1,4 @@
-<div class="myMPDappView d-none" id="PlaybackQueueCurrent">
+<div class="d-none" id="PlaybackQueueCurrent">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-music-note-list me-6" aria-hidden="true"></span><span data-phrase="Queue"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div class="input-group flex-grow-1">

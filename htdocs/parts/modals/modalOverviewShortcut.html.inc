@@ -32,7 +32,7 @@
                     <div class="input-group">
                         <input class="form-control" id="modalOverviewShortcutIconInput" readonly="readonly" />
                         <div class="btn-group">
-                            <button id="modalOverviewShortcutIconBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
+                            <button id="modalOverviewShortcutIconBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 btn-solid theme-secondary bi bi-chevron-expand"></button>
                             <div class="menu px-3 myMPDdropdownOverviewShortcutIcon">
                                 <div class="row">
                                     <div class="col position-relative">

@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalPicture" tabindex="-1" aria-labelledby="modalPictureDialogTitle">
     <h2 class="visually-hidden" id="modalPictureDialogTitle" data-phrase="Picture"></h2>
     <div class="dialog-body">
-        <div id="modalPictureImg" class="myMPDcoverimageLoading"></div>
+        <div id="modalPictureImg"></div>
     </div>
     <div class="dialog-footer justify-content-between">
         <div class="d-flex gap-2">

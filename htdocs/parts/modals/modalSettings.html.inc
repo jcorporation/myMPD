@@ -99,7 +99,7 @@
                             <div class="input-group">
                                 <input class="form-control" id="modalSettingsEnabledTagsInput" readonly="readonly" />
                                 <div class="btn-group">
-                                    <button id="modalSettingsEnabledTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
+                                    <button id="modalSettingsEnabledTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 btn-solid theme-secondary bi bi-chevron-expand"></button>
                                     <div id="modalSettingsEnabledTagsList" class="menu p-3 text-nowrap"></div>
                                 </div>
                             </div>
@@ -112,7 +112,7 @@
                             <div class="input-group">
                                 <input class="form-control" id="modalSettingsSearchTagsInput" readonly="readonly" />
                                 <div class="btn-group">
-                                    <button id="modalSettingsSearchTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
+                                    <button id="modalSettingsSearchTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 btn-solid theme-secondary bi bi-chevron-expand"></button>
                                     <div id="modalSettingsSearchTagsList" class="menu p-3 text-nowrap"></div>
                                 </div>
                             </div>
@@ -125,7 +125,7 @@
                             <div class="input-group">
                                 <input class="form-control" id="modalSettingsBrowseTagsInput" readonly="readonly" />
                                 <div class="btn-group">
-                                    <button id="modalSettingsBrowseTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"></button>
+                                    <button id="modalSettingsBrowseTagsBtn" type="button" data-bs-toggle="menu" class="rounded-start-0 btn-solid theme-secondary bi bi-chevron-expand"></button>
                                     <div id="modalSettingsBrowseTagsList" class="menu p-3 text-nowrap"></div>
                                 </div>
                             </div>
@@ -200,7 +200,7 @@
                                         id="modalSettingsGeneratePlsTagsBtn"
                                         type="button"
                                         data-bs-toggle="menu"
-                                        class="rounded-start-0 myMPDtextLeft btn-solid theme-secondary bi bi-chevron-expand"
+                                        class="rounded-start-0 btn-solid theme-secondary bi bi-chevron-expand"
                                     ></button>
                                     <div id="modalSettingsGeneratePlsTagsList" class="menu p-3"></div>
                                 </div>

@@ -24,7 +24,7 @@
                 <div class="row">
                     <div class="col-12 md:col-4 mb-5">
                         <div class="myMPDalbumCover myMPDcoverLoading"></div>
-                        <div class="myMPDtoolbar mt-3">
+                        <div class="mt-3">
                             <div class="btn-group">
                                 <button data-title-phrase="Append to queue" class="btn-solid theme-secondary myMPDicon bi bi-plus-circle" data-href='{"cmd": "songDetailAddTo", "options": ["appendQueue"]}'></button>
                                 <button class="btn-solid theme-secondary bi bi-chevron-expand" type="button" data-bs-toggle="menu"></button>

@@ -1,4 +1,4 @@
-<div class="container-fluid myMPDappView d-none" id="PlaybackNowPlaying">
+<div class="container-fluid d-none" id="PlaybackNowPlaying">
     <h1 class="myMPDviewTitle"><span class="myMPDicon bi bi-soundwave me-6" aria-hidden="true"></span><span data-phrase="Now playing"></span></h1>
     <div class="btn-toolbar myMPDcardToolbar">
         <div id="PlaybackNowPlayingSongFeedback" class="btn-group myMPDnotClickable myMPDfeatStickers" data-href='{"cmd": "clickFeedback", "options": ["target"]}'></div>
