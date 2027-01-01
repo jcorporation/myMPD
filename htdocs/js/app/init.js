@@ -60,7 +60,9 @@ function clearCache() {
  * @returns {Promise<void>}
  */
 function clearAndReload() {
-    return clearCache().then(function() {
+    return clearCache().catch(function(err) {
+        logError('Clearing the cache failed', err);
+    }).then(function() {
         location.reload();
     });
 }
@@ -145,10 +147,10 @@ async function appInitStart() {
                     return registration.unregister();
                 })).then(function() {
                     if (myRegistrations.length > 0) {
-                        clearAndReload();
+                        return clearAndReload();
                     }
                     else {
-                        clearCache();
+                        return clearCache();
                     }
                 });
             }).catch(function(err) {
