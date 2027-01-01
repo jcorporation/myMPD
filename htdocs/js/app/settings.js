@@ -838,8 +838,7 @@ function setNavbarIcons() {
     collapseButton.title = tn('Collapse navigation');
     collapseButton.setAttribute('aria-label', tn('Collapse navigation'));
 
-    domCache.navbarBtns = container.querySelectorAll('.myMPDnavItem, .myMPDnavSubview, .myMPDnavSubmenu .nav-link');
-    domCache.navbarBtnsLen = domCache.navbarBtns.length;
+
     if (app.current.view !== '') {
         updateNavigationState();
     }

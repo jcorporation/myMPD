@@ -33,10 +33,10 @@ function updateNavigationState() {
     if (view === undefined) {
         return;
     }
-    for (let i = 0; i < domCache.navbarBtnsLen; i++) {
-        domCache.navbarBtns[i].classList.remove('active');
-        domCache.navbarBtns[i].removeAttribute('aria-current');
-    }
+    elGetById('navbar-main').querySelectorAll('.myMPDnavItem, .myMPDnavSubview, .myMPDnavSubmenu .nav-link').forEach(btn => {
+        btn.classList.remove('active');
+        btn.removeAttribute('aria-current');
+    });
     document.querySelectorAll('#navigationMenuItems [data-nav-state-id]').forEach(link => {
         link.classList.remove('active');
         link.removeAttribute('aria-current');
