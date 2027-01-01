@@ -135,7 +135,7 @@ sds mympd_api_albumart_getcover_by_uri(struct t_mympd_state *mympd_state, struct
     }
     if (recv_len < 0) {
         if (mpd_connection_get_error(partition_state->conn) == MPD_ERROR_SERVER) {
-            MYMPD_LOG_WARN(partition_state->name, "MPD albumart command failed for uri \"%s\": %s", uri,
+            MYMPD_LOG_DEBUG(partition_state->name, "MPD albumart command failed for uri \"%s\": %s", uri,
                 mpd_connection_get_error_message(partition_state->conn));
         }
         else {
