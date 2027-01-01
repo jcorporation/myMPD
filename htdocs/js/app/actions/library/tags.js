@@ -457,7 +457,7 @@ function printValue(key, value, userData) {
         case 'Homepage':
         case 'StreamUri':
             //webradios
-            if (value === '') {
+            if (isHttpUri(value) === false) {
                 return document.createTextNode(value);
             }
             return elCreateText('a', {"class": ["myMPDhighlight", "myMPDexternal", "bi", "bi-box-arrow-up-right"],
