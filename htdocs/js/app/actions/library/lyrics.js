@@ -65,7 +65,7 @@ function createLyricsTabs(el, obj) {
         else if (obj.result.data[i].lang !== '') {
             ht = obj.result.data[i].lang;
         }
-        else {
+        else if (ht === '') {
             ht = i;
         }
         lyricsTabs.appendChild(
