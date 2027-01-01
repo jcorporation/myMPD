@@ -32,6 +32,7 @@ Composer
 ComposerSort
 Conductor
 Context menu
+Could not save timer
 Current queue
 country
 crit

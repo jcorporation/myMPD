@@ -642,6 +642,8 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
                 bool timer_saved = mympd_api_timer_save(partition_state, &mympd_state->timer_list, int_buf1, uint_buf1, timer_def, &error);
                 rc = timer_saved;
                 if (timer_saved == true && mympd_api_timer_file_save(&mympd_state->timer_list, mympd_state->config->workdir) == false) {
+                    MYMPD_LOG_ERROR(partition_state->name, "Could not persist timer \"%u\"", uint_buf1);
+                    error = sdscat(error, "Could not save timer");
                     rc = false;
                 }
                 response->data = jsonrpc_respond_with_message_or_error(response->data, request->cmd_id, request->id, rc,

@@ -195,6 +195,7 @@
 {"term":"Could not remove song from jukebox queue"},
 {"term":"Could not retrieve song fingerprint"},
 {"term":"Could not save script"},
+{"term":"Could not save timer"},
 {"term":"Could not save trigger"},
 {"term":"Could not save view"},
 {"term":"Could not save webradio favorite"},
