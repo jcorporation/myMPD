@@ -162,8 +162,6 @@ let settingsParsed = 'no';
 /** @type {HTMLElement | undefined} */
 let dragEl = undefined;
 
-/** @type {boolean} */
-let showSyncedLyrics = false;
 
 /** @type {boolean} */
 let scrollSyncedLyrics = true;

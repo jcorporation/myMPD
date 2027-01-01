@@ -70,10 +70,11 @@ function setCounter() {
         }
 
         //synced lyrics
-        if (showSyncedLyrics === true &&
+        const sl = elGetById('currentLyrics');
+        if (sl !== null &&
+            sl.querySelector('.myMPDlyricsSyncedText') !== null &&
             settings.viewPlaybackNowPlaying.fields.includes('Lyrics'))
         {
-            const sl = elGetById('currentLyrics');
             const toHighlight = sl.querySelector('[data-sec="' + currentState.elapsedTime + '"]');
             const highlighted = sl.querySelector('.myMPDhighlight');
             if (highlighted !== toHighlight &&

@@ -56,7 +56,7 @@ function createLyricsTabs(el, obj) {
     const lyricsTabs = elCreateEmpty('div', {"class": ["myMPDlyricsTabs", "btn-toolbar"]});
     const lyrics = elCreateEmpty('div', {"class": ["myMPDlyricsTextContainer", "mt-5"]});
     const currentLyrics = el.parentNode.getAttribute('id') === 'currentLyrics' ? true : false;
-    showSyncedLyrics = false;
+    let showSyncedLyrics = false;
     for (let i = 0; i < obj.result.returnedEntities; i++) {
         let ht = obj.result.data[i].desc;
         if (ht !== '' && obj.result.data[i].lang !== '') {
