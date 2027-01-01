@@ -89,6 +89,12 @@ function showEditRadioFavorite(obj) {
 //eslint-disable-next-line no-unused-vars
 function saveRadioFavorite(target) {
     cleanupModalId('modalRadioFavoriteEdit');
+    const bitrateEl = elGetById('modalRadioFavoriteEditBitrateInput');
+    const bitrate = Number(bitrateEl.value);
+    if (Number.isInteger(bitrate) === false || bitrate < 0) {
+        setIsInvalid(bitrateEl);
+        return;
+    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_WEBRADIO_FAVORITE_SAVE", {
         "name": elGetById('modalRadioFavoriteEditNameInput').value,
@@ -101,7 +107,7 @@ function saveRadioFavorite(target) {
         "region": elGetById('modalRadioFavoriteEditRegionInput').value,
         "languages": stringToArray(elGetById('modalRadioFavoriteEditLanguagesInput').value),
         "codec": elGetById('modalRadioFavoriteEditCodecInput').value,
-        "bitrate": Number(elGetById('modalRadioFavoriteEditBitrateInput').value),
+        "bitrate": bitrate,
         "description": elGetById('modalRadioFavoriteEditDescriptionInput').value,
     }, saveRadioFavoriteCheckError, true);
 }
