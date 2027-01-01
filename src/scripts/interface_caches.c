@@ -107,7 +107,7 @@ int lua_caches_images_write(lua_State *lua_vm) {
     }
     const char *uri = lua_tostring(lua_vm, 3);
     if (uri == NULL) {
-        MYMPD_LOG_ERROR(NULL, "Lua - util_covercache_write: uri is NULL");
+        MYMPD_LOG_ERROR(NULL, "Lua - caches_images_write: uri is NULL");
         lua_pop(lua_vm, n);
         return luaL_error(lua_vm, "uri is NULL");
     }
