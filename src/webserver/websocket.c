@@ -16,6 +16,11 @@
 #include "src/webserver/utility.h"
 
 /**
+ * Private definitions
+ */
+static void websocket_send_text(struct mg_connection *nc, sds partition, sds data);
+
+/**
  * Broadcasts a message through all websocket connections for a specific or all partitions
  * @param mgr mongoose mgr
  * @param response jsonrpc notification
@@ -35,12 +40,7 @@ void websocket_send_notify(struct mg_mgr *mgr, struct t_work_response *response)
                 strcmp(response->partition, MPD_PARTITION_ALL) == 0)
             {
                 MYMPD_LOG_DEBUG(response->partition, "Sending notify to conn_id \"%lu\": %s", nc->id, response->data);
-                size_t len = sdslen(response->data);
-                if (mg_ws_send(nc, response->data, len, WEBSOCKET_OP_TEXT) == 0) {
-                    MYMPD_LOG_ERROR(response->partition, "Failed to send %lu-byte notification to websocket connection %lu, closing connection",
-                        (unsigned long)len, nc->id);
-                    nc->is_closing = 1;
-                }
+                websocket_send_text(nc, response->partition, response->data);
                 send_count++;
             }
         }
@@ -68,12 +68,7 @@ void websocket_send_notify_client(struct mg_mgr *mgr, struct t_work_response *re
             struct t_frontend_nc_data *frontend_nc_data = (struct t_frontend_nc_data *)nc->fn_data;
             if (client_id == frontend_nc_data->id) {
                 MYMPD_LOG_DEBUG(response->partition, "Sending notify to conn_id \"%lu\", jsonrpc client id %u: %s", nc->id, client_id, response->data);
-                size_t len = sdslen(response->data);
-                if (mg_ws_send(nc, response->data, len, WEBSOCKET_OP_TEXT) == 0) {
-                    MYMPD_LOG_ERROR(response->partition, "Failed to send %lu-byte notification to websocket connection %lu, closing connection",
-                        (unsigned long)len, nc->id);
-                    nc->is_closing = 1;
-                }
+                websocket_send_text(nc, response->partition, response->data);
                 send_count++;
                 break;
             }
@@ -84,4 +79,19 @@ void websocket_send_notify_client(struct mg_mgr *mgr, struct t_work_response *re
         MYMPD_LOG_DEBUG(NULL, "No websocket client with id %u connected, discarding message: %s", client_id, response->data);
     }
     free_response(response);
+}
+
+/**
+ * Sends a text frame to a websocket connection and closes the connection on failure
+ * @param nc mongoose connection
+ * @param partition mpd partition used for logging
+ * @param data jsonrpc notification
+ */
+static void websocket_send_text(struct mg_connection *nc, sds partition, sds data) {
+    size_t len = sdslen(data);
+    if (mg_ws_send(nc, data, len, WEBSOCKET_OP_TEXT) == 0) {
+        MYMPD_LOG_ERROR(partition, "Failed to send %lu-byte notification to websocket connection %lu, closing connection",
+            (unsigned long)len, nc->id);
+        nc->is_closing = 1;
+    }
 }
