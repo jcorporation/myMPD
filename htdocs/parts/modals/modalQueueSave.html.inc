@@ -30,6 +30,7 @@
             <label class="sm:col-4 col-form-label" for="modalQueueSavePlistInput" data-phrase="Playlist"></label>
             <div class="sm:col-8 position-relative">
                 <input data-is="mympd-select-search" id="modalQueueSavePlistInput" data-placeholder-phrase="Choose a playlist" class="form-control" />
+                <div class="invalid-feedback" data-phrase="Invalid name"></div>
             </div>
         </div>
     </div>

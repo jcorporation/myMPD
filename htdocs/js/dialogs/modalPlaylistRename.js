@@ -26,9 +26,15 @@ function showRenamePlaylist(from) {
 //eslint-disable-next-line no-unused-vars
 function renamePlaylist(target) {
     cleanupModalId('modalPlaylistRename');
+    const inputEl = elGetById('modalPlaylistRenameNewNameInput');
+    const newName = inputEl.value.trim();
+    if (newName === '') {
+        setIsInvalid(inputEl);
+        return;
+    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_PLAYLIST_RENAME", {
         "plist": elGetById('modalPlaylistRenamePlistInput').value,
-        "newName": elGetById('modalPlaylistRenameNewNameInput').value
+        "newName": newName
     }, modalClose, true);
 }

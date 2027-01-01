@@ -61,9 +61,14 @@ function toggleSaveQueueMode(target) {
 //eslint-disable-next-line no-unused-vars
 function saveQueue(target) {
     cleanupModalId('modalQueueSave');
+    const plist = getDataId('modalQueueSavePlistInput', 'value').trim();
+    if (plist === '') {
+        setIsInvalidId('modalQueueSavePlistInput');
+        return;
+    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_QUEUE_SAVE", {
-        "plist": getDataId('modalQueueSavePlistInput', 'value'),
+        "plist": plist,
         "mode": getBtnGroupValueId('modalQueueSaveModeInput')
     }, modalClose, true);
 }

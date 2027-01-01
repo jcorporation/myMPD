@@ -14,6 +14,7 @@
             <label class="sm:col-4 col-form-label" for="modalPlaylistRenameNewNameInput" data-phrase="To"></label>
             <div class="sm:col-8">
                 <input class="form-control" id="modalPlaylistRenameNewNameInput" />
+                <div class="invalid-feedback" data-phrase="Invalid name"></div>
             </div>
         </div>
     </div>
