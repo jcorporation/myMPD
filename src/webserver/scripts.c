@@ -91,14 +91,14 @@ bool script_execute_http(struct mg_connection *nc, struct mg_http_message *hm, s
 bool script_execute_bgimage(struct mg_connection *nc, struct mg_http_message *hm) {
     sds partition = sds_urldecode(sdsempty(), hm->uri.buf, hm->uri.len, false);
     if (partition == NULL) {
-        webserver_send_error(nc, 400, "Invalid background image URI");
+        webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
         return false;
     }
     partition = sds_basename(partition);
     struct t_list *arguments = webserver_parse_arguments(&hm->query);
     if (arguments == NULL) {
         FREE_SDS(partition);
-        webserver_send_error(nc, 400, "Invalid script arguments");
+        webserver_redirect_placeholder_image(nc, PLACEHOLDER_NA);
         return false;
     }
     bool rc = mympd_api_request_trigger_event_emit(TRIGGER_MYMPD_BGIMAGE, partition, arguments, nc->id);
