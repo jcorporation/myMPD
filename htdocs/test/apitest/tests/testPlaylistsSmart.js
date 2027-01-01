@@ -57,6 +57,8 @@ async function testPlaylistsSmart() {
         "force": true
     }, 'Update all smart playlists');
 
+    // UPDATE_ALL acknowledges immediately; allow its background playlist writes to finish before deletion.
+    await new Promise(resolve => setTimeout(resolve, 2000));
     await deleteAllPlaylists(failures);
 
     return testResult(failures);
