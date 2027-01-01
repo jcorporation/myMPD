@@ -191,7 +191,6 @@ void partitions_list_clear(struct t_mympd_state *mympd_state) {
     while (current != NULL) {
         MYMPD_LOG_INFO(MPD_PARTITION_DEFAULT, "Removing partition \"%s\" from the partition list", current->name);
         struct t_partition_state *next = current->next;
-        mympd_partition_state_save(current);
         //free partition state
         partition_state_free(current);
         current = next;
