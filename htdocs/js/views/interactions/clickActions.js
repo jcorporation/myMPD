@@ -157,7 +157,7 @@ function clickRadioFavorites(uri, event) {
 function clickQueueSong(songid, uri, event) {
     switch(settings.webuiSettings.clickQueueSong) {
         case 'play':
-            if (songid === null) {
+            if (songid === undefined) {
                 return;
             }
             if (currentState.currentSongId === songid) {
@@ -167,7 +167,7 @@ function clickQueueSong(songid, uri, event) {
                 "songId": songid
             }, null, false);
         case 'view':
-            if (uri === null) {
+            if (uri === undefined) {
                 return;
             }
             return songDetails(uri);
@@ -211,7 +211,7 @@ function clickFilesystemPlaylist(uri, event) {
             //remember offset for current browse uri
             browseFilesystemHistory[app.current.filter] = {
                 "offset": app.current.offset,
-                "scrollPos": document.body.scrollTop ? document.body.scrollTop : document.documentElement.scrollTop
+                "scrollPos": getScrollPosY()
             };
             //reset search and show playlist
             appGoto({...app.current, view: 'LibraryFilesystem', offset: 0,

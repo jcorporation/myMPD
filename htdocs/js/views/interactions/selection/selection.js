@@ -158,7 +158,7 @@ function selectEntry(event) {
                 ? list.querySelectorAll('.col')
                 : list.querySelectorAll('.list-group-item');
         const firstType = getData(entries[first], 'type');
-        for (let i = first; i <= last; i++) {
+        for (let i = first; i <= Math.min(last, entries.length - 1); i++) {
             if (getData(entries[i], 'type') !== firstType) {
                 continue;
             }

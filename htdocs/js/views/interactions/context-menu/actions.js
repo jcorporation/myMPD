@@ -395,6 +395,9 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
     const dataNode = settings['view' + app.current.view].mode === 'table'
         ? target.closest('tr')
         : target;
+    if (dataNode === null) {
+        return false;
+    }
     const type = getData(dataNode, 'type');
     const uri = getData(dataNode, 'uri');
     const name = getData(dataNode, 'name');
@@ -467,7 +470,7 @@ function createMenuLists(target, contextMenuTitle, contextMenuBody) {
         case 'LibraryPlaylistDetail': {
             const table = elGetById('LibraryPlaylistDetailList');
             addMenuItemsSongActions(dataNode, contextMenuBody, uri, type, name);
-            if (getData(table, 'ro') === false) {
+            if (table !== null && getData(table, 'ro') === false) {
                 addDivider(contextMenuBody);
                 const plist = getData(table, 'uri');
                 const pos = getData(dataNode, 'pos');
@@ -555,6 +558,9 @@ function createMenuListsSecondary(target, contextMenuTitle, contextMenuBody) {
             const dataNode = settings['view' + app.current.view].mode === 'table'
                 ? target.closest('tr')
                 : target;
+            if (dataNode === null) {
+                return false;
+            }
             const type = getData(dataNode, 'type');
             const uri = getData(dataNode, 'uri');
 

@@ -122,7 +122,7 @@ function createContextMenuOffcanvas(target, contextMenuEl, type, contentCallback
         contentCallback2(target, contextMenuSubtitle, contextMenuBody, contextMenuFooter);
         //remove empty secondary menu
         let lastChild = contextMenuBody.lastElementChild;
-        while (lastChild.nodeName !== 'A') {
+        while (lastChild !== null && lastChild.nodeName !== 'A') {
             lastChild.remove();
             lastChild = contextMenuBody.lastElementChild;
         }

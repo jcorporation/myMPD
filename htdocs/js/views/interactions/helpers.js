@@ -61,11 +61,11 @@ function setUpdateViewId(id) {
 
 /**
  * Sets the updating indicator(s) for the element
- * @param {Element} el element
+ * @param {Element | null} el element
  * @returns {void}
  */
 function setUpdateView(el) {
-    el.classList.add("myMPDopacity05");
+    el?.classList.add("myMPDopacity05");
     domCache.main.classList.add("myMPDborderProgress");
 }
 
@@ -80,11 +80,11 @@ function unsetUpdateViewId(id) {
 
 /**
  * Removes the updating indicator(s) for the element
- * @param {Element | ParentNode} el element
+ * @param {Element | ParentNode | null} el element
  * @returns {void}
  */
 function unsetUpdateView(el) {
-    el.classList.remove("myMPDopacity05");
+    el?.classList.remove("myMPDopacity05");
     domCache.main.classList.remove("myMPDborderProgress");
 }
 
