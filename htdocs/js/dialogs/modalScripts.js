@@ -276,9 +276,18 @@ function exploreAPIsendRequest() {
     elClearId('modalScriptAPIresultText');
     const method = getSelectValueId('modalScriptAPIcmdsInput');
     const methodDefinition = getMethod(method);
-    const params = methodDefinition !== null
-        ? exploreAPIFormToParams(methodDefinition.params, '')
-        : {};
+    let params = {};
+    try {
+        params = methodDefinition !== null
+            ? exploreAPIFormToParams(methodDefinition.params, '')
+            : {};
+    }
+    catch(err) {
+        elGetById('modalScriptAPIresultState').textContent = tn('Result');
+        logError('Invalid parameter value', err);
+        showNotification(tn('Invalid value'), 'general', 'error');
+        return;
+    }
     elShowId('modalScriptAPIresult');
     sendAPI(method, params, function(obj) {
         elGetById('modalScriptAPIresultState').textContent = obj.error
