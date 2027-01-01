@@ -32,15 +32,15 @@ static const struct t_embedded_file embedded_files[] = {
     EMBEDDED_FILE("/js/combined.js", "application/javascript; charset=utf-8", true, false, combined_js),
     EMBEDDED_FILE("/sw.js", "application/javascript; charset=utf-8", true, false, sw_js),
     EMBEDDED_FILE("/mympd.webmanifest", "application/manifest+json", true, false, mympd_webmanifest),
-    EMBEDDED_FILE("/assets/coverimage-notavailable.svg", "image/svg+xml", true, true, coverimage_notavailable_svg),
+    EMBEDDED_FILE("/assets/coverimage-notavailable", "image/svg+xml", true, true, coverimage_notavailable_svg),
     EMBEDDED_FILE("/assets/bootstrap-icons.woff2", "font/woff2", false, true, bootstrap_icons_woff2),
-    EMBEDDED_FILE("/assets/coverimage-stream.svg", "image/svg+xml", true, true, coverimage_stream_svg),
-    EMBEDDED_FILE("/assets/coverimage-booklet.svg", "image/svg+xml", true, true, coverimage_booklet_svg),
-    EMBEDDED_FILE("/assets/coverimage-mympd.svg", "image/svg+xml", true, true, coverimage_mympd_svg),
-    EMBEDDED_FILE("/assets/coverimage-playlist.svg", "image/svg+xml", true, true, coverimage_playlist_svg),
-    EMBEDDED_FILE("/assets/coverimage-smartpls.svg", "image/svg+xml", true, true, coverimage_smartpls_svg),
-    EMBEDDED_FILE("/assets/coverimage-transparent.svg", "image/svg+xml", true, true, coverimage_transparent_svg),
-    EMBEDDED_FILE("/assets/coverimage-folder.svg", "image/svg+xml", true, true, coverimage_folder_svg),
+    EMBEDDED_FILE("/assets/coverimage-stream", "image/svg+xml", true, true, coverimage_stream_svg),
+    EMBEDDED_FILE("/assets/coverimage-booklet", "image/svg+xml", true, true, coverimage_booklet_svg),
+    EMBEDDED_FILE("/assets/coverimage-mympd", "image/svg+xml", true, true, coverimage_mympd_svg),
+    EMBEDDED_FILE("/assets/coverimage-playlist", "image/svg+xml", true, true, coverimage_playlist_svg),
+    EMBEDDED_FILE("/assets/coverimage-smartpls", "image/svg+xml", true, true, coverimage_smartpls_svg),
+    EMBEDDED_FILE("/assets/coverimage-transparent", "image/svg+xml", true, true, coverimage_transparent_svg),
+    EMBEDDED_FILE("/assets/coverimage-folder", "image/svg+xml", true, true, coverimage_folder_svg),
     EMBEDDED_FILE("/assets/mympd-background-dark.svg", "image/svg+xml", true, true, mympd_background_dark_svg),
     EMBEDDED_FILE("/assets/mympd-background-light.svg", "image/svg+xml", true, true, mympd_background_light_svg),
     EMBEDDED_FILE("/assets/appicon-192.png", "image/png", false, true, appicon_192_png),
@@ -124,14 +124,14 @@ struct t_mg_user_data *webserver_init_mg_user_data(struct t_config *config) {
     mg_user_data->pics_root_directory = sdscatfmt(sdsempty(), "/pics=%S/%s", config->workdir, DIR_WORK_PICS);
     mg_user_data->music_directory = sdsempty();
     mg_user_data->playlist_directory = sdsempty();
-    mg_user_data->placeholder_booklet = sdsnew("/assets/coverimage-booklet.svg");
-    mg_user_data->placeholder_mympd = sdsnew("/assets/coverimage-mympd.svg");
-    mg_user_data->placeholder_na = sdsnew("/assets/coverimage-notavailable.svg");
-    mg_user_data->placeholder_stream = sdsnew("/assets/coverimage-stream.svg");
-    mg_user_data->placeholder_playlist = sdsnew("/assets/coverimage-playlist.svg");
-    mg_user_data->placeholder_smartpls = sdsnew("/assets/coverimage-smartpls.svg");
-    mg_user_data->placeholder_folder = sdsnew("/assets/coverimage-folder.svg");
-    mg_user_data->placeholder_transparent = sdsnew("/assets/coverimage-transparent.svg");
+    mg_user_data->placeholder_booklet = sdsnew("/assets/coverimage-booklet");
+    mg_user_data->placeholder_mympd = sdsnew("/assets/coverimage-mympd");
+    mg_user_data->placeholder_na = sdsnew("/assets/coverimage-notavailable");
+    mg_user_data->placeholder_stream = sdsnew("/assets/coverimage-stream");
+    mg_user_data->placeholder_playlist = sdsnew("/assets/coverimage-playlist");
+    mg_user_data->placeholder_smartpls = sdsnew("/assets/coverimage-smartpls");
+    mg_user_data->placeholder_folder = sdsnew("/assets/coverimage-folder");
+    mg_user_data->placeholder_transparent = sdsnew("/assets/coverimage-transparent");
     mg_user_data->image_names_sm = sds_array_split(MYMPD_IMAGE_NAMES_SM, strlen(MYMPD_IMAGE_NAMES_SM), ",", 1, true);
     mg_user_data->image_names_md = sds_array_split(MYMPD_IMAGE_NAMES_MD, strlen(MYMPD_IMAGE_NAMES_MD), ",", 1, true);
     mg_user_data->image_names_lg = sds_array_split(MYMPD_IMAGE_NAMES_LG, strlen(MYMPD_IMAGE_NAMES_LG), ",", 1, true);

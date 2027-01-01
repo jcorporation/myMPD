@@ -152,7 +152,7 @@ function parseAlbumDetails(obj) {
     if (obj.error) {
         infoEl.appendChild(errorMsgEl(obj, 0, 'grid'));
         elCreateText('h1', {}, tn('Error'));
-        coverEl.style.backgroundImage = getCssImageUri('/assets/coverimage-notavailable.svg');
+        coverEl.style.backgroundImage = getCssImageUri('/assets/coverimage-notavailable');
         setData(coverEl, 'images', []);
         setData(coverEl, 'embeddedImageCount', 0);
         setData(coverEl, 'uri', '');
@@ -163,7 +163,7 @@ function parseAlbumDetails(obj) {
     }
 
     if (obj.result.data.length === 0) {
-        coverEl.style.backgroundImage = getCssImageUri('/assets/coverimage-notavailable.svg');
+        coverEl.style.backgroundImage = getCssImageUri('/assets/coverimage-notavailable');
         setData(coverEl, 'images', []);
         setData(coverEl, 'embeddedImageCount', 0);
         setData(coverEl, 'uri', '');
