@@ -30,7 +30,7 @@ function openModal(modal) {
  */
 //eslint-disable-next-line no-unused-vars
 function showMainMenu() {
-    MympdBootstrap.Drawer.getOrCreateInstance(elGetById('offcanvasMenu')).show();
+    MympdBootstrap.Drawer.getOrCreateInstance(elGetById('drawerMainMenu')).show();
 }
 
 /**

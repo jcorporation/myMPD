@@ -50,7 +50,7 @@
         <header>
             <nav id="header" class="navbar navbar-expand fixed-top d-flex justify-content-between">
                 <div id="headerLeft">
-                    <a class="myMPDalwaysEnabled" href="#offcanvasMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
+                    <a class="myMPDalwaysEnabled" href="#drawerMainMenu" id="mainMenu" data-bs-toggle="drawer" data-title-phrase="myMPD menu">
                         <svg viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
                             <ellipse class="myMPDlogoBg" cx="4.2333" cy="4.2333" rx="4.2333" ry="4.2333" fill="#6c757d" />
                             <use href="#myMPDLogoForeground" />
@@ -70,7 +70,7 @@
         </header>
         <!-- Header end -->
         <!-- Main menu start -->
-        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="offcanvasMenu">
+        <dialog class="drawer drawer-start pb-5" tabindex="-1" id="drawerMainMenu">
             <div class="drawer-header">
                 <h4 class="drawer-title">
                     <svg class="me-3" viewBox="0 0 8.4666665 8.4666669" xmlns="http://www.w3.org/2000/svg">
