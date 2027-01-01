@@ -170,9 +170,9 @@ void http_client_request(struct mg_client_request_t *mg_client_request,
         mg_client_response->rc = 2;
         MYMPD_LOG_ERROR(NULL, "HTTP client reached the redirect limit for \"%s\"", mg_client_request->uri);
     }
+    mg_mgr_free(&mgr_client);
     FREE_SDS(dns_uri);
     FREE_SDS(mg_client_request->connect_uri);
-    mg_mgr_free(&mgr_client);
 }
 
 /**
