@@ -251,7 +251,14 @@ function createLocalPlaybackEl(createEvent) {
                     elClear(el);
                     btnWaiting(el, true);
                     localPlayer.load();
-                    localPlayer.play().catch(err => logError('localPlayer retry failed', err));
+                    localPlayer.play().catch(err => {
+                        logError('localPlayer retry failed', err);
+                        setData(el, 'state', 'stop');
+                        btnWaiting(el, false);
+                        elReplaceChild(el,
+                            elCreateIcon('span', {"class": ["myMPDicon"]}, 'play-fill')
+                        );
+                    });
                     localPlaybackRetryTimer = null;
                 }, localPlaybackRetryDelay);
                 localPlaybackRetryDelay = Math.min(localPlaybackRetryDelay * 2, localPlaybackRetryDelayMax);
