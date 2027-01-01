@@ -45,7 +45,7 @@ function showListVariablesModal() {
  */
 //eslint-disable-next-line no-unused-vars
 function showVariablesList() {
-    cleanupModalId('modalScripts');
+    cleanupModalId('modalVariables');
     showModalTab('modalVariablesListTab', 'modalVariablesListFooter');
     getVariablesList();
 }
@@ -110,12 +110,12 @@ function setVariables() {
 }
 
 /**
- * Handler for the MYMPD_API_SCRIPT_VAR_DELETE jsonrpc response
+ * Handler for the MYMPD_API_SCRIPT_VAR_SET jsonrpc response
  * @param {object} obj jsonrpc response
  * @returns {void}
  */
 function setVariablesCheckError(obj) {
-    if (modalListApply(obj) === true) {
+    if (modalApply(obj) === true) {
         showVariablesList();
     }
 }

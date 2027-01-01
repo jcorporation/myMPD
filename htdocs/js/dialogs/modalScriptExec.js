@@ -161,16 +161,16 @@ function createScriptDialogEl(data) {
         case 'list': {
             const rows = [];
             for (let i = 0; i < data.value.length; i++) {
-                const title = data.displayValue && data.displayValue[i].title
+                const title = data.displayValue?.[i]?.title
                     ? data.displayValue[i].title
                     : data.value[i];
                 const lines = [];
                 let hasDesc = false;
-                if (data.displayValue && data.displayValue[i].text) {
+                if (data.displayValue?.[i]?.text) {
                     lines.push(elCreateText('p', {"class": ["mb-1"]}, data.displayValue[i].text));
                     hasDesc = true;
                 }
-                if (data.displayValue && data.displayValue[i].small) {
+                if (data.displayValue?.[i]?.small) {
                     lines.push(elCreateText('small', {}, data.displayValue[i].small));
                     hasDesc = true;
                 }
