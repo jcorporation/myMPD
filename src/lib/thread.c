@@ -29,7 +29,9 @@ _Atomic int mympd_worker_threads;  //!< Count of running worker threads
  */
 void set_threadname(const char *threadname) {
     if (prctl(PR_SET_NAME, threadname, 0, 0, 0) == -1) {
-        MYMPD_LOG_DEBUG(NULL, "Unable to set thread name \"%s\": %s", threadname, strerror(errno));
+        char err_text[256];
+        int rc = strerror_r(errno, err_text, sizeof(err_text));
+        MYMPD_LOG_DEBUG(NULL, "Unable to set thread name \"%s\": %s", threadname, rc == 0 ? err_text : "Unknown error");
     }
 }
 

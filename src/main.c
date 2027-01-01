@@ -243,7 +243,7 @@ int main(int argc, char **argv) {
     }
 
     if (mympd_api_queue->event_fd == -1) {
-        MYMPD_LOG_EMERG(NULL, "Unable to create eventfd for mympd_api_queue");
+        MYMPD_LOG_ERROR(NULL, "Unable to create eventfd for mympd_api_queue");
         goto cleanup;
     }
 

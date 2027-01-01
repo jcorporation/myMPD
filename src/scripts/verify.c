@@ -82,7 +82,7 @@ bool script_sig_verify(sds script, sds signature_base64) {
         verified = true;
     }
     else if (verify_rc == 0) {
-        MYMPD_LOG_INFO(NULL, "Script signature does not match");
+        MYMPD_LOG_WARN(NULL, "Script signature does not match");
     }
     else {
         unsigned long errnum = ERR_get_error();

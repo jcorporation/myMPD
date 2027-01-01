@@ -25,8 +25,8 @@
  * @return timer fd
  */
 int mympd_timer_create(int clock, int timeout, int interval) {
-    int fd = timerfd_create(clock, TFD_NONBLOCK | TFD_CLOEXEC);
     errno = 0;
+    int fd = timerfd_create(clock, TFD_NONBLOCK | TFD_CLOEXEC);
     if (fd == -1) {
         MYMPD_LOG_ERROR(NULL, "Unable to create timerfd");
         MYMPD_LOG_ERRNO(NULL, errno);
