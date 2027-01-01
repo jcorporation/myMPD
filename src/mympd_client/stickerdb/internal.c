@@ -82,7 +82,7 @@ bool sticker_search_add_window(struct t_stickerdb_state *stickerdb, unsigned sta
  * @param uri sticker uri
  * @param sticker pointer to t_sticker struct to populate
  * @param user_defined get user defines stickers?
- * @return the initialized and populated sticker struct
+ * @return the initialized and populated sticker struct, or NULL if the read fails
  */
 struct t_sticker *get_sticker_all(struct t_stickerdb_state *stickerdb, enum mympd_sticker_type type,
         const char *uri, struct t_sticker *sticker, bool user_defined)

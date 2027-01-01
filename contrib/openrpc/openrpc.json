@@ -406,6 +406,10 @@
                 "lastPlayedSong": {
                   "$ref": "#/components/schemas/MyMPDLastPlayedSong"
                 },
+                "stickersError": {
+                  "type": "boolean",
+                  "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
+                },
                 "like": {
                   "$ref": "#/components/schemas/MyMPDLike"
                 },
@@ -770,6 +774,10 @@
                 },
                 "sticker": {
                   "$ref": "#/components/schemas/MyMPDUserStickers"
+                },
+                "stickersError": {
+                  "type": "boolean",
+                  "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
                 }
               },
               "additionalProperties": true,
@@ -3923,6 +3931,10 @@
                 "limit": {
                   "$ref": "#/components/schemas/MyMPDResultLimit"
                 },
+                "stickersError": {
+                  "type": "boolean",
+                  "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
+                },
                 "like": {
                   "$ref": "#/components/schemas/MyMPDLike"
                 },
@@ -5343,6 +5355,10 @@
                 },
                 "sticker": {
                   "$ref": "#/components/schemas/MyMPDUserStickers"
+                },
+                "stickersError": {
+                  "type": "boolean",
+                  "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
                 }
               },
               "additionalProperties": true,
@@ -5816,6 +5832,10 @@
                 "uri": {
                   "type": "string",
                   "description": "URI for the entity whose stickers were retrieved."
+                },
+                "stickersError": {
+                  "type": "boolean",
+                  "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
                 },
                 "playCount": {
                   "type": "integer",
@@ -14160,6 +14180,10 @@
             "const": "song",
             "description": "Constant media type identifying this entry as a song."
           },
+          "stickersError": {
+            "type": "boolean",
+            "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
+          },
           "Pos": {
             "type": "integer",
             "minimum": 0,
@@ -14214,6 +14238,10 @@
             "type": "string",
             "const": "album",
             "description": "Constant media type identifying this entry as an album."
+          },
+          "stickersError": {
+            "type": "boolean",
+            "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
           },
           "FirstSongUri": {
             "type": "string",
@@ -14318,6 +14346,10 @@
               "smartpls"
             ],
             "description": "Playlist kind: plist for a regular playlist or smartpls for a smart playlist."
+          },
+          "stickersError": {
+            "type": "boolean",
+            "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
           },
           "uri": {
             "type": "string",
@@ -15133,6 +15165,10 @@
             ],
             "description": "Kind of queue entry."
           },
+          "stickersError": {
+            "type": "boolean",
+            "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
+          },
           "Pos": {
             "type": "integer",
             "description": "Zero-based queue position."
@@ -15184,6 +15220,10 @@
               "stream"
             ],
             "description": "Kind of playlist entry."
+          },
+          "stickersError": {
+            "type": "boolean",
+            "description": "True if the sticker lookup failed, so sticker fields are omitted. Not set for stream URIs."
           },
           "Pos": {
             "type": "integer",

@@ -57,6 +57,9 @@ sds print_plist_entry(sds buffer, struct mpd_song *song, unsigned pos, bool stic
             }
             sticker_struct_clear(&sticker);
         }
+        else {
+            buffer = mympd_api_sticker_print_error(buffer, uri);
+        }
     }
     buffer = sdscatlen(buffer, "}", 1);
     return buffer;

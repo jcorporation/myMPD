@@ -18,6 +18,7 @@
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/utf8_wrapper.h"
+#include "src/lib/utility.h"
 #include "src/mympd_api/trigger.h"
 #include "src/mympd_client/search.h"
 #include "src/mympd_client/stickerdb/connection.h"
@@ -198,6 +199,9 @@ sds mympd_api_sticker_get_print(sds buffer, struct t_stickerdb_state *stickerdb,
         buffer = mympd_api_sticker_print(buffer, &sticker, stickers);
         sticker_struct_clear(&sticker);
     }
+    else {
+        buffer = mympd_api_sticker_print_error(buffer, uri);
+    }
     return buffer;
 }
 
@@ -224,6 +228,9 @@ sds mympd_api_sticker_get_print_batch(sds buffer, struct t_stickerdb_state *stic
     if (stickerdb_get_all_batch(stickerdb, type, uri, &sticker, stickers->user_defined) != NULL) {
         buffer = mympd_api_sticker_print(buffer, &sticker, stickers);
         sticker_struct_clear(&sticker);
+    }
+    else {
+        buffer = mympd_api_sticker_print_error(buffer, uri);
     }
     return buffer;
 }
@@ -260,6 +267,21 @@ sds mympd_api_sticker_print(sds buffer, struct t_sticker *sticker, const struct 
         buffer = sdscatlen(buffer, "}", 1);
     }
     return buffer;
+}
+
+/**
+ * Appends the stickersError flag to the json object if the sticker lookup failed.
+ * Stream URIs have no stickers and are not reported.
+ * @param buffer already allocated sds string to append the flag
+ * @param uri uri the stickers were requested for
+ * @return pointer to the modified buffer
+ */
+sds mympd_api_sticker_print_error(sds buffer, const char *uri) {
+    if (is_streamuri(uri) == true) {
+        return buffer;
+    }
+    buffer = json_comma(buffer);
+    return tojson_bool(buffer, "stickersError", true, false);
 }
 
 /**

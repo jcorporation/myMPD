@@ -156,6 +156,9 @@ sds mympd_api_album_detail(struct t_mympd_state *mympd_state, struct t_partition
                 }
                 sticker_struct_clear(&sticker);
             }
+            else {
+                buffer = mympd_api_sticker_print_error(buffer, song_uri);
+            }
         }
         buffer = sdscatlen(buffer, "}", 1);
         if (partition_state->config->albums.mode == ALBUM_MODE_SIMPLE) {
