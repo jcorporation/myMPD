@@ -39,6 +39,62 @@
 #include <unistd.h>
 
 /**
+ * Adds the smart playlists of the smart playlist directory to the entity list
+ * @param partition_name name of the partition for logging
+ * @param smartpls_dir opened smart playlist directory
+ * @param smartpls_path path of the smart playlist directory for logging
+ * @param searchstr_utf8 normalized search string
+ * @param searchstr_len length of the normalized search string
+ * @param entity_list list to add the smart playlists to
+ * @param seen_sort_keys names already added to the entity list
+ * @param array_error set to true if adding to the entity list failed
+ * @return true on success, false if the directory could not be read
+ */
+bool playlist_list_smartpls_dir(const char *partition_name, DIR *smartpls_dir, const char *smartpls_path,
+        const char *searchstr_utf8, size_t searchstr_len, struct t_array *entity_list, rax *seen_sort_keys, bool *array_error)
+{
+    errno = 0;
+    int smartpls_dir_fd = dirfd(smartpls_dir);
+    if (smartpls_dir_fd == -1) {
+        MYMPD_LOG_ERROR(partition_name, "Can not get dirfd for smartpls dir \"%s\"", smartpls_path);
+        MYMPD_LOG_ERRNO(partition_name, errno);
+        return false;
+    }
+    while (true) {
+        errno = 0;
+        struct dirent *next_file = readdir(smartpls_dir);
+        if (next_file == NULL) {
+            if (errno != 0) {
+                MYMPD_LOG_ERROR(partition_name, "Error reading smart playlist directory \"%s\"", smartpls_path);
+                MYMPD_LOG_ERRNO(partition_name, errno);
+                return false;
+            }
+            return true;
+        }
+        if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
+            continue;
+        }
+        size_t value_len;
+        size_t filename_len = strlen(next_file->d_name);
+        char *value_utf8 = utf8_wrap_normalize(next_file->d_name, filename_len, &value_len);
+        if (*array_error == false &&
+            (searchstr_len == 0 || strstr(value_utf8, searchstr_utf8) != NULL))
+        {
+            if (raxTryInsert(seen_sort_keys, (unsigned char *)next_file->d_name, filename_len, NULL, NULL) == 1) {
+                time_t last_modified = get_mtime_at(smartpls_dir_fd, next_file->d_name);
+                if (array_push(entity_list, next_file->d_name, "O", last_modified, NULL) == false) {
+                    *array_error = true;
+                    free(value_utf8);
+                    break;
+                }
+            }
+        }
+        free(value_utf8);
+    }
+    return true;
+}
+
+/**
  * Lists mpd playlists and myMPD smart playlists
  * @param partition_state pointer to partition state
  * @param stickerdb pointer to stickerdb state
@@ -61,6 +117,7 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
     struct t_array *entity_list = array_new();
     rax *seen_sort_keys = raxNew();
     bool array_error = false;
+    bool read_error = false;
     unsigned real_limit = offset + limit;
 
     size_t searchstr_len;
@@ -108,45 +165,8 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
         errno = 0;
         DIR *smartpls_dir = opendir(smartpls_path);
         if (smartpls_dir != NULL) {
-            errno = 0;
-            int smartpls_dir_fd = dirfd(smartpls_dir);
-            if (smartpls_dir_fd == -1) {
-                MYMPD_LOG_ERROR(partition_state->name, "Can not get dirfd for smartpls dir \"%s\"", smartpls_path);
-                MYMPD_LOG_ERRNO(partition_state->name, errno);
-            }
-            else {
-                struct dirent *next_file;
-                while (true) {
-                    errno = 0;
-                    next_file = readdir(smartpls_dir);
-                    if (next_file == NULL) {
-                        if (errno != 0) {
-                            MYMPD_LOG_ERROR(partition_state->name, "Error reading smart playlist directory \"%s\"", smartpls_path);
-                            MYMPD_LOG_ERRNO(partition_state->name, errno);
-                        }
-                        break;
-                    }
-                    if (is_file_at(smartpls_dir_fd, next_file->d_name, false) == false) {
-                        continue;
-                    }
-                    size_t value_len;
-                    size_t filename_len = strlen(next_file->d_name);
-                    char *value_utf8 = utf8_wrap_normalize(next_file->d_name, filename_len, &value_len);
-                    if (array_error == false &&
-                        (searchstr_len == 0 || strstr(value_utf8, searchstr_utf8) != NULL))
-                    {
-                        if (raxTryInsert(seen_sort_keys, (unsigned char *)next_file->d_name, filename_len, NULL, NULL) == 1) {
-                            time_t last_modified = get_mtime_at(smartpls_dir_fd, next_file->d_name);
-                            if (array_push(entity_list, next_file->d_name, "O", last_modified, NULL) == false) {
-                                array_error = true;
-                                free(value_utf8);
-                                break;
-                            }
-                        }
-                    }
-                    free(value_utf8);
-                }
-            }
+            read_error = playlist_list_smartpls_dir(partition_state->name, smartpls_dir, smartpls_path, searchstr_utf8, searchstr_len,
+                entity_list, seen_sort_keys, &array_error) == false;
             closedir(smartpls_dir);
         }
         else {
@@ -156,6 +176,13 @@ sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_
         FREE_SDS(smartpls_path);
     }
     FREE_PTR(searchstr_utf8);
+
+    if (read_error == true) {
+        array_free(entity_list, NULL);
+        raxFree(seen_sort_keys);
+        return jsonrpc_respond_message(buffer, cmd_id, request_id, JSONRPC_FACILITY_PLAYLIST,
+            JSONRPC_SEVERITY_ERROR, "Can not read smart playlist directory");
+    }
 
     bool sort_rc = sort == PLSORT_LAST_MODIFIED
         ? array_sort_by_value_i_key_value_p(entity_list, sortdesc == false ? ARRAY_SORT_DESC : ARRAY_SORT_ASC)

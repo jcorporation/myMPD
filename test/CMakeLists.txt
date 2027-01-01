@@ -93,6 +93,8 @@ set(TEST_SOURCES
   ../src/mympd_client/volume.c
   ../src/mympd_api/extra_media.c
   ../src/mympd_api/overview.c
+  ../src/mympd_api/pictures.c
+  ../src/mympd_api/playlists/playlists.c
   ../src/mympd_api/last_played.c
   ../src/mympd_api/jukebox.c
   ../src/mympd_api/lua_mympd_state.c
@@ -136,6 +138,8 @@ set(TEST_SOURCES
   tests/test_mympd_queue.c
   tests/test_mympd_state.c
   tests/test_overview.c
+  tests/test_pictures.c
+  tests/test_playlists.c
   tests/test_radix_sort.c
   tests/test_random.c
   tests/test_sds_array.c
@@ -245,6 +249,8 @@ list(APPEND test_categories
   "mympd_queue"
   "mympd_state"
   "overview"
+  "pictures"
+  "playlists"
   "radix_sort"
   "random"
   "sds_array"

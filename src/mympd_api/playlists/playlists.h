@@ -11,7 +11,10 @@
 #ifndef MYMPD_API_PLAYLISTS_H
 #define MYMPD_API_PLAYLISTS_H
 
+#include "dist/rax/rax.h"
 #include "src/mympd_client/playlists.h"
+
+#include <dirent.h>
 
 /**
  * Playlist delete criteria
@@ -28,8 +31,11 @@ struct t_stickerdb_state;
 struct t_cache;
 struct t_fields;
 struct t_sds_array;
+struct t_array;
 
 enum plist_delete_criterias parse_plist_delete_criteria(const char *str);
+bool playlist_list_smartpls_dir(const char *partition_name, DIR *smartpls_dir, const char *smartpls_path,
+        const char *searchstr_utf8, size_t searchstr_len, struct t_array *entity_list, rax *seen_sort_keys, bool *array_error);
 
 sds mympd_api_playlist_list(struct t_partition_state *partition_state, struct t_stickerdb_state *stickerdb,
         sds buffer, unsigned request_id, unsigned offset, unsigned limit, sds searchstr, enum playlist_types type,
