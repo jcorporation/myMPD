@@ -25,11 +25,7 @@ function parseOutputAttributes(obj) {
     const table = elGetById('modalOutputAttributesList');
     const tbody = table.querySelector('tbody');
     elClear(tbody);
-    if (checkResult(obj, table, 'modalTable') === false) {
-        elDisableId('modalOutputAttributesSaveBtn');
-        uiElements.modalOutputAttributes.show();
-        return;
-    }
+    checkResult(obj, table, 'modalTable');
     setDataId('modalOutputAttributes', 'outputId', obj.result.id);
 
     for (const n of ['name', 'enabled', 'plugin']) {
