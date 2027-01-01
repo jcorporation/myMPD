@@ -417,7 +417,7 @@
     "helpJukeboxMode": "순서가 끝나기 전에 임의의 노래나 음반을 추가합니다",
     "helpJukeboxPlaylist": "선택한 연주목록에서 곡이나 음반 추가",
     "helpJukeboxQueueLength": "주크박스에 더 많은 곡을 추가하기 전에 순서에 있는 곡 수",
-    "helpJukeboxUniqueTag": "선택한 태그가 순서 및 최근 연주된 50곡 내에서 유일하도록 설정합니다",
+    "helpJukeboxUniqTag": "선택한 태그가 순서 및 최근 연주된 50곡 내에서 유일하도록 설정합니다",
     "helpMountsMountPoint": "URI를 마운트할 경로 (예: music)",
     "helpMountsUrl": "마운트할 URI (예: nfs://192.168.1.4/export/music)",
     "helpQueueAutoPlay": "순서가 바뀌는 대로 연주합니다",

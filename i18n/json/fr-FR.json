@@ -419,7 +419,7 @@
     "helpJukeboxMode": "Ajoute des morceaux ou albums aléatoires à la fin de la liste de lecture avant qu'elle ne soit épuisée.",
     "helpJukeboxPlaylist": "Ajouter des morceaux ou albums issus de la playlist sélectionnée.",
     "helpJukeboxQueueLength": "Nombre de morceaux dans la liste de lecture en deça duquel le mode jukebox doit la compléter",
-    "helpJukeboxUniqueTag": "Force le tag sélectionné à être unique dans la liste de lecture et les 50 derniers morceaux joués.",
+    "helpJukeboxUniqTag": "Force le tag sélectionné à être unique dans la liste de lecture et les 50 derniers morceaux joués.",
     "helpMountsMountPoint": "Chemin vers l'uri du point de montage. Ex: music",
     "helpMountsUrl": "URI à monter. Exemple: nfs://192.168.1.4/export/music",
     "helpQueueAutoPlay": "Démarrer la lecture dès que la liste de lecture a changé.",

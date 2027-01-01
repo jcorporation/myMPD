@@ -419,7 +419,7 @@
     "helpJukeboxMode": "Agrega canciones o álbumes aleatorios a la lista antes de que esta finalice.",
     "helpJukeboxPlaylist": "Agregar canciones o álbumes de las listas de reproducción seleccionadas.",
     "helpJukeboxQueueLength": "Número de canciones en la fila antes que la rockola agregue más.",
-    "helpJukeboxUniqueTag": "Fuerza que la etiqueta seleccionada sea única dentro de la fila y las últimas 50 canciones reproducidas.",
+    "helpJukeboxUniqTag": "Fuerza que la etiqueta seleccionada sea única dentro de la fila y las últimas 50 canciones reproducidas.",
     "helpMountsMountPoint": "Ruta para montar el URI, por ejemplo: música",
     "helpMountsUrl": "URI para montar, por ejemplo: nfs://192.168.1.10/compartido/musica",
     "helpQueueAutoPlay": "Inicia la reproducción en cuanto se cambie la fila.",

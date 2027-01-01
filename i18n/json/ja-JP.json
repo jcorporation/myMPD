@@ -417,7 +417,7 @@
     "helpJukeboxMode": "再生待ちが無くなる前にランダムな楽曲やアルバムを追加します。",
     "helpJukeboxPlaylist": "選択したプレイリストから楽曲やアルバムを追加します。",
     "helpJukeboxQueueLength": "ジュークボックスが新たな楽曲を追加するまでの再生待ちの残り曲数。",
-    "helpJukeboxUniqueTag": "選択したタグが再生待ち内で一意であることを強制します。",
+    "helpJukeboxUniqTag": "選択したタグが再生待ち内で一意であることを強制します。",
     "helpMountsMountPoint": "URIをマウントするパス。例: music",
     "helpMountsUrl": "マウントするURI。例: nfs://192.168.1.4/export/music",
     "helpQueueAutoPlay": "再生待ちが変更され次第、再生を開始します。",

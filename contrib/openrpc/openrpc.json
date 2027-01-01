@@ -339,13 +339,13 @@
           "name": "sort",
           "description": "MPD tag used to sort album songs; defaults to Disc.",
           "schema": {"type": "string", "examples": ["Track"]},
-          "required": false
+          "required": true
         },
         {
           "name": "sortdesc",
           "description": "Whether to sort album songs descending; defaults to false.",
           "schema": {"type": "boolean", "examples": [false]},
-          "required": false
+          "required": true
         },
         {
           "$ref": "#/components/contentDescriptors/AlbumMetadataFields"
@@ -8732,7 +8732,7 @@
           "required": false
         },
         {
-          "name": "jukeboxUniqueTag",
+          "name": "jukeboxUniqTag",
           "description": "Tag for which unique values are enforced in the queue.",
           "schema": {
             "description": "Tag for which unique values are enforced in the queue.",

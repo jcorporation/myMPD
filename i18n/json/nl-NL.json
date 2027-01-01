@@ -417,7 +417,7 @@
     "helpJukeboxMode": "Voegt willekeurige nummers of albums toe voordat de wachtrij leeg is.",
     "helpJukeboxPlaylist": "Voegt nummers of albums uit de geselecteerde afspeellijst toe.",
     "helpJukeboxQueueLength": "Minimum aantal nummers in de wachtrij voordat de jukebox nieuwe nummers toevoegt.",
-    "helpJukeboxUniqueTag": "Forceert de uniciteit van de geselecteerde tag in de wachtrij en de laatste 50 afgespeelde nummers.",
+    "helpJukeboxUniqTag": "Forceert de uniciteit van de geselecteerde tag in de wachtrij en de laatste 50 afgespeelde nummers.",
     "helpMountsMountPoint": "Path waarop de URI moet worden aangekoppeld, bijvoorbeeld muziek",
     "helpMountsUrl": "De URI om te mounten, bijv. nfs://192.168.1.4/export/music",
     "helpQueueAutoPlay": "Start het afspelen zodra de wachtrij gewijzigd is.",

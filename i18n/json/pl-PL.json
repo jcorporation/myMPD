@@ -417,7 +417,7 @@
     "helpJukeboxMode": "Dodaje losowe utwory lub albumy do kolejki przed jej zakończeniem.",
     "helpJukeboxPlaylist": "Dodawanie utworów lub albumów z wybranej listy odtwarzania.",
     "helpJukeboxQueueLength": "Liczba utworów w kolejce przed dodaniem kolejnych utworów przez szafę grającą.",
-    "helpJukeboxUniqueTag": "Wymusza, aby wybrany tag był unikalny w obrębie kolejki i ostatnich 50 odtworzonych utworów.",
+    "helpJukeboxUniqTag": "Wymusza, aby wybrany tag był unikalny w obrębie kolejki i ostatnich 50 odtworzonych utworów.",
     "helpMountsMountPoint": "helpMountsMountPoint",
     "helpMountsUrl": "helpMountsUrl",
     "helpQueueAutoPlay": "Zaczyna grać natychmiast po zmianie kolejki odtwarzania.",

@@ -35,7 +35,7 @@ async function testPresets() {
         "jukeboxPlaylist": "Database",
         "jukeboxQueueLength": 1,
         "jukeboxLastPlayed": 24,
-        "jukeboxUniqueTag": "Album",
+        "jukeboxUniqTag": "Album",
         "jukeboxIgnoreHated": true,
         "jukeboxAutostart": true,
         "jukeboxFilterInclude": "",

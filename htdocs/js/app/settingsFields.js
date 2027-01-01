@@ -942,7 +942,7 @@ const settingsPlaybackFields = {
         "defaultValue": defaults["MYMPD_JUKEBOX_UNIQ_TAG"],
         "title": "Enforce uniqueness",
         "form": "modalPlaybackJukeboxCollapse",
-        "help": "helpJukeboxUniqueTag"
+        "help": "helpJukeboxUniqTag"
     },
     "jukeboxLastPlayed": {
         "inputType": "text",

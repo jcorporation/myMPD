@@ -1191,7 +1191,7 @@
 {"term":"helpJukeboxMode"},
 {"term":"helpJukeboxPlaylist"},
 {"term":"helpJukeboxQueueLength"},
-{"term":"helpJukeboxUniqueTag"},
+{"term":"helpJukeboxUniqTag"},
 {"term":"helpMountsMountPoint"},
 {"term":"helpMountsUrl"},
 {"term":"helpOverviewCustomWidgetRefresh"},

@@ -417,7 +417,7 @@
     "helpJukeboxMode": "Aggiunge brani o album casuali alla coda, prima che essa termini.",
     "helpJukeboxPlaylist": "Aggiunge brani o album dalla playlist selezionata.",
     "helpJukeboxQueueLength": "Numero dei brani nella coda prima che il jukebox ne accodi di ulteriori.",
-    "helpJukeboxUniqueTag": "Forza il tag selezionato as essere unico nella coda e negli ultimi 50 brani riprodotti.",
+    "helpJukeboxUniqTag": "Forza il tag selezionato as essere unico nella coda e negli ultimi 50 brani riprodotti.",
     "helpMountsMountPoint": "Percorso per il mount point dell'uri, per es. musica.",
     "helpMountsUrl": "URI da montare., per es. nfs://192.168.1.4/export/music",
     "helpQueueAutoPlay": "Avvia la riproduzione non appena la coda è modificata.",

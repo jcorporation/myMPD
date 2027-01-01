@@ -417,7 +417,7 @@
     "helpJukeboxMode": "在队列末端添加随机歌曲或专辑.",
     "helpJukeboxPlaylist": "添加所选播放列表里的歌曲或专辑.",
     "helpJukeboxQueueLength": "在点播中添加更多歌曲前的播放队列歌曲数量.",
-    "helpJukeboxUniqueTag": "强制在播放队列和最近播放的50首歌曲里所选择的标签是唯一的.",
+    "helpJukeboxUniqTag": "强制在播放队列和最近播放的50首歌曲里所选择的标签是唯一的.",
     "helpMountsMountPoint": "要挂载链接的路径, 如 music",
     "helpMountsUrl": "要挂载的 URL, 如 nfs://192.168.1.4/export/music",
     "helpQueueAutoPlay": "播放队列改变后立即播放.",

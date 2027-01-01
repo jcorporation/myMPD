@@ -450,8 +450,8 @@ bool mympd_api_settings_mpd_options_set(const char *path, sds key, sds value, en
             }
             mpd_run_mixrampdelay(partition_state->conn, delay);
         }
-        sds mpd_error = sdsnew(mpd_connection_get_error_message(partition_state->conn));
-        rc = mympd_check_error_and_recover(partition_state, NULL, key);
+        sds mpd_error = sdsempty();
+        rc = mympd_check_error_and_recover(partition_state, &mpd_error, key);
         if (rc == false) {
             error->message = mpd_error;
             error->path = sdscatfmt(sdsempty(), "%s.%S", path, key);
