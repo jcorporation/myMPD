@@ -222,7 +222,7 @@ function createImgCarousel(imgEl, name, uri, images, embeddedImageCount, large) 
  */
 function _createImgCarousel(imgEl, name, images) {
     const nrImages = images.length;
-    const carousel = elCreateEmpty('div', {"id": name, "class": ["carousel", "carousel-overlay","slide"], "data-bs-ride": "carousel"});
+    const carousel = elCreateEmpty('div', {"id": name, "class": ["carousel", "carousel-overlay","slide"]});
     const carouselInner = elCreateEmpty('div', {"class": ["carousel-inner", "rounded-5"]});
     for (let i = 0; i < nrImages; i++) {
         const carouselItem = elCreateNode('div', {"class": ["carousel-item"]},
