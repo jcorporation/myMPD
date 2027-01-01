@@ -97,7 +97,12 @@ bool mympd_worker_add_random_to_queue(struct t_mympd_worker_state *mympd_worker_
     list_clear(&add_list);
 
     if (add_success == false || new_length < add) {
-        MYMPD_LOG_WARN(partition, "Could not add %u random entries to the queue: %s", add, error);
+        if (sdslen(error) == 0) {
+            MYMPD_LOG_WARN(partition, "Could not add %u random entries to the queue", add);
+        }
+        else {
+            MYMPD_LOG_WARN(partition, "Could not add %u random entries to the queue: %s", add, error);
+        }
         FREE_SDS(error);
         return false;
     }
