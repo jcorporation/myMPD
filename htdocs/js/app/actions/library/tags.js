@@ -579,11 +579,10 @@ function addMusicbrainzFields(songObj, showArtists) {
     }
     if (isEmptyTag(songObj[artist]) === false) {
         //show albumartists or artists
+        const nameTag = artist === 'MUSICBRAINZ_ALBUMARTISTID' ? 'AlbumArtist' : 'Artist';
         for (let i = 0, j = songObj[artist].length; i < j; i++) {
             const artistLink = getMBtagLink(artist, songObj[artist][i]);
-            artistLink.textContent = artist === 'MUSICBRAINZ_ALBUMARTISTID'
-                ? songObj.AlbumArtist[i]
-                : songObj.Artist[i];
+            artistLink.textContent = songObj[nameTag]?.[i] ?? '';
             if (artistLink.textContent === '') {
                 // skip empty tag values
                 // count of mbids and artists are not equal

@@ -168,7 +168,7 @@ function createLyricsTabs(el, obj) {
             lr.addEventListener('click', function(event) {
                 toggleBtn(event.target, undefined);
                 const mh = event.target.classList.contains("active") ? '16rem' : 'unset';
-                const lt = document.querySelectorAll('.myMPDlyricsText');
+                const lt = el.querySelectorAll('.myMPDlyricsText');
                 for (const l of lt) {
                     l.style.maxHeight = mh;
                 }

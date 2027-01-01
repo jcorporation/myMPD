@@ -83,6 +83,7 @@ function gotoBrowse(event) {
         }
     }
     if (tag === '' ||
+        tag === undefined ||
         name === '')
     {
         return;
@@ -137,6 +138,9 @@ function gotoAlbum(albumId) {
  */
 //eslint-disable-next-line no-unused-vars
 function gotoAlbumList(tag, value) {
+    if (value === undefined) {
+        return;
+    }
     if (typeof value === 'string') {
         //convert string to array
         value = [value];
