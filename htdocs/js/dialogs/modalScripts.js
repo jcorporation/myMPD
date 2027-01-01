@@ -88,9 +88,7 @@ function initModalScripts() {
     }, false);
 
     elGetById('modalScriptsImportList').addEventListener('click', function(event) {
-        const target = event.target.nodeName === 'li'
-            ? event.target
-            : event.target.closest('li');
+        const target = event.target.closest('li');
         if (event.target.nodeName === 'A') {
             return;
         }
@@ -809,9 +807,10 @@ function populateScriptImportList(text) {
         logError(e);
         return;
     }
+    const installedFiles = new Set(Array.from(elGetById('modalScriptsList').querySelectorAll('tr[data-file]'), tr => tr.getAttribute('data-file')));
     for (const key in obj) {
         const script = obj[key];
-        const clickable = elGetById('modalScriptsList').querySelector('[data-file="' + key + '"]') === null
+        const clickable = installedFiles.has(key) === false
             ? 'clickable'
             : 'disabled';
         list.appendChild(
