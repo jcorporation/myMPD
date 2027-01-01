@@ -16,7 +16,7 @@ function parseString(str) {
         : str === 'false'
             ? false
             // @ts-expect-error
-            : isNaN(str)
+            : str.trim() === '' || isNaN(str)
                 ? str
                 : Number(str);
 }
@@ -30,6 +30,23 @@ for (const key in localSettings) {
 }
 
 const userAgentData = {};
+
+/**
+ * Sets the userAgentData object from the user agent string
+ * @returns {void}
+ */
+function setUserAgentDataFallback() {
+    /** @type {boolean} */
+    userAgentData.isMobile = localSettings.viewMode === 'mobile'
+        ? true
+        : localSettings.viewMode === 'desktop'
+            ? false
+            : /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
+    /** @type {boolean} */
+    userAgentData.isSafari = /Safari/i.test(navigator.userAgent) && ! /Chrome/i.test(navigator.userAgent);
+    /** @type {boolean} */
+    userAgentData.isAndroid = /Android/i.test(navigator.userAgent);
+}
 
 /**
  * Sets the useragentData object
@@ -51,19 +68,10 @@ function setUserAgentData() {
             userAgentData.isSafari = false;
             /** @type {boolean} */
             userAgentData.isAndroid = /Android/i.test(ua.platform);
-        });
+        }).catch(setUserAgentDataFallback);
     }
     else {
-        /** @type {boolean} */
-        userAgentData.isMobile = localSettings.viewMode === 'mobile'
-            ? true
-            : localSettings.viewMode === 'desktop'
-                ? false
-                : /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent);
-        /** @type {boolean} */
-        userAgentData.isSafari = /Safari/i.test(navigator.userAgent) && ! /Chrome/i.test(navigator.userAgent);
-        /** @type {boolean} */
-        userAgentData.isAndroid = /Android/i.test(navigator.userAgent);
+        setUserAgentDataFallback();
     }
 }
 setUserAgentData();
@@ -149,6 +157,7 @@ const features = {
     "featPlaylistDirAuto": false,
     "featPlaylists": true,
     "featScripting": true,
+    "featSession": false,
     "featSmartpls": true,
     "featSmartplsAvailable": true,
     "featStickers": false,
@@ -262,12 +271,12 @@ const LUAfunctions = {
     },
     "mympd.cache_misc_write": {
         "desc": "Write a file for the misc cache.",
-        "func": "local rc, filename =  = mympd.cache_thumbs_write(src, name)",
+        "func": "local rc, filename = mympd.cache_misc_write(src, name)",
         "feat": ""
     },
     "mympd.cache_thumbs_write": {
         "desc": "Write a file for the thumbs cache.",
-        "func": "local rc, filename =  = mympd.cache_thumbs_write(src, tagvalue)",
+        "func": "local rc, filename = mympd.cache_thumbs_write(src, tagvalue)",
         "feat": ""
     },
     "mympd.dialog": {
@@ -362,7 +371,7 @@ const LUAfunctions = {
     },
     "mympd.jsonrpc_notification": {
         "desc": "Creates a JSONRPC 2.0 notification.",
-        "func": "return mympd.jsonrpc_error(severity, msg)",
+        "func": "return mympd.jsonrpc_notification(severity, msg)",
         "feat": ""
     },
     "mympd.jsonrpc_warn": {
@@ -407,12 +416,12 @@ const LUAfunctions = {
     },
     "mympd.gpio_set": {
         "desc": "Sets the active state of a GPIO.",
-        "func": "local rc = mygpio_gpio_set(mympd.mygpiod_socket, gpio, value)",
+        "func": "local rc = mympd.gpio_set(gpio, value)",
         "feat": ""
     },
     "mympd.gpio_toggle": {
         "desc": "Toggles the active state of a GPIO.",
-        "func": "local rc = mygpio_gpio_toggle(mympd.mygpiod_socket, gpio)",
+        "func": "local rc = mympd.gpio_toggle(gpio)",
         "feat": ""
     },
     "mympd.notify_client": {

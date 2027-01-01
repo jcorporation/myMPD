@@ -54,7 +54,9 @@ test('parseString restores booleans, numbers, and strings from local storage', (
         ['false', false],
         ['0', 0],
         ['-12.5', -12.5],
-        ['not a number', 'not a number']
+        ['not a number', 'not a number'],
+        ['', ''],
+        ['   ', '   ']
     ];
 
     for (const [input, expected] of cases) {
