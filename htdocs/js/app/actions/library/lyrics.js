@@ -14,6 +14,9 @@ const lyricsRequestIds = new WeakMap();
  * @returns {void}
  */
 function getLyrics(uri, el) {
+    if (el === null) {
+        return;
+    }
     const requestId = (lyricsRequestIds.get(el) ?? 0) + 1;
     lyricsRequestIds.set(el, requestId);
     if (isValidUri(uri) === false ||
