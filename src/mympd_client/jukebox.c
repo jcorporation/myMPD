@@ -70,7 +70,7 @@ void jukebox_disable(struct t_partition_state *partition_state) {
  * @param mympd_state Pointer to myMPD state
  * @param partition_state Pointer to myMPD partition state
  * @param add_to_queue Add entries to MPD queue
- * @return true on success, else false
+ * @return true if at least one script was triggered, else false
  */
 bool jukebox_trigger_script(struct t_mympd_state *mympd_state, struct t_partition_state *partition_state,
         bool add_to_queue)
@@ -93,7 +93,7 @@ bool jukebox_trigger_script(struct t_mympd_state *mympd_state, struct t_partitio
         }
         jukebox_state_set_filling(&partition_state->jukebox, true);
     }
-    return n == 1;
+    return n > 0;
 }
 
 /**
