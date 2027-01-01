@@ -8,10 +8,12 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/timer.h"
 #include "src/mympd_api/timer.h"
 #include "src/mympd_api/timer_handlers.h"
 
+#include <stdio.h>
 #include <sys/stat.h>
 #include <sys/timerfd.h>
 
@@ -166,6 +168,13 @@ UTEST(timer, test_timer_write_read) {
     rc = mympd_api_timer_file_save(&l, workdir);
     ASSERT_TRUE(rc);
     mympd_api_timer_timerlist_clear(&l);
+
+    sds timer_file = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE, FILENAME_TIMER);
+    FILE *fp = fopen(timer_file, "a");
+    ASSERT_TRUE(fp != NULL);
+    ASSERT_TRUE(fputs("not valid json\n\n", fp) >= 0);
+    ASSERT_EQ(fclose(fp), 0);
+    FREE_SDS(timer_file);
 
     rc = mympd_api_timer_file_read(&l, workdir);
     ASSERT_EQ(1U, l.list.length);

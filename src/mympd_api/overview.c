@@ -22,8 +22,6 @@
 #include "src/lib/sds/sds_json.h"
 #include "src/lib/validate.h"
 
-#include <errno.h>
-
 /**
  * Gets an overview collection by page id and optionally creates it.
  * @param pages list of page collections
@@ -298,6 +296,40 @@ sds mympd_api_overview_item_get(struct t_list *pages, const char *page_id, sds b
 }
 
 /**
+ * Adds a page item from the overview state file to its page
+ * @param line line to parse
+ * @param line_nr line number for log messages
+ * @param userdata pages list of page collections
+ * @return true to continue reading, false to stop
+ */
+static bool overview_file_read_line_cb(sds line, unsigned line_nr, void *userdata) {
+    struct t_list *pages = userdata;
+    sds page_id = NULL;
+    sds item = NULL;
+    struct t_json_parse_error error;
+    json_parse_error_init(&error);
+    bool valid = validate_json_object(line) == true &&
+        json_get_string(line, "$.pageId", 1, OVERVIEW_PAGE_ID_MAX, &page_id,
+            vcb_isalnum, &error) == true;
+    if (valid == true) {
+        item = json_get_key_as_sds(line, "$.item");
+        valid = item != NULL && overview_item_valid(item);
+    }
+    if (valid == true) {
+        struct t_list *items = mympd_api_overview_page_get(pages, page_id, true);
+        valid = items != NULL && items->length < OVERVIEW_ITEMS_MAX &&
+            list_push(items, item, 0, NULL, NULL);
+    }
+    if (valid == false) {
+        MYMPD_LOG_WARN(NULL, "Skipping invalid overview item state record on line %u", line_nr);
+    }
+    FREE_SDS(page_id);
+    FREE_SDS(item);
+    json_parse_error_clear(&error);
+    return true;
+}
+
+/**
  * Reads persisted page/item records.
  * @param pages list of page collections
  * @param workdir working directory
@@ -305,44 +337,11 @@ sds mympd_api_overview_item_get(struct t_list *pages, const char *page_id, sds b
  */
 bool mympd_api_overview_file_read(struct t_list *pages, sds workdir) {
     sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE, FILENAME_OVERVIEW);
-    errno = 0;
-    FILE *fp = fopen(filepath, OPEN_FLAGS_READ);
-    if (fp == NULL) {
-        MYMPD_LOG_DEBUG(NULL, "Can not open file \"%s\"", filepath);
-        if (errno != ENOENT) {
-            MYMPD_LOG_ERRNO(NULL, errno);
-        }
-        FREE_SDS(filepath);
+    bool rc = sds_file_read_lines(filepath, NULL, overview_file_read_line_cb, pages);
+    FREE_SDS(filepath);
+    if (rc == false) {
         return false;
     }
-    sds line = sdsempty();
-    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
-        sds page_id = NULL;
-        sds item = NULL;
-        struct t_json_parse_error error;
-        json_parse_error_init(&error);
-        bool valid = validate_json_object(line) == true &&
-            json_get_string(line, "$.pageId", 1, OVERVIEW_PAGE_ID_MAX, &page_id,
-                vcb_isalnum, &error) == true;
-        if (valid == true) {
-            item = json_get_key_as_sds(line, "$.item");
-            valid = item != NULL && overview_item_valid(item);
-        }
-        if (valid == true) {
-            struct t_list *items = mympd_api_overview_page_get(pages, page_id, true);
-            valid = items != NULL && items->length < OVERVIEW_ITEMS_MAX &&
-                list_push(items, item, 0, NULL, NULL);
-        }
-        if (valid == false) {
-            MYMPD_LOG_WARN(NULL, "Skipping invalid overview item state record");
-        }
-        FREE_SDS(page_id);
-        FREE_SDS(item);
-        json_parse_error_clear(&error);
-    }
-    FREE_SDS(line);
-    (void) fclose(fp);
-    FREE_SDS(filepath);
     MYMPD_LOG_INFO(NULL, "Read overview items from disc");
     return true;
 }

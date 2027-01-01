@@ -27,6 +27,9 @@ enum getfile_status {
 };
 
 int sds_getline(FILE *fp, size_t max, sds *line);
+/** Callback for sds_file_read_lines, returns false to stop reading. */
+typedef bool (*sds_file_line_cb)(sds line, unsigned line_nr, void *userdata);
+bool sds_file_read_lines(const char *filepath, const char *log_partition, sds_file_line_cb cb, void *userdata);
 /** Reads a file into an SDS string, optionally trimming line breaks or whitespace. */
 sds sds_getfile(sds s, const char *file_path, size_t max, bool remove_newline, bool warn, int *nread);
 /** Reads a file into an SDS string without modifying its bytes. */

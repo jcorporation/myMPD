@@ -57,6 +57,41 @@ int sds_getline(FILE *fp, size_t max, sds *line) {
 }
 
 /**
+ * Reads a file line by line and calls the callback for each non-empty line.
+ * Empty lines are skipped, but counted for the line number.
+ * @param filepath path of the file to read
+ * @param log_partition partition name for log messages, NULL for global messages
+ * @param cb callback called for each non-empty line
+ * @param userdata pointer passed to the callback
+ * @return true if the file was opened, else false
+ */
+bool sds_file_read_lines(const char *filepath, const char *log_partition, sds_file_line_cb cb, void *userdata) {
+    errno = 0;
+    FILE *fp = fopen(filepath, OPEN_FLAGS_READ);
+    if (fp == NULL) {
+        MYMPD_LOG_DEBUG(log_partition, "Can not open file \"%s\"", filepath);
+        if (errno != ENOENT) {
+            MYMPD_LOG_ERRNO(log_partition, errno);
+        }
+        return false;
+    }
+    unsigned line_nr = 0;
+    sds line = sdsempty();
+    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
+        line_nr++;
+        if (sdslen(line) == 0) {
+            continue;
+        }
+        if (cb(line, line_nr, userdata) == false) {
+            break;
+        }
+    }
+    FREE_SDS(line);
+    (void) fclose(fp);
+    return true;
+}
+
+/**
  * Reads a whole file in the sds string s from *fp
  * Removes whitespace characters from start and end
  * @param s an already allocated sds string that should hold the file content

@@ -17,6 +17,7 @@
 #include "src/lib/sds/sds_file.h"
 #include "src/mympd_api/settings/common.h"
 #include "src/mympd_api/trigger.h"
+#include "src/mympd_client/presets.h"
 #include "src/config/statefiles_def.h"
 
 #include <string.h>
@@ -88,6 +89,32 @@ UTEST(state_files, test_trigger_file_read_skips_malformed_line) {
     mympd_api_trigger_list_clear(&triggers);
     list_clear(&triggers);
     FREE_SDS(trigger_file);
+    clean_testenv();
+}
+
+UTEST(state_files, test_preset_list_load_skips_malformed_line) {
+    init_testenv();
+
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE_DEFAULT, FILENAME_PRESETS);
+    const char *content = "{\"name\":\"first\"}\n\nnot json\n{\"name\":\"second\"}\n";
+    ASSERT_TRUE(write_data_to_file(filepath, content, strlen(content)));
+
+    struct t_config config = {.workdir = workdir};
+    struct t_partition_state partition_state = {
+        .config = &config,
+        .name = sdsnew("default"),
+        .state_dir = sdsnew(DIR_WORK_STATE_DEFAULT)
+    };
+    list_init(&partition_state.preset_list);
+    ASSERT_TRUE(preset_list_load(&partition_state));
+    ASSERT_EQ(2U, partition_state.preset_list.length);
+    ASSERT_STREQ("{\"name\":\"first\"}", list_get_node(&partition_state.preset_list, "first")->value_p);
+    ASSERT_STREQ("{\"name\":\"second\"}", list_get_node(&partition_state.preset_list, "second")->value_p);
+
+    list_clear(&partition_state.preset_list);
+    FREE_SDS(partition_state.name);
+    FREE_SDS(partition_state.state_dir);
+    FREE_SDS(filepath);
     clean_testenv();
 }
 

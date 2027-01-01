@@ -7,6 +7,7 @@
 #include "compile_time.h"
 #include "src/mympd_api/overview.h"
 
+#include "src/lib/filehandler.h"
 #include "src/lib/json/json_query.h"
 #include "src/lib/list/list.h"
 #include "src/lib/sds/sds_extras.h"
@@ -15,6 +16,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 UTEST(overview, items_are_scoped_ordered_and_keep_request_id) {
@@ -178,5 +180,39 @@ UTEST(overview, state_file_roundtrip_keeps_pages_and_order) {
     FREE_SDS(second);
     FREE_SDS(workdir);
     mympd_api_overview_pages_clear(&pages);
+    mympd_api_overview_pages_clear(&restored);
+}
+
+UTEST(overview, state_file_read_skips_invalid_records) {
+    char tempdir[] = "/tmp/mympd-overview-invalid-test-XXXXXX";
+    ASSERT_TRUE(mkdtemp(tempdir) != NULL);
+    sds workdir = sdsnew(tempdir);
+    sds state_dir = sdscatfmt(sdsempty(), "%S/state", workdir);
+    ASSERT_EQ(mkdir(state_dir, 0770), 0);
+    sds filepath = sdscatfmt(sdsempty(), "%S/%s", state_dir, FILENAME_OVERVIEW);
+    const char *content = "{\"pageId\":\"library\",\"item\":{\"type\":\"shortcut\",\"target\":\"albums\"}}\n"
+        "not json\n"
+        "\n"
+        "{\"item\":{\"type\":\"shortcut\",\"target\":\"missing-page\"}}\n"
+        "{\"pageId\":\"library\",\"item\":{\"type\":\"widget\",\"target\":\"recent\"}}\n";
+    ASSERT_TRUE(write_data_to_file(filepath, content, strlen(content)));
+
+    struct t_list restored;
+    list_init(&restored);
+    ASSERT_TRUE(mympd_api_overview_file_read(&restored, workdir));
+    sds response = mympd_api_overview_item_list(&restored, "library", sdsempty(), 84, 0, 99);
+    const char *albums = strstr(response, "albums");
+    const char *recent = strstr(response, "recent");
+    ASSERT_TRUE(albums != NULL && recent != NULL && albums < recent);
+    ASSERT_TRUE(strstr(response, "missing-page") == NULL);
+    ASSERT_TRUE(mympd_api_overview_page_get(&restored, "missing-page", false) == NULL);
+    FREE_SDS(response);
+
+    ASSERT_EQ(unlink(filepath), 0);
+    FREE_SDS(filepath);
+    ASSERT_EQ(rmdir(state_dir), 0);
+    FREE_SDS(state_dir);
+    ASSERT_EQ(rmdir(tempdir), 0);
+    FREE_SDS(workdir);
     mympd_api_overview_pages_clear(&restored);
 }

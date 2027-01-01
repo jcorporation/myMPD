@@ -7,12 +7,15 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/filehandler.h"
+#include "src/lib/list/list.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/sds/sds_file.h"
 
 #include <libgen.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 UTEST(sds_file, raw_file_read_preserves_binary_bytes) {
     const char bytes[] = {'\r', ' ', '\t', '\n', '\0', 'x', ' '};
@@ -52,6 +55,40 @@ UTEST(sds_file, file_size_limit_is_inclusive) {
     ASSERT_EQ(nread, FILE_TO_BIG);
     FREE_SDS(content);
     ASSERT_EQ(fclose(fp), 0);
+}
+
+static bool read_lines_cb(sds line, unsigned line_nr, void *userdata) {
+    struct t_list *lines = userdata;
+    list_push(lines, line, line_nr, NULL, NULL);
+    return strcmp(line, "stop") != 0;
+}
+
+UTEST(sds_file, read_lines_skips_empty_lines_and_stops_on_false) {
+    const char *filepath = "/tmp/mympd-sds-file-read-lines-test";
+    const char *content = "first\n\nsecond\r\nstop\nnever\n";
+    ASSERT_TRUE(write_data_to_file(filepath, content, strlen(content)));
+
+    struct t_list lines;
+    list_init(&lines);
+    ASSERT_TRUE(sds_file_read_lines(filepath, NULL, read_lines_cb, &lines));
+    ASSERT_EQ(3U, lines.length);
+    ASSERT_STREQ("first", lines.head->key);
+    ASSERT_EQ(1, lines.head->value_i);
+    ASSERT_STREQ("second", lines.head->next->key);
+    ASSERT_EQ(3, lines.head->next->value_i);
+    ASSERT_STREQ("stop", lines.tail->key);
+    ASSERT_EQ(4, lines.tail->value_i);
+    list_clear(&lines);
+
+    ASSERT_EQ(0, unlink(filepath));
+}
+
+UTEST(sds_file, read_lines_missing_file_returns_false) {
+    struct t_list lines;
+    list_init(&lines);
+    ASSERT_FALSE(sds_file_read_lines("/tmp/mympd-sds-file-read-lines-missing", NULL, read_lines_cb, &lines));
+    ASSERT_EQ(0U, lines.length);
+    list_clear(&lines);
 }
 
 const char *test_dirnames[] = {

@@ -38,6 +38,15 @@ static void mympd_api_timer_free_node(struct t_list_node *node);
 static struct t_list_node *get_timer_from_fd(struct t_timer_list *l, int fd);
 static sds print_timer_node(sds buffer, unsigned timer_id, struct t_timer_node *current);
 static unsigned get_next_user_timer_id(struct t_timer_list *timer_list);
+static bool timer_file_read_line_cb(sds line, unsigned line_nr, void *userdata);
+
+/** Context for reading the timer file. */
+struct timer_file_read_ctx {
+    /** timer list to populate */
+    struct t_timer_list *timer_list;
+    /** working directory */
+    sds workdir;
+};
 
 /**
  * Public functions
@@ -569,69 +578,65 @@ sds mympd_api_timer_get(struct t_timer_list *timer_list, sds buffer, unsigned re
  */
 bool mympd_api_timer_file_read(struct t_timer_list *timer_list, sds workdir) {
     sds timer_file = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE, FILENAME_TIMER);
-    errno = 0;
-    FILE *fp = fopen(timer_file, OPEN_FLAGS_READ);
-    if (fp == NULL) {
-        //ignore error
-        MYMPD_LOG_DEBUG(NULL, "Can not open file \"%s\"", timer_file);
-        if (errno != ENOENT) {
-            MYMPD_LOG_ERRNO(NULL, errno);
-        }
-        FREE_SDS(timer_file);
+    struct timer_file_read_ctx ctx = {.timer_list = timer_list, .workdir = workdir};
+    bool rc = sds_file_read_lines(timer_file, NULL, timer_file_read_line_cb, &ctx);
+    FREE_SDS(timer_file);
+    if (rc == false) {
         return false;
     }
-    int i = 0;
-    sds line = sdsempty();
-    sds param = sdsempty();
-    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
-        if (i > LIST_TIMER_MAX) {
-            MYMPD_LOG_WARN(NULL, "Too many timers defined");
-            break;
-        }
-        sdsclear(param);
-        param = sdscatfmt(param, "{\"params\":%S}", line);
-        sds partition = NULL;
-        if (json_get_string_max(param, "$.params.partition", &partition, vcb_isfilename, NULL) == false) {
-            //fallback to default partition
-            partition = sdsnew(MPD_PARTITION_DEFAULT);
-        }
-        if (check_partition_state_dir(workdir, partition) == true) {
-            struct t_timer_definition *timer_def = mympd_api_timer_parse(param, partition, NULL);
-            int interval;
-            unsigned timerid;
-            if (timer_def != NULL &&
-                json_get_int(param, "$.params.interval", -1, TIMER_INTERVAL_MAX, &interval, NULL) == true &&
-                json_get_uint(param, "$.params.timerid", USER_TIMER_ID_MIN, USER_TIMER_ID_MAX, &timerid, NULL) == true)
-            {
-                if (timerid > timer_list->last_id) {
-                    timer_list->last_id = timerid;
-                }
-                int start_in = mympd_api_timer_calc_starttime(timer_def->start_hour, timer_def->start_minute, interval);
-                if (mympd_api_timer_add(timer_list, start_in, interval, timer_handler_select, timerid, timer_def) == false) {
-                    MYMPD_LOG_ERROR(NULL, "Could not add timer from file");
-                    mympd_api_timer_free_definition(timer_def);
-                }
-            }
-            else {
-                MYMPD_LOG_ERROR(NULL, "Invalid timer line");
-                MYMPD_LOG_DEBUG(NULL, "Errorneous line: %s", line);
-                if (timer_def != NULL) {
-                    mympd_api_timer_free_definition(timer_def);
-                }
-            }
-            i++;
-        }
-        else {
-            MYMPD_LOG_WARN(NULL, "Skipping timer definition for unknown partition \"%s\"", partition);
-        }
-        FREE_SDS(partition);
-    }
-    FREE_SDS(param);
-    FREE_SDS(line);
-    (void) fclose(fp);
-    FREE_SDS(timer_file);
     MYMPD_LOG_INFO(NULL, "Read %u timer(s) from disc", timer_list->list.length);
     list_sort_by_key(&timer_list->list, LIST_SORT_ASC);
+    return true;
+}
+
+/**
+ * Adds a timer line from the timer file to the timer list
+ * @param line line to parse
+ * @param line_nr line number for error messages
+ * @param userdata timer_file_read_ctx
+ * @return true to continue reading, false to stop
+ */
+static bool timer_file_read_line_cb(sds line, unsigned line_nr, void *userdata) {
+    struct timer_file_read_ctx *ctx = userdata;
+    if (ctx->timer_list->list.length > LIST_TIMER_MAX) {
+        MYMPD_LOG_WARN(NULL, "Too many timers defined");
+        return false;
+    }
+    sds param = sdscatfmt(sdsempty(), "{\"params\":%S}", line);
+    sds partition = NULL;
+    if (json_get_string_max(param, "$.params.partition", &partition, vcb_isfilename, NULL) == false) {
+        //fallback to default partition
+        partition = sdsnew(MPD_PARTITION_DEFAULT);
+    }
+    if (check_partition_state_dir(ctx->workdir, partition) == true) {
+        struct t_timer_definition *timer_def = mympd_api_timer_parse(param, partition, NULL);
+        int interval;
+        unsigned timerid;
+        if (timer_def != NULL &&
+            json_get_int(param, "$.params.interval", -1, TIMER_INTERVAL_MAX, &interval, NULL) == true &&
+            json_get_uint(param, "$.params.timerid", USER_TIMER_ID_MIN, USER_TIMER_ID_MAX, &timerid, NULL) == true)
+        {
+            if (timerid > ctx->timer_list->last_id) {
+                ctx->timer_list->last_id = timerid;
+            }
+            int start_in = mympd_api_timer_calc_starttime(timer_def->start_hour, timer_def->start_minute, interval);
+            if (mympd_api_timer_add(ctx->timer_list, start_in, interval, timer_handler_select, timerid, timer_def) == false) {
+                MYMPD_LOG_ERROR(NULL, "Could not add timer from file");
+                mympd_api_timer_free_definition(timer_def);
+            }
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Invalid timer definition on line %u; skipping", line_nr);
+            if (timer_def != NULL) {
+                mympd_api_timer_free_definition(timer_def);
+            }
+        }
+    }
+    else {
+        MYMPD_LOG_WARN(NULL, "Skipping timer definition for unknown partition \"%s\"", partition);
+    }
+    FREE_SDS(partition);
+    FREE_SDS(param);
     return true;
 }
 

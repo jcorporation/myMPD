@@ -21,8 +21,6 @@
 #include "src/mympd_api/requests.h"
 #include "src/mympd_api/settings/mpd.h"
 
-#include <errno.h>
-
 /**
  * Applies a preset
  * @param partition_state pointer to partition state
@@ -133,6 +131,27 @@ bool preset_list_save(struct t_partition_state *partition_state) {
 }
 
 /**
+ * Adds a preset line from the presets file to the preset list
+ * @param line line to parse
+ * @param line_nr line number for error messages
+ * @param userdata pointer to partition state
+ * @return true to continue reading, false to stop
+ */
+static bool preset_file_read_line_cb(sds line, unsigned line_nr, void *userdata) {
+    struct t_partition_state *partition_state = userdata;
+    sds name = NULL;
+    if (json_get_string_max(line, "$.name", &name, vcb_isname, NULL) == true) {
+        list_push(&partition_state->preset_list, name, 0, line, NULL);
+    }
+    else {
+        MYMPD_LOG_ERROR(partition_state->name, "Reading presets line %u failed", line_nr);
+        MYMPD_LOG_DEBUG(partition_state->name, "Erroneous line: %s", line);
+    }
+    FREE_SDS(name);
+    return true;
+}
+
+/**
  * Reads the presets file from disc
  * @param partition_state pointer to partition state
  * @return bool true on success, else false
@@ -140,31 +159,7 @@ bool preset_list_save(struct t_partition_state *partition_state) {
 bool preset_list_load(struct t_partition_state *partition_state) {
     sds filepath = sdscatfmt(sdsempty(), "%S/%S/%s",
         partition_state->config->workdir, partition_state->state_dir, FILENAME_PRESETS);
-    errno = 0;
-    FILE *fp = fopen(filepath, OPEN_FLAGS_READ);
-    if (fp != NULL) {
-        sds line = sdsempty();
-        while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
-            sds name = NULL;
-            if (json_get_string_max(line, "$.name", &name, vcb_isname, NULL) == true) {
-                list_push(&partition_state->preset_list, name, 0, line, NULL);
-            }
-            else {
-                MYMPD_LOG_ERROR(partition_state->name, "Reading presets line failed");
-                MYMPD_LOG_DEBUG(partition_state->name, "Erroneous line: %s", line);
-            }
-            FREE_SDS(name);
-        }
-        (void) fclose(fp);
-        FREE_SDS(line);
-    }
-    else {
-        MYMPD_LOG_DEBUG(partition_state->name, "Can not open file \"%s\"", filepath);
-        if (errno != ENOENT) {
-            //ignore missing presets file
-            MYMPD_LOG_ERRNO(partition_state->name, errno);
-        }
-    }
+    (void) sds_file_read_lines(filepath, partition_state->name, preset_file_read_line_cb, partition_state);
     FREE_SDS(filepath);
     return true;
 }

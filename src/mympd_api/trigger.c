@@ -26,7 +26,6 @@
 #include "src/lib/sticker.h"
 #include "src/scripts/events.h"
 
-#include <errno.h>
 #include <string.h>
 
 /**
@@ -37,6 +36,15 @@ static void list_free_cb_trigger_data(struct t_list_node *current);
 static sds trigger_to_line_cb(sds buffer, struct t_list_node *current, bool newline);
 static void trigger_execute(sds script, enum script_start_events script_event, struct t_list *arguments, const char *partition,
         unsigned long conn_id, unsigned request_id);
+static bool trigger_file_read_line_cb(sds line, unsigned line_nr, void *userdata);
+
+/** Context for reading the trigger file. */
+struct trigger_file_read_ctx {
+    /** trigger list to populate */
+    struct t_list *trigger_list;
+    /** working directory */
+    sds workdir;
+};
 
 /**
  * All MPD idle events
@@ -403,6 +411,54 @@ sds mympd_api_trigger_get(struct t_list *trigger_list, sds buffer, unsigned requ
 }
 
 /**
+ * Adds a trigger line from the trigger file to the trigger list
+ * @param line line to parse
+ * @param line_nr line number for error messages
+ * @param userdata trigger_file_read_ctx
+ * @return true to continue reading, false to stop
+ */
+static bool trigger_file_read_line_cb(sds line, unsigned line_nr, void *userdata) {
+    struct trigger_file_read_ctx *ctx = userdata;
+    if (ctx->trigger_list->length > LIST_TRIGGER_MAX) {
+        MYMPD_LOG_WARN(NULL, "Too many triggers defined");
+        return false;
+    }
+    if (validate_json_object(line) == false) {
+        MYMPD_LOG_ERROR(NULL, "Invalid trigger definition on line %u; skipping", line_nr);
+        return true;
+    }
+    sds name = NULL;
+    sds partition = NULL;
+    int event;
+    struct t_trigger_data *trigger_data = mympd_api_trigger_data_new();
+    if (json_get_string(line, "$.name", 1, FILENAME_LEN_MAX, &name, vcb_isfilename, NULL) == true &&
+        json_get_string(line, "$.script", 0, FILENAME_LEN_MAX, &trigger_data->script, vcb_isfilename, NULL) == true &&
+        json_get_int_max(line, "$.event", &event, NULL) == true &&
+        json_get_object_string(line, "$.arguments", &trigger_data->arguments, vcb_isalnum, vcb_isname, SCRIPT_ARGUMENTS_MAX, NULL) == true)
+    {
+        if (json_get_string(line, "$.partition", 1, NAME_LEN_MAX, &partition, vcb_isfilename, NULL) == false) {
+            //fallback to default partition
+            partition = sdsnew(MPD_PARTITION_DEFAULT);
+        }
+        if (strcmp(partition, MPD_PARTITION_ALL) == 0 ||
+            check_partition_state_dir(ctx->workdir, partition) == true)
+        {
+            list_push(ctx->trigger_list, name, event, partition, trigger_data);
+        }
+        else {
+            MYMPD_LOG_WARN(NULL, "Skipping trigger definition for unknown partition \"%s\"", partition);
+            mympd_api_trigger_data_free(trigger_data);
+        }
+    }
+    else {
+        mympd_api_trigger_data_free(trigger_data);
+    }
+    FREE_SDS(name);
+    FREE_SDS(partition);
+    return true;
+}
+
+/**
  * Reads the trigger file from disc and populates the trigger list
  * @param trigger_list trigger list
  * @param workdir working directory
@@ -410,61 +466,12 @@ sds mympd_api_trigger_get(struct t_list *trigger_list, sds buffer, unsigned requ
  */
 bool mympd_api_trigger_file_read(struct t_list *trigger_list, sds workdir) {
     sds trigger_file = sdscatfmt(sdsempty(), "%S/%s/%s", workdir, DIR_WORK_STATE, FILENAME_TRIGGER);
-    errno = 0;
-    FILE *fp = fopen(trigger_file, OPEN_FLAGS_READ);
-    if (fp == NULL) {
-        MYMPD_LOG_DEBUG(NULL, "Can not open file \"%s\"", trigger_file);
-        if (errno != ENOENT) {
-            MYMPD_LOG_ERRNO(NULL, errno);
-        }
-        FREE_SDS(trigger_file);
+    struct trigger_file_read_ctx ctx = {.trigger_list = trigger_list, .workdir = workdir};
+    bool rc = sds_file_read_lines(trigger_file, NULL, trigger_file_read_line_cb, &ctx);
+    FREE_SDS(trigger_file);
+    if (rc == false) {
         return false;
     }
-    int i = 0;
-    sds line = sdsempty();
-    while (sds_getline(fp, LINE_LENGTH_MAX, &line) >= 0) {
-        if (i > LIST_TRIGGER_MAX) {
-            MYMPD_LOG_WARN(NULL, "Too many triggers defined");
-            break;
-        }
-        if (validate_json_object(line) == false) {
-            MYMPD_LOG_ERROR(NULL, "Invalid trigger definition on line %u; skipping", (unsigned)(i + 1));
-            i++;
-            continue;
-        }
-        sds name = NULL;
-        sds partition = NULL;
-        int event;
-        struct t_trigger_data *trigger_data = mympd_api_trigger_data_new();
-        if (json_get_string(line, "$.name", 1, FILENAME_LEN_MAX, &name, vcb_isfilename, NULL) == true &&
-            json_get_string(line, "$.script", 0, FILENAME_LEN_MAX, &trigger_data->script, vcb_isfilename, NULL) == true &&
-            json_get_int_max(line, "$.event", &event, NULL) == true &&
-            json_get_object_string(line, "$.arguments", &trigger_data->arguments, vcb_isalnum, vcb_isname, SCRIPT_ARGUMENTS_MAX, NULL) == true)
-        {
-            if (json_get_string(line, "$.partition", 1, NAME_LEN_MAX, &partition, vcb_isfilename, NULL) == false) {
-                //fallback to default partition
-                partition = sdsnew(MPD_PARTITION_DEFAULT);
-            }
-            if (strcmp(partition, MPD_PARTITION_ALL) == 0 ||
-                check_partition_state_dir(workdir, partition) == true)
-            {
-                list_push(trigger_list, name, event, partition, trigger_data);
-            }
-            else {
-                MYMPD_LOG_WARN(NULL, "Skipping trigger definition for unknown partition \"%s\"", partition);
-                mympd_api_trigger_data_free(trigger_data);
-            }
-        }
-        else {
-            mympd_api_trigger_data_free(trigger_data);
-        }
-        FREE_SDS(name);
-        FREE_SDS(partition);
-        i++;
-    }
-    FREE_SDS(line);
-    (void) fclose(fp);
-    FREE_SDS(trigger_file);
     MYMPD_LOG_INFO(NULL, "Read %u triggers(s) from disc", trigger_list->length);
     list_sort_by_key(trigger_list, LIST_SORT_ASC);
     return true;
