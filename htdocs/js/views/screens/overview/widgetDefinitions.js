@@ -454,7 +454,7 @@ function renderPlaybackOverviewCurrentSong(song) {
         album.classList.toggle('d-none', album.textContent === '');
         cover.style.backgroundImage = isEmptyTag(song.uri) === false
             ? getCssImageUri('/albumart?offset=0&uri=' + myEncodeURIComponent(song.uri))
-            : '';
+            : getCssImageUri('/assets/coverimage-mympd');
         const audioFormat = card.querySelector('[data-overview-role="audioFormat"]');
         elClear(audioFormat);
         if (song.AudioFormat !== undefined) {
