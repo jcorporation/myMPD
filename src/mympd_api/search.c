@@ -59,6 +59,7 @@ sds mympd_api_search_songs(struct t_partition_state *partition_state, struct t_s
         }
         MYMPD_LOG_WARN(partition_state->name, "Could not create MPD search command");
         *result = false;
+        sdsclear(buffer);
         return jsonrpc_respond_message(buffer, cmd_id, request_id,
                 JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Error creating MPD search command");
     }

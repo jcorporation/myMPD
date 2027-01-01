@@ -316,6 +316,7 @@ sds mympd_api_playlist_content_search(struct t_partition_state *partition_state,
                     return buffer;
                 }
                 MYMPD_LOG_WARN(partition_state->name, "Could not create MPD playlist search command");
+                sdsclear(buffer);
                 return jsonrpc_respond_message(buffer, cmd_id, request_id,
                         JSONRPC_FACILITY_DATABASE, JSONRPC_SEVERITY_ERROR, "Error creating MPD playlist search command");
             }
