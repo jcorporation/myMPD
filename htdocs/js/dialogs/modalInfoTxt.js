@@ -51,6 +51,7 @@ function parseInfoTxt(text) {
                     );
                     i++;
                 }
+                i--;
                 infoTxtEl.appendChild(ulEl);
                 continue;
             }
@@ -65,6 +66,7 @@ function parseInfoTxt(text) {
                     );
                     i++;
                 }
+                i--;
                 infoTxtEl.appendChild(ulEl);
                 continue;
             }
