@@ -3,7 +3,7 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module modalRadioFavoritesEdit_js */
+/** @module modalRadioFavoriteEdit_js */
 
 /**
  * Initialization function for modalRadioFavoriteEdit
@@ -95,11 +95,21 @@ function saveRadioFavorite(target) {
         setIsInvalid(bitrateEl);
         return;
     }
+    const nameEl = elGetById('modalRadioFavoriteEditNameInput');
+    if (nameEl.value === '') {
+        setIsInvalid(nameEl);
+        return;
+    }
+    const streamUriEl = elGetById('modalRadioFavoriteEditStreamUriInput');
+    if (streamUriEl.value === '') {
+        setIsInvalid(streamUriEl);
+        return;
+    }
     btnWaiting(target, true);
     sendAPI("MYMPD_API_WEBRADIO_FAVORITE_SAVE", {
-        "name": elGetById('modalRadioFavoriteEditNameInput').value,
+        "name": nameEl.value,
         "oldName": getDataId('modalRadioFavoriteEdit', "oldName"),
-        "streamUri": elGetById('modalRadioFavoriteEditStreamUriInput').value,
+        "streamUri": streamUriEl.value,
         "genres": stringToArray(elGetById('modalRadioFavoriteEditGenresInput').value),
         "image": elGetById('modalRadioFavoriteEditImageInput').value,
         "homepage": elGetById('modalRadioFavoriteEditHomepageInput').value,
@@ -140,7 +150,6 @@ function checkWebradioDb() {
             if (obj.result) {
                 elHideId('modalRadioFavoriteEditAddToWebradiodbBtn');
                 if (obj.result.StreamUri !== streamUri) {
-                    elHideId('modalRadioFavoriteEditAddToWebradiodbBtn');
                     elHideId('modalRadioFavoriteEditUpdateWebradiodbBtn');
                     elHideId('modalRadioFavoriteEditUpdateFromWebradiodbBtn');
                     elGetById('webradiodbCheckState').textContent = tn('Alternative stream uri');
@@ -182,21 +191,17 @@ function checkWebradioDb() {
  * @returns {boolean} true if entries are equal, else false
  */
 function compareWebradioDb(obj) {
-    let v1 = '';
-    let v2 = '';
     for (const v of webradioFields) {
         if (v === 'Added' || v === 'Last-Modified') {
             continue;
         }
-        v1 += elGetById('modalRadioFavoriteEdit' + v + 'Input').value;
-        if (typeof obj[v] === 'object') {
-            v2 += joinArray(obj[v]);
-        }
-        else {
-            v2 += obj[v];
+        const localValue = elGetById('modalRadioFavoriteEdit' + v + 'Input').value;
+        const remoteValue = typeof obj[v] === 'object' ? joinArray(obj[v]) : String(obj[v]);
+        if (localValue !== remoteValue) {
+            return false;
         }
     }
-    return v1 === v2;
+    return true;
 }
 
 /**

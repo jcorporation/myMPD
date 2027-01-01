@@ -53,6 +53,13 @@ test('getImageUri selects proxy, absolute, and thumbnail paths', () => {
     );
 });
 
+test('getCssImageUri escapes quotes, backslashes and newlines in absolute paths', () => {
+    assert.equal(
+        imageHelpers.getCssImageUri('/albumart?uri=a"b\\c\nd'),
+        'url("/mympd/albumart?uri=a%22b%5Cc%0Ad")'
+    );
+});
+
 test('getCssImageUri wraps the resolved image path for a CSS background', () => {
     assert.equal(
         imageHelpers.getCssImageUri('covers/album art.jpg'),

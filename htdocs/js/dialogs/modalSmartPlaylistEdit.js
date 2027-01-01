@@ -100,13 +100,23 @@ function parseSmartPlaylist(obj) {
 //eslint-disable-next-line no-unused-vars
 function saveSmartPlaylist(target) {
     cleanupModalId('modalSmartPlaylistEdit');
-    btnWaiting(target, true);
 
-    const name = elGetById('modalSmartPlaylistEditPlistInput').value;
+    const nameEl = elGetById('modalSmartPlaylistEditPlistInput');
+    const name = nameEl.value;
     const type = getDataId('modalSmartPlaylistEditTypeInput', 'value');
     const sort = getSelectValueId('modalSmartPlaylistEditSortInput');
     const sortdesc = getCheckboxValueId('modalSmartPlaylistEditSortdescInput');
-    const maxentries = Number(elGetById('modalSmartPlaylistEditMaxentriesInput').value);
+    const maxentriesEl = elGetById('modalSmartPlaylistEditMaxentriesInput');
+    const maxentries = Number(maxentriesEl.value);
+    if (name === '') {
+        setIsInvalid(nameEl);
+        return;
+    }
+    if (Number.isInteger(maxentries) === false || maxentries < 0) {
+        setIsInvalid(maxentriesEl);
+        return;
+    }
+    btnWaiting(target, true);
 
     switch(type) {
         case 'search':
@@ -209,6 +219,7 @@ function addSmartpls(type) {
             break;
         default:
             logError('Invalid smart playlist type: ' + type);
+            return;
     }
     parseSmartPlaylist(obj);
 }

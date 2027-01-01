@@ -3,7 +3,7 @@
 // myMPD (c) 2018-2026 Juergen Mang <mail@juergenmang.de>
 // https://github.com/jcorporation/mympd
 
-/** @module modalRadioWebradiodbDetail_js */
+/** @module modalRadioFavoriteDetail_js */
 
 /**
  * Shows the details of a webradio favorites entry
