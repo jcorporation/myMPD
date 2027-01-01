@@ -160,10 +160,14 @@ function webSocketConnect() {
             logError('Invalid websocket notification received: ' + msg.data, error);
             return;
         }
+        if (obj === null || typeof obj !== 'object') {
+            logError('Invalid websocket notification received: ' + msg.data);
+            return;
+        }
 
         // async response
-        if (obj.result ||
-            obj.error)
+        if (obj.result !== undefined ||
+            obj.error !== undefined)
         {
             checkAPIresponse(obj, null, true);
             return;
@@ -177,6 +181,9 @@ function webSocketConnect() {
     };
 
     socket.onclose = function() {
+        if (socket !== null && socket !== this) {
+            return;
+        }
         logError('Websocket connection closed');
         if (websocketConnectTimer !== null) {
             clearTimeout(websocketConnectTimer);
@@ -197,6 +204,9 @@ function webSocketConnect() {
     };
 
     socket.onerror = function() {
+        if (socket !== null && socket !== this) {
+            return;
+        }
         logError('Websocket error occurred, closing connection');
         if (websocketConnectTimer !== null) {
             clearTimeout(websocketConnectTimer);

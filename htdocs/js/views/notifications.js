@@ -12,7 +12,7 @@
 function setStateIcon() {
     const fgColor = uiEnabled === true
         ? settings.partition.highlightColorContrast
-        : '#f8f9fa;';
+        : '#f8f9fa';
     const bgColor = uiEnabled === true
         ? settings.partition.highlightColor
         : '#6c757d';
@@ -170,6 +170,10 @@ function showNotification(message, facility, severityName) {
     if (appInited === false) {
         showAppInitAlert(message);
         return;
+    }
+    if (severities[severityName] === undefined) {
+        logError('Unknown severity: ' + severityName);
+        severityName = 'error';
     }
     const severity = severities[severityName].severity;
     logNotification(message, facility, severity);

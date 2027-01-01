@@ -588,6 +588,7 @@
 {"term":"Memory allocation error creating Lua instance."},
 {"term":"Message"},
 {"term":"Method"},
+{"term":"Method %{method} is not defined"},
 {"term":"Method not supported"},
 {"term":"Min. song duration"},
 {"term":"Minimum one weekday must be selected"},

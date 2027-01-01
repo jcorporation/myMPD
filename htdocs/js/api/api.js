@@ -123,6 +123,12 @@ async function sendAPIpartition(partition, method, params, callback, onerror, is
     const methodDefinition = getMethod(method);
     if (methodDefinition === null) {
         logError('Method "' + method + '" is not defined');
+        if (onerror === true) {
+            setJsonRpcError(0, method, tn('Method %{method} is not defined', {"method": method}));
+            if (isFunction(callback) === true) {
+                callback(jsonRpcError);
+            }
+        }
         return;
     }
     if (settings.pin === true &&
