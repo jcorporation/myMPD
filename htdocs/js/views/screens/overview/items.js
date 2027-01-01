@@ -28,7 +28,7 @@ function moveOverviewItem(oldPos, newPos, pageId = getCurrentOverviewPageId()) {
  */
 function overviewShortcutClickHandler(event, target) {
     if (event.target instanceof HTMLElement &&
-        (event.target.classList.contains("card-title") ||
+        (event.target.classList.contains("myMPDwidgetTitle") ||
         event.target.classList.contains("card-footer") ||
         event.target.classList.contains("badge")))
     {
@@ -100,7 +100,7 @@ function setOverviewGridSize(col, size, defaultSize) {
  * @returns {void}
  */
 function updateCustomOverviewWidget(card) {
-    setIconClass(card.querySelector('.card-title a'), 'arrow-repeat');
+    setIconClass(card.querySelector('a[data-action="refreshWidget"]'), 'arrow-repeat');
     const data = getData(card, 'data');
     switch(data.type) {
         case 'widget_script':
@@ -122,7 +122,7 @@ function updateOverviewIframeWidget(card, data) {
     const iframe = body.firstElementChild;
     setData(card, 'lastUpdate', getTimestamp());
     setTimeout(function() {
-        setIconClass(card.querySelector('.card-title a'), 'arrow-clockwise');
+        setIconClass(card.querySelector('a[data-action="refreshWidget"]'), 'arrow-clockwise');
     }, 200);
     if (iframe) {
         iframe.src = data.uri;
@@ -144,7 +144,7 @@ function createCustomOverviewWidget(data, pos) {
     setOverviewGridSize(col, size, '2x2');
     const card = elCreateNodes('div', {"data-contextmenu": "overviewWidget", "class": ["card", "myMPDcustomOverviewWidgets", "myMPDcustomOverviewWidget" + size, "bg-secondary", "rounded-4"], "draggable": "true"},
         [
-            elCreateNodes('div', {'class': ["card-title", "py-3", "px-5", "mb-0"]}, [
+            elCreateNodes('div', {'class': ["myMPDwidgetTitle", "py-3", "px-5", "mb-0"]}, [
                 document.createTextNode(data.name),
                 elCreateIcon('a', {'href':'#', 'data-title-phrase': 'Reload', 'title': tn('Reload'), 'data-action': 'refreshWidget', 'class': ["myMPDicon", "float-end"]}, 'arrow-clockwise')
             ]),

@@ -274,7 +274,7 @@ function updateGrid(obj, list, perCardCallback, createCardBodyCallback, createCa
             obj.result.data[i].Thumbnail !== undefined)
         {
             card.appendChild(
-                elCreateNode('div', {"class": ["card-title", "myMPDcoverGrid", "d-flex"]},
+                elCreateNode('div', {"class": ["myMPDcoverGrid", "d-flex"]},
                     elCreateEmpty('img', {"width": settings.webuiSettings.gridSize, "height": settings.webuiSettings.gridSize,
                         "loading": "lazy", "src": obj.result.data[i].Thumbnail})
                 )

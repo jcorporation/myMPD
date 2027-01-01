@@ -243,7 +243,7 @@ function viewRightClickHandler(event) {
         {
             return;
         }
-        if (event.target.classList.contains("card-title") ||
+        if (event.target.classList.contains("myMPDcoverGrid") ||
             event.target.classList.contains("card-body") ||
             event.target.parentNode.classList.contains("card-body") ||
             event.target.classList.contains("card-footer"))
@@ -468,7 +468,7 @@ function updateScriptWidget(card, data) {
             if (scriptWidgetRequestIds.get(card) !== requestId) {
                 return;
             }
-            const refreshLink = card.querySelector('.card-title a');
+            const refreshLink = card.querySelector('a[data-action="refreshWidget"]');
             if (refreshLink !== null) {
                 setTimeout(function () {
                     if (scriptWidgetRequestIds.get(card) === requestId) {
