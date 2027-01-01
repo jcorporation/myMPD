@@ -192,7 +192,7 @@ function parseQueueUpdate(card, data) {
  */
 function queueSetCurrentSong() {
     //remove old playing row
-    const old = document.querySelectorAll('.queue-playing');
+    const old = document.querySelectorAll('.myMPDqueuePlaying');
     for (const o of old) {
         if (o.id !== 'queueSongId' + currentState.currentSongId) {
             resetDuration(o);
@@ -310,7 +310,7 @@ function gotoPlayingSong() {
         return;
     }
 
-    const playingRow = document.querySelector('.queue-playing');
+    const playingRow = document.querySelector('.myMPDqueuePlaying');
     if (playingRow !== null) {
         playingRow.scrollIntoView(true);
     }
