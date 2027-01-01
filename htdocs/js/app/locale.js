@@ -175,6 +175,11 @@ function setLocale(newLocale) {
 
     //get phrases and translate dom
     httpGet(subdir + '/assets/i18n/' + locale + '.json', function(obj) {
+        if (obj === null) {
+            //download failed, httpGet already showed an error notification
+            logError('Can not load locale "' + locale + '"');
+            return;
+        }
         phrases = obj;
         i18nHtml(domCache.body);
         i18nPregenerated();
