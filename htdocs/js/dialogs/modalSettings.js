@@ -39,16 +39,24 @@ function initModalSettings() {
         updateSettingsNavCurrent(settingsNav);
     });
 
-    settingsModal.addEventListener('show.bs.dialog', function () {
-        settingsSearchInput.value = '';
-        filterSettings('');
-        getSettings(function(obj) {
-            if (parseSettings(obj) === true) {
-                cleanupModalId('modalSettings');
-                populateSettingsFrm();
-                uiElements.modalSettings.show();
-            }
-        });
+}
+
+/**
+ * Fetches the settings, populates the fields and shows the settings modal
+ * @returns {void}
+ */
+function showModalSettings() {
+    if (elGetById('modalSettings').open) {
+        return;
+    }
+    elGetById('modalSettingsSearchInput').value = '';
+    filterSettings('');
+    getSettings(function(obj) {
+        if (parseSettings(obj) === true) {
+            cleanupModalId('modalSettings');
+            populateSettingsFrm();
+            uiElements.modalSettings.show();
+        }
     });
 }
 

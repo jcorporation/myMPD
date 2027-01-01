@@ -84,7 +84,7 @@
                 <a class="menu-item" data-title-phrase="Shortcut: A" href="#" data-href='{"cmd": "showAddToPlaylist", "options": ["stream", []]}'><span class="myMPDicon me-4 bi bi-broadcast-pin"></span><span data-phrase="Add stream"></span></a>
                 <hr class="menu-divider"/>
                 <a class="menu-item myMPDalwaysEnabled" data-title-phrase="Shortcut: C" data-bs-toggle="dialog" href="#modalConnection"><span class="myMPDicon me-4 bi bi-music-player"></span><span data-phrase="MPD connection"></span></a>
-                <a class="menu-item" data-title-phrase="Shortcut: T" data-bs-toggle="dialog" href="#modalSettings"><span class="myMPDicon me-4 bi bi-gear"></span><span data-phrase="Settings"></span></a>
+                <a class="menu-item" data-title-phrase="Shortcut: T" href="#" data-href='{"cmd": "openModal", "options": ["modalSettings"]}'><span class="myMPDicon me-4 bi bi-gear"></span><span data-phrase="Settings"></span></a>
                 <a class="menu-item" data-title-phrase="Shortcut: M" data-bs-toggle="dialog" href="#modalMaintenance"><span class="myMPDicon me-3 bi bi-tools"></span><span data-phrase="Maintenance"></span></a>
                 <a class="menu-item" data-title-phrase="Shortcut: P" data-bs-toggle="dialog" href="#modalPartitions"><span class="myMPDicon me-4 bi bi-border-all"></span><span data-phrase="Partitions"></span></a>
                 <a class="menu-item myMPDfeatMounts" data-title-phrase="Shortcut: O" data-bs-toggle="dialog" href="#modalMounts"><span class="myMPDicon me-4 bi bi-hdd-network"></span><span data-phrase="Mounts"></span></a>

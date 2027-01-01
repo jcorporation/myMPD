@@ -16,6 +16,9 @@ function openModal(modal) {
         case 'modalScripts':
             showListScriptModal();
             break;
+        case 'modalSettings':
+            showModalSettings();
+            break;
         default:
             uiElements[modal].show();
     }
