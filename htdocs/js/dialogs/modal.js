@@ -136,6 +136,10 @@ function modalClose(obj) {
  */
 function _modalClose(obj, close, isForm) {
     const modal = getOpenModal();
+    if (modal === null) {
+        //no open dialog to show the error in, checkAPIresponse already showed it as notification
+        return !obj.error;
+    }
     const modalId = modal.getAttribute('id');
     const spinnerEl = modal.querySelector('.spinner-border');
     if (spinnerEl) {
