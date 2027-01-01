@@ -27,7 +27,9 @@
  * @return true on success, else false
  */
 bool mympd_worker_jukebox_push(struct t_mympd_worker_state *mympd_worker_state) {
+    // detach the created jukebox list, the partition gets an empty list until the api thread replaces it
     struct t_list *jukebox_queue = mympd_worker_state->partition_state->jukebox.queue;
+    mympd_worker_state->partition_state->jukebox.queue = list_new();
     // push it to the mympd api thread
     struct t_work_request *request = create_request(REQUEST_TYPE_DISCARD, 0, 0, INTERNAL_API_JUKEBOX_CREATED, "", mympd_worker_state->partition_state->name);
     request->extra = (void *)jukebox_queue;
@@ -37,10 +39,11 @@ bool mympd_worker_jukebox_push(struct t_mympd_worker_state *mympd_worker_state) 
         request->extra = NULL;
         request->extra_free = NULL;
         free_request(request);
+        list_free(mympd_worker_state->partition_state->jukebox.queue);
+        mympd_worker_state->partition_state->jukebox.queue = jukebox_queue;
         jukebox_state_set_filling(&mympd_worker_state->partition_state->jukebox, false);
         return false;
     }
-    mympd_worker_state->partition_state->jukebox.queue = NULL;
     return true;
 }
 
