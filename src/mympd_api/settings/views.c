@@ -133,7 +133,6 @@ static void view_profiles_read_fp(struct t_mympd_state *mympd_state, FILE *fp) {
  */
 void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
     sds directory = sdscatfmt(sdsempty(), "%S/%s", mympd_state->config->workdir, DIR_WORK_STATE);
-    errno = 0;
     DIR *dir = opendir(directory);
     if (dir == NULL) {
         int errnum = errno;
@@ -149,7 +148,6 @@ void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
         MYMPD_LOG_ERRNO(NULL, errnum);
     }
     else {
-        errno = 0;
         int fd = openat(dir_fd, FILENAME_VIEW_PROFILES, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         if (fd < 0) {
             int errnum = errno;
@@ -159,7 +157,6 @@ void mympd_api_settings_view_profiles_read(struct t_mympd_state *mympd_state) {
             }
         }
         else {
-            errno = 0;
             FILE *fp = fdopen(fd, OPEN_FLAGS_READ);
             if (fp != NULL) {
                 view_profiles_read_fp(mympd_state, fp);

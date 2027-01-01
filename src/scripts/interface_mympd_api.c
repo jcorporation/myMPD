@@ -93,7 +93,6 @@ int lua_mympd_api(lua_State *lua_vm) {
         lua_pop(lua_vm, n);
         return luaL_error(lua_vm, "Failed to push request");
     }
-    lua_pop(lua_vm, n);
     int i = 0;
     while (s_signal_received == 0 && i < 60) {
         i++;
@@ -112,6 +111,8 @@ int lua_mympd_api(lua_State *lua_vm) {
                     response->extra = NULL;
                 }
             }
+            //partition and method are not used after this point
+            lua_pop(lua_vm, n);
             //push return code and jsonrpc response
             int rc = json_find_key(response->data, "$.error.message") == true ? 1 : 0;
             lua_pushinteger(lua_vm, rc);

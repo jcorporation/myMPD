@@ -184,12 +184,10 @@ void *mympd_queue_shift(struct t_mympd_queue *queue, int timeout_ms, unsigned id
             if (timeout_ms > 0) {
                 struct timespec max_wait = {0, 0};
                 set_wait_time(timeout_ms, &max_wait);
-                errno = 0;
                 rc = pthread_cond_timedwait(&queue->wakeup, &queue->mutex, &max_wait);
             }
             else {
                 //wait infinite for a queue entry
-                errno = 0;
                 rc = pthread_cond_wait(&queue->wakeup, &queue->mutex);
             }
             if (rc != 0) {

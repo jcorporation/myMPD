@@ -90,7 +90,6 @@ int getenv_int(const char *env_var, int default_value, int min, int max, bool *r
     }
     *rc = true;
     return value;
-    return default_value;
 }
 
 /**
@@ -116,7 +115,6 @@ unsigned getenv_uint(const char *env_var, unsigned default_value, unsigned min, 
     }
     *rc = true;
     return value;
-    return default_value;
 }
 
 /**
