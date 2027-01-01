@@ -89,7 +89,9 @@ function normalizeRoute(route) {
     {
         return undefined;
     }
-    if (Object.prototype.hasOwnProperty.call(app.views, route.view) === false) {
+    if (Object.prototype.hasOwnProperty.call(app.views, route.view) === false ||
+        Object.prototype.hasOwnProperty.call(routeHandlers, route.view) === false)
+    {
         return undefined;
     }
     const normalized = {...route};
@@ -109,6 +111,9 @@ function normalizeRoute(route) {
             normalized[key] = options[key];
         }
     }
+    if (typeof normalized.filter !== 'string') {
+        normalized.filter = options.filter;
+    }
     const profile = settings.viewProfiles?.find(item =>
         item.view === 'view' + normalized.view &&
         item.name === (normalized.profile === '' ? 'Default' : normalized.profile)
@@ -117,9 +122,8 @@ function normalizeRoute(route) {
     const defaultSort = profileSort?.tag
         ? profileSort
         : (options.sort?.tag ? options.sort : app.defaultViews[normalized.view].sort);
-    if (isDefined(normalized.sort) === false ||
-        (normalized.view === 'LibraryDatabaseAlbumDetail' &&
-            (typeof normalized.sort?.tag !== 'string' || normalized.sort.tag === '')))
+    if (typeof normalized.sort?.tag !== 'string' ||
+        (normalized.view === 'LibraryDatabaseAlbumDetail' && normalized.sort.tag === ''))
     {
         normalized.sort = defaultSort;
     }

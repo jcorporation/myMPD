@@ -426,6 +426,9 @@ function setBackgroundImage(el, url) {
             }
         }, 800);
     };
+    img.onerror = function(event) {
+        getData(event.target, 'div').remove();
+    };
     img.src = bgImageUrl;
 }
 
