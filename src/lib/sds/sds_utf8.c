@@ -11,6 +11,7 @@
 #include "src/lib/sds/sds_utf8.h"
 
 #include "dist/sds/sds.h"
+#include "src/lib/mem.h"
 #include "src/lib/utf8_wrapper.h"
 
 #include <stdlib.h>
@@ -25,7 +26,7 @@ sds sds_utf8_casefold(sds s) {
     char *fold_str = utf8_wrap_casefold(s, sdslen(s), &newlen);
     sdsclear(s);
     s = sdscatlen(s, fold_str, newlen);
-    free(fold_str);
+    FREE_PTR(fold_str);
     return s;
 }
 
@@ -39,6 +40,6 @@ sds sds_utf8_normalize(sds s) {
     char *fold_str = utf8_wrap_normalize(s, sdslen(s), &newlen);
     sdsclear(s);
     s = sdscatlen(s, fold_str, newlen);
-    free(fold_str);
+    FREE_PTR(fold_str);
     return s;
 }

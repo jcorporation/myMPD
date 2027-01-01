@@ -86,7 +86,7 @@ bool array_sort_by_callback(struct t_array *array, enum array_sort_direction dir
         }
         width *= 2;
     }
-    free(buffer);
+    FREE_PTR(buffer);
     return true;
 }
 

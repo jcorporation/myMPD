@@ -133,25 +133,25 @@ struct t_album *album_new_from_song(const struct mpd_song *song, const struct t_
  */
 void album_free(struct t_album *album) {
     assert(album != NULL);
-    sdsfree(album->uri);
+    FREE_SDS(album->uri);
     for (unsigned i = 0; i < MPD_TAG_COUNT; ++i) {
         struct t_album_tag_value *tag = &album->tags[i];
         struct t_album_tag_value *next;
         if (tag->value == NULL) {
             continue;
         }
-        sdsfree(tag->value);
+        FREE_SDS(tag->value);
         tag = tag->next;
         while (tag != NULL) {
             assert(tag->value != NULL);
-            sdsfree(tag->value);
+            FREE_SDS(tag->value);
 
             next = tag->next;
-            free(tag);
+            FREE_PTR(tag);
             tag = next;
         }
     }
-    free(album);
+    FREE_PTR(album);
 }
 
 /**

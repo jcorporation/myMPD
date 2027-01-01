@@ -13,6 +13,7 @@
 
 #include "dist/sds/sds.h"
 #include "src/lib/random.h"
+#include "src/lib/sds/sds_extras.h"
 #include "src/lib/utf8_wrapper.h"
 
 #include <errno.h>
@@ -58,7 +59,7 @@ void sds_array_init(struct t_sds_array *array, unsigned capacity) {
  */
 void sds_array_clear(struct t_sds_array *array) {
     for (unsigned i = 0; i < array->length; i++) {
-        sdsfree(array->items[i]);
+        FREE_SDS(array->items[i]);
     }
     array->length = 0;
 }
@@ -72,8 +73,8 @@ void sds_array_free(struct t_sds_array *array) {
         return;
     }
     sds_array_clear(array);
-    free((sds)array->items);
-    free(array);
+    FREE_PTR(array->items);
+    FREE_PTR(array);
 }
 
 /**
@@ -132,7 +133,7 @@ bool sds_array_push_cstr_len(struct t_sds_array *array, const char *str, size_t 
     }
     sds s = sdsnewlen(str, len);
     if (sds_array_push(array, s) == false) {
-        sdsfree(s);
+        FREE_SDS(s);
         return false;
     }
     return true;
@@ -150,7 +151,7 @@ bool sds_array_push_sdsdup(struct t_sds_array *array, sds s) {
     }
     sds new_s = sdsdup(s);
     if (sds_array_push(array, new_s) == false) {
-        sdsfree(new_s);
+        FREE_SDS(new_s);
         return false;
     }
     return true;
@@ -289,7 +290,7 @@ static bool sds_array_push_split_token(struct t_sds_array *array, const char *st
         sdstrim(token, " \t\n\r\v\f");
     }
     if (sds_array_push(array, token) == false) {
-        sdsfree(token);
+        FREE_SDS(token);
         return false;
     }
     return true;

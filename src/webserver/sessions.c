@@ -111,7 +111,7 @@ sds webserver_session_new(struct t_list *session_list) {
     errno = 0;
     randstring(session, 21);
     if (errno != 0) {
-        sdsfree(session);
+        FREE_SDS(session);
         return NULL;
     }
     //timeout old sessions

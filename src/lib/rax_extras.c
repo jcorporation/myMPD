@@ -10,6 +10,7 @@
 
 #include "src/lib/rax_extras.h"
 
+#include "src/lib/mem.h"
 #include "src/lib/sds/sds_extras.h"
 
 #include <stdlib.h>
@@ -28,7 +29,7 @@ void rax_free_data(rax *r, rax_free_data_callback free_cb) {
             free_cb(iter.data);
         }
         else if (iter.data != NULL) {
-            free(iter.data);
+            FREE_PTR(iter.data);
         }
     }
     raxStop(&iter);

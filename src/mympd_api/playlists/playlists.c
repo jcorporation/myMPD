@@ -84,12 +84,12 @@ bool playlist_list_smartpls_dir(const char *partition_name, DIR *smartpls_dir, c
                 time_t last_modified = get_mtime_at(smartpls_dir_fd, next_file->d_name);
                 if (array_push(entity_list, next_file->d_name, "O", last_modified, NULL) == false) {
                     *array_error = true;
-                    free(value_utf8);
+                    FREE_PTR(value_utf8);
                     break;
                 }
             }
         }
-        free(value_utf8);
+        FREE_PTR(value_utf8);
     }
     return true;
 }

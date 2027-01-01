@@ -60,13 +60,13 @@ bool mympd_search_fuzzy_match(const char *haystack, size_t haystack_len,
            haystack_len >= needle_len)
     {
         if (levenshtein(p, needle_len, needle, needle_len, cache, max_distance) <= max_distance) {
-            free(cache);
+            FREE_PTR(cache);
             return true;
         }
         p++;
         haystack_len--;
     }
-    free(cache);
+    FREE_PTR(cache);
     return false;
 }
 

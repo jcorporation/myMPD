@@ -77,8 +77,8 @@ void array_free(struct t_array *array, array_free_user_data_callback free_cb) {
         return;
     }
     array_clear(array, free_cb);
-    free(array->nodes);
-    free(array);
+    FREE_PTR(array->nodes);
+    FREE_PTR(array);
 }
 
 /**

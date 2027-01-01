@@ -14,6 +14,7 @@
 #include "src/lib/mem.h"
 #include "src/lib/number/convert.h"
 #include "src/lib/random.h"
+#include "src/lib/sds/sds_extras.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -70,8 +71,8 @@ void int_array_free(struct t_int_array *array) {
     if (array == NULL) {
         return;
     }
-    free((int64_t *)array->items);
-    free(array);
+    FREE_PTR(array->items);
+    FREE_PTR(array);
 }
 
 /**
@@ -223,7 +224,7 @@ static bool int_array_push_split_token(struct t_int_array *array, const char *st
 
     int64_t value;
     bool parsed = str2int64(&value, token) == STR2INT_SUCCESS;
-    sdsfree(token);
+    FREE_SDS(token);
     return parsed && int_array_push(array, value);
 }
 

@@ -213,7 +213,7 @@ void webserver_serve_file(struct mg_connection *nc, struct mg_http_message *hm,
     s_http_server_opts.mime_types = EXTRA_MIME_TYPES;
     mg_http_serve_file(nc, hm, file, &s_http_server_opts);
     webserver_handle_connection_close(nc);
-    sdsfree(send_headers);
+    FREE_SDS(send_headers);
 }
 
 /**
