@@ -341,7 +341,12 @@ static bool parse_script(int dir_fd, const char *scriptfilename, sds *metadata, 
     *content = sds_getfile_from_fp(*content, fp, CONTENT_LEN_MAX, false, &nread);
     (void) fclose(fp);
     if (nread < 0) {
-        MYMPD_LOG_ERROR(NULL, "Error reading script content for %s", scriptfilename);
+        if (nread == FILE_TO_BIG) {
+            MYMPD_LOG_ERROR(NULL, "Script %s is bigger than %d bytes", scriptfilename, CONTENT_LEN_MAX);
+        }
+        else {
+            MYMPD_LOG_ERROR(NULL, "Error reading script content for %s", scriptfilename);
+        }
         FREE_SDS(*content);
         return false;
     }
