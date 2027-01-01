@@ -20,6 +20,10 @@ function openModal(modal) {
             showModalSettings();
             break;
         default:
+            if (uiElements[modal] === undefined) {
+                logError('Modal "' + modal + '" not defined');
+                break;
+            }
             uiElements[modal].show();
     }
 }

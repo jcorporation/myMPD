@@ -563,7 +563,7 @@ function handleNotifyWebChange(event) {
 function warnLocale(value) {
     const warnEl = elGetById('modalSettingsMissingPhrasesWarn');
     elClear(warnEl);
-    if (i18n[value].missingPhrases > 0) {
+    if (i18n[value]?.missingPhrases > 0) {
         warnEl.appendChild(
             elCreateTextTnNr('p', {}, 'Missing translations', i18n[value].missingPhrases)
         );
