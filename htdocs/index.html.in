@@ -185,7 +185,7 @@
                     <div class="position-relative">
                         <div id="counter" class="fs-lg"></div>
                         <div class="btn-group align-items-center position-absolute top-50 end-0 translate-middle-y">
-                            <button type="button" class="btn btn-link p-0 text-body text-decoration-none" data-title-phrase="Seek seconds" data-bs-toggle="menu" aria-expanded="false" aria-controls="PlaybackOverviewSeekMenu">
+                            <button type="button" class="btn btn-link p-0 text-decoration-none" data-title-phrase="Seek seconds" data-bs-toggle="menu" aria-expanded="false" aria-controls="PlaybackOverviewSeekMenu">
                                 <span class="myMPDicon bi bi-chevron-up ms-1" aria-hidden="true"></span>
                             </button>
                             <div id="PlaybackOverviewSeekMenu" class="menu p-3">
