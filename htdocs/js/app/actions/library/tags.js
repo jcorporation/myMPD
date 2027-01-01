@@ -18,7 +18,7 @@
     if (aBtn !== null) {
         aBtn.classList.remove("active");
     }
-    aBtn = btns.querySelector('[data-tag=' + setTo + ']');
+    aBtn = btns.querySelector('[data-tag="' + CSS.escape(setTo) + '"]');
     if (aBtn !== null) {
         aBtn.classList.add("active");
         if (descId !== undefined) {
