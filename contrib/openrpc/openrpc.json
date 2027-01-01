@@ -6732,10 +6732,7 @@
                   "type": "integer",
                   "description": "Interval, in seconds, used to refresh smart-playlist results."
                 },
-                "lastPlayedCount": {
-                  "type": "integer",
-                  "description": "Number of recent play events retained for last-played results."
-                },
+
                 "musicDirectory": {
                   "type": "string",
                   "description": "Configured path to the MPD music directory."
@@ -7898,19 +7895,7 @@
           },
           "required": true
         },
-        {
-          "name": "lastPlayedCount",
-          "description": "Length of the last played list.",
-          "schema": {
-            "description": "Length of the last played list.",
-            "type": "integer",
-            "minimum": 0,
-            "examples": [
-              2000
-            ]
-          },
-          "required": true
-        },
+
         {
           "name": "smartpls",
           "description": "Enabled the smart playlists feature.",
