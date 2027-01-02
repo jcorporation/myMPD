@@ -118,65 +118,83 @@ function appendPlayQueue(type, uris, callback) {
  * @param {string} type element type: song, dir, stream, plist, smartpls, webradio, search, album, disc, work, searchdir
  * @param {Array} uris element uris
  * @param {boolean} play true = play added entry, false = append only
- * @param {Function} callback callback function
- * @returns {void}
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function _appendQueue(type, uris, play, callback) {
+function createQueueAppendRequest(type, uris, play) {
     if (type === 'webradio') {
         uris = getRadioFavoriteUris(uris);
     }
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_QUEUE_APPEND_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "sort": uris[2],
-                "sortdesc": uris[3],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    "sort": uris[2],
+                    "sortdesc": uris[3],
+                    "play": play
+                }
+            };
         case 'song':
         case 'dir':
         case 'stream':
-            sendAPI("MYMPD_API_QUEUE_APPEND_URIS", {
-                "uris": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_URIS",
+                "params": {"uris": uris, "play": play}
+            };
         case 'plist':
         case 'smartpls':
         case 'webradio':
-            sendAPI("MYMPD_API_QUEUE_APPEND_PLAYLISTS", {
-                "plists": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_PLAYLISTS",
+                "params": {"plists": uris, "play": play}
+            };
         case 'search':
             //search is limited to one at a time
-            sendAPI("MYMPD_API_QUEUE_APPEND_SEARCH", {
-                "expression": uris[0],
-                "sort": uris[1],
-                "sortdesc": uris[2],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    "sort": uris[1],
+                    "sortdesc": uris[2],
+                    "play": play
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_QUEUE_APPEND_ALBUMS", {
-                "albumids": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_ALBUMS",
+                "params": {"albumids": uris, "play": play}
+            };
         case 'disc':
         case 'work':
             //disc is limited to one at a time
-            sendAPI("MYMPD_API_QUEUE_APPEND_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_APPEND_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    "play": play
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
+    }
+}
+
+/**
+ * Appends an element to the queue using the generated API request.
+ * @param {string} type element type
+ * @param {Array} uris element identifiers
+ * @param {boolean} play whether to play the added entry
+ * @param {Function} [callback] response callback
+ * @returns {void}
+ */
+function _appendQueue(type, uris, play, callback) {
+    const request = createQueueAppendRequest(type, uris, play);
+    if (request !== null) {
+        sendAPI(request.method, request.params, callback ?? null, true);
     }
 }
 
@@ -211,76 +229,85 @@ function insertPlayAfterCurrentQueue(type, uris, callback) {
  * @param {number} to position to insert
  * @param {number} whence how to interpret the to parameter: 0 = absolute, 1 = after, 2 = before current song
  * @param {boolean} play true = play added entry, false = insert only
- * @param {Function} callback callback function
- * @returns {void}
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function insertQueue(type, uris, to, whence, play, callback) {
+function createQueueInsertRequest(type, uris, to, whence, play) {
     if (type === 'webradio') {
         uris = getRadioFavoriteUris(uris);
     }
+    const position = {"to": to, "whence": whence, "play": play};
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_QUEUE_INSERT_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "to": to,
-                "whence": whence,
-                "sort": uris[2],
-                "sortdesc": uris[3],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    ...position,
+                    "sort": uris[2],
+                    "sortdesc": uris[3]
+                }
+            };
         case 'song':
         case 'dir':
         case 'stream':
-            sendAPI("MYMPD_API_QUEUE_INSERT_URIS", {
-                "uris": uris,
-                "to": to,
-                "whence": whence,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_URIS",
+                "params": {"uris": uris, ...position}
+            };
         case 'plist':
         case 'smartpls':
         case 'webradio':
-            sendAPI("MYMPD_API_QUEUE_INSERT_PLAYLISTS", {
-                "plists": uris,
-                "to": to,
-                "whence": whence,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_PLAYLISTS",
+                "params": {"plists": uris, ...position}
+            };
         case 'search':
             //search is limited to one at a time
-            sendAPI("MYMPD_API_QUEUE_INSERT_SEARCH", {
-                "expression": uris[0],
-                "to": to,
-                "whence": whence,
-                "sort": uris[1],
-                "sortdesc": uris[2],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    ...position,
+                    "sort": uris[1],
+                    "sortdesc": uris[2]
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_QUEUE_INSERT_ALBUMS", {
-                "albumids": uris,
-                "to": to,
-                "whence": whence,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_ALBUMS",
+                "params": {"albumids": uris, ...position}
+            };
         case 'disc':
         case 'work':
-            sendAPI("MYMPD_API_QUEUE_INSERT_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "to": to,
-                "whence": whence,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_INSERT_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    ...position
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
+    }
+}
+
+/**
+ * Inserts elements into the queue using the generated API request.
+ * @param {string} type element type
+ * @param {Array} uris element identifiers
+ * @param {number} to destination position
+ * @param {number} whence position interpretation
+ * @param {boolean} play whether to play the inserted entry
+ * @param {Function} [callback] response callback
+ * @returns {void}
+ */
+function insertQueue(type, uris, to, whence, play, callback) {
+    const request = createQueueInsertRequest(type, uris, to, whence, play);
+    if (request !== null) {
+        sendAPI(request.method, request.params, callback ?? null, true);
     }
 }
 
@@ -310,65 +337,83 @@ function replacePlayQueue(type, uris, callback) {
  * Replaces the queue with the elements
  * @param {string} type element type: song, dir, stream, plist, smartpls, webradio, search, album, disc, work, searchdir
  * @param {Array} uris element uris
- * @param {boolean} play true = play added entry, false = insert only
- * @param {Function} callback callback function
- * @returns {void}
+ * @param {boolean} play true = play replacement, false = do not play
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function _replaceQueue(type, uris, play, callback) {
+function createQueueReplaceRequest(type, uris, play) {
     if (type === 'webradio') {
         uris = getRadioFavoriteUris(uris);
     }
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_QUEUE_REPLACE_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "sort": uris[2],
-                "sortdesc": uris[3],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    "sort": uris[2],
+                    "sortdesc": uris[3],
+                    "play": play
+                }
+            };
         case 'song':
         case 'stream':
         case 'dir':
-            sendAPI("MYMPD_API_QUEUE_REPLACE_URIS", {
-                "uris": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_URIS",
+                "params": {"uris": uris, "play": play}
+            };
         case 'plist':
         case 'smartpls':
         case 'webradio':
-            sendAPI("MYMPD_API_QUEUE_REPLACE_PLAYLISTS", {
-                "plists": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_PLAYLISTS",
+                "params": {"plists": uris, "play": play}
+            };
         case 'search':
             //search is limited to one at a time
-            sendAPI("MYMPD_API_QUEUE_REPLACE_SEARCH", {
-                "expression": uris[0],
-                "sort": uris[1],
-                "sortdesc": uris[2],
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    "sort": uris[1],
+                    "sortdesc": uris[2],
+                    "play": play
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_QUEUE_REPLACE_ALBUMS", {
-                "albumids": uris,
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_ALBUMS",
+                "params": {"albumids": uris, "play": play}
+            };
         case 'disc':
         case 'work':
-            sendAPI("MYMPD_API_QUEUE_REPLACE_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "play": play
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_QUEUE_REPLACE_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    "play": play
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
+    }
+}
+
+/**
+ * Replaces the queue using the generated API request.
+ * @param {string} type element type
+ * @param {Array} uris element identifiers
+ * @param {boolean} play whether to play the replacement
+ * @param {Function} [callback] response callback
+ * @returns {void}
+ */
+function _replaceQueue(type, uris, play, callback) {
+    const request = createQueueReplaceRequest(type, uris, play);
+    if (request !== null) {
+        sendAPI(request.method, request.params, callback ?? null, true);
     }
 }
 

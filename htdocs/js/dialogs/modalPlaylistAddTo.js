@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalPlaylistAddTo() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalPlaylistAddToForm'));
+    submitFormAPI(form, createPlaylistAddToSubmission);
     setDataId('modalPlaylistAddToPlistInput', 'cb-filter', 'filterPlaylistsSelect');
     setDataId('modalPlaylistAddToPlistInput', 'cb-filter-options', [1, 'modalPlaylistAddToPlistInput']);
 }
@@ -97,61 +99,64 @@ function toggleAddToPlaylistFrm(target) {
 }
 
 /**
- * Adds the selected elements from the "add to playlist" modal to the playlist or queue
- * @param {Element} target triggering element
- * @returns {void}
+ * Builds the selected playlist or queue insertion request.
+ * @returns {object|null} API submission, or null when the selected action is invalid.
  */
-//eslint-disable-next-line no-unused-vars
-function addToPlaylist(target) {
-    cleanupModalId('modalPlaylistAddTo');
+function createPlaylistAddToSubmission() {
     const type = getDataId('modalPlaylistAddToUrisInput', 'type');
-    const entities = getDataId('modalPlaylistAddToUrisInput', 'entities');
+    const entities = [...getDataId('modalPlaylistAddToUrisInput', 'entities')];
     const mode = getRadioBoxValueId('modalPlaylistAddToPos');
     if (type === 'stream' && entities.length === 0) {
-        const streamUrlEl = elGetById('modalPlaylistAddToUrisInput');
-        entities[0] = streamUrlEl.value;
+        entities.push(elGetById('modalPlaylistAddToUrisInput').value);
     }
-    btnWaiting(target, true);
-    if (elGetById('modalPlaylistAddToPlaylistFrm').classList.contains("d-none") === false) {
-        // add to playlist
-        const plistEl = elGetById('modalPlaylistAddToPlistInput');
+
+    const addToPlaylist = elGetById('modalPlaylistAddToPlaylistFrm').classList.contains("d-none") === false;
+    let request = null;
+    if (addToPlaylist === true) {
+        const playlist = elGetById('modalPlaylistAddToPlistInput').value;
         switch(mode) {
             case 'append':
-                appendPlaylist(type, entities, plistEl.value, modalClose);
+                request = createPlaylistAppendRequest(type, entities, playlist);
                 break;
             case 'insertFirst':
-                insertPlaylist(type, entities, plistEl.value, 0, modalClose);
+                request = createPlaylistInsertRequest(type, entities, playlist, 0);
                 break;
             case 'replace':
-                replacePlaylist(type, entities, plistEl.value, modalClose);
+                request = createPlaylistReplaceRequest(type, entities, playlist);
                 break;
             default:
                 logError('Invalid mode: ' + mode);
         }
     }
     else {
-        // add to queue
         switch(mode) {
             case 'append':
-                appendQueue(type, entities, modalClose);
+                request = createQueueAppendRequest(type, entities, false);
                 break;
             case 'appendPlay':
-                appendPlayQueue(type, entities, modalClose);
+                request = createQueueAppendRequest(type, entities, true);
                 break;
             case 'insertAfterCurrent':
-                insertAfterCurrentQueue(type, entities, modalClose);
+                request = createQueueInsertRequest(type, entities, 0, 1, false);
                 break;
             case 'insertPlayAfterCurrent':
-                insertPlayAfterCurrentQueue(type, entities, modalClose);
+                request = createQueueInsertRequest(type, entities, 0, 1, true);
                 break;
             case 'replace':
-                replaceQueue(type, entities, modalClose);
+                request = createQueueReplaceRequest(type, entities, false);
                 break;
             case 'replacePlay':
-                replacePlayQueue(type, entities, modalClose);
+                request = createQueueReplaceRequest(type, entities, true);
                 break;
             default:
                 logError('Invalid mode: ' + mode);
         }
     }
+    if (request === null) {
+        return null;
+    }
+    return {
+        "errorPrefix": 'modalPlaylistAddTo',
+        "requests": [request]
+    };
 }

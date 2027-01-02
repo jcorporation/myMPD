@@ -6,10 +6,12 @@
 /** @module modalQueueAddTo_js */
 
 /**
- * Initializes the modalQueueAddTo
+ * Initializes the modalQueueAddTo form and controls.
  * @returns {void}
  */
 function initModalQueueAddTo() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalQueueAddToForm'));
+    submitFormAPI(form, createRandomQueueSubmission);
     elGetById('modalQueueAddToModeInput').addEventListener('change', function() {
         const value = Number(getSelectValue(this));
         if (value === 2) {
@@ -47,20 +49,20 @@ function showAddRandomToQueue() {
 }
 
 /**
- * Adds random songs/albums to the queue, one-shot jukebox mode.
- * @param {Element} target triggering element
- * @returns {void}
+ * Builds the random queue API submission.
+ * @returns {object} API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function addRandomToQueue(target) {
-    cleanupModalId('modalQueueAddTo');
-    const quantityEl = elGetById('modalQueueAddToQuantityInput');
-    const quantity = Number(quantityEl.value);
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_QUEUE_ADD_RANDOM", {
-        "mode": Number(getSelectValueId('modalQueueAddToModeInput')),
-        "plist": getDataId('modalQueueAddToPlaylistInput', 'value'),
-        "quantity": quantity,
-        "play": false
-    }, modalClose, true);
+function createRandomQueueSubmission() {
+    return {
+        "errorPrefix": 'modalQueueAddTo',
+        "requests": [{
+            "method": "MYMPD_API_QUEUE_ADD_RANDOM",
+            "params": {
+                "mode": Number(getSelectValueId('modalQueueAddToModeInput')),
+                "plist": getDataId('modalQueueAddToPlaylistInput', 'value'),
+                "quantity": Number(elGetById('modalQueueAddToQuantityInput').value),
+                "play": false
+            }
+        }]
+    };
 }

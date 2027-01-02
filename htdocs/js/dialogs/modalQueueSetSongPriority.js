@@ -6,6 +6,15 @@
 /** @module modalQueueSetSongPriority_js */
 
 /**
+ * Initializes the song priority form.
+ * @returns {void}
+ */
+function initModalQueueSetSongPriority() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalQueueSetSongPriorityForm'));
+    submitFormAPI(form, createSongPrioritySubmission);
+}
+
+/**
  * Shows the set song priority modal
  * @param {number} songId the mpd song id
  * @returns {void}
@@ -20,24 +29,24 @@ function showSetSongPriority(songId) {
 }
 
 /**
- * Sets song priority
- * @param {Element} target triggering element
- * @returns {void}
+ * Builds the song priority API submission.
+ * @returns {object|null} API submission, or null for a blank priority.
  */
-//eslint-disable-next-line no-unused-vars
-function setSongPriority(target) {
+function createSongPrioritySubmission() {
     const modal = elGetById('modalQueueSetSongPriority');
-    cleanupModal(modal);
     const inputEl = elGetById('modalQueueSetSongPriorityPriorityInput');
-    const priority = Number(inputEl.value);
     if (inputEl.value.trim() === '') {
         inputEl.classList.add('is-invalid');
-        return;
+        return null;
     }
-    btnWaiting(target, true);
-
-    sendAPI("MYMPD_API_QUEUE_PRIO_SET", {
-        "songIds": [getData(modal, 'songId')],
-        "priority": priority
-    }, modalClose, true);
+    return {
+        "errorPrefix": 'modalQueueSetSongPriority',
+        "requests": [{
+            "method": "MYMPD_API_QUEUE_PRIO_SET",
+            "params": {
+                "songIds": [getData(modal, 'songId')],
+                "priority": Number(inputEl.value)
+            }
+        }]
+    };
 }

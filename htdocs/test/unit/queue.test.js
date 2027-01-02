@@ -57,13 +57,13 @@ test('append queue routes URI, album, and playlist entities with the correct pla
         {
             method: 'MYMPD_API_QUEUE_APPEND_ALBUMS',
             params: { albumids: ['album-1'], play: true },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_APPEND_PLAYLISTS',
             params: { plists: ['Favorites'], play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         }
     ]);
@@ -81,25 +81,25 @@ test('append queue adapts search, search-directory, album-tag, and radio request
         {
             method: 'MYMPD_API_QUEUE_APPEND_SEARCH',
             params: { expression: "Genre == 'Jazz'", sort: 'Title', sortdesc: true, play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_APPEND_SEARCH',
             params: { expression: "Artist == 'Miles Davis'", sort: 'Album', sortdesc: false, play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_APPEND_ALBUM_TAG',
             params: { albumid: 'album-2', tag: 'work', value: '4', play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_APPEND_PLAYLISTS',
             params: { plists: ['radio:favorite-1'], play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         }
     ]);
@@ -117,25 +117,25 @@ test('insert and replace queue wrappers preserve position and play options', () 
         {
             method: 'MYMPD_API_QUEUE_INSERT_URIS',
             params: { uris: ['a.flac'], to: 0, whence: 1, play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_INSERT_ALBUM_TAG',
             params: { albumid: 'album-3', tag: 'disc', value: '2', to: 0, whence: 1, play: true },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_REPLACE_SEARCH',
             params: { expression: 'Title == "Blue"', sort: 'Date', sortdesc: true, play: false },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         },
         {
             method: 'MYMPD_API_QUEUE_REPLACE_URIS',
             params: { uris: ['/music'], play: true },
-            callback: undefined,
+            callback: null,
             isCurrent: true
         }
     ]);

@@ -28,11 +28,10 @@ function createAPIContext(globals = {}) {
     return { context: context, requests: requests };
 }
 
-test('stream URI input is sent to the API for backend validation', () => {
+test('stream URI submission is sent to the API for backend validation', () => {
     const input = { value: 'not a URI' };
-    const playlistForm = { classList: { contains: () => false } };
+    const playlistForm = { classList: { contains: () => true } };
     const context = vm.createContext({
-        cleanupModalId() {},
         getDataId(id, key) {
             return key === 'type' ? 'stream' : [];
         },
@@ -42,24 +41,15 @@ test('stream URI input is sent to the API for backend validation', () => {
         elGetById(id) {
             return id === 'modalPlaylistAddToUrisInput' ? input : playlistForm;
         },
-        btnWaiting() {},
-        appendPlaylist(type, entities) {
-            assert.equal(type, 'stream');
-            assert.deepEqual(Array.from(entities), ['not a URI']);
-        },
-        insertPlaylist() {},
-        replacePlaylist() {},
-        appendQueue() {},
-        appendPlayQueue() {},
-        insertAfterCurrentQueue() {},
-        insertPlayAfterCurrentQueue() {},
-        replaceQueue() {},
-        replacePlayQueue() {},
-        modalClose() {}
+        logError() {}
     });
+    loadScript(context, 'app/actions/queue.js');
     loadScript(context, 'dialogs/modalPlaylistAddTo.js');
 
-    context.addToPlaylist({});
+    const submission = context.createPlaylistAddToSubmission();
+
+    assert.equal(submission.requests[0].method, 'MYMPD_API_QUEUE_APPEND_URIS');
+    assert.deepEqual(Array.from(submission.requests[0].params.uris), ['not a URI']);
 });
 
 test('random queue quantity is passed through for backend validation', () => {
@@ -77,11 +67,11 @@ test('random queue quantity is passed through for backend validation', () => {
     });
     loadScript(context, 'dialogs/modalQueueAddTo.js');
 
-    context.addRandomToQueue({});
+    const submission = context.createRandomQueueSubmission();
 
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_QUEUE_ADD_RANDOM');
-    assert.equal(requests[0].params.quantity, 1001);
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].method, 'MYMPD_API_QUEUE_ADD_RANDOM');
+    assert.equal(submission.requests[0].params.quantity, 1001);
 });
 
 test('queue priority keeps the blank-to-zero guard but delegates its range to the backend', () => {
@@ -96,15 +86,14 @@ test('queue priority keeps the blank-to-zero guard but delegates its range to th
     });
     loadScript(context, 'dialogs/modalQueueSetSongPriority.js');
 
-    context.setSongPriority({});
+    assert.equal(context.createSongPrioritySubmission(), null);
     assert.equal(requests.length, 0);
 
     input.value = '300';
-    context.getData = () => 17;
-    context.setSongPriority.call(context, {});
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].params.priority, 300);
-    assert.deepEqual(Array.from(requests[0].params.songIds), [17]);
+    const submission = context.createSongPrioritySubmission();
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].params.priority, 300);
+    assert.deepEqual(Array.from(submission.requests[0].params.songIds), [17]);
 });
 
 test('position conversion is sent to the API without duplicate range and integer checks', () => {
@@ -120,11 +109,11 @@ test('position conversion is sent to the API without duplicate range and integer
     });
     loadScript(context, 'dialogs/modalSetSongPos.js');
 
-    context.setSongPos({});
+    const submission = context.createSongPositionSubmission();
 
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_QUEUE_MOVE_POSITION');
-    assert.equal(requests[0].params.to, 0.5);
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].method, 'MYMPD_API_QUEUE_MOVE_POSITION');
+    assert.equal(submission.requests[0].params.to, 0.5);
 });
 
 test('smart playlist name goes to the backend and blank maxentries cannot become zero', () => {

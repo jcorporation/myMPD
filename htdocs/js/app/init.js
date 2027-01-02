@@ -270,6 +270,8 @@ function appInit() {
     initModalPlaylistRename();
     initModalQueueAddTo();
     initModalQueueSave();
+    initModalQueueSetSongPriority();
+    initModalSetSongPos();
     initModalRadioFavoriteEdit();
     initModalSettings();
     initModalSettingsConnection();

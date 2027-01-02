@@ -3,12 +3,13 @@
         <h5 class="dialog-title" id="modalPlaylistAddToDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-plus-circle"></span> <span id="addToPlaylistCaption" data-phrase="Add to playlist"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
+    <form id="modalPlaylistAddToForm" novalidate="novalidate" data-submit-success="close">
     <div class="dialog-body">
         <div id="modalPlaylistAddToAddStreamFrm" class="d-none">
             <div class="row mb-5">
                 <label class="sm:col-4 col-form-label" for="modalPlaylistAddToUrisInput" data-phrase="Stream URI"></label>
                 <div class="sm:col-8">
-                    <input class="form-control" id="modalPlaylistAddToUrisInput" data-placeholder-phrase="http://uri.to/stream.mp3" />
+                    <input class="form-control" id="modalPlaylistAddToUrisInput" data-validation-path="uris" data-placeholder-phrase="http://uri.to/stream.mp3" />
                     <div class="invalid-feedback" data-phrase="Invalid URI"></div>
                 </div>
             </div>
@@ -46,7 +47,7 @@
                 <label class="sm:col-4 col-form-label" for="modalPlaylistAddToPlistInput" data-phrase="Playlist"></label>
                 <div class="sm:col-8 position-relative">
                     <div class="btn-group d-flex">
-                        <input data-is="mympd-select-search" id="modalPlaylistAddToPlistInput" data-placeholder-phrase="Choose a playlist or enter a new playlist name" class="form-control" />
+                        <input data-is="mympd-select-search" id="modalPlaylistAddToPlistInput" data-validation-path="plist" data-placeholder-phrase="Choose a playlist or enter a new playlist name" class="form-control" />
                     </div>
                     <div class="invalid-feedback" data-phrase="Choose a playlist or enter a new playlist name"></div>
                 </div>
@@ -84,6 +85,7 @@
     </div>
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "addToPlaylist", "options": ["target"]}' data-phrase="Add"></button>
+        <button type="submit" class="btn-solid theme-primary" data-phrase="Add"></button>
     </div>
+    </form>
 </dialog>

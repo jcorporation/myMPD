@@ -171,55 +171,60 @@ function populatePlaylistSelect(obj, playlistSelectId, selectedPlaylist) {
  * @param {string} type one of song, stream, webradio, dir, search, album, disc, searchdir
  * @param {Array} uris uris to add
  * @param {string} plist playlist to append the uri
- * @param {Function} callback response handling callback
- * @returns {void}
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function appendPlaylist(type, uris, plist, callback) {
+function createPlaylistAppendRequest(type, uris, plist) {
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "plist": plist,
-                "sort": uris[2],
-                "sortdesc": uris[3],
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    "plist": plist,
+                    "sort": uris[2],
+                    "sortdesc": uris[3]
+                }
+            };
         case 'song':
         case 'stream':
         case 'webradio':
         case 'dir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_APPEND_URIS", {
-                "uris": uris,
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_APPEND_URIS",
+                "params": {"uris": uris, "plist": plist}
+            };
         case 'search':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH", {
-                "expression": uris[0],
-                "plist": plist,
-                "sort": uris[1],
-                "sortdesc": uris[2],
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_APPEND_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    "plist": plist,
+                    "sort": uris[1],
+                    "sortdesc": uris[2]
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUMS", {
-                "albumids": uris,
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUMS",
+                "params": {"albumids": uris, "plist": plist}
+            };
         case 'disc':
         case 'work':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_APPEND_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    "plist": plist
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
     }
 }
+
 
 /**
  * Inserts entries into a playlist
@@ -227,115 +232,123 @@ function appendPlaylist(type, uris, plist, callback) {
  * @param {Array} uris uris to add
  * @param {string} plist playlist to insert the uri
  * @param {number} to position to insert
- * @param {Function} callback response handling callback
- * @returns {void}
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function insertPlaylist(type, uris, plist, to, callback) {
+function createPlaylistInsertRequest(type, uris, plist, to) {
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "plist": plist,
-                "to": to,
-                "sort": uris[2],
-                "sortdesc": uris[3],
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    "plist": plist,
+                    "to": to,
+                    "sort": uris[2],
+                    "sortdesc": uris[3]
+                }
+            };
         case 'song':
         case 'stream':
         case 'webradio':
         case 'dir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_URIS", {
-                "uris": uris,
-                "plist": plist,
-                "to": to
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_INSERT_URIS",
+                "params": {"uris": uris, "plist": plist, "to": to}
+            };
         case 'search':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH", {
-                "expression": uris[0],
-                "plist": plist,
-                "to": to,
-                "sort": uris[1],
-                "sortdesc": uris[2],
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_INSERT_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    "plist": plist,
+                    "to": to,
+                    "sort": uris[1],
+                    "sortdesc": uris[2]
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUMS", {
-                "albumids": uris,
-                "plist": plist,
-                "to": to
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUMS",
+                "params": {"albumids": uris, "plist": plist, "to": to}
+            };
         case 'disc':
         case 'work':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "plist": plist,
-                "to": to
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_INSERT_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    "plist": plist,
+                    "to": to
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
     }
 }
+
 
 /**
  * Replaces a playlist
  * @param {string} type one of song, stream, webradio, dir, search, album, disc, searchdir
  * @param {Array} uris uris to add
  * @param {string} plist playlist to replace
- * @param {Function} callback response handling callback
- * @returns {void}
+ * @returns {object|null} API request, or null for an unsupported type
  */
-function replacePlaylist(type, uris, plist, callback) {
+function createPlaylistReplaceRequest(type, uris, plist) {
     switch(type) {
         case 'searchdir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_REPLACE_SEARCH", {
-                "expression": createBaseSearchExpression(uris[0], uris[1]),
-                "plist": plist,
-                "sort": uris[2],
-                "sortdesc": uris[3]
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_REPLACE_SEARCH",
+                "params": {
+                    "expression": createBaseSearchExpression(uris[0], uris[1]),
+                    "plist": plist,
+                    "sort": uris[2],
+                    "sortdesc": uris[3]
+                }
+            };
         case 'song':
         case 'stream':
         case 'webradio':
         case 'dir':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_REPLACE_URIS", {
-                "uris": uris,
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_REPLACE_URIS",
+                "params": {"uris": uris, "plist": plist}
+            };
         case 'search':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_REPLACE_SEARCH", {
-                "expression": uris[0],
-                "plist": plist,
-                "sort": uris[1],
-                "sortdesc": uris[2],
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_REPLACE_SEARCH",
+                "params": {
+                    "expression": uris[0],
+                    "plist": plist,
+                    "sort": uris[1],
+                    "sortdesc": uris[2]
+                }
+            };
         case 'album':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUMS", {
-                "albumids": uris,
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUMS",
+                "params": {"albumids": uris, "plist": plist}
+            };
         case 'disc':
         case 'work':
-            sendAPI("MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUM_TAG", {
-                "albumid": uris[0],
-                "tag": type,
-                "value": uris[1].toString(),
-                "plist": plist
-            }, callback, true);
-            break;
+            return {
+                "method": "MYMPD_API_PLAYLIST_CONTENT_REPLACE_ALBUM_TAG",
+                "params": {
+                    "albumid": uris[0],
+                    "tag": type,
+                    "value": uris[1].toString(),
+                    "plist": plist
+                }
+            };
         default:
             logError('Invalid type: ' + type);
+            return null;
     }
 }
+
 
 /**
  * Deletes playlists and shows a confirmation modal before
