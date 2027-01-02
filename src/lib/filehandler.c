@@ -96,7 +96,7 @@ time_t get_mtime_at(int dir_fd, const char *filename) {
  * @param silent true to report only errors
  * @return enum testdir_status
  */
-int testdir(const char *desc, const char *dir_name, bool create, bool silent) {
+enum testdir_status testdir(const char *desc, const char *dir_name, bool create, bool silent) {
     DIR* dir = opendir(dir_name);
     if (dir != NULL) {
         closedir(dir);

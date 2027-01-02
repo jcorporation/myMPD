@@ -115,11 +115,11 @@ static const struct t_subdirs_entry cachedir_subdirs[] = {
  * @param description descriptive name for logging
  * @return enum testdir_status
  */
-static bool check_dir(const char *parent, const char *subdir, const char *description) {
+static enum testdir_status check_dir(const char *parent, const char *subdir, const char *description) {
     sds testdirname = sdscatfmt(sdsempty(), "%s/%s", parent, subdir);
-    int rc = testdir(description, testdirname, true, false);
+    enum testdir_status test_dir_rc = testdir(description, testdirname, true, false);
     FREE_SDS(testdirname);
-    return rc;
+    return test_dir_rc;
 }
 
 /**
@@ -129,7 +129,7 @@ static bool check_dir(const char *parent, const char *subdir, const char *descri
  */
 static bool check_dirs(struct t_config *config) {
     //create the cache directory
-    int testdir_rc = testdir("Cache dir", config->cachedir, true, false);
+    enum testdir_status testdir_rc = testdir("Cache dir", config->cachedir, true, false);
     if (testdir_rc == DIR_CREATE_FAILED) {
         return false;
     }
