@@ -20,6 +20,8 @@ function initModalSettings() {
     // initialize myMPD custom elements
     initElements(elGetById('modalSettings'));
     const settingsModal = elGetById('modalSettings');
+    const settingsForm = /** @type {HTMLFormElement} */ (elGetById('modalSettingsForm'));
+    submitFormAPI(settingsForm, createModalSettingsSubmission);
     const settingsModalBody = elGetById('modalSettingsBody');
     const settingsNav = elGetById('modalSettingsNav');
     const settingsScrollSpy = MympdBootstrap.ScrollSpy.getOrCreateInstance(settingsModalBody, {
@@ -344,115 +346,61 @@ function saveLocalSettings() {
 }
 
 /**
- * Saves the settings
- * @param {Element} target triggering element
- * @param {boolean} closeModal true = close modal, else not
- * @returns {void}
+ * Builds the settings API requests from the current settings controls.
+ * @returns {object|null} settings submission or null when client-side validation fails
  */
-//eslint-disable-next-line no-unused-vars
-function saveSettings(target, closeModal) {
-    cleanupModalId('modalSettings');
-
-    const settingsParams = {};
-    settingsParams.webuiSettings = {};
-    if (formToJson('modalSettings', settingsParams, settingsFields) === true &&
-        formToJson('modalSettings', settingsParams.webuiSettings, settingsWebuiFields) === true &&
-        formToJson('modalSettings', localSettings, settingsLocalFields) === true)
+function createModalSettingsSubmission() {
+    const settingsParams = { "webuiSettings": {} };
+    if (formToJson('modalSettings', settingsParams, settingsFields) === false ||
+        formToJson('modalSettings', settingsParams.webuiSettings, settingsWebuiFields) === false ||
+        formToJson('modalSettings', localSettings, settingsLocalFields) === false)
     {
-        if (saveLocalSettings() === false) {
-            modalClose({"error": {"message": "Can not save browser specific settings to localStorage"}});
-            return;
-        }
-        // from hours to seconds
-        settingsParams.smartplsInterval = settingsParams.smartplsInterval * 60 * 60;
-        // manual fields
-        settingsParams.smartplsGenerateTagList = getTagMultiSelectValues(elGetById('modalSettingsGeneratePlsTagsList'), false);
-        settingsParams.tagList = getTagMultiSelectValues(elGetById('modalSettingsEnabledTagsList'), false);
-        settingsParams.tagListSearch = getTagMultiSelectValues(elGetById('modalSettingsSearchTagsList'), false);
-        settingsParams.tagListBrowse = getTagMultiSelectValues(elGetById('modalSettingsBrowseTagsList'), false);
-        settingsParams.webuiSettings.feedback = getBtnGroupValueId('modalSettingsFeedbackGroup');
-        settingsParams.webuiSettings.dynamicBackground = getBtnGroupValueId('modalSettingsBackgroundGroup');
-
-
-        validateWebuiSettings(settingsParams);
-
-        btnWaiting(target, true);
-        if (closeModal === true) {
-            sendAPIpartition('default', 'MYMPD_API_SETTINGS_SET', settingsParams, saveSettingsClose, true);
-        }
-        else {
-            sendAPIpartition('default', 'MYMPD_API_SETTINGS_SET', settingsParams, saveSettingsApply, true);
-        }
+        return null;
     }
-}
-
-/**
- * Response handler for MYMPD_API_SETTINGS_SET that closes the modal
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveSettingsClose(obj) {
-    // modal is closed in the next close handler
-    if (modalApply(obj) === true) {
-        savePartitionSettings(true);
+    if (saveLocalSettings() === false) {
+        showModalAlert({"error": {"message": "Can not save browser specific settings to localStorage"}});
+        return null;
     }
-}
 
-/**
- * Response handler for MYMPD_API_SETTINGS_SET
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveSettingsApply(obj) {
-    if (modalApply(obj) === true) {
-        savePartitionSettings(false);
+    // from hours to seconds
+    settingsParams.smartplsInterval = settingsParams.smartplsInterval * 60 * 60;
+    // manual fields
+    settingsParams.smartplsGenerateTagList = getTagMultiSelectValues(elGetById('modalSettingsGeneratePlsTagsList'), false);
+    settingsParams.tagList = getTagMultiSelectValues(elGetById('modalSettingsEnabledTagsList'), false);
+    settingsParams.tagListSearch = getTagMultiSelectValues(elGetById('modalSettingsSearchTagsList'), false);
+    settingsParams.tagListBrowse = getTagMultiSelectValues(elGetById('modalSettingsBrowseTagsList'), false);
+    settingsParams.webuiSettings.feedback = getBtnGroupValueId('modalSettingsFeedbackGroup');
+    settingsParams.webuiSettings.dynamicBackground = getBtnGroupValueId('modalSettingsBackgroundGroup');
+    validateWebuiSettings(settingsParams);
+
+    const partitionParams = {};
+    if (formToJson('modalSettings', partitionParams, settingsPartitionFields) === false) {
+        return null;
     }
-}
+    if (partitionParams.streamUri !== '' &&
+        partitionParams.mpdStreamPort === 0)
+    {
+        // use default stream port if stream uri is defined
+        partitionParams.mpdStreamPort = defaults["PARTITION_MPD_STREAM_PORT"];
+    }
 
-/**
- * Saves the partition specific settings
- * @param {boolean} closeModal true = close modal, else not
- * @returns {void}
- */
-function savePartitionSettings(closeModal) {
-    const settingsParams = {};
-    if (formToJson('modalSettings', settingsParams, settingsPartitionFields) === true) {
-        if (settingsParams.streamUri !== '' &&
-            settingsParams.mpdStreamPort === 0)
-        {
-            // use default stream port if stream uri is defined
-            console.log('reseting stream port');
-            settingsParams.mpdStreamPort = defaults["PARTITION_MPD_STREAM_PORT"];
+    return {
+        "errorPrefix": "modalSettings",
+        "requests": [
+            {
+                "partition": "default",
+                "method": "MYMPD_API_SETTINGS_SET",
+                "params": settingsParams
+            },
+            {
+                "method": "MYMPD_API_PARTITION_SAVE",
+                "params": partitionParams
+            }
+        ],
+        "onSuccess"() {
+            getSettings(parseSettings);
         }
-        if (closeModal === true) {
-            sendAPI('MYMPD_API_PARTITION_SAVE', settingsParams, savePartitionSettingsClose, true);
-        }
-        else {
-            sendAPI('MYMPD_API_PARTITION_SAVE', settingsParams, savePartitionSettingsApply, true);
-        }
-    }
-}
-
-/**
- * Response handler for MYMPD_API_PARTITION_SAVE that closes the modal
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function savePartitionSettingsApply(obj) {
-    if (modalApply(obj) === true) {
-        getSettings(parseSettings);
-    }
-}
-
-/**
- * Response handler for MYMPD_API_PARTITION_SAVE
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function savePartitionSettingsClose(obj) {
-    if (modalClose(obj) === true) {
-        getSettings(parseSettings);
-    }
+    };
 }
 
 /**

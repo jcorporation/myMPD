@@ -24,7 +24,7 @@
                 <a class="nav-link" href="#modalSettingsNotifications" data-phrase="Notifications"></a>
             </nav>
         </div>
-        <div class="col-12 md:col-8 lg:col-9 min-w-0">
+        <form id="modalSettingsForm" class="col-12 md:col-8 lg:col-9 min-w-0" novalidate="novalidate" data-submit-success="close">
             <section class="myMPDsettingsSection mb-5" id="modalSettingsStartup" aria-labelledby="modalSettingsStartupTitle">
                 <h3 id="modalSettingsStartupTitle" class="mb-5" data-phrase="Startup"></h3>
                 <h4 data-phrase="Startup"></h4>
@@ -261,15 +261,15 @@
                 <h4 data-phrase="Facilities"></h4>
                 <div id="modalSettingsFacilitiesFrm"></div>
             </section>
-        </div>
+        </form>
     </div>
     <div class="dialog-footer justify-content-between">
         <div>
             <button type="button" class="btn-solid theme-secondary me-3" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
         </div>
         <div>
-            <button type="button" class="btn-solid theme-primary me-3 myMPDprotected bi bi-lock" data-href='{"cmd": "saveSettings", "options": ["target", false]}' data-phrase="Apply"></button>
-            <button type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-href='{"cmd": "saveSettings", "options": ["target", true]}' data-phrase="Save"></button>
+            <button type="submit" form="modalSettingsForm" class="btn-solid theme-primary me-3 myMPDprotected bi bi-lock" data-submit-success="keep-open" data-phrase="Apply"></button>
+            <button type="submit" form="modalSettingsForm" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
         </div>
     </div>
 </dialog>
