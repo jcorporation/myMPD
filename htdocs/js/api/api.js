@@ -243,10 +243,13 @@ async function sendAPIpartition(partition, method, params, callback, onerror, is
 
 /**
  * Classifies the API response shape without triggering UI or callback effects.
- * @param {object} obj Parsed JSON-RPC response object.
+ * @param {object|null} obj Parsed JSON-RPC response object.
  * @returns {ApiResponseKind} The response category.
  */
 function getApiResponseKind(obj) {
+    if (obj === null) {
+        return 'invalid';
+    }
     if (obj.error &&
         typeof obj.error.message === 'string')
     {
@@ -267,7 +270,7 @@ function getApiResponseKind(obj) {
 
 /**
  * Validates the JSON-RPC API response and calls the callback function
- * @param {object} obj parsed json rpc response object
+ * @param {object|null} obj parsed json rpc response object
  * @param {Function|null} callback callback function
  * @param {boolean} onerror true = execute callback also on error
  * @param {Function} [isCurrent] returns whether this response is still relevant

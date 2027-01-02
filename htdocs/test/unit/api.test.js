@@ -97,7 +97,8 @@ test('classifies API responses by the first recognized response field', () => {
         [{ result: { method: 'MYMPD_API_DONE' } }, 'result'],
         [{ error: { message: 42 }, result: { method: 'MYMPD_API_DONE' } }, 'result'],
         [{ error: { message: 42 } }, 'invalid'],
-        [{}, 'invalid']
+        [{}, 'invalid'],
+        [null, 'invalid']
     ];
 
     for (const [response, expectedKind] of cases) {
@@ -172,7 +173,7 @@ test('invalid API response becomes the generic error only when passed to the cal
     apiEffects.errors.length = 0;
     const callbackResponses = [];
 
-    checkAPIresponse({ unexpected: true }, (response) => callbackResponses.push(response), true);
+    checkAPIresponse(null, (response) => callbackResponses.push(response), true);
 
     assert.equal(apiEffects.errors.length, 1);
     assert.equal(callbackResponses.length, 1);
