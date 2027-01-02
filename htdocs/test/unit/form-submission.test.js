@@ -28,6 +28,7 @@ const context = vm.createContext({
 });
 loadScript(context, 'views/forms/validation.js');
 loadScript(context, 'views/forms/forms.js');
+loadScript(context, 'dialogs/modalPlaylistRename.js');
 context.highlightInvalidInput = function(formId, response) {
     renderedErrors.push({ formId, response });
     return response.fieldHandled;
@@ -48,6 +49,7 @@ context.uiElements = {};
 loadScript(context, 'views/screens/settings.js');
 const bindFormSubmit = vm.runInContext('bindFormSubmit', context);
 const submitFormAPI = vm.runInContext('submitFormAPI', context);
+const initModalPlaylistRename = vm.runInContext('initModalPlaylistRename', context);
 const saveView = vm.runInContext('saveView', context);
 const createViewProfileControls = vm.runInContext('createViewProfileControls', context);
 
@@ -296,6 +298,64 @@ test('submitFormAPI lets client checks cancel before dispatch', () => {
     assert.equal(form.noValidate, true);
     assert.strictEqual(clearedForms.at(-1), form);
     assert.equal(requests.length, 0);
+});
+
+test('playlist rename uses the shared form lifecycle, maps errors, and retries before closing', () => {
+    requests.length = 0;
+    renderedErrors.length = 0;
+    waitingStates.length = 0;
+    cleanedModals.length = 0;
+    modalAlerts.length = 0;
+    hiddenModals.length = 0;
+    const form = createForm('modalPlaylistRenameForm');
+    const dialog = { id: 'modalPlaylistRename' };
+    const sourceName = { value: 'Original' };
+    const newName = { value: '   ' };
+    form.dialog = dialog;
+    form.dataset.submitSuccess = 'close';
+    context.elGetById = function(id) {
+        return {
+            modalPlaylistRenameForm: form,
+            modalPlaylistRenamePlistInput: sourceName,
+            modalPlaylistRenameNewNameInput: newName
+        }[id];
+    };
+    context.uiElements.modalPlaylistRename = { hide() { hiddenModals.push(dialog.id); } };
+    initModalPlaylistRename();
+
+    const submitter = { dataset: {} };
+    let prevented = false;
+    form.listeners.submit({
+        submitter,
+        preventDefault() { prevented = true; }
+    });
+
+    assert.equal(form.noValidate, true);
+    assert.equal(prevented, true);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, 'MYMPD_API_PLAYLIST_RENAME');
+    assert.equal(requests[0].params.plist, 'Original');
+    assert.equal(requests[0].params.newName, '');
+    assert.equal(requests[0].onerror, true);
+    assert.deepEqual(hiddenModals, []);
+    requests[0].callback({
+        "error": { "message": 'Invalid name', "data": { "path": '$.params.newName' } },
+        "fieldHandled": true
+    });
+
+    assert.equal(renderedErrors[0].formId, 'modalPlaylistRenameForm');
+    assert.deepEqual(modalAlerts, []);
+    assert.deepEqual(hiddenModals, []);
+    assert.equal(waitingStates.at(-1).waiting, false);
+
+    newName.value = '  Renamed playlist  ';
+    form.listeners.submit({ submitter: null, preventDefault() {} });
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].params.newName, 'Renamed playlist');
+    requests[1].callback({ "result": { "message": 'ok' } });
+
+    assert.deepEqual(hiddenModals, ['modalPlaylistRename']);
+    assert.equal(cleanedModals.length, 2);
 });
 
 test('profile Save As uses the shared API form lifecycle without native constraints', () => {

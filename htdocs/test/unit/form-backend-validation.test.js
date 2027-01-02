@@ -160,10 +160,8 @@ test('smart playlist name goes to the backend and blank maxentries cannot become
     assert.equal(requests[0].params.maxentries, 0);
 });
 
-test('playlist rename, copy, and move pass blank names to backend validation', () => {
+test('playlist copy and move pass blank names to backend validation', () => {
     const elements = {
-        modalPlaylistRenamePlistInput: { value: 'Original' },
-        modalPlaylistRenameNewNameInput: { value: '   ' },
         modalPlaylistCopy: {},
         modalPlaylistCopyDstPlistInput: { value: '   ' },
         modalPlaylistMoveTo: {},
@@ -181,22 +179,18 @@ test('playlist rename, copy, and move pass blank names to backend validation', (
             return '0';
         }
     });
-    loadScript(context, 'dialogs/modalPlaylistRename.js');
     loadScript(context, 'dialogs/modalPlaylistCopy.js');
     loadScript(context, 'dialogs/modalPlaylistMoveTo.js');
 
-    context.renamePlaylist({});
     context.copyPlaylist({});
     context.moveToPlaylist({});
 
     assert.deepEqual(requests.map(request => request.method), [
-        'MYMPD_API_PLAYLIST_RENAME',
         'MYMPD_API_PLAYLIST_COPY',
         'MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST'
     ]);
-    assert.equal(requests[0].params.newName, '');
+    assert.equal(requests[0].params.dstPlist, '');
     assert.equal(requests[1].params.dstPlist, '');
-    assert.equal(requests[2].params.dstPlist, '');
 });
 
 test('queue save passes an empty playlist name to backend validation', () => {

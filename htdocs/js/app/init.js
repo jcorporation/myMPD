@@ -267,6 +267,7 @@ function appInit() {
     initModalPartitionOutputs();
     initModalPartitions();
     initModalPlaylistAddTo();
+    initModalPlaylistRename();
     initModalQueueAddTo();
     initModalQueueSave();
     initModalRadioFavoriteEdit();

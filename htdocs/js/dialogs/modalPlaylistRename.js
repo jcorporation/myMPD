@@ -6,6 +6,27 @@
 /** @module modalPlaylistRename_js */
 
 /**
+ * Initializes the playlist rename form.
+ * @returns {void}
+ */
+function initModalPlaylistRename() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalPlaylistRenameForm'));
+    submitFormAPI(form, function() {
+        const newNameInput = elGetById('modalPlaylistRenameNewNameInput');
+        newNameInput.value = newNameInput.value.trim();
+        return {
+            "requests": [{
+                "method": "MYMPD_API_PLAYLIST_RENAME",
+                "params": {
+                    "plist": elGetById('modalPlaylistRenamePlistInput').value,
+                    "newName": newNameInput.value
+                }
+            }]
+        };
+    });
+}
+
+/**
  * Shows the rename playlist modal
  * @param {string} from original playlist name
  * @returns {void}
@@ -16,20 +37,4 @@ function showRenamePlaylist(from) {
     elGetById('modalPlaylistRenamePlistInput').value = from;
     elGetById('modalPlaylistRenameNewNameInput').value = '';
     uiElements.modalPlaylistRename.show();
-}
-
-/**
- * Renames the playlist
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function renamePlaylist(target) {
-    cleanupModalId('modalPlaylistRename');
-    const newName = elGetById('modalPlaylistRenameNewNameInput').value.trim();
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_PLAYLIST_RENAME", {
-        "plist": elGetById('modalPlaylistRenamePlistInput').value,
-        "newName": newName
-    }, modalClose, true);
 }
