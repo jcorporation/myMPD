@@ -221,7 +221,7 @@ function showNotification(message, facility, severityName) {
 
     if (settings.webuiSettings.notifyWeb === true) {
         try {
-            const notification = new Notification(message, {icon: 'assets/favicon.ico'});
+            const notification = new Notification(message, {icon: 'assets/appicon-192.png'});
             setTimeout(notification.close.bind(notification), 3000);
         }
         catch (err) {
