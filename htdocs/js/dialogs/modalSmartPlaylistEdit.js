@@ -174,22 +174,6 @@ function createSmartPlaylistSubmission() {
     };
 }
 
-/**
- * Legacy direct save entry point; the modal Save button submits its form.
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function saveSmartPlaylist(target) {
-    cleanupModalId('modalSmartPlaylistEdit');
-    const submission = createSmartPlaylistSubmission();
-    if (submission === null) {
-        return;
-    }
-    btnWaiting(target, true);
-    const request = submission.requests[0];
-    sendAPI(request.method, request.params, modalClose, true);
-}
 
 /**
  * Adds a default smart playlist

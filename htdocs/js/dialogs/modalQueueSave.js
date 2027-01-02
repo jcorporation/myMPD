@@ -71,19 +71,3 @@ function toggleSaveQueueMode(target) {
         elShow(input.nextElementSibling);
     }
 }
-
-/**
- * Saves the queue as a playlist
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function saveQueue(target) {
-    cleanupModalId('modalQueueSave');
-    const plist = getDataId('modalQueueSavePlistInput', 'value').trim();
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_QUEUE_SAVE", {
-        "plist": plist,
-        "mode": getBtnGroupValueId('modalQueueSaveModeInput')
-    }, modalClose, true);
-}

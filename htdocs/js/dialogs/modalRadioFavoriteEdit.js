@@ -121,35 +121,6 @@ function createRadioFavoriteSubmission() {
     };
 }
 
-/**
- * Legacy direct save entry point; the modal Save button submits its form.
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function saveRadioFavorite(target) {
-    cleanupModalId('modalRadioFavoriteEdit');
-    const submission = createRadioFavoriteSubmission();
-    if (submission === null) {
-        return;
-    }
-    btnWaiting(target, true);
-    sendAPI(submission.requests[0].method, submission.requests[0].params, saveRadioFavoriteCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_WEBRADIO_FAVORITE_SAVE jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveRadioFavoriteCheckError(obj) {
-    if (modalApply(obj) === true) {
-        uiElements.modalRadioFavoriteEdit.hide();
-        if (app.current.view === 'RadioFavorites') {
-            handleRadioFavorites();
-        }
-    }
-}
 
 /**
  * Checks the local webradio favorite against the webradioDB entry

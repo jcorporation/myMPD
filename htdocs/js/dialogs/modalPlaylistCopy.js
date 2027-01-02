@@ -42,22 +42,3 @@ function createPlaylistCopySubmission() {
         }]
     };
 }
-
-/**
- * Copies the playlist to another playlist
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function copyPlaylist(target) {
-    const modal = elGetById('modalPlaylistCopy');
-    cleanupModal(modal);
-    const dstPlist = elGetById('modalPlaylistCopyDstPlistInput').value.trim();
-    const mode = getRadioBoxValueId('modalPlaylistCopyMode');
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_PLAYLIST_COPY", {
-        "srcPlists": getData(modal, 'srcPlists'),
-        "dstPlist": dstPlist,
-        "mode": Number(mode)
-    }, modalClose, true);
-}

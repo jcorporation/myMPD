@@ -252,7 +252,7 @@ test('radio favorite delegates name, URI and bitrate range while retaining blank
     assert.equal(submission.requests[0].params.bitrate, 4096);
 });
 
-test('empty timer name goes to backend validation while weekdays remain a UI rule', () => {
+test('empty timer name goes to backend validation and selected weekdays remain in the payload', () => {
     const inputs = {
         modalTimerNameInput: { value: '' },
         modalTimerActionInput: { selectedIndex: 0, options: [{ parentNode: {} }] },

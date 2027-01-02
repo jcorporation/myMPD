@@ -49,23 +49,3 @@ function createPlaylistMoveSubmission() {
         }]
     };
 }
-
-/**
- * Adds the selected elements from the "move to playlist" modal to the playlist
- * @param {Element} target triggering element
- * @returns {void}
- */
-//eslint-disable-next-line no-unused-vars
-function moveToPlaylist(target) {
-    const modal = elGetById('modalPlaylistMoveTo');
-    cleanupModal(modal);
-    const dstPlist = elGetById('modalPlaylistMoveToDstPlistInput').value.trim();
-    const mode = getRadioBoxValueId('modalPlaylistMoveToPos');
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST", {
-        "srcPlist": getData(modal, 'srcPlist'),
-        "dstPlist": dstPlist,
-        "positions": getData(modal, 'positions'),
-        "mode": Number(mode)
-    }, modalClose, true);
-}
