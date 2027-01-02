@@ -13,16 +13,35 @@
 #include "src/mympd_api/lua_mympd_state.h"
 #include "src/mympd_client/tags.h"
 
+/** Metatable tag used to validate the private config pointer wrapper. */
+#define LUA_CONFIG_METATABLE "mympd.config"
+/** Registry key keeps the config pointer inaccessible as a Lua global. */
+#define LUA_CONFIG_REGISTRY_KEY "mympd.config_pointer"
+
 /**
- * Gets the config struct from lua userdata
+ * Gets the config struct from the Lua registry userdata
  * @param lua_vm lua instance
  * @return pointer to mympd config struct
  */
-struct t_config *get_lua_global_config(lua_State *lua_vm) {
-    lua_getglobal(lua_vm, "mympd_config");
-    struct t_config *config = (struct t_config *)lua_touserdata(lua_vm, -1);
+struct t_config *get_lua_config(lua_State *lua_vm) {
+    lua_getfield(lua_vm, LUA_REGISTRYINDEX, LUA_CONFIG_REGISTRY_KEY);
+    struct t_config **config_userdata = (struct t_config **)luaL_testudata(lua_vm, -1, LUA_CONFIG_METATABLE);
+    struct t_config *config = config_userdata != NULL ? *config_userdata : NULL;
     lua_pop(lua_vm, 1);
     return config;
+}
+
+/**
+ * Stores a non-owning config pointer in the Lua registry
+ * @param lua_vm lua instance
+ * @param config pointer to mympd config struct
+ */
+void set_lua_config(lua_State *lua_vm, struct t_config *config) {
+    struct t_config **config_userdata = (struct t_config **)lua_newuserdata(lua_vm, sizeof(*config_userdata));
+    *config_userdata = config;
+    luaL_newmetatable(lua_vm, LUA_CONFIG_METATABLE);
+    lua_setmetatable(lua_vm, -2);
+    lua_setfield(lua_vm, LUA_REGISTRYINDEX, LUA_CONFIG_REGISTRY_KEY);
 }
 
 /**

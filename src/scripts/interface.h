@@ -19,7 +19,8 @@
 #include <lualib.h>
 #include <stdbool.h>
 
-struct t_config *get_lua_global_config(lua_State *lua_vm);
+struct t_config *get_lua_config(lua_State *lua_vm);
+void set_lua_config(lua_State *lua_vm, struct t_config *config);
 void populate_lua_table(lua_State *lua_vm, struct t_list *lua_mympd_state);
 void populate_lua_table_field_mpd_song(lua_State *lua_vm, const char *key, const struct mpd_song *song);
 void populate_lua_table_field_p(lua_State *lua_vm, const char *key, const char *value);

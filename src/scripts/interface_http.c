@@ -61,7 +61,7 @@ static void lua_push_http_reply(lua_State *lua_vm, sds reply) {
  * @return number of variables on the stack with the response
  */
 int lua_http_client(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 5) {
         MYMPD_LOG_ERROR(NULL, "Lua - mympd_api_http_client: invalid number of arguments");
@@ -144,7 +144,7 @@ int lua_http_client(lua_State *lua_vm) {
  * @return number of variables on the stack with the response
  */
 int lua_http_download(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 4) {
         MYMPD_LOG_ERROR(NULL, "Lua - http_download: invalid number of arguments: %d", n);
@@ -260,7 +260,7 @@ int lua_http_download(lua_State *lua_vm) {
  * @return number of elements pushed to lua stack
  */
 int lua_http_serve_file(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 2) {
         MYMPD_LOG_ERROR(NULL, "Lua - http_serve_file: Invalid number of arguments");
@@ -317,7 +317,7 @@ int lua_http_serve_file(lua_State *lua_vm) {
  * @return number of elements pushed to lua stack
  */
 int lua_http_serve_http_cache_file(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 1) {
         MYMPD_LOG_ERROR(NULL, "Lua - http_serve_cache_file: Invalid number of arguments");

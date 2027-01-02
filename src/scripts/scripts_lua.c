@@ -292,9 +292,8 @@ static int save_bytecode(lua_State *lua_vm, struct t_script_list_data *data) {
 static void populate_lua_global_vars(struct t_scripts_state *scripts_state,
         struct t_script_thread_arg *script_arg, struct t_list *arguments)
 {
-    // Set myMPD config as a global
-    lua_pushlightuserdata(script_arg->lua_vm, script_arg->config);
-    lua_setglobal(script_arg->lua_vm, "mympd_config");
+    // Store myMPD config for C bindings in the Lua registry
+    set_lua_config(script_arg->lua_vm, script_arg->config);
     // Set global mympd_env lua table
     lua_newtable(script_arg->lua_vm);
     populate_lua_table_field_p(script_arg->lua_vm, "partition", script_arg->partition);

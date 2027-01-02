@@ -29,7 +29,7 @@
  * @return number of elements pushed to lua stack
  */
 int lua_caches_tmp_file(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     char filename[21];
     errno = 0;
     randstring(filename, 21);
@@ -86,7 +86,7 @@ int lua_caches_update_mtime(lua_State *lua_vm) {
  * @return number of elements pushed to lua stack
  */
 int lua_caches_images_write(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 4) {
         MYMPD_LOG_ERROR(NULL, "Lua - caches_images_write: Invalid number of arguments");
@@ -159,7 +159,7 @@ int lua_caches_images_write(lua_State *lua_vm) {
  * @return number of elements pushed to lua stack
  */
 int lua_caches_lyrics_write(lua_State *lua_vm) {
-    struct t_config *config = get_lua_global_config(lua_vm);
+    struct t_config *config = get_lua_config(lua_vm);
     int n = lua_gettop(lua_vm);
     if (n != 2) {
         MYMPD_LOG_ERROR(NULL, "Lua - caches_lyrics_write: Invalid number of arguments");
