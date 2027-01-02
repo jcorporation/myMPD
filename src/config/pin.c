@@ -80,7 +80,7 @@ bool pin_set(sds workdir) {
     }
     FREE_SDS(pin);
     FREE_SDS(pin2);
-    return true;
+    return rc;
 }
 
 /**
