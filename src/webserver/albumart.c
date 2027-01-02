@@ -60,7 +60,7 @@ void webserver_send_albumart_redirect(struct mg_connection *nc, sds data) {
     sds uri = NULL;
     unsigned size;
     if (json_get_string_max(data, "$.result.uri", &uri, vcb_isuri, NULL) == true &&
-        json_get_uint(data, "$.result.size", 0, 1, &size, NULL) == true)
+        json_get_uint(data, "$.result.size", 0, 2, &size, NULL) == true)
     {
         sds redirect_uri;
         switch(size) {
