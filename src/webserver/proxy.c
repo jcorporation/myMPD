@@ -193,6 +193,12 @@ void forward_backend_to_frontend_stream(struct mg_connection *nc, int ev, void *
             mg_iobuf_del(&nc->recv, 0, nc->recv.len);
             break;
         case MG_EV_CLOSE: {
+            if (backend_nc_data->frontend_nc != NULL &&
+                backend_nc_data->response_started == false)
+            {
+                backend_nc_data->response_started = true;
+                webserver_send_error(backend_nc_data->frontend_nc, 502, "Backend connection closed before response");
+            }
             handle_backend_close(nc);
             break;
         }
