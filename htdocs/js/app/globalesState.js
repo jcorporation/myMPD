@@ -23,7 +23,14 @@ function parseString(str) {
 
 //Get settings from localStorage
 for (const key in localSettings) {
-    const value = localStorage.getItem(key);
+    let value;
+    try {
+        value = localStorage.getItem(key);
+    }
+    catch {
+        // Browser policies can disable storage; keep the remaining defaults.
+        break;
+    }
     if (value !== null) {
         localSettings[key] = parseString(value);
     }
