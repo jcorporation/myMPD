@@ -71,22 +71,23 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     for (const profile of profiles) {
         profileSelect.appendChild(elCreateText('option', {"value": profile.name}, profile.name));
     }
-    contextMenuBody.appendChild(profileSelect);
-    contextMenuBody.appendChild(elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsProfile'));
+    const profileApplyForm = /** @type {HTMLFormElement} */ (elCreateNodes('form', {"id": 'viewProfileApplyForm', "novalidate": "novalidate"}, [
+        profileSelect,
+        elCreateTextTn('small', {"class": ["myMPDhelp"]}, 'helpViewSettingsProfile')
+    ]));
+    contextMenuBody.appendChild(profileApplyForm);
     const toolbar = elCreateEmpty('div', {"class": ["btn-toolbar", "flex-nowrap", "gap-2", "w-100", "mt-4", "justify-content-between"], "role": "toolbar"});
 
     const toolbarLeft = elCreateEmpty('div', {"class": ["gap-2"]});
 
-    const save = elCreateTextTn('button', {
-        "type": "button",
+    const apply = elCreateTextTn('button', {
+        "id": 'viewProfileApplyButton',
+        "type": "submit",
+        "form": profileApplyForm.id,
         "class": ["btn-solid", "theme-primary", "me-3"],
         "data-phrase": "Apply"
     }, 'Apply');
-    save.addEventListener('click', function(event) {
-        event.preventDefault();
-        saveView(viewName, profileSelect.value);
-    });
-    toolbarLeft.appendChild(save);
+    toolbarLeft.appendChild(apply);
 
     const saveAsGroup = elCreateEmpty('div', {"class": ["btn-group", "me-3"]});
     const saveAs = elCreateTextTn('button', {
@@ -137,6 +138,9 @@ function createViewProfileControls(contextMenuBody, contextMenuFooter, viewName)
     const saveAsMenuInstance = MympdBootstrap.Menu.getOrCreateInstance(saveAs, {
         "placement": "top",
         "reference": saveAsMenuReference
+    });
+    submitFormAPI(profileApplyForm, function(form) {
+        return createViewProfileSaveSubmission(viewName, profileSelect.value, undefined, form.id);
     });
     submitFormAPI(saveAsForm, function(form) {
         name.value = name.value.trim();
@@ -398,16 +402,4 @@ function createViewProfileSaveSubmission(viewName, profileName, onSuccess, error
             }
         }
     };
-}
-
-/**
- * Saves the current view settings to the selected profile and applies it.
- * @param {string} viewName route view ID
- * @param {string} profileName profile name, or Default
- * @returns {void}
- */
-function saveView(viewName, profileName) {
-    const submission = createViewProfileSaveSubmission(viewName, profileName);
-    const request = submission.requests[0];
-    sendAPI(request.method, request.params, submission.onSuccess, false);
 }

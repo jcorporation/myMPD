@@ -65,8 +65,13 @@ function submitFormAPI(form, createSubmission) {
         const handleError = function(obj, requestIndex) {
             resetSubmitting();
             const fieldHandled = highlightInvalidInput(errorPrefix, obj);
-            if (fieldHandled === false && modal !== null) {
-                showModalAlert(obj);
+            if (fieldHandled === false) {
+                if (modal !== null) {
+                    showModalAlert(obj);
+                }
+                else {
+                    showNotification(tn(obj.error.message, obj.error.data), obj.error.facility, obj.error.severity);
+                }
             }
             if (typeof submission.onError === 'function') {
                 submission.onError(obj, fieldHandled, requestIndex);

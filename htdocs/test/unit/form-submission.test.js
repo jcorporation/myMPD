@@ -13,8 +13,15 @@ const clearedForms = [];
 const waitingStates = [];
 const cleanedModals = [];
 const modalAlerts = [];
+const notifications = [];
 const hiddenModals = [];
 const context = vm.createContext({
+    tn(phrase) {
+        return phrase;
+    },
+    showNotification(message, facility, severity) {
+        notifications.push({ message, facility, severity });
+    },
     sendAPI(method, params, callback, onerror) {
         requests.push({ method, params, callback, onerror });
     },
@@ -50,7 +57,6 @@ loadScript(context, 'views/screens/settings.js');
 const bindFormSubmit = vm.runInContext('bindFormSubmit', context);
 const submitFormAPI = vm.runInContext('submitFormAPI', context);
 const initModalPlaylistRename = vm.runInContext('initModalPlaylistRename', context);
-const saveView = vm.runInContext('saveView', context);
 const createViewProfileControls = vm.runInContext('createViewProfileControls', context);
 
 /**
@@ -242,7 +248,26 @@ test('submitFormAPI shows modal fallback for an unmapped error and supports keep
     requests[0].callback(response);
 
     assert.strictEqual(modalAlerts[0], response);
+    assert.deepEqual(notifications, []);
     assert.deepEqual(hiddenModals, []);
+});
+
+test('submitFormAPI shows notification fallback for an unmapped non-modal error', () => {
+    requests.length = 0;
+    notifications.length = 0;
+    const form = createForm('viewProfileApplyForm');
+    const response = {
+        "error": { "message": 'Unable to save', "facility": 'general', "severity": 'error' },
+        "fieldHandled": false
+    };
+
+    submitFormAPI(form, function() {
+        return { "requests": [{ "method": 'MYMPD_API_VIEW_SAVE', "params": {} }] };
+    });
+    form.listeners.submit({ preventDefault() {} });
+    requests[0].callback(response);
+
+    assert.deepEqual(notifications, [{ "message": 'Unable to save', "facility": 'general', "severity": 'error' }]);
 });
 
 test('submitFormAPI keeps the dialog open after a keep-open success', () => {
@@ -430,34 +455,29 @@ test('profile Save As uses the shared API form lifecycle without native constrai
     assert.equal(menuHidden, 1);
     assert.equal(drawerHidden, 1);
     assert.deepEqual(routes.map(route => ({ ...route })), [{ "view": 'LibrarySearch', "profile": 'New profile' }]);
-});
 
-test('saveView applies the profile only after API success', () => {
-    requests.length = 0;
-    let drawerClosed = 0;
-    const routes = [];
-    context.collectViewProfileSettings = () => ({ "viewLibrarySearch": {} });
-    context.getSettings = callback => callback({});
-    context.parseSettings = () => true;
-    context.app = { "current": { "view": 'LibrarySearch', "profile": '' } };
-    context.appGoto = route => routes.push(route);
-    context.elGetById = id => ({ "id": id });
-    context.MympdBootstrap = {
-        "Drawer": {
-            getOrCreateInstance() {
-                return { hide() { drawerClosed++; } };
-            }
-        }
-    };
-    saveView('LibrarySearch', 'My profile');
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_VIEW_SAVE');
-    assert.equal(requests[0].params.name, 'My profile');
-    assert.equal(requests[0].onerror, false);
-    assert.equal(routes.length, 0);
+    const applyForm = created.get('viewProfileApplyForm');
+    const applyButton = created.get('viewProfileApplyButton');
+    const profileSelect = created.get('viewProfileSelect');
+    assert.equal(applyForm.noValidate, true);
+    assert.equal(applyButton.type, 'submit');
+    assert.equal(applyButton.form, 'viewProfileApplyForm');
+    profileSelect.value = 'Default';
+    let applyPrevented = false;
+    applyForm.listeners.submit({
+        submitter: applyButton,
+        preventDefault() { applyPrevented = true; }
+    });
 
-    requests[0].callback({ "result": { "message": 'ok' } });
-
-    assert.equal(drawerClosed, 1);
-    assert.deepEqual(routes.map(route => ({ ...route })), [{ "view": 'LibrarySearch', "profile": 'My profile' }]);
+    assert.equal(applyPrevented, true);
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].method, 'MYMPD_API_VIEW_SAVE');
+    assert.equal(requests[1].params.name, 'Default');
+    assert.equal(requests[1].onerror, true);
+    requests[1].callback({ "result": { "message": 'ok' } });
+    assert.equal(drawerHidden, 2);
+    assert.deepEqual(routes.map(route => ({ ...route })), [
+        { "view": 'LibrarySearch', "profile": 'New profile' },
+        { "view": 'LibrarySearch', "profile": '' }
+    ]);
 });
