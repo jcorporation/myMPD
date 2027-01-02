@@ -179,4 +179,30 @@ UTEST(convert, test_str2float) {
     e = str2float(&i, s);
     ASSERT_EQ(STR2INT_UNDERFLOW, (int)e);
     sdsfree(s);
+
+    s = sdsnew("1e-1000");
+    e = str2float(&i, s);
+    ASSERT_EQ(STR2INT_UNDERFLOW, (int)e);
+    sdsfree(s);
+
+    s = sdsnew("-1e-1000");
+    e = str2float(&i, s);
+    ASSERT_EQ(STR2INT_UNDERFLOW, (int)e);
+    sdsfree(s);
+
+    s = sdsnew("1e-100");
+    e = str2float(&i, s);
+    ASSERT_EQ(STR2INT_UNDERFLOW, (int)e);
+    sdsfree(s);
+
+    s = sdsnew("1e-1000invalid");
+    e = str2float(&i, s);
+    ASSERT_EQ(STR2INT_INCONVERTIBLE, (int)e);
+    sdsfree(s);
+
+    s = sdsnew("0");
+    e = str2float(&i, s);
+    ASSERT_EQ(STR2INT_SUCCESS, (int)e);
+    ASSERT_EQ(0.0F, i);
+    sdsfree(s);
 }
