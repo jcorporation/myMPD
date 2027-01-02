@@ -33,6 +33,11 @@
   --bs-theme-contrast: var(--bs-theme-fg);
 }
 
+.nav-tabs {
+  --bs-nav-tabs-border-color: var(--mympd-navbar-bg);
+  --bs-nav-tabs-link-active-bg: var(--bs-bg-body);
+}
+
 .input-group {
   --bs-input-group-addon-border-color: var(--bs-secondary-bg);
 }
@@ -1139,7 +1144,7 @@ a.myMPDdownload.bi::before {
 
 .nav-link.active,
 .nav-link:active {
-  background-color: var(--mympd-selected-dark);
+  background-color: var(--bs-bg-body);
 }
 
 /* inner button for inputs */

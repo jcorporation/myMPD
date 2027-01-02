@@ -1,7 +1,7 @@
 <dialog class="dialog dialog-lg" id="modalPlayback" tabindex="-1" aria-labelledby="modalPlaybackDialogTitle">
     <h2 class="visually-hidden" id="modalPlaybackDialogTitle" data-phrase="Playback"></h2>
     <div class="dialog-header pb-0">
-        <ul class="nav nav-tabs border-bottom-0">
+        <ul class="nav nav-tabs">
             <li class="nav-item">
                 <a class="nav-link active" href="#modalPlaybackPlaybackTab" data-bs-toggle="tab" data-height="true" data-phrase="Playback" id="modalPlaybackPlaybackTabTab" aria-controls="modalPlaybackPlaybackTab"></a>
             </li>

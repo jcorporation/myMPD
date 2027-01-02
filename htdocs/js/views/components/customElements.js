@@ -315,7 +315,7 @@ function setSelectSearch(el) {
     const filterResult = dropdown;
     el.parentNode.insertBefore(dropdown, el.nextElementSibling);
 
-    const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-toggle": "menu"});
+    const button = elCreateEmpty('button', {"type": "button", "class": ["myMPDinputInnerButton", "myMPDselectInnerButton"], "data-bs-placement": "bottom-end", "data-bs-toggle": "menu"});
     if (el.parentNode.classList.contains("sm:col-8")) {
         button.style.right = '1rem';
     }
