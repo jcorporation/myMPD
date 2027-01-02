@@ -209,7 +209,9 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             if (async == false) {
                 response->data = jsonrpc_respond_message(response->data, request->cmd_id, request->id,
                         JSONRPC_FACILITY_GENERAL, JSONRPC_SEVERITY_ERROR, "Error starting worker thread");
-                mympd_state->album_cache.building = false;
+                if (request->cmd_id == MYMPD_API_CACHES_CREATE) {
+                    mympd_state->album_cache.building = false;
+                }
                 if (request->cmd_id == MYMPD_API_JUKEBOX_REFILL ||
                     request->cmd_id == MYMPD_API_JUKEBOX_REFILL_ADD)
                 {
