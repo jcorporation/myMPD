@@ -149,15 +149,14 @@ test('smart playlist name goes to the backend and blank maxentries cannot become
     });
     loadScript(context, 'dialogs/modalSmartPlaylistEdit.js');
 
-    context.saveSmartPlaylist({});
-    assert.equal(requests.length, 0);
+    assert.equal(context.createSmartPlaylistSubmission(), null);
 
     inputs.modalSmartPlaylistEditMaxentriesInput.value = '0';
-    context.saveSmartPlaylist({});
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_SMARTPLS_SEARCH_SAVE');
-    assert.equal(requests[0].params.plist, '');
-    assert.equal(requests[0].params.maxentries, 0);
+    const submission = context.createSmartPlaylistSubmission();
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].method, 'MYMPD_API_SMARTPLS_SEARCH_SAVE');
+    assert.equal(submission.requests[0].params.plist, '');
+    assert.equal(submission.requests[0].params.maxentries, 0);
 });
 
 test('playlist copy and move pass blank names to backend validation', () => {
@@ -182,20 +181,20 @@ test('playlist copy and move pass blank names to backend validation', () => {
     loadScript(context, 'dialogs/modalPlaylistCopy.js');
     loadScript(context, 'dialogs/modalPlaylistMoveTo.js');
 
-    context.copyPlaylist({});
-    context.moveToPlaylist({});
+    const copySubmission = context.createPlaylistCopySubmission();
+    const moveSubmission = context.createPlaylistMoveSubmission();
 
-    assert.deepEqual(requests.map(request => request.method), [
-        'MYMPD_API_PLAYLIST_COPY',
-        'MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST'
-    ]);
-    assert.equal(requests[0].params.dstPlist, '');
-    assert.equal(requests[1].params.dstPlist, '');
+    assert.deepEqual(requests, []);
+    assert.equal(copySubmission.errorPrefix, 'modalPlaylistCopy');
+    assert.equal(copySubmission.requests[0].method, 'MYMPD_API_PLAYLIST_COPY');
+    assert.equal(copySubmission.requests[0].params.dstPlist, '');
+    assert.equal(moveSubmission.errorPrefix, 'modalPlaylistMoveTo');
+    assert.equal(moveSubmission.requests[0].method, 'MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST');
+    assert.equal(moveSubmission.requests[0].params.dstPlist, '');
 });
 
 test('queue save passes an empty playlist name to backend validation', () => {
     const { context, requests } = createAPIContext({
-        cleanupModalId() {},
         getDataId() {
             return '';
         },
@@ -205,11 +204,12 @@ test('queue save passes an empty playlist name to backend validation', () => {
     });
     loadScript(context, 'dialogs/modalQueueSave.js');
 
-    context.saveQueue({});
+    const submission = context.createQueueSaveSubmission();
 
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_QUEUE_SAVE');
-    assert.equal(requests[0].params.plist, '');
+    assert.deepEqual(requests, []);
+    assert.equal(submission.errorPrefix, 'modalQueueSave');
+    assert.equal(submission.requests[0].method, 'MYMPD_API_QUEUE_SAVE');
+    assert.equal(submission.requests[0].params.plist, '');
 });
 
 test('radio favorite delegates name, URI and bitrate range while retaining blank-to-zero protection', () => {
@@ -240,17 +240,16 @@ test('radio favorite delegates name, URI and bitrate range while retaining blank
     });
     loadScript(context, 'dialogs/modalRadioFavoriteEdit.js');
 
-    context.saveRadioFavorite({});
-    assert.equal(requests.length, 0);
+    assert.equal(context.createRadioFavoriteSubmission(), null);
 
     elements.modalRadioFavoriteEditBitrateInput.value = '4096';
-    context.saveRadioFavorite({});
+    const submission = context.createRadioFavoriteSubmission();
 
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_WEBRADIO_FAVORITE_SAVE');
-    assert.equal(requests[0].params.name, '');
-    assert.equal(requests[0].params.streamUri, '');
-    assert.equal(requests[0].params.bitrate, 4096);
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].method, 'MYMPD_API_WEBRADIO_FAVORITE_SAVE');
+    assert.equal(submission.requests[0].params.name, '');
+    assert.equal(submission.requests[0].params.streamUri, '');
+    assert.equal(submission.requests[0].params.bitrate, 4096);
 });
 
 test('empty timer name goes to backend validation while weekdays remain a UI rule', () => {
@@ -294,11 +293,11 @@ test('empty timer name goes to backend validation while weekdays remain a UI rul
     });
     loadScript(context, 'dialogs/modalTimer.js');
 
-    context.saveTimer({});
+    const submission = context.createTimerSubmission();
 
-    assert.equal(requests.length, 1);
-    assert.equal(requests[0].method, 'MYMPD_API_TIMER_SAVE');
-    assert.equal(requests[0].params.name, '');
-    assert.equal(requests[0].params.interval, 60);
-    assert.equal(requests[0].params.weekdays[0], true);
+    assert.equal(requests.length, 0);
+    assert.equal(submission.requests[0].method, 'MYMPD_API_TIMER_SAVE');
+    assert.equal(submission.requests[0].params.name, '');
+    assert.equal(submission.requests[0].params.interval, 60);
+    assert.equal(submission.requests[0].params.weekdays[0], true);
 });

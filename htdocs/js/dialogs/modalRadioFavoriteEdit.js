@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalRadioFavoriteEdit() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalRadioFavoriteEditForm'));
+    submitFormAPI(form, createRadioFavoriteSubmission);
     setDataId('modalRadioFavoriteEditImageInput', 'cb-filter', 'filterImageSelect');
     setDataId('modalRadioFavoriteEditImageInput', 'cb-filter-options', ['modalRadioFavoriteEditImageInput']);
 }
@@ -82,36 +84,57 @@ function showEditRadioFavorite(obj) {
 }
 
 /**
- * Saves a webradio favorite
+ * Creates the webradio favorite save request.
+ * @returns {object|null} API submission or null when client validation fails
+ */
+function createRadioFavoriteSubmission() {
+    const bitrateEl = elGetById('modalRadioFavoriteEditBitrateInput');
+    const bitrate = Number(bitrateEl.value);
+    if (bitrateEl.value.trim() === '') {
+        setIsInvalid(bitrateEl);
+        return null;
+    }
+    return {
+        "errorPrefix": 'modalRadioFavoriteEdit',
+        "requests": [{
+            "method": "MYMPD_API_WEBRADIO_FAVORITE_SAVE",
+            "params": {
+                "name": elGetById('modalRadioFavoriteEditNameInput').value,
+                "oldName": getDataId('modalRadioFavoriteEdit', "oldName"),
+                "streamUri": elGetById('modalRadioFavoriteEditStreamUriInput').value,
+                "genres": stringToArray(elGetById('modalRadioFavoriteEditGenresInput').value),
+                "image": elGetById('modalRadioFavoriteEditImageInput').value,
+                "homepage": elGetById('modalRadioFavoriteEditHomepageInput').value,
+                "country": elGetById('modalRadioFavoriteEditCountryInput').value,
+                "region": elGetById('modalRadioFavoriteEditRegionInput').value,
+                "languages": stringToArray(elGetById('modalRadioFavoriteEditLanguagesInput').value),
+                "codec": elGetById('modalRadioFavoriteEditCodecInput').value,
+                "bitrate": bitrate,
+                "description": elGetById('modalRadioFavoriteEditDescriptionInput').value
+            }
+        }],
+        "onSuccess": function() {
+            if (app.current.view === 'RadioFavorites') {
+                handleRadioFavorites();
+            }
+        }
+    };
+}
+
+/**
+ * Legacy direct save entry point; the modal Save button submits its form.
  * @param {Element} target triggering element
  * @returns {void}
  */
 //eslint-disable-next-line no-unused-vars
 function saveRadioFavorite(target) {
     cleanupModalId('modalRadioFavoriteEdit');
-    const bitrateEl = elGetById('modalRadioFavoriteEditBitrateInput');
-    const bitrate = Number(bitrateEl.value);
-    if (bitrateEl.value.trim() === '') {
-        setIsInvalid(bitrateEl);
+    const submission = createRadioFavoriteSubmission();
+    if (submission === null) {
         return;
     }
-    const nameEl = elGetById('modalRadioFavoriteEditNameInput');
-    const streamUriEl = elGetById('modalRadioFavoriteEditStreamUriInput');
     btnWaiting(target, true);
-    sendAPI("MYMPD_API_WEBRADIO_FAVORITE_SAVE", {
-        "name": nameEl.value,
-        "oldName": getDataId('modalRadioFavoriteEdit', "oldName"),
-        "streamUri": streamUriEl.value,
-        "genres": stringToArray(elGetById('modalRadioFavoriteEditGenresInput').value),
-        "image": elGetById('modalRadioFavoriteEditImageInput').value,
-        "homepage": elGetById('modalRadioFavoriteEditHomepageInput').value,
-        "country": elGetById('modalRadioFavoriteEditCountryInput').value,
-        "region": elGetById('modalRadioFavoriteEditRegionInput').value,
-        "languages": stringToArray(elGetById('modalRadioFavoriteEditLanguagesInput').value),
-        "codec": elGetById('modalRadioFavoriteEditCodecInput').value,
-        "bitrate": bitrate,
-        "description": elGetById('modalRadioFavoriteEditDescriptionInput').value,
-    }, saveRadioFavoriteCheckError, true);
+    sendAPI(submission.requests[0].method, submission.requests[0].params, saveRadioFavoriteCheckError, true);
 }
 
 /**

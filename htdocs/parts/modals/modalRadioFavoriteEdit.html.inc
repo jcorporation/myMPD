@@ -3,7 +3,8 @@
         <h5 class="dialog-title" id="modalRadioFavoriteEditDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-heart-fill"></span> <span data-phrase="Edit webradio favorite"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
-    <div class="dialog-body">
+    <form id="modalRadioFavoriteEditForm" novalidate="novalidate" data-submit-success="close">
+        <div class="dialog-body">
         <div class="row mb-5">
             <label class="sm:col-4 col-form-label" for="modalRadioFavoriteEditNameInput" data-phrase="Name"></label>
             <div class="sm:col-8">
@@ -107,8 +108,9 @@
             </div>
         </div>
     </div>
-    <div class="dialog-footer justify-content-between">
-        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "saveRadioFavorite", "options": ["target"]}' data-phrase="Save"></button>
-    </div>
+        <div class="dialog-footer justify-content-between">
+            <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
+            <button type="submit" class="btn-solid theme-primary" data-phrase="Save"></button>
+        </div>
+    </form>
 </dialog>

@@ -10,6 +10,9 @@
  * @returns {void}
  */
 function initModalTimer() {
+    const timerForm = /** @type {HTMLFormElement} */ (elGetById('modalTimerEditTab'));
+    submitFormAPI(timerForm, createTimerSubmission);
+
     const timerList = elGetById('modalTimerList');
     timerList.addEventListener('click', function(event) {
         event.stopPropagation();
@@ -111,15 +114,10 @@ function toggleTimer(checkbox, timerid) {
 }
 
 /**
- * Saves the timer
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the Timer API submission after its remaining domain checks pass.
+ * @returns {object | undefined} The API submission, or undefined when the form is invalid.
  */
-//eslint-disable-next-line no-unused-vars
-function saveTimer(target) {
-    cleanupModalId('modalTimer');
-    btnWaiting(target, true);
-
+function createTimerSubmission() {
     let minOneDay = false;
     const weekdayInputs = ['modalTimerMonBtn', 'modalTimerTueBtn', 'modalTimerWedBtn', 'modalTimerThuBtn', 'modalTimerFriBtn', 'modalTimerSatBtn', 'modalTimerSunBtn'];
     const weekdays = [];
@@ -132,13 +130,11 @@ function saveTimer(target) {
     }
     if (minOneDay === false) {
         setIsInvalidId('modalTimerSunBtn');
-        btnWaiting(target, false);
         return;
     }
     const modalTimerActionInput = elGetById('modalTimerActionInput');
     if (modalTimerActionInput.selectedIndex < 0) {
         setIsInvalid(modalTimerActionInput);
-        btnWaiting(target, false);
         return;
     }
 
@@ -150,7 +146,6 @@ function saveTimer(target) {
         interval = Number(repeatEl.value);
         if (Number.isInteger(interval) === false || interval < 1) {
             repeatEl.classList.add('is-invalid');
-            btnWaiting(target, false);
             return;
         }
         //convert interval to seconds
@@ -162,32 +157,29 @@ function saveTimer(target) {
         //set to empty string, else the jsonrpc parameter is not set
         preset = '';
     }
-    sendAPI("MYMPD_API_TIMER_SAVE", {
-        "timerid": getDataId('modalTimerEditTab', 'id'),
-        "name": elGetById('modalTimerNameInput').value,
-        "interval": interval,
-        "enabled": getCheckboxValueId('modalTimerEnabledInput'),
-        "startHour": Number(getSelectValueId('modalTimerstartHourInput')),
-        "startMinute": Number(getSelectValueId('modalTimerstartMinuteInput')),
-        "weekdays": weekdays,
-        "action": getData(modalTimerActionInput.options[modalTimerActionInput.selectedIndex].parentNode, 'value'),
-        "subaction": getSelectValue(modalTimerActionInput),
-        "volume": Number(elGetById('modalTimerVolumeInput').value),
-        "playlist": getDataId('modalTimerPlaylistInput', 'value'),
-        "preset": preset,
-        "arguments": args
-    }, saveTimerCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_TIMER_SAVE jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveTimerCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListTimer();
-    }
+    return {
+        "requests": [{
+            "method": "MYMPD_API_TIMER_SAVE",
+            "params": {
+                "timerid": getDataId('modalTimerEditTab', 'id'),
+                "name": elGetById('modalTimerNameInput').value,
+                "interval": interval,
+                "enabled": getCheckboxValueId('modalTimerEnabledInput'),
+                "startHour": Number(getSelectValueId('modalTimerstartHourInput')),
+                "startMinute": Number(getSelectValueId('modalTimerstartMinuteInput')),
+                "weekdays": weekdays,
+                "action": getData(modalTimerActionInput.options[modalTimerActionInput.selectedIndex].parentNode, 'value'),
+                "subaction": getSelectValue(modalTimerActionInput),
+                "volume": Number(elGetById('modalTimerVolumeInput').value),
+                "playlist": getDataId('modalTimerPlaylistInput', 'value'),
+                "preset": preset,
+                "arguments": args
+            }
+        }],
+        "errorPrefix": 'modalTimer',
+        "closeOnSuccess": false,
+        "onSuccess": showListTimer
+    };
 }
 
 /**

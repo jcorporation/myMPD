@@ -13,6 +13,11 @@
  */
 function showMoveToPlaylist(srcPlist, positions) {
     const modal = elGetById('modalPlaylistMoveTo');
+    const form = elGetById('modalPlaylistMoveToForm');
+    if (form.dataset.apiSubmissionInitialized !== 'true') {
+        submitFormAPI(form, createPlaylistMoveSubmission);
+        form.dataset.apiSubmissionInitialized = 'true';
+    }
     cleanupModal(modal);
     setData(modal, 'srcPlist', srcPlist);
     setData(modal, 'positions', positions);
@@ -23,6 +28,26 @@ function showMoveToPlaylist(srcPlist, positions) {
     }
     populateEntities('modalPlaylistMoveToPositions', positionsHuman);
     uiElements.modalPlaylistMoveTo.show();
+}
+
+/**
+ * Creates the playlist move API submission.
+ * @returns {object} API submission
+ */
+function createPlaylistMoveSubmission() {
+    const modal = elGetById('modalPlaylistMoveTo');
+    return {
+        "errorPrefix": "modalPlaylistMoveTo",
+        "requests": [{
+            "method": "MYMPD_API_PLAYLIST_CONTENT_MOVE_TO_PLAYLIST",
+            "params": {
+                "srcPlist": getData(modal, 'srcPlist'),
+                "dstPlist": elGetById('modalPlaylistMoveToDstPlistInput').value.trim(),
+                "positions": getData(modal, 'positions'),
+                "mode": Number(getRadioBoxValueId('modalPlaylistMoveToPos'))
+            }
+        }]
+    };
 }
 
 /**

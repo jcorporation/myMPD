@@ -14,6 +14,7 @@
         </ul>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
+    <form id="modalPlaybackForm" novalidate="novalidate" data-submit-success="close">
     <div class="dialog-body">
         <div class="tab-content">
             <div class="tab-pane active" id="modalPlaybackPlaybackTab" role="tabpanel" aria-labelledby="modalPlaybackPlaybackTabTab">
@@ -147,7 +148,8 @@
             <div class="position-relative me-3">
                 <input data-is="mympd-select-new" id="modalPlaybackNameInput" data-placeholder-phrase="Optional preset name" class="form-control me-3" />
             </div>
-            <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "saveSettingsPlayback", "options": ["target"]}' data-phrase="Save"></button>
+            <button type="submit" class="btn-solid theme-primary" data-submit-success="close" data-phrase="Save"></button>
         </div>
     </div>
+    </form>
 </dialog>

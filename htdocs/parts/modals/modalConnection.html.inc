@@ -3,6 +3,7 @@
         <h5 class="dialog-title" id="modalConnectionDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-player"></span> <span data-phrase="MPD connection"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
+    <form id="modalConnectionForm" novalidate="novalidate" data-submit-success="close">
     <div class="dialog-body">
         <div id="modalConnectionFrm"></div>
         <div class="mb-5 row">
@@ -70,6 +71,7 @@
         <div>
             <button type="button" class="btn-solid theme-secondary me-3 myMPDalwaysEnabled" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
         </div>
-        <button type="button" class="btn-solid theme-primary myMPDalwaysEnabled myMPDprotected bi bi-lock" data-href='{"cmd": "saveConnection", "options": ["target"]}' data-phrase="Save"></button>
+        <button type="submit" class="btn-solid theme-primary myMPDalwaysEnabled myMPDprotected bi bi-lock" data-submit-success="close" data-phrase="Save"></button>
     </div>
+    </form>
 </dialog>

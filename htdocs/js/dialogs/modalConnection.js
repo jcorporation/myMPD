@@ -15,6 +15,8 @@ function initModalSettingsConnection() {
     // create the fields
     createForm(settingsConnectionFields, 'modalConnection', forms);
     initElements(elGetById('modalConnection'));
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalConnectionForm'));
+    submitFormAPI(form, createConnectionSubmission);
 
     elGetById('modalConnectionMusicDirectorySelect').addEventListener('change', function() {
         const musicDirMode = getSelectValue(this);
@@ -70,13 +72,10 @@ function initModalSettingsConnection() {
 }
 
 /**
- * Saves the mpd connection settings
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the MPD connection settings submission
+ * @returns {object|null} API submission, or null when local validation fails
  */
-//eslint-disable-next-line no-unused-vars
-function saveConnection(target) {
-    cleanupModalId('modalConnection');
+function createConnectionSubmission() {
     const settingsParams = {};
 
     const mpdLocal = elGetById('modalConnectionMpdHostInput').value.indexOf('/') === 0
@@ -89,7 +88,7 @@ function saveConnection(target) {
         mpdLocal === false)
     {
         setIsInvalid(musicDirectoryEl);
-        return;
+        return null;
     }
 
     const playlistDirectoryEl = elGetById('modalConnectionPlaylistDirectorySelect');
@@ -98,7 +97,7 @@ function saveConnection(target) {
         mpdLocal === false)
     {
         setIsInvalid(playlistDirectoryEl);
-        return;
+        return null;
     }
 
     const useStickerdbMPDhost = getCheckboxValueId('modalConnectionStickerdbToggleBtn');
@@ -126,20 +125,19 @@ function saveConnection(target) {
         settingsParams.mpdBinarylimit = settingsParams.mpdBinarylimit * 1024;
         settingsParams.mpdTimeout = settingsParams.mpdTimeout * 1000;
         settingsParams.stickerdbMpdTimeout = settingsParams.stickerdbMpdTimeout * 1000;
-        btnWaiting(target, true);
-        sendAPIpartition('default', 'MYMPD_API_CONNECTION_SAVE', settingsParams, saveConnectionClose, true);
+        return {
+            "requests": [{
+                "partition": "default",
+                "method": "MYMPD_API_CONNECTION_SAVE",
+                "params": settingsParams
+            }],
+            "errorPrefix": "modalConnection",
+            "onSuccess": function() {
+                getSettings(parseSettings);
+            }
+        };
     }
-}
-
-/**
- * Handler for the MYMPD_API_CONNECTION_SAVE jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveConnectionClose(obj) {
-    if (modalClose(obj) === true) {
-        getSettings(parseSettings);
-    }
+    return null;
 }
 
 /**

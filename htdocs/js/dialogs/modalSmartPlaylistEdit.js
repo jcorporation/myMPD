@@ -89,20 +89,29 @@ function parseSmartPlaylist(obj) {
             logError('Invalid smart playlist type: ' + obj.result.type);
     }
     cleanupModalId('modalSmartPlaylistEdit');
+    initModalSmartPlaylistEdit();
     uiElements.modalSmartPlaylistEdit.show();
 }
 
 /**
- * Saves a smart playlist
- * @param {Element} target triggering element
+ * Initializes the smart playlist form once it is populated.
  * @returns {void}
  */
-//eslint-disable-next-line no-unused-vars
-function saveSmartPlaylist(target) {
-    cleanupModalId('modalSmartPlaylistEdit');
+function initModalSmartPlaylistEdit() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalSmartPlaylistEditForm'));
+    if (form.dataset.submitFormApi === 'true') {
+        return;
+    }
+    form.dataset.submitFormApi = 'true';
+    submitFormAPI(form, createSmartPlaylistSubmission);
+}
 
-    const nameEl = elGetById('modalSmartPlaylistEditPlistInput');
-    const name = nameEl.value;
+/**
+ * Creates the smart playlist save request.
+ * @returns {object|null} API submission or null when client validation fails
+ */
+function createSmartPlaylistSubmission() {
+    const name = elGetById('modalSmartPlaylistEditPlistInput').value;
     const type = getDataId('modalSmartPlaylistEditTypeInput', 'value');
     const sort = getSelectValueId('modalSmartPlaylistEditSortInput');
     const sortdesc = getCheckboxValueId('modalSmartPlaylistEditSortdescInput');
@@ -110,47 +119,76 @@ function saveSmartPlaylist(target) {
     const maxentries = Number(maxentriesEl.value);
     if (maxentriesEl.value.trim() === '') {
         setIsInvalid(maxentriesEl);
-        return;
+        return null;
     }
-    btnWaiting(target, true);
 
+    let request;
     switch(type) {
         case 'search':
-            sendAPI("MYMPD_API_SMARTPLS_SEARCH_SAVE", {
-                "plist": name,
-                "expression": elGetById('modalSmartPlaylistEditExpressionInput').value,
-                "sort": sort,
-                "sortdesc": sortdesc,
-                "maxentries": maxentries
-            }, modalClose, true);
+            request = {
+                "method": "MYMPD_API_SMARTPLS_SEARCH_SAVE",
+                "params": {
+                    "plist": name,
+                    "expression": elGetById('modalSmartPlaylistEditExpressionInput').value,
+                    "sort": sort,
+                    "sortdesc": sortdesc,
+                    "maxentries": maxentries
+                }
+            };
             break;
-        case 'sticker': {
-            sendAPI("MYMPD_API_SMARTPLS_STICKER_SAVE", {
-                "plist": name,
-                "sticker": getSelectValueId('modalSmartPlaylistEditStickerInput'),
-                "value": elGetById('modalSmartPlaylistEditValueInput').value,
-                "op": getSelectValueId('modalSmartPlaylistEditOpInput'),
-                "sort": sort,
-                "sortdesc": sortdesc,
-                "maxentries": maxentries
-            }, modalClose, true);
+        case 'sticker':
+            request = {
+                "method": "MYMPD_API_SMARTPLS_STICKER_SAVE",
+                "params": {
+                    "plist": name,
+                    "sticker": getSelectValueId('modalSmartPlaylistEditStickerInput'),
+                    "value": elGetById('modalSmartPlaylistEditValueInput').value,
+                    "op": getSelectValueId('modalSmartPlaylistEditOpInput'),
+                    "sort": sort,
+                    "sortdesc": sortdesc,
+                    "maxentries": maxentries
+                }
+            };
             break;
-        }
         case 'newest': {
             const timerange = elGetById('modalSmartPlaylistEditTimerangeInput').value;
-            sendAPI("MYMPD_API_SMARTPLS_NEWEST_SAVE", {
-                "plist": name,
-                "timerange": Number(timerange) * 60 * 60 * 24,
-                "sort": sort,
-                "sortdesc": sortdesc,
-                "maxentries": maxentries
-            }, modalClose, true);
+            request = {
+                "method": "MYMPD_API_SMARTPLS_NEWEST_SAVE",
+                "params": {
+                    "plist": name,
+                    "timerange": Number(timerange) * 60 * 60 * 24,
+                    "sort": sort,
+                    "sortdesc": sortdesc,
+                    "maxentries": maxentries
+                }
+            };
             break;
         }
         default:
             elGetById('modalSmartPlaylistEditTypeInput').classList.add("is-invalid");
-            btnWaiting(target, false);
+            return null;
     }
+    return {
+        "errorPrefix": 'modalSmartPlaylistEdit',
+        "requests": [request]
+    };
+}
+
+/**
+ * Legacy direct save entry point; the modal Save button submits its form.
+ * @param {Element} target triggering element
+ * @returns {void}
+ */
+//eslint-disable-next-line no-unused-vars
+function saveSmartPlaylist(target) {
+    cleanupModalId('modalSmartPlaylistEdit');
+    const submission = createSmartPlaylistSubmission();
+    if (submission === null) {
+        return;
+    }
+    btnWaiting(target, true);
+    const request = submission.requests[0];
+    sendAPI(request.method, request.params, modalClose, true);
 }
 
 /**

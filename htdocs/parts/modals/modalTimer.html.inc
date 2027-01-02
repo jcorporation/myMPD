@@ -5,7 +5,7 @@
     </div>
     <div class="dialog-body">
         <div class="tab-content">
-            <div id="modalTimerEditTab" class="tab-pane">
+            <form id="modalTimerEditTab" class="tab-pane" novalidate="novalidate">
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalTimerNameInput" data-phrase="Name"></label>
                     <div class="sm:col-8">
@@ -125,7 +125,7 @@
                     <h5 data-phrase="Script arguments"></h5>
                     <div id="modalTimerScriptActionArguments"></div>
                 </div>
-            </div>
+            </form>
             <div class="tab-pane active" id="modalTimerListTab">
                 <div class="table-responsive overflow-auto">
                     <table class="table table-hover" id="modalTimerList">
@@ -153,6 +153,6 @@
         <div>
             <button data-href='{"cmd":"showListTimer","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
         </div>
-        <button data-href='{"cmd":"saveTimer","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button form="modalTimerEditTab" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

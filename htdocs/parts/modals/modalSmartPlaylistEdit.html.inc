@@ -3,7 +3,8 @@
         <h5 class="dialog-title" id="modalSmartPlaylistEditDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-music-note-list"></span> <span data-phrase="Save smart playlist"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
-    <div class="dialog-body">
+    <form id="modalSmartPlaylistEditForm" novalidate="novalidate" data-submit-success="close">
+        <div class="dialog-body">
         <div class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalSmartPlaylistEditPlistInput" data-phrase="Name"></label>
             <div class="sm:col-8">
@@ -86,8 +87,9 @@
             </div>
         </div>
     </div>
-    <div class="dialog-footer justify-content-between">
-        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd": "saveSmartPlaylist", "options": ["target"]}' data-phrase="Save"></button>
-    </div>
+        <div class="dialog-footer justify-content-between">
+            <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
+            <button type="submit" class="btn-solid theme-primary" data-phrase="Save"></button>
+        </div>
+    </form>
 </dialog>

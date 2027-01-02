@@ -10,8 +10,27 @@
  * @returns {void}
  */
 function initModalQueueSave() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalQueueSaveForm'));
+    submitFormAPI(form, createQueueSaveSubmission);
     setDataId('modalQueueSavePlistInput', 'cb-filter', 'filterPlaylistsSelect');
     setDataId('modalQueueSavePlistInput', 'cb-filter-options', [1, 'modalQueueSavePlistInput']);
+}
+
+/**
+ * Creates the queue save API submission.
+ * @returns {object} API submission
+ */
+function createQueueSaveSubmission() {
+    return {
+        "errorPrefix": "modalQueueSave",
+        "requests": [{
+            "method": "MYMPD_API_QUEUE_SAVE",
+            "params": {
+                "plist": getDataId('modalQueueSavePlistInput', 'value').trim(),
+                "mode": getBtnGroupValueId('modalQueueSaveModeInput')
+            }
+        }]
+    };
 }
 
 /**

@@ -15,6 +15,8 @@ function initModalSettingsPlayback() {
     // create the fields
     createForm(settingsPlaybackFields, 'modalPlayback', forms);
     initElements(elGetById('modalPlayback'));
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalPlaybackForm'));
+    submitFormAPI(form, createPlaybackSubmission);
 
     uiElements.modalPlaybackJukeboxCollapse = MympdBootstrap.Collapse.getOrCreateInstance(elGetById('modalPlaybackJukeboxCollapse'));
 
@@ -263,13 +265,10 @@ function populatePlaybackFrm() {
 }
 
 /**
- * Saves the playback settings
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the playback settings submission
+ * @returns {object|null} API submission, or null when local form validation fails
  */
-//eslint-disable-next-line no-unused-vars
-function saveSettingsPlayback(target) {
-    cleanupModalId('modalPlayback');
+function createPlaybackSubmission() {
     const params = {};
     if (formToJson('modalPlayback', params, settingsPlaybackFields) === true) {
         params.jukeboxMode = getBtnGroupValueId('modalPlaybackJukeboxModeGroup');
@@ -281,7 +280,13 @@ function saveSettingsPlayback(target) {
         if (params.name === undefined) {
             params.name = '';
         }
-        btnWaiting(target, true);
-        sendAPI("MYMPD_API_PLAYER_OPTIONS_SET", params, modalClose, true);
+        return {
+            "requests": [{
+                "method": "MYMPD_API_PLAYER_OPTIONS_SET",
+                "params": params
+            }],
+            "errorPrefix": "modalPlayback"
+        };
     }
+    return null;
 }
