@@ -86,3 +86,72 @@ test('logNotification refreshes the open notification modal only while open', ()
     logNotification('Second message', 'general', 5);
     assert.equal(messagesRefreshes, 1);
 });
+
+test('showNotification disables web notifications after a constructor failure and still shows the page toast', () => {
+    let pageToasts = 0;
+    const warnings = [];
+    const alertBox = {
+        prepend() {
+            pageToasts++;
+        }
+    };
+    const notificationContext = vm.createContext({
+        appInited: true,
+        settings: {
+            webuiSettings: {
+                notifyWeb: true,
+                notifyPage: true,
+                notificationGeneral: true
+            }
+        },
+        messages: [],
+        messagesMax: 3,
+        getTimestamp() {
+            return 1;
+        },
+        severityNames: ['emerg', 'alert', 'crit', 'error', 'warn', 'notice', 'info', 'debug'],
+        severities: {
+            info: { severity: 6, delay: 1000, bgclass: 'theme-info', icon: 'info' }
+        },
+        Notification: class {
+            constructor() {
+                throw new Error('Notification permission denied');
+            }
+        },
+        logNotification() {},
+        logWarn(message, error) {
+            warnings.push([message, error]);
+        },
+        elCreateNodes() {
+            return { addEventListener() {} };
+        },
+        elCreateText() {
+            return {};
+        },
+        elCreateIcon() {
+            return {};
+        },
+        elGetById(id) {
+            if (id === 'alertBox') {
+                return alertBox;
+            }
+            return id === 'modalNotifications' ? { open: false } : null;
+        },
+        MympdBootstrap: {
+            Toast: class {
+                show() {}
+            }
+        },
+        tn(phrase) {
+            return phrase;
+        }
+    });
+    loadScript(notificationContext, 'views/notifications.js');
+    const showNotification = vm.runInContext('showNotification', notificationContext);
+
+    showNotification('A message', 'general', 'info');
+
+    assert.equal(notificationContext.settings.webuiSettings.notifyWeb, false);
+    assert.equal(pageToasts, 1);
+    assert.equal(warnings.length, 1);
+});

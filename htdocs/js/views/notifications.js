@@ -220,8 +220,14 @@ function showNotification(message, facility, severityName) {
     }
 
     if (settings.webuiSettings.notifyWeb === true) {
-        const notification = new Notification(message, {icon: 'assets/favicon.ico'});
-        setTimeout(notification.close.bind(notification), 3000);
+        try {
+            const notification = new Notification(message, {icon: 'assets/favicon.ico'});
+            setTimeout(notification.close.bind(notification), 3000);
+        }
+        catch (err) {
+            settings.webuiSettings.notifyWeb = false;
+            logWarn('Failed to create web notification; disabling web notifications', err);
+        }
     }
     if (settings.webuiSettings.notifyPage === true) {
         const toast = elCreateNodes('div', {"class": ["toast", "mt-3"]}, [
