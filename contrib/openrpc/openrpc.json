@@ -5935,7 +5935,16 @@
           "$ref": "#/components/contentDescriptors/StickerType"
         },
         {
-          "$ref": "#/components/contentDescriptors/StickerName"
+          "name": "name",
+          "description": "Nonempty name of the sticker to set.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "examples": [
+              "name1"
+            ]
+          },
+          "required": true
         },
         {
           "$ref": "#/components/contentDescriptors/StickerValue"
@@ -7154,14 +7163,18 @@
                   }
                 },
                 "viewProfiles": {
-                  "description": "Named layout profiles associated with route views.",
+                  "description": "Named layout profiles associated with route views. Each profile settings object is opaque to myMPD and is validated by the Web UI.",
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
                       "view": {"type": "string"},
                       "name": {"type": "string"},
-                      "settings": {"type": "object", "additionalProperties": true}
+                      "settings": {
+                        "description": "Opaque view-specific settings object; myMPD stores and returns its contents without server-side validation.",
+                        "type": "object",
+                        "additionalProperties": true
+                      }
                     },
                     "required": ["view", "name", "settings"]
                   }
@@ -7217,465 +7230,9 @@
                   "description": "albumGroupTag"
                 },
                 "webuiSettings": {
+                  "description": "Opaque Web UI-owned settings object. myMPD stores and returns its contents without server-side validation.",
                   "type": "object",
-                  "properties": {
-                    "clickSong": {
-                      "description": "Action for click on song: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                      "type": "string",
-                      "examples": [
-                        "appendPlay"
-                      ]
-                    },
-                    "clickRadioFavorites": {
-                      "description": "Action for click on playlist: append, appendPlay, replace, replacePlay, insertAfterCurrent, edit",
-                      "type": "string",
-                      "examples": [
-                        "view"
-                      ]
-                    },
-                    "clickQueueSong": {
-                      "description": "Action for click on song in queue: play, view",
-                      "type": "string",
-                      "examples": [
-                        "play"
-                      ]
-                    },
-                    "clickPlaylist": {
-                      "description": "Action for click on playlist: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                      "type": "string",
-                      "examples": [
-                        "view"
-                      ]
-                    },
-                    "clickFilesystemPlaylist": {
-                      "description": "Action for click on playlist in filesystem view: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                      "type": "string",
-                      "examples": [
-                        "view"
-                      ]
-                    },
-                    "clickQuickPlay": {
-                      "description": "Action for click on quick play button: append, appendPlay, replace, replacePlay, insertAfterCurrent",
-                      "type": "string",
-                      "examples": [
-                        "appendPlay"
-                      ]
-                    },
-                    "notificationPlayer": {
-                      "description": "Enable notifications for player events.",
-                      "type": "boolean",
-                      "examples": [
-                        false
-                      ]
-                    },
-                    "notificationQueue": {
-                      "description": "Enable notifications for queue events.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notificationGeneral": {
-                      "description": "Enable notifications for general events.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notificationDatabase": {
-                      "description": "Enable notifications for database events.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notificationPlaylist": {
-                      "description": "Enable notifications for playlist events.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notificationScript": {
-                      "description": "Enable notifications for script events.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notifyPage": {
-                      "description": "Enable on page notifications.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "notifyWeb": {
-                      "description": "Enable web notifications.",
-                      "type": "boolean",
-                      "examples": [
-                        false
-                      ]
-                    },
-                    "mediaSession": {
-                      "description": "Enable media session support.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "footerPlaybackControls": {
-                      "description": "\"pause\", \"stop\" or \"both\" for pause and stop",
-                      "type": "string",
-                      "examples": [
-                        "pause"
-                      ]
-                    },
-                    "footerSettingsPlayback": {
-                      "description": "Shows playback settings button in footer.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "footerVolumeLevel": {
-                      "description": "Displays the volume level in the footer.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "footerNotifications": {
-                      "description": "Displays a notification icon in the footer.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "showHelp": {
-                      "description": "Displays help texts.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "maxElementsPerPage": {
-                      "description": "Max. elements for lists: min. 25, max 1000",
-                      "type": "integer",
-                      "minimum": 0,
-                      "examples": [
-                        200
-                      ]
-                    },
-                    "endlessScroll": {
-                      "description": "true = enables endless scrolling, false = pagination",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "smallWidthTagRows": {
-                      "description": "Display tags in rows for small displays.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "quickPlayButton": {
-                      "description": "Show quick play button.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "quickRemoveButton": {
-                      "description": "Show quick remove button.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "compactGrids": {
-                      "description": "Disables line-breaks in descriptions.",
-                      "type": "boolean",
-                      "examples": [
-                        false
-                      ]
-                    },
-                    "showBackButton": {
-                      "description": "Shows a history back button in the navigation bar.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "initialSidebarState": {
-                      "description": "Initial navigation bar state: auto uses the responsive default, open shows it fully, and closed collapses it.",
-                      "type": "string",
-                      "enum": [
-                        "auto",
-                        "open",
-                        "closed"
-                      ],
-                      "default": "auto",
-                      "examples": [
-                        "closed"
-                      ]
-                    },
-                    "enableHome": {
-                      "description": "Enables the home screen.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableScripting": {
-                      "description": "Enables scripting",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableTrigger": {
-                      "description": "Enables trigger",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableTimer": {
-                      "description": "Enables timer",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableMounts": {
-                      "description": "Enables mounts",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableLocalPlayback": {
-                      "description": "Enables local playback of mpd http stream.",
-                      "type": "boolean",
-                      "examples": [
-                        false
-                      ]
-                    },
-                    "enablePartitions": {
-                      "description": "Enables partitions",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "enableLyrics": {
-                      "description": "Enable Lyrics",
-                      "type": [
-                        "string",
-                        "boolean"
-                      ],
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "theme": {
-                      "description": "\"dark\", \"light\" or \"auto\"",
-                      "type": "string",
-                      "examples": [
-                        "dark"
-                      ]
-                    },
-                    "gridSize": {
-                      "description": "Width for grids.",
-                      "type": "integer",
-                      "examples": [
-                        175
-                      ]
-                    },
-                    "dynamicBackground": {
-                      "description": "Background mode: \"albumart\", \"trigger\" or \"off\"",
-                      "type": "string",
-                      "examples": [
-                        "albumart"
-                      ]
-                    },
-                    "bgCssFilter": {
-                      "description": "CSS filter for background coverimage.",
-                      "type": "string",
-                      "examples": [
-                        "grayscale(100%) opacity(10%)"
-                      ]
-                    },
-                    "bgColor": {
-                      "description": "Background color",
-                      "type": "string",
-                      "examples": [
-                        "#000000"
-                      ]
-                    },
-                    "bgImage": {
-                      "description": "Uri for background image",
-                      "type": "string",
-                      "examples": [
-                        ""
-                      ]
-                    },
-                    "locale": {
-                      "description": "Language code or \"auto\" for browser default.",
-                      "type": "string",
-                      "examples": [
-                        "de-DE"
-                      ]
-                    },
-                    "startupView": {
-                      "description": "Startup view",
-                      "type": "string",
-                      "enum": [
-                        "Home",
-                        "LibraryOverview",
-                        "LibrarySearch",
-                        "LibraryDatabaseAlbumList",
-                        "LibraryPlaylistList",
-                        "LibraryFilesystem",
-                        "PlaybackOverview",
-                        "PlaybackNowPlaying",
-                        "PlaybackQueueCurrent",
-                        "PlaybackQueueLastPlayed",
-                        "PlaybackQueueJukeboxSong",
-                        "PlaybackQueueJukeboxAlbum",
-                        "RadioFavorites",
-                        "RadioWebradiodb"
-                      ],
-                      "examples": [
-                        "Home"
-                      ]
-                    },
-                    "musicbrainzLinks": {
-                      "description": "Shows links to MusicBrainz website in the playback and album views.",
-                      "type": "boolean",
-                      "examples": [
-                        true
-                      ]
-                    },
-                    "browseDatabaseAlbumListSort": {
-                      "description": "Default sort tag for the album list.",
-                      "type": "string",
-                      "examples": [
-                        "Added"
-                      ]
-                    },
-                    "clickWebradiodb": {
-                      "type": "string",
-                      "description": "Action performed when a WebradioDB station is clicked."
-                    },
-                    "clickBrowseTag": {
-                      "type": "string",
-                      "description": "Content shown when a tag is clicked: automatically selected, songs, or albums."
-                    },
-                    "footerSeek": {
-                      "type": "boolean",
-                      "description": "Whether the seek control is shown in the footer."
-                    },
-                    "footerAudioFormat": {
-                      "type": "boolean",
-                      "description": "Whether the current audio format is shown in the footer."
-                    },
-                    "viewTitles": {
-                      "type": "boolean",
-                      "description": "Whether a title is shown at the top of each view."
-                    },
-                    "quickActionSize": {
-                      "type": "number",
-                      "description": "Size of quick-action icons in rem units."
-                    },
-                    "timezone": {
-                      "type": "string",
-                      "description": "Timezone used by the Web UI, as an IANA timezone identifier."
-                    },
-                    "seekStep": {
-                      "type": "integer",
-                      "description": "Number of seconds to seek when using a seek-step control."
-                    },
-                    "showWorkTagAlbumDetail": {
-                      "type": "boolean",
-                      "description": "Whether the Work tag is shown in album details."
-                    },
-                    "searchOperatorDefault": {
-                      "type": "string",
-                      "description": "Search operator selected by default in search forms."
-                    },
-                    "scriptWidgetAlbumDetail": {
-                      "type": "string",
-                      "description": "Script selected for the album-detail view widget."
-                    },
-                    "scriptWidgetPlayback": {
-                      "type": "string",
-                      "description": "Script selected for the playback view widget."
-                    },
-                    "scriptWidgetPlaylistDetail": {
-                      "type": "string",
-                      "description": "Script selected for the playlist-detail view widget."
-                    },
-                    "feedback": {
-                      "type": "string",
-                      "description": "Feedback mode for rating songs: love/hate or a five-star rating."
-                    }
-                  },
-                  "additionalProperties": true,
-                  "examples": [
-                    {
-                      "clickSong": "appendPlay",
-                      "clickRadioFavorites": "view",
-                      "clickQueueSong": "play",
-                      "clickPlaylist": "view",
-                      "clickFilesystemPlaylist": "view",
-                      "clickQuickPlay": "appendPlay",
-                      "notificationPlayer": false,
-                      "notificationQueue": true,
-                      "notificationGeneral": true,
-                      "notificationDatabase": true,
-                      "notificationPlaylist": true,
-                      "notificationScript": true,
-                      "notifyPage": true,
-                      "notifyWeb": false,
-                      "mediaSession": true,
-                      "footerPlaybackControls": "pause",
-                      "footerSettingsPlayback": true,
-                      "footerVolumeLevel": true,
-                      "footerNotifications": true,
-                      "showHelp": true,
-                      "maxElementsPerPage": 200,
-                      "endlessScroll": true,
-                      "smallWidthTagRows": true,
-                      "quickPlayButton": true,
-                      "quickRemoveButton": true,
-                      "compactGrids": false,
-                      "showBackButton": true,
-                      "initialSidebarState": "closed",
-                      "enableHome": true,
-                      "enableScripting": true,
-                      "enableTrigger": true,
-                      "enableTimer": true,
-                      "enableMounts": true,
-                      "enableLocalPlayback": false,
-                      "enablePartitions": true,
-                      "enableLyrics": true,
-                      "theme": "dark",
-                      "gridSize": 175,
-                      "dynamicBackground": "albumart",
-                      "bgCssFilter": "grayscale(100%) opacity(10%)",
-                      "bgColor": "#000000",
-                      "bgImage": "",
-                      "locale": "de-DE",
-                      "startupView": "Home",
-                      "musicbrainzLinks": true,
-                      "browseDatabaseAlbumListSort": "Added"
-                    }
-                  ],
-                  "description": "Web UI settings to update, supplied as an object keyed by setting name."
+                  "additionalProperties": true
                 },
                 "partition": {
                   "$ref": "#/components/schemas/MyMPDSettingsPartition",
@@ -8114,408 +7671,11 @@
         },
         {
           "name": "webuiSettings",
-          "description": "Web UI settings to update, supplied as an object keyed by setting name.",
+          "description": "Opaque Web UI-owned settings object; myMPD stores and returns its contents without server-side validation.",
           "schema": {
             "type": "object",
-            "properties": {
-              "clickSong": {
-                "description": "Action for click on song: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                "type": "string",
-                "examples": [
-                  "appendPlay"
-                ]
-              },
-              "clickRadioFavorites": {
-                "description": "Action for click on playlist: append, appendPlay, replace, replacePlay, insertAfterCurrent, edit",
-                "type": "string",
-                "examples": [
-                  "view"
-                ]
-              },
-              "clickQueueSong": {
-                "description": "Action for click on song in queue: play, view",
-                "type": "string",
-                "examples": [
-                  "play"
-                ]
-              },
-              "clickPlaylist": {
-                "description": "Action for click on playlist: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                "type": "string",
-                "examples": [
-                  "view"
-                ]
-              },
-              "clickFilesystemPlaylist": {
-                "description": "Action for click on playlist in filesystem view: append, appendPlay, replace, replacePlay, insertAfterCurrent, view",
-                "type": "string",
-                "examples": [
-                  "view"
-                ]
-              },
-              "clickQuickPlay": {
-                "description": "Action for click on quick play button: append, appendPlay, replace, replacePlay, insertAfterCurrent",
-                "type": "string",
-                "examples": [
-                  "appendPlay"
-                ]
-              },
-              "notificationPlayer": {
-                "description": "Enable notifications for player events.",
-                "type": "boolean",
-                "examples": [
-                  false
-                ]
-              },
-              "notificationQueue": {
-                "description": "Enable notifications for queue events.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notificationGeneral": {
-                "description": "Enable notifications for general events.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notificationDatabase": {
-                "description": "Enable notifications for database events.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notificationPlaylist": {
-                "description": "Enable notifications for playlist events.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notificationScript": {
-                "description": "Enable notifications for script events.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notifyPage": {
-                "description": "Enable on page notifications.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "notifyWeb": {
-                "description": "Enable web notifications.",
-                "type": "boolean",
-                "examples": [
-                  false
-                ]
-              },
-              "mediaSession": {
-                "description": "Enable media session support.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "footerPlaybackControls": {
-                "description": "\"pause\", \"stop\" or \"both\" for pause and stop",
-                "type": "string",
-                "examples": [
-                  "pause"
-                ]
-              },
-              "footerSettingsPlayback": {
-                "description": "Shows playback settings button in footer.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "footerVolumeLevel": {
-                "description": "Displays the volume level in the footer.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "footerNotifications": {
-                "description": "Displays a notification icon in the footer.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "showHelp": {
-                "description": "Displays help texts.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "maxElementsPerPage": {
-                "description": "Max. elements for lists: min. 25, max 1000",
-                "type": "integer",
-                "minimum": 0,
-                "examples": [
-                  200
-                ]
-              },
-              "endlessScroll": {
-                "description": "true = enables endless scrolling, false = pagination",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "smallWidthTagRows": {
-                "description": "Display tags in rows for small displays.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "quickPlayButton": {
-                "description": "Show quick play button.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "quickRemoveButton": {
-                "description": "Show quick remove button.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "compactGrids": {
-                "description": "Disables line-breaks in descriptions.",
-                "type": "boolean",
-                "examples": [
-                  false
-                ]
-              },
-              "showBackButton": {
-                "description": "Shows a history back button in the navigation bar.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "initialSidebarState": {
-                "description": "Initial navigation bar state: auto uses the responsive default, open shows it fully, and closed collapses it.",
-                "type": "string",
-                "enum": [
-                  "auto",
-                  "open",
-                  "closed"
-                ],
-                "default": "auto",
-                "examples": [
-                  "closed"
-                ]
-              },
-              "enableHome": {
-                "description": "Enables the home screen.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableScripting": {
-                "description": "Enables scripting",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableTrigger": {
-                "description": "Enables trigger",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableTimer": {
-                "description": "Enables timer",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableMounts": {
-                "description": "Enables mounts",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableLocalPlayback": {
-                "description": "Enables local playback of mpd http stream.",
-                "type": "boolean",
-                "examples": [
-                  false
-                ]
-              },
-              "enablePartitions": {
-                "description": "Enables partitions",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "enableLyrics": {
-                "description": "Enable Lyrics",
-                "type": "string",
-                "examples": [
-                  true
-                ]
-              },
-              "theme": {
-                "description": "\"dark\", \"light\" or \"auto\"",
-                "type": "string",
-                "examples": [
-                  "dark"
-                ]
-              },
-              "gridSize": {
-                "description": "Width for grids.",
-                "type": "integer",
-                "examples": [
-                  175
-                ]
-              },
-              "dynamicBackground": {
-                "description": "Background mode: \"albumart\", \"trigger\" or \"off\"",
-                "type": "string",
-                "examples": [
-                  "albumart"
-                ]
-              },
-              "bgCssFilter": {
-                "description": "CSS filter for background coverimage.",
-                "type": "string",
-                "examples": [
-                  "grayscale(100%) opacity(10%)"
-                ]
-              },
-              "bgColor": {
-                "description": "Background color",
-                "type": "string",
-                "examples": [
-                  "#000000"
-                ]
-              },
-              "bgImage": {
-                "description": "Uri for background image",
-                "type": "string",
-                "examples": [
-                  ""
-                ]
-              },
-              "locale": {
-                "description": "Language code or \"auto\" for browser default.",
-                "type": "string",
-                "examples": [
-                  "de-DE"
-                ]
-              },
-              "startupView": {
-                "description": "Startup view",
-                "type": "string",
-                "enum": [
-                  "Home",
-                  "LibraryOverview",
-                  "LibrarySearch",
-                  "LibraryDatabaseAlbumList",
-                  "LibraryPlaylistList",
-                  "LibraryFilesystem",
-                  "PlaybackOverview",
-                  "PlaybackNowPlaying",
-                  "PlaybackQueueCurrent",
-                  "PlaybackQueueLastPlayed",
-                  "PlaybackQueueJukeboxSong",
-                  "PlaybackQueueJukeboxAlbum",
-                  "RadioFavorites",
-                  "RadioWebradiodb"
-                ],
-                "examples": [
-                  "Home"
-                ]
-              },
-              "musicbrainzLinks": {
-                "description": "Shows links to MusicBrainz website in the playback and album views.",
-                "type": "boolean",
-                "examples": [
-                  true
-                ]
-              },
-              "browseDatabaseAlbumListSort": {
-                "description": "Default sort tag for the album list.",
-                "type": "string",
-                "examples": [
-                  "Added"
-                ]
-              }
-            },
             "additionalProperties": true,
-            "examples": [
-              {
-                "clickSong": "appendPlay",
-                "clickRadioFavorites": "view",
-                "clickQueueSong": "play",
-                "clickPlaylist": "view",
-                "clickFilesystemPlaylist": "view",
-                "clickQuickPlay": "appendPlay",
-                "notificationPlayer": false,
-                "notificationQueue": true,
-                "notificationGeneral": true,
-                "notificationDatabase": true,
-                "notificationPlaylist": true,
-                "notificationScript": true,
-                "notifyPage": true,
-                "notifyWeb": false,
-                "mediaSession": true,
-                "footerPlaybackControls": "pause",
-                "footerSettingsPlayback": true,
-                "footerVolumeLevel": true,
-                "footerNotifications": true,
-                "showHelp": true,
-                "maxElementsPerPage": 200,
-                "endlessScroll": true,
-                "smallWidthTagRows": true,
-                "quickPlayButton": true,
-                "quickRemoveButton": true,
-                "compactGrids": false,
-                "showBackButton": true,
-                "initialSidebarState": "closed",
-                "enableHome": true,
-                "enableScripting": true,
-                "enableTrigger": true,
-                "enableTimer": true,
-                "enableMounts": true,
-                "enableLocalPlayback": false,
-                "enablePartitions": true,
-                "enableLyrics": true,
-                "theme": "dark",
-                "gridSize": 175,
-                "dynamicBackground": "albumart",
-                "bgCssFilter": "grayscale(100%) opacity(10%)",
-                "bgColor": "#000000",
-                "bgImage": "",
-                "locale": "de-DE",
-                "startupView": "Home",
-                "musicbrainzLinks": true,
-                "browseDatabaseAlbumListSort": "Added"
-              }
-            ],
-            "description": "Web UI settings to update, supplied as an object keyed by setting name."
+            "examples": [{"clickSong": "appendPlay"}]
           },
           "required": true
         }
@@ -8981,8 +8141,11 @@
         },
         {
           "name": "settings",
-          "description": "Arbitrary JSON object of settings for the view.",
-          "schema": {"type": "object", "additionalProperties": true},
+          "description": "Opaque JSON object of settings for the view; its contents are validated by the Web UI, not by myMPD.",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true
+          },
           "required": true
         }
       ],
@@ -9094,9 +8257,9 @@
         },
         {
           "name": "weekdays",
-          "description": "Boolean array for weekdays, starting with monday.",
+          "description": "Boolean array for weekdays, starting with monday. At least one day must be enabled.",
           "schema": {
-            "description": "Boolean array for weekdays, starting with monday.",
+            "description": "Boolean array for weekdays, starting with monday. At least one day must be enabled.",
             "type": "array",
             "examples": [
               [
@@ -9121,6 +8284,10 @@
           "schema": {
             "description": "Timer action, valid values: player, script",
             "type": "string",
+            "enum": [
+              "player",
+              "script"
+            ],
             "examples": [
               "player"
             ]
@@ -9133,6 +8300,7 @@
           "schema": {
             "description": "Action = player: startplay, stopplay; Action = script: Script name",
             "type": "string",
+            "minLength": 1,
             "examples": [
               "startplay"
             ]

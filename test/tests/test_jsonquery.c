@@ -13,6 +13,7 @@
 #include "src/lib/list/list.h"
 #include "src/lib/number/int_array.h"
 #include "src/lib/sds/sds_extras.h"
+#include "src/lib/validate.h"
 
 UTEST(jsonquery, test_json_get_bool) {
     bool result;
@@ -54,6 +55,29 @@ UTEST(jsonquery, test_json_get_wrong_type) {
     ASSERT_STREQ("Expected number for JSON path \"$.key1\"", error.message);
     ASSERT_STREQ("$.key1", error.path);
 
+    json_parse_error_clear(&error);
+    FREE_SDS(data);
+}
+
+UTEST(jsonquery, test_sticker_name_must_not_be_empty) {
+    struct t_json_parse_error error;
+    json_parse_error_init(&error);
+    sds data = sdsnew("{\"params\":{\"name\":\"\"}}");
+    sds result = NULL;
+
+    ASSERT_FALSE(json_get_string(data, "$.params.name", 1, NAME_LEN_MAX, &result,
+        vcb_isstickername, &error));
+    ASSERT_STREQ("$.params.name", error.path);
+    ASSERT_TRUE(result == NULL);
+
+    json_parse_error_clear(&error);
+    sdsclear(data);
+    data = sdscat(data, "{\"params\":{\"name\":\"test-sticker\"}}");
+    ASSERT_TRUE(json_get_string(data, "$.params.name", 1, NAME_LEN_MAX, &result,
+        vcb_isstickername, &error));
+    ASSERT_STREQ("test-sticker", result);
+
+    FREE_SDS(result);
     json_parse_error_clear(&error);
     FREE_SDS(data);
 }

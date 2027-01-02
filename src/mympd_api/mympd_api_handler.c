@@ -1065,7 +1065,7 @@ void mympd_api_handler(struct t_mympd_state *mympd_state, struct t_partition_sta
             break;
         case MYMPD_API_STICKER_SET:
             if (parse_sticker_uri_type(request->data, 1, &sds_buf1, &sds_buf2, &sticker_type, &parse_error) == true &&
-                json_get_string(request->data, "$.params.name", 0, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
+                json_get_string(request->data, "$.params.name", 1, NAME_LEN_MAX, &sds_buf3, vcb_isstickername, &parse_error) == true &&
                 json_get_string(request->data, "$.params.value", 0, NAME_LEN_MAX, &sds_buf4, vcb_isname, &parse_error) == true)
             {
                 sds_buf1 = mympd_api_get_sticker_uri(mympd_state, sds_buf1, &sticker_type);

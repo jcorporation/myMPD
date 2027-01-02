@@ -111,7 +111,7 @@ UTEST(mympd_state, test_view_profile_persistence_and_sorting) {
     sds view_a = sdsnew("aView");
     sds name = sdsnew("Profile");
     sds second_name = sdsnew("Second");
-    sds settings = sdsnew("{}");
+    sds settings = sdsnew("{\"viewFutureView\":{\"unknownSetting\":[null,{\"value\":true}]}}");
 
     ASSERT_TRUE(mympd_api_settings_view_save(&state, view_z, name, settings));
     ASSERT_TRUE(mympd_api_settings_view_save(&state, view_a, name, settings));
@@ -128,6 +128,9 @@ UTEST(mympd_state, test_view_profile_persistence_and_sorting) {
     mympd_api_settings_view_profiles_clear(&state);
     mympd_api_settings_view_profiles_read(&state);
     ASSERT_EQ(state.view_profiles.length, 3U);
+    struct t_list_node *profile = list_get_node_by_key_value_p(&state.view_profiles, view_z, name);
+    ASSERT_TRUE(profile != NULL);
+    ASSERT_STREQ(settings, profile->user_data);
     ASSERT_TRUE(mympd_api_settings_view_profile_delete(&state, view_z, name));
     ASSERT_TRUE(mympd_api_settings_view_profiles_save(&state));
     mympd_api_settings_view_profiles_clear(&state);

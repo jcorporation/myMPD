@@ -8,6 +8,7 @@
 #include "utility.h"
 
 #include "dist/utest/utest.h"
+#include "src/lib/json/json_query.h"
 #include "src/lib/sds/sds_extras.h"
 #include "src/lib/timer.h"
 #include "src/mympd_api/timer.h"
@@ -112,6 +113,38 @@ UTEST(timer, test_auto_timer_id_wrap_skips_used_id) {
     sdsfree(error);
     sdsfree(partition_state.name);
     mympd_api_timer_timerlist_clear(&l);
+}
+
+UTEST(timer, test_timer_requires_weekday) {
+    struct t_json_parse_error parse_error;
+    json_parse_error_init(&parse_error);
+    sds request = sdsnew("{\"params\":{\"name\":\"weekday timer\",\"enabled\":true,\"startHour\":7,\"startMinute\":0,\"action\":\"player\",\"subaction\":\"startplay\",\"preset\":\"\",\"volume\":50,\"playlist\":\"\",\"arguments\":{},\"weekdays\":[false,false,false,false,false,false,false]}}");
+
+    struct t_timer_definition *definition = mympd_api_timer_parse(request, MPD_PARTITION_DEFAULT, &parse_error);
+    ASSERT_TRUE(definition == NULL);
+    ASSERT_STREQ("Minimum one weekday must be selected", parse_error.message);
+    ASSERT_STREQ("$.params.weekdays", parse_error.path);
+
+    json_parse_error_clear(&parse_error);
+    FREE_SDS(request);
+    request = sdsnew("{\"params\":{\"name\":\"weekday timer\",\"enabled\":true,\"startHour\":7,\"startMinute\":0,\"action\":\"unknown\",\"subaction\":\"startplay\",\"preset\":\"\",\"volume\":50,\"playlist\":\"\",\"arguments\":{},\"weekdays\":[true,false,false,false,false,false,false]}}");
+    definition = mympd_api_timer_parse(request, MPD_PARTITION_DEFAULT, &parse_error);
+    ASSERT_TRUE(definition == NULL);
+    ASSERT_STREQ("No action selected", parse_error.message);
+    ASSERT_STREQ("$.params.action", parse_error.path);
+
+    json_parse_error_clear(&parse_error);
+    FREE_SDS(request);
+    request = sdsnew("{\"params\":{\"name\":\"weekday timer\",\"enabled\":true,\"startHour\":7,\"startMinute\":0,\"action\":\"player\",\"subaction\":\"startplay\",\"preset\":\"\",\"volume\":50,\"playlist\":\"\",\"arguments\":{},\"weekdays\":[true,false,false,false,false,false,false]}}");
+    definition = mympd_api_timer_parse(request, MPD_PARTITION_DEFAULT, &parse_error);
+    ASSERT_TRUE(definition != NULL);
+    ASSERT_TRUE(parse_error.message == NULL);
+    ASSERT_TRUE(parse_error.path == NULL);
+    definition = mympd_api_timer_free_definition(definition);
+    ASSERT_TRUE(definition == NULL);
+
+    json_parse_error_clear(&parse_error);
+    FREE_SDS(request);
 }
 
 UTEST(timer, test_timer_parse_definition) {

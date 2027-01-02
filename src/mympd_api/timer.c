@@ -421,6 +421,20 @@ void *mympd_api_timer_free_definition(struct t_timer_definition *timer_def) {
 }
 
 /**
+ * Sets a field-addressable error for timer cross-field validation failures.
+ * @param error JSON parser error state, or NULL when errors are ignored
+ * @param path invalid JSON request path
+ * @param message error message phrase
+ */
+static void timer_parse_error_set(struct t_json_parse_error *error, const char *path, const char *message) {
+    if (error != NULL) {
+        json_parse_error_clear(error);
+        error->message = sdsnew(message);
+        error->path = sdsnew(path);
+    }
+}
+
+/**
  * Parses a json object string to a timer definition.
  * @param str string to parse
  * @param partition mpd partition
@@ -441,8 +455,8 @@ struct t_timer_definition *mympd_api_timer_parse(sds str, const char *partition,
         json_get_bool(str, "$.params.enabled", &timer_def->enabled, error) == true &&
         json_get_int(str, "$.params.startHour", 0, 23, &timer_def->start_hour, error) == true &&
         json_get_int(str, "$.params.startMinute", 0, 59, &timer_def->start_minute, error) == true &&
-        json_get_string_max(str, "$.params.action", &timer_def->action, vcb_isalnum, error) == true &&
-        json_get_string_max(str, "$.params.subaction", &timer_def->subaction, vcb_isname, error) == true &&
+        json_get_string(str, "$.params.action", 1, NAME_LEN_MAX, &timer_def->action, vcb_isalnum, error) == true &&
+        json_get_string(str, "$.params.subaction", 1, NAME_LEN_MAX, &timer_def->subaction, vcb_isname, error) == true &&
         json_get_string_max(str, "$.params.preset", &timer_def->preset, vcb_isname, error) == true &&
         json_get_uint(str, "$.params.volume", VOLUME_MIN, VOLUME_MAX, &timer_def->volume, error) == true &&
         json_get_string_max(str, "$.params.playlist", &timer_def->playlist, vcb_isfilename, error) == true &&
@@ -455,6 +469,34 @@ struct t_timer_definition *mympd_api_timer_parse(sds str, const char *partition,
         json_get_bool(str, "$.params.weekdays[5]", &timer_def->weekdays[5], error) == true &&
         json_get_bool(str, "$.params.weekdays[6]", &timer_def->weekdays[6], error) == true)
     {
+        bool weekday_selected = false;
+        for (unsigned i = 0; i < 7; i++) {
+            if (timer_def->weekdays[i] == true) {
+                weekday_selected = true;
+                break;
+            }
+        }
+        if (weekday_selected == false) {
+            timer_parse_error_set(error, "$.params.weekdays", "Minimum one weekday must be selected");
+            MYMPD_LOG_WARN(NULL, "Minimum one weekday must be selected");
+            timer_def = mympd_api_timer_free_definition(timer_def);
+            return NULL;
+        }
+        const char *invalid_action_path = NULL;
+        if (strcmp(timer_def->action, "player") != 0 && strcmp(timer_def->action, "script") != 0) {
+            invalid_action_path = "$.params.action";
+        }
+        else if (strcmp(timer_def->action, "player") == 0 &&
+            strcmp(timer_def->subaction, "startplay") != 0 && strcmp(timer_def->subaction, "stopplay") != 0)
+        {
+            invalid_action_path = "$.params.subaction";
+        }
+        if (invalid_action_path != NULL) {
+            timer_parse_error_set(error, invalid_action_path, "No action selected");
+            MYMPD_LOG_WARN(NULL, "Invalid timer action: %s - %s", timer_def->action, timer_def->subaction);
+            timer_def = mympd_api_timer_free_definition(timer_def);
+            return NULL;
+        }
         timer_def->partition = sdsnew(partition);
         MYMPD_LOG_DEBUG(NULL, "Successfully parsed timer definition");
     }
