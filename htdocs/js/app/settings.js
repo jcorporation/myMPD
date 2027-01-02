@@ -26,22 +26,93 @@ const builtinViewSettings = {
 };
 
 /**
- * Validates the webuiSettings object, and resets invalid values to default.
- * @param {object} obj webuiSettings object
+ * Checks a Web UI setting against its declared type and constraints.
+ * @param {object} field settingsWebuiFields entry
+ * @param {*} value setting value
+ * @returns {boolean} true when the value matches the field metadata
+ */
+function isValidWebuiSettingValue(field, value) {
+    const expectedType = field.inputType === 'checkbox'
+        ? 'boolean'
+        : field.contentType === 'number'
+            ? 'number'
+            : typeof field.defaultValue;
+    if (expectedType !== 'undefined') {
+        if (expectedType === 'object') {
+            if (value === null || typeof value !== 'object' ||
+                Array.isArray(value) !== Array.isArray(field.defaultValue))
+            {
+                return false;
+            }
+        }
+        else if (typeof value !== expectedType) {
+            return false;
+        }
+    }
+
+    if (expectedType === 'number') {
+        if (Number.isFinite(value) === false ||
+            (field.integer === true && Number.isSafeInteger(value) === false) ||
+            (typeof field.minimum === 'number' && (field.exclusiveMinimum === true
+                ? value <= field.minimum
+                : value < field.minimum)) ||
+            (typeof field.maximum === 'number' && value > field.maximum))
+        {
+            return false;
+        }
+    }
+
+    if (field.validValues !== undefined) {
+        const validValues = Array.isArray(field.validValues)
+            ? field.validValues
+            : Object.keys(field.validValues);
+        if (validValues.length > 0) {
+            const found = validValues.some(validValue => expectedType === 'number'
+                ? Number(validValue) === value
+                : validValue === value);
+            if (found === false) {
+                return false;
+            }
+        }
+    }
+
+    if (field.validate !== undefined) {
+        switch (field.validate.cmd) {
+            case 'validateUintEl':
+                return Number.isSafeInteger(value) && value >= 0;
+            case 'validatePositiveUintEl':
+                return Number.isSafeInteger(value) && value > 0;
+            case 'validateFloatEl':
+                return Number.isFinite(value) && value > 0;
+            case 'validateColorEl':
+                return typeof value === 'string' && /^#[a-f\d]+$/i.test(value);
+            case 'validatePlistEl':
+                return typeof value === 'string' && value !== '' && value.indexOf('/') === -1 && /[\r\n"']/.test(value) === false;
+            default:
+                break;
+        }
+    }
+    return true;
+}
+
+/**
+ * Validates declared Web UI settings and resets invalid values to their defaults.
+ * @param {object} obj settings object containing webuiSettings
  * @returns {void}
  */
 function validateWebuiSettings(obj) {
-    if (isNaN(obj.webuiSettings.maxElementsPerPage) ||
-        obj.webuiSettings.maxElementsPerPage < 25 ||
-        obj.webuiSettings.maxElementsPerPage > 1000)
-    {
-        obj.webuiSettings.maxElementsPerPage = settingsWebuiFields.maxElementsPerPage.defaultValue;
-    }
-    if (Object.prototype.hasOwnProperty.call(
-        settingsWebuiFields.initialSidebarState.validValues,
-        obj.webuiSettings.initialSidebarState
-    ) === false) {
-        obj.webuiSettings.initialSidebarState = settingsWebuiFields.initialSidebarState.defaultValue;
+    for (const key in settingsWebuiFields) {
+        const field = settingsWebuiFields[key];
+        if (Object.prototype.hasOwnProperty.call(field, 'defaultValue') === false ||
+            Object.prototype.hasOwnProperty.call(obj.webuiSettings, key) === false ||
+            isValidWebuiSettingValue(field, obj.webuiSettings[key]) === true)
+        {
+            continue;
+        }
+        const defaultValue = field.defaultValue;
+        obj.webuiSettings[key] = defaultValue !== null && typeof defaultValue === 'object'
+            ? Array.isArray(defaultValue) ? defaultValue.slice() : {...defaultValue}
+            : defaultValue;
     }
 }
 
@@ -436,10 +507,13 @@ function applyViewProfile(viewName, profileName) {
     const viewKey = 'view' + viewName;
     const name = profileName === '' ? 'Default' : profileName;
     const profile = settings.viewProfiles.find(item => item.view === viewKey && item.name === name);
+    const profileSettings = validateViewProfileSettings(viewName, profile?.settings)
+        ? profile.settings
+        : {};
     for (const target of getViewProfileTargets(viewName)) {
         const key = 'view' + target;
         const defaultViewSettings = settings.viewDefaults[key];
-        const saved = profile?.settings?.[key];
+        const saved = profileSettings[key];
         settings[key] = {
             ...cloneViewSettings(defaultViewSettings),
             ...(saved ?? {}),
@@ -449,7 +523,7 @@ function applyViewProfile(viewName, profileName) {
             filterFields(target);
         }
     }
-    const savedSort = profile?.settings?.[viewKey]?.sort;
+    const savedSort = profileSettings[viewKey]?.sort;
     app.views[viewName].sort = savedSort?.tag
         ? {...savedSort}
         : {...app.defaultViews[viewName].sort};

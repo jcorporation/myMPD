@@ -536,6 +536,8 @@ const settingsWebuiFields = {
         "defaultValue": 1.4,
         "inputType": "text",
         "contentType": "number",
+        "minimum": 0,
+        "exclusiveMinimum": true,
         "title": "Quick Action Icon Size",
         "form": "modalSettingsListsFrm",
         "invalid": "Must be a finite number greater than zero",
@@ -577,6 +579,9 @@ const settingsWebuiFields = {
         "defaultValue": 175,
         "inputType": "text",
         "contentType": "number",
+        "integer": true,
+        "minimum": 1,
+        "maximum": 9007199254740991,
         "title": "Grid size",
         "form": "modalSettingsListsFrm",
         "invalid": "Must be an integer between 1 and 9007199254740991",
@@ -589,6 +594,7 @@ const settingsWebuiFields = {
     },
     "dynamicBackground": {
         "defaultValue": "albumart",
+        "validValues": ["albumart", "trigger", "off"],
         "inputType": "none"
     },
     "bgCssFilter": {
@@ -698,6 +704,9 @@ const settingsWebuiFields = {
         "defaultValue": 10,
         "inputType": "text",
         "contentType": "number",
+        "integer": true,
+        "minimum": 0,
+        "maximum": 9007199254740991,
         "title": "Seek step",
         "unit": "Seconds",
         "form": "modalSettingsSeekFrm",
@@ -709,6 +718,7 @@ const settingsWebuiFields = {
     },
     "feedback": {
         "defaultValue": "like",
+        "validValues": ["like", "rating"],
         "inputType": "none"
     },
     "showWorkTagAlbumDetail": {

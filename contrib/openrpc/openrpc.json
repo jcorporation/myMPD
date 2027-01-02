@@ -7168,7 +7168,7 @@
                   }
                 },
                 "viewProfiles": {
-                  "description": "Named layout profiles associated with route views. Each profile settings object is opaque to myMPD and is validated by the Web UI.",
+                  "description": "Named layout profiles associated with route views. Their settings shape is validated by the Web UI; myMPD stores it without server-side validation.",
                   "type": "array",
                   "items": {
                     "type": "object",
@@ -7176,9 +7176,33 @@
                       "view": {"type": "string"},
                       "name": {"type": "string"},
                       "settings": {
-                        "description": "Opaque view-specific settings object; myMPD stores and returns its contents without server-side validation.",
+                        "description": "View-specific settings validated by the Web UI; myMPD stores the object without server-side validation.",
                         "type": "object",
-                        "additionalProperties": true
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "mode": {
+                              "type": "string",
+                              "enum": ["table", "grid", "list"]
+                            },
+                            "fields": {
+                              "type": "array",
+                              "items": {"type": "string"},
+                              "uniqueItems": true
+                            },
+                            "sort": {
+                              "type": "object",
+                              "properties": {
+                                "tag": {"type": "string", "minLength": 1},
+                                "desc": {"type": "boolean"}
+                              },
+                              "required": ["tag", "desc"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["mode", "fields"],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": ["view", "name", "settings"]
@@ -7248,7 +7272,18 @@
                       "type": "integer",
                       "minimum": 25,
                       "maximum": 1000,
+                      "enum": [25, 50, 100, 250, 500, 1000],
                       "description": "Maximum page size accepted by the Web UI."
+                    },
+                    "feedback": {
+                      "type": "string",
+                      "enum": ["like", "rating"],
+                      "description": "Feedback mode selected by the Web UI."
+                    },
+                    "dynamicBackground": {
+                      "type": "string",
+                      "enum": ["albumart", "trigger", "off"],
+                      "description": "Dynamic background behavior selected by the Web UI."
                     },
                     "quickActionSize": {
                       "type": "number",
@@ -7720,7 +7755,18 @@
                 "type": "integer",
                 "minimum": 25,
                 "maximum": 1000,
+                "enum": [25, 50, 100, 250, 500, 1000],
                 "description": "Maximum page size accepted by the Web UI."
+              },
+              "feedback": {
+                "type": "string",
+                "enum": ["like", "rating"],
+                "description": "Feedback mode selected by the Web UI."
+              },
+              "dynamicBackground": {
+                "type": "string",
+                "enum": ["albumart", "trigger", "off"],
+                "description": "Dynamic background behavior selected by the Web UI."
               },
               "quickActionSize": {
                 "type": "number",
@@ -8224,10 +8270,34 @@
         },
         {
           "name": "settings",
-          "description": "Opaque JSON object of settings for the view; its contents are validated by the Web UI, not by myMPD.",
+          "description": "View-specific settings validated by the Web UI; myMPD stores the object without server-side validation.",
           "schema": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": ["table", "grid", "list"]
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {"type": "string"},
+                  "uniqueItems": true
+                },
+                "sort": {
+                  "type": "object",
+                  "properties": {
+                    "tag": {"type": "string", "minLength": 1},
+                    "desc": {"type": "boolean"}
+                  },
+                  "required": ["tag", "desc"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["mode", "fields"],
+              "additionalProperties": false
+            }
           },
           "required": true
         }

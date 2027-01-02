@@ -400,7 +400,10 @@ test('profile Save As uses the shared API form lifecycle without native constrai
         }
         return element;
     };
-    context.settings = { "viewProfiles": [] };
+    context.settings = { "viewProfiles": [], "tagList": [] };
+    context.features = { "featDbAdded": false };
+    context.isMusicBrainzTag = () => false;
+    context.setFields = target => target === 'LibrarySearch' ? ['Title', 'Artist', 'Album', 'Duration'] : [];
     context.app = { "current": { "view": 'LibrarySearch', "profile": '' } };
     context.tn = phrase => phrase;
     context.elCreateEmpty = createElement;
@@ -426,11 +429,25 @@ test('profile Save As uses the shared API form lifecycle without native constrai
             }
         }
     };
-    context.collectViewProfileSettings = () => ({ "viewLibrarySearch": {} });
+    context.collectViewProfileSettings = () => ({
+        "viewLibrarySearch": { "mode": 'table', "fields": ['Title'] }
+    });
     context.getSettings = callback => callback({});
     context.parseSettings = () => true;
     context.appGoto = route => routes.push(route);
     context.elGetById = id => ({ id });
+    context.collectViewProfileSettings = () => ({
+        "viewLibrarySearch": { "mode": 'invalid', "fields": ['NotAField'] }
+    });
+    assert.equal(vm.runInContext('createViewProfileSaveSubmission("LibrarySearch", "Invalid")', context), null);
+    assert.deepEqual(notifications.at(-1), {
+        message: 'Invalid value',
+        facility: 'general',
+        severity: 'error'
+    });
+    context.collectViewProfileSettings = () => ({
+        "viewLibrarySearch": { "mode": 'table', "fields": ['Title'] }
+    });
     const body = createUiElement('div');
     const footer = createUiElement('div');
 
@@ -480,4 +497,56 @@ test('profile Save As uses the shared API form lifecycle without native constrai
         { "view": 'LibrarySearch', "profile": 'New profile' },
         { "view": 'LibrarySearch', "profile": '' }
     ]);
+});
+
+test('view profile drafts discard unsupported stored values and outgoing settings are validated', () => {
+    context.settings = {
+        "viewProfiles": [{
+            "view": 'viewLibrarySearch',
+            "name": 'Saved',
+            "settings": {
+                "viewLibrarySearch": {
+                    "mode": 'unsupported',
+                    "fields": ['Title', 'Unknown', 'Title'],
+                    "unexpected": true
+                }
+            }
+        }],
+        "viewDefaults": {
+            "viewLibrarySearch": { "mode": 'table', "fields": ['Title', 'Artist'] }
+        },
+        "tagList": []
+    };
+    const draft = vm.runInContext('createViewProfileDraft("LibrarySearch", "Saved")', context);
+    assert.deepEqual(JSON.parse(JSON.stringify(draft)), {
+        "viewLibrarySearch": { "mode": 'table', "fields": ['Title'] }
+    });
+    const validateViewProfileSettings = vm.runInContext('validateViewProfileSettings', context);
+    assert.equal(validateViewProfileSettings('LibrarySearch', draft), true);
+    assert.equal(validateViewProfileSettings('LibrarySearch', {
+        "viewLibrarySearch": { "mode": 'grid', "fields": ['Unknown'] }
+    }), false);
+    assert.equal(validateViewProfileSettings('LibrarySearch', {
+        "viewLibrarySearch": { "mode": 'grid', "fields": ['Title', 'Title'] }
+    }), false);
+
+    context.settings.tagList = ['Title', 'Artist'];
+    context.features.featDbAdded = true;
+    context.setFields = () => ['Title', 'Artist'];
+    const albumDetailSettings = {
+        "viewLibraryDatabaseAlbumDetailInfo": { "mode": 'table', "fields": ['Artist'] },
+        "viewLibraryDatabaseAlbumDetail": {
+            "mode": 'table',
+            "fields": ['Title'],
+            "sort": { "tag": 'Title', "desc": false }
+        }
+    };
+    assert.equal(validateViewProfileSettings('LibraryDatabaseAlbumDetail', albumDetailSettings), true);
+    assert.equal(validateViewProfileSettings('LibraryDatabaseAlbumDetail', {
+        ...albumDetailSettings,
+        "viewLibraryDatabaseAlbumDetail": {
+            ...albumDetailSettings.viewLibraryDatabaseAlbumDetail,
+            "sort": { "tag": 'Unknown', "desc": false }
+        }
+    }), false);
 });

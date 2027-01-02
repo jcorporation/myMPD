@@ -295,10 +295,76 @@ function getViewProfileTargets(viewName) {
  */
 function cloneViewSettings(config) {
     return {
-        ...config,
+        mode: config.mode,
         fields: config.fields.slice(),
-        ...(config.sort === undefined ? {} : {sort: {...config.sort}})
+        ...(config.sort === undefined ? {} : {sort: {tag: config.sort.tag, desc: config.sort.desc}})
     };
+}
+
+/**
+ * Checks whether a saved sort option is currently available in the Web UI.
+ * @param {string} viewName route view ID
+ * @param {object} sort sort settings
+ * @returns {boolean} true when the sort settings are valid
+ */
+function isValidViewProfileSort(viewName, sort) {
+    if (viewName !== 'LibraryDatabaseAlbumDetail' ||
+        sort === null || typeof sort !== 'object' || Array.isArray(sort) ||
+        Object.keys(sort).some(key => ['tag', 'desc'].indexOf(key) === -1) ||
+        typeof sort.tag !== 'string' || typeof sort.desc !== 'boolean')
+    {
+        return false;
+    }
+    const allowedTags = Array.isArray(settings.tagList)
+        ? settings.tagList.filter(tag => typeof tag === 'string' && isMusicBrainzTag(tag) === false)
+        : [];
+    allowedTags.push('Last-Modified');
+    if (features.featDbAdded === true) {
+        allowedTags.push('Added');
+    }
+    return allowedTags.indexOf(sort.tag) !== -1;
+}
+
+/**
+ * Validates a view-specific settings map before submitting it to the API.
+ * @param {string} viewName route view ID
+ * @param {object} profileSettings settings keyed by view ID
+ * @returns {boolean} true when every setting is supported by the Web UI
+ */
+function validateViewProfileSettings(viewName, profileSettings) {
+    if (profileSettings === null || typeof profileSettings !== 'object' || Array.isArray(profileSettings)) {
+        return false;
+    }
+    const targets = getViewProfileTargets(viewName);
+    const expectedKeys = targets.map(target => 'view' + target);
+    const keys = Object.keys(profileSettings);
+    if (keys.length !== expectedKeys.length || keys.some(key => expectedKeys.indexOf(key) === -1)) {
+        return false;
+    }
+    for (const target of targets) {
+        const config = profileSettings['view' + target];
+        if (config === null || typeof config !== 'object' || Array.isArray(config) ||
+            Object.keys(config).some(key => ['mode', 'fields', 'sort'].indexOf(key) === -1) ||
+            ['table', 'grid', 'list'].indexOf(config.mode) === -1 ||
+            !Array.isArray(config.fields) || new Set(config.fields).size !== config.fields.length)
+        {
+            return false;
+        }
+        const availableFields = new Set(setFields(target));
+        if (config.fields.some(field => typeof field !== 'string' || availableFields.has(field) === false))
+        {
+            return false;
+        }
+        if (config.sort !== undefined &&
+            (target !== viewName || isValidViewProfileSort(viewName, config.sort) === false))
+        {
+            return false;
+        }
+        if (viewName === 'LibraryDatabaseAlbumDetail' && target === viewName && config.sort === undefined) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -316,15 +382,26 @@ function createViewProfileDraft(viewName, profileName) {
         const key = 'view' + target;
         const defaultViewSettings = settings.viewDefaults[key];
         const stored = profile?.settings?.[key];
-        draft[key] = {
-            ...cloneViewSettings(defaultViewSettings),
-            ...(stored ?? {}),
-            fields: stored?.fields?.slice() ?? defaultViewSettings.fields.slice()
-        };
-        if (target === viewName) {
-            draft[key].sort = stored?.sort?.tag
-                ? {...stored.sort}
-                : {...app.defaultViews[viewName].sort};
+        const config = cloneViewSettings(defaultViewSettings);
+        if (stored !== null && typeof stored === 'object' && Array.isArray(stored) === false) {
+            if (['table', 'grid', 'list'].indexOf(stored.mode) !== -1) {
+                config.mode = stored.mode;
+            }
+            if (Array.isArray(stored.fields)) {
+                const availableFields = new Set(setFields(target));
+                config.fields = Array.from(new Set(stored.fields.filter(field =>
+                    typeof field === 'string' && availableFields.has(field)
+                )));
+            }
+            if (target === viewName && isValidViewProfileSort(viewName, stored.sort)) {
+                config.sort = {...stored.sort};
+            }
+        }
+        draft[key] = config;
+        if (viewName === 'LibraryDatabaseAlbumDetail' && target === viewName &&
+            isValidViewProfileSort(viewName, draft[key].sort) === false)
+        {
+            draft[key].sort = {...app.defaultViews[viewName].sort};
         }
     }
     return draft;
@@ -370,6 +447,10 @@ function collectViewProfileSettings(viewName) {
  */
 function createViewProfileSaveSubmission(viewName, profileName, onSuccess, errorPrefix) {
     const settingsByView = collectViewProfileSettings(viewName);
+    if (validateViewProfileSettings(viewName, settingsByView) === false) {
+        showNotification(tn('Invalid value'), 'general', 'error');
+        return null;
+    }
     const applySavedView = function() {
         getSettings(function(obj) {
             if (parseSettings(obj) === true) {
