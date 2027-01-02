@@ -102,6 +102,10 @@ bool certificates_check(sds workdir, sds ssl_san) {
  */
 sds certificate_get_detail(sds cert_content) {
     BIO *bio = BIO_new(BIO_s_mem());
+    if (bio == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not allocate BIO for certificate details");
+        return sdsempty();
+    }
     BIO_puts(bio, cert_content);
     X509 *cert = PEM_read_bio_X509(bio, NULL, NULL, NULL);
     sds details = sdsempty();
@@ -134,6 +138,10 @@ sds certificate_get_detail(sds cert_content) {
  */
 static sds print_asn1_time(sds buffer, const ASN1_TIME *time) {
     BIO *out = BIO_new(BIO_s_mem());
+    if (out == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not allocate BIO for certificate time");
+        return buffer;
+    }
     if (ASN1_TIME_print(out, time) == 1) {
         unsigned char *string;
         long n = BIO_get_mem_data(out, &string);
@@ -156,6 +164,10 @@ static sds print_asn1_time(sds buffer, const ASN1_TIME *time) {
  */
 static sds print_x509_subject(sds buffer, X509 *cert) {
     BIO *out = BIO_new(BIO_s_mem());
+    if (out == NULL) {
+        MYMPD_LOG_ERROR(NULL, "Can not allocate BIO for certificate subject");
+        return buffer;
+    }
     if (X509_NAME_print_ex(out, X509_get_subject_name(cert), 0, XN_FLAG_RFC2253) > -1) {
         unsigned char *subject;
         long n = BIO_get_mem_data(out, &subject);
