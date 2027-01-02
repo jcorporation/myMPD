@@ -35,14 +35,22 @@ bool mympd_client_queue_clear(struct t_partition_state *partition_state, sds *er
 bool mympd_client_queue_play_newly_inserted(struct t_partition_state *partition_state, sds *error) {
     unsigned song_pos = 0;
     unsigned song_id = 0;
-    if (mpd_send_queue_changes_brief(partition_state->conn, partition_state->queue_version)) {
-        mpd_recv_queue_change_brief(partition_state->conn, &song_pos, &song_id);
-    }
-    if (mympd_check_error_and_recover(partition_state, error, "mpd_send_queue_changes_brief") == false) {
+    if (mpd_send_queue_changes_brief(partition_state->conn, partition_state->queue_version) == false) {
+        mympd_check_error_and_recover(partition_state, error, "mpd_send_queue_changes_brief");
         return false;
     }
-    mpd_run_play_id(partition_state->conn, song_id);
-    return mympd_check_error_and_recover(partition_state, error, "mpd_run_play_id");
+    bool song_added = mpd_recv_queue_change_brief(partition_state->conn, &song_pos, &song_id);
+    if (mympd_check_error_and_recover(partition_state, error, "mpd_recv_queue_change_brief") == false) {
+        return false;
+    }
+    if (song_added == false) {
+        return true;
+    }
+    if (mpd_send_play_id(partition_state->conn, song_id) == false) {
+        mympd_check_error_and_recover(partition_state, error, "mpd_send_play_id");
+        return false;
+    }
+    return mympd_check_error_and_recover(partition_state, error, "mpd_send_play_id");
 }
 
 /**
