@@ -494,7 +494,7 @@ function updateScriptWidget(card, data) {
                     el.classList.add("myMPDexternal", "myMPDhighlight", "bi", "bi-box-arrow-up-right");
                 }
             });
-            body.appendChild(... html.body.childNodes);
+            body.append(...html.body.childNodes);
             if (scriptWidgetBodiesWithClickHandler.has(body) === false) {
                 body.addEventListener('click', scriptWidgetClickHandler, false);
                 scriptWidgetBodiesWithClickHandler.add(body);
