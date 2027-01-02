@@ -309,7 +309,7 @@ function appInit() {
     window.addEventListener('pageshow', function() {
         onShow('pageshow');
     }, false);
-    window.addEventListener('visibilitychange', function() {
+    document.addEventListener('visibilitychange', function() {
         onShow('visibilitychange');
     }, false);
     //global keymap
@@ -342,20 +342,31 @@ function appInit() {
     });
 }
 
+let onShowRefreshTimeout = null;
 /**
  * Checks the connection state and reconnects the websocket on demand
  * @param {string} eventName Name of triggering event
  * @returns {void}
  */
 function onShow(eventName) {
-    if (document.visibilityState === 'visible') {
+    if (document.visibilityState !== 'visible') {
+        return;
+    }
+    if (onShowRefreshTimeout !== null) {
+        clearTimeout(onShowRefreshTimeout);
+    }
+    onShowRefreshTimeout = setTimeout(function() {
+        onShowRefreshTimeout = null;
+        if (document.visibilityState !== 'visible') {
+            return;
+        }
         logDebug(eventName + ': update player state');
         websocketKeepAlive();
         getState();
         if (app.current.view === 'PlaybackQueueCurrent') {
             execSearchExpression(elGetById('PlaybackQueueCurrentSearchStr').value, 0);
         }
-    }
+    }, 100);
 }
 
 /**
