@@ -7,20 +7,20 @@
         <div class="tab-content">
             <div class="tab-pane" id="modalVariablesEditTab">
                 <form id="modalVariablesForm" novalidate="novalidate">
-                <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" for="modalVariablesKeyInput" data-phrase="Key"></label>
-                    <div class="sm:col-8">
-                        <input id="modalVariablesKeyInput" class="form-control" />
-                        <div class="invalid-feedback" data-phrase="Invalid key"></div>
+                    <div class="mb-5 row">
+                        <label class="sm:col-4 col-form-label" for="modalVariablesKeyInput" data-phrase="Key"></label>
+                        <div class="sm:col-8">
+                            <input id="modalVariablesKeyInput" class="form-control" />
+                            <div class="invalid-feedback" data-phrase="Invalid key"></div>
+                        </div>
                     </div>
-                </div>
-                <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" for="modalVariablesValueInput" data-phrase="Value"></label>
-                    <div class="sm:col-8">
-                        <input id="modalVariablesValueInput" class="form-control" />
-                        <div class="invalid-feedback" data-phrase="Invalid value"></div>
+                    <div class="mb-5 row">
+                        <label class="sm:col-4 col-form-label" for="modalVariablesValueInput" data-phrase="Value"></label>
+                        <div class="sm:col-8">
+                            <input id="modalVariablesValueInput" class="form-control" />
+                            <div class="invalid-feedback" data-phrase="Invalid value"></div>
+                        </div>
                     </div>
-                </div>
                 </form>
             </div>
             <div class="tab-pane" id="modalVariablesListTab">

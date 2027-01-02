@@ -7,49 +7,49 @@
         <div class="tab-content">
             <div id="modalTriggerEditTab" class="tab-pane">
                 <form id="modalTriggerForm" novalidate="novalidate">
-                <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" for="modalTriggerNameInput" data-phrase="Trigger name"></label>
-                    <div class="sm:col-8">
-                        <input id="modalTriggerNameInput" class="form-control" />
-                        <div class="invalid-feedback" data-phrase="Invalid trigger name"></div>
-                    </div>
-                </div>
-                <div class="mb-5 row">
-                    <span id="modalTriggerPartitionLabel" class="sm:col-4 col-form-label" data-phrase="Partition"></span>
-                    <div class="sm:col-8">
-                        <div class="btn-group" id="modalTriggerPartitionInput" role="group" aria-labelledby="modalTriggerPartitionLabel">
-                            <button
-                                data-value="this"
-                                class="btn-solid theme-secondary myMPDclickable active"
-                                data-href='{"cmd":"toggleBtnGroup","options":["target"]}'
-                                type="button"
-                                data-phrase="This partition"
-                            ></button>
-                            <button
-                                data-value="!all!"
-                                class="btn-solid theme-secondary myMPDclickable"
-                                data-href='{"cmd":"toggleBtnGroup","options":["target"]}'
-                                type="button"
-                                data-phrase="All partitions"
-                            ></button>
+                    <div class="mb-5 row">
+                        <label class="sm:col-4 col-form-label" for="modalTriggerNameInput" data-phrase="Trigger name"></label>
+                        <div class="sm:col-8">
+                            <input id="modalTriggerNameInput" class="form-control" />
+                            <div class="invalid-feedback" data-phrase="Invalid trigger name"></div>
                         </div>
                     </div>
-                </div>
-                <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" for="modalTriggerEventInput" data-phrase="Event"></label>
-                    <div class="sm:col-8">
-                        <select class="form-control" id="modalTriggerEventInput"></select>
+                    <div class="mb-5 row">
+                        <span id="modalTriggerPartitionLabel" class="sm:col-4 col-form-label" data-phrase="Partition"></span>
+                        <div class="sm:col-8">
+                            <div class="btn-group" id="modalTriggerPartitionInput" role="group" aria-labelledby="modalTriggerPartitionLabel">
+                                <button
+                                    data-value="this"
+                                    class="btn-solid theme-secondary myMPDclickable active"
+                                    data-href='{"cmd":"toggleBtnGroup","options":["target"]}'
+                                    type="button"
+                                    data-phrase="This partition"
+                                ></button>
+                                <button
+                                    data-value="!all!"
+                                    class="btn-solid theme-secondary myMPDclickable"
+                                    data-href='{"cmd":"toggleBtnGroup","options":["target"]}'
+                                    type="button"
+                                    data-phrase="All partitions"
+                                ></button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="mb-5 row">
-                    <label class="sm:col-4 col-form-label" for="modalTriggerScriptInput" data-phrase="Script"></label>
-                    <div class="sm:col-8">
-                        <select class="form-control" id="modalTriggerScriptInput"></select>
-                        <div class="invalid-feedback" data-phrase="No script selected"></div>
+                    <div class="mb-5 row">
+                        <label class="sm:col-4 col-form-label" for="modalTriggerEventInput" data-phrase="Event"></label>
+                        <div class="sm:col-8">
+                            <select class="form-control" id="modalTriggerEventInput"></select>
+                        </div>
                     </div>
-                </div>
-                <h5 data-phrase="Script arguments"></h5>
-                <div id="modalTriggerScriptArgumentsInput"></div>
+                    <div class="mb-5 row">
+                        <label class="sm:col-4 col-form-label" for="modalTriggerScriptInput" data-phrase="Script"></label>
+                        <div class="sm:col-8">
+                            <select class="form-control" id="modalTriggerScriptInput"></select>
+                            <div class="invalid-feedback" data-phrase="No script selected"></div>
+                        </div>
+                    </div>
+                    <h5 data-phrase="Script arguments"></h5>
+                    <div id="modalTriggerScriptArgumentsInput"></div>
                 </form>
             </div>
             <div class="tab-pane active" id="modalTriggerListTab">

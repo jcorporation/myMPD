@@ -47,45 +47,45 @@
             <div id="modalScriptsEditTab" class="tab-pane">
                 <form id="modalScriptsForm" novalidate="novalidate">
                     <div class="row">
-                    <div class="lg:col-5">
-                        <div class="mb-5 row">
-                            <label class="sm:col-4 col-form-label" for="modalScriptsScriptInput" data-phrase="Script name"></label>
-                            <div class="sm:col-8">
-                                <input id="modalScriptsScriptInput" class="form-control" />
-                                <div class="invalid-feedback" data-phrase="Invalid script name"></div>
-                            </div>
-                        </div>
-                        <div id="modalScriptsEditDescRow" class="mb-5 row">
-                            <div class="sm:col-4"></div>
-                            <div class="sm:col-8">
-                                <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal myMPDhighlight bi bi-box-arrow-up-right" data-phrase="Documentation" rel="noopener noreferrer"></a>
-                            </div>
-                        </div>
-                        <div class="mb-5 row">
-                            <label class="sm:col-4 col-form-label" for="modalScriptsOrderInput" data-phrase="Order"></label>
-                            <div class="sm:col-8">
-                                <input id="modalScriptsOrderInput" class="form-control" />
-                                <div class="invalid-feedback" data-phrase="Invalid script order"></div>
-                                <small class="myMPDhelp" data-phrase="helpScriptOrder"></small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="lg:col-1"></div>
-                    <div class="lg:col-6">
-                        <div class="mb-5 row">
-                            <label class="sm:col-4 col-form-label" for="modalScriptsAddArgumentInput" data-phrase="Arguments"></label>
-                            <div class="sm:col-8">
-                                <div class="input-group">
-                                    <input id="modalScriptsAddArgumentInput" class="form-control" />
-                                    <button type="button" class="btn-solid theme-secondary rounded-end" id="addScriptArgument" data-href='{"cmd": "addScriptArgument", "options": []}'>+</button>
-                                    <div class="invalid-feedback" data-phrase="Invalid script argument"></div>
+                        <div class="lg:col-5">
+                            <div class="mb-5 row">
+                                <label class="sm:col-4 col-form-label" for="modalScriptsScriptInput" data-phrase="Script name"></label>
+                                <div class="sm:col-8">
+                                    <input id="modalScriptsScriptInput" class="form-control" />
+                                    <div class="invalid-feedback" data-phrase="Invalid script name"></div>
                                 </div>
-                                <select class="mt-3 form-control" id="modalScriptsArgumentsInput" size="3" data-title-phrase="Arguments"></select>
-                                <small class="myMPDhelp" data-phrase="helpScriptArguments"></small>
+                            </div>
+                            <div id="modalScriptsEditDescRow" class="mb-5 row">
+                                <div class="sm:col-4"></div>
+                                <div class="sm:col-8">
+                                    <a id="modalScriptsEditLink" href="#" target="_blank" class="myMPDexternal myMPDhighlight bi bi-box-arrow-up-right" data-phrase="Documentation" rel="noopener noreferrer"></a>
+                                </div>
+                            </div>
+                            <div class="mb-5 row">
+                                <label class="sm:col-4 col-form-label" for="modalScriptsOrderInput" data-phrase="Order"></label>
+                                <div class="sm:col-8">
+                                    <input id="modalScriptsOrderInput" class="form-control" />
+                                    <div class="invalid-feedback" data-phrase="Invalid script order"></div>
+                                    <small class="myMPDhelp" data-phrase="helpScriptOrder"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-1"></div>
+                        <div class="lg:col-6">
+                            <div class="mb-5 row">
+                                <label class="sm:col-4 col-form-label" for="modalScriptsAddArgumentInput" data-phrase="Arguments"></label>
+                                <div class="sm:col-8">
+                                    <div class="input-group">
+                                        <input id="modalScriptsAddArgumentInput" class="form-control" />
+                                        <button type="button" class="btn-solid theme-secondary rounded-end" id="addScriptArgument" data-href='{"cmd": "addScriptArgument", "options": []}'>+</button>
+                                        <div class="invalid-feedback" data-phrase="Invalid script argument"></div>
+                                    </div>
+                                    <select class="mt-3 form-control" id="modalScriptsArgumentsInput" size="3" data-title-phrase="Arguments"></select>
+                                    <small class="myMPDhelp" data-phrase="helpScriptArguments"></small>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
                 </form>
                 <div>
                     <div class="mb-1 border-top pt-3">
