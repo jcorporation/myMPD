@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalVariables() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalVariablesForm'));
+    submitFormAPI(form, createVariablesSubmission);
     elGetById('modalVariablesList').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
@@ -97,27 +99,21 @@ function deleteVariablesCheckError(obj) {
 }
 
 /**
- * Saves a scripts variable
- * @returns {void}
+ * Creates the scripts variable save request.
+ * @returns {object} API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function setVariables() {
-    cleanupModalId('modalVariables');
-    sendAPI("MYMPD_API_SCRIPT_VAR_SET", {
-        "key": elGetById('modalVariablesKeyInput').value,
-        "value": elGetById('modalVariablesValueInput').value
-    }, setVariablesCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_SCRIPT_VAR_SET jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function setVariablesCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showVariablesList();
-    }
+function createVariablesSubmission() {
+    return {
+        "errorPrefix": 'modalVariables',
+        "requests": [{
+            "method": "MYMPD_API_SCRIPT_VAR_SET",
+            "params": {
+                "key": elGetById('modalVariablesKeyInput').value,
+                "value": elGetById('modalVariablesValueInput').value
+            }
+        }],
+        "onSuccess": showVariablesList
+    };
 }
 
 /**

@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalOverviewShortcut() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalOverviewShortcutForm'));
+    submitFormAPI(form, createOverviewShortcutSubmission);
     const modalOverviewShortcutCmdInput = elGetById('modalOverviewShortcutCmdInput');
     modalOverviewShortcutCmdInput.addEventListener('change', function() {
         showOverviewShortcutCommandOptions(undefined);
@@ -188,14 +190,10 @@ function _editOverviewShortcut(pos, replace, title, pageId) {
 }
 
 /**
- * Saves the overview shortcut
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the overview shortcut save request.
+ * @returns {object} API submission
  */
-//eslint-disable-next-line no-unused-vars
-function saveOverviewShortcut(target) {
-    cleanupModalId('modalOverviewShortcut');
-    btnWaiting(target, true);
+function createOverviewShortcutSubmission() {
     const options = [];
     const optionEls = document.querySelectorAll('#modalOverviewShortcutCmdOptions input, #modalOverviewShortcutCmdOptions select');
     for (const optionEl of optionEls) {
@@ -256,14 +254,20 @@ function saveOverviewShortcut(target) {
     if (route !== undefined) {
         item.route = route;
     }
-    sendAPI("MYMPD_API_OVERVIEW_ITEM_SAVE", {
-        "pageId": getData(modal, 'replace') === true
-            ? getData(modal, 'pageId')
-            : getSelectValueId('modalOverviewShortcutPageInput'),
-        "replace": getData(modal, 'replace'),
-        "pos": getData(modal, 'pos'),
-        "item": item
-    }, modalClose, true);
+    return {
+        "errorPrefix": 'modalOverviewShortcut',
+        "requests": [{
+            "method": 'MYMPD_API_OVERVIEW_ITEM_SAVE',
+            "params": {
+                "pageId": getData(modal, 'replace') === true
+                    ? getData(modal, 'pageId')
+                    : getSelectValueId('modalOverviewShortcutPageInput'),
+                "replace": getData(modal, 'replace'),
+                "pos": getData(modal, 'pos'),
+                "item": item
+            }
+        }]
+    };
 }
 
 /**

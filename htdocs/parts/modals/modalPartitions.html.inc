@@ -5,7 +5,7 @@
     </div>
     <div class="dialog-body">
         <div class="tab-content">
-            <div id="modalPartitionsNewTab" class="tab-pane">
+            <form id="modalPartitionsNewTab" class="tab-pane" novalidate="novalidate">
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalPartitionsNameInput" data-phrase="Partition name"></label>
                     <div class="sm:col-8">
@@ -13,7 +13,7 @@
                         <div class="invalid-feedback" data-phrase="Invalid partition name"></div>
                     </div>
                 </div>
-            </div>
+            </form>
             <div class="tab-pane active" id="modalPartitionsListTab">
                 <div class="table-responsive overflow-auto">
                     <table id="modalPartitionsPartitionsList" class="table table-hover">
@@ -35,6 +35,6 @@
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalPartitionsNewFooter">
         <button data-href='{"cmd":"showListPartitions","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-        <button data-href='{"cmd":"savePartition","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button form="modalPartitionsNewTab" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

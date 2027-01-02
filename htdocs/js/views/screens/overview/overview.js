@@ -158,6 +158,7 @@ function initOverviewPage(pageId) {
  */
 //eslint-disable-next-line no-unused-vars
 function showOverviewWidgetDialog() {
+    initOverviewWidgetForm();
     const modal = elGetById('modalOverviewWidget');
     const select = elGetById('modalOverviewWidgetType');
     const sizeSelect = elGetById('modalOverviewWidgetSize');
@@ -176,25 +177,40 @@ function showOverviewWidgetDialog() {
 }
 
 /**
- * Adds the selected predefined widget to the overview page.
- * @param {Element} target triggering element
+ * Initializes the predefined-widget form once.
  * @returns {void}
  */
-//eslint-disable-next-line no-unused-vars
-function saveOverviewWidget(target) {
+function initOverviewWidgetForm() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalOverviewWidgetForm'));
+    if (form.dataset.apiSubmissionInitialized === 'true') {
+        return;
+    }
+    form.dataset.apiSubmissionInitialized = 'true';
+    submitFormAPI(form, createOverviewWidgetSubmission);
+}
+
+/**
+ * Creates the request to add the selected predefined widget to the overview page.
+ * @returns {object|undefined} API submission
+ */
+function createOverviewWidgetSubmission() {
     const modal = elGetById('modalOverviewWidget');
     const type = getSelectValueId('modalOverviewWidgetType') ?? '';
     if (overviewWidgetTypes.has(type) === false) {
-        return;
+        return undefined;
     }
-    const item = createOverviewWidgetItem(type, getSelectValueId('modalOverviewWidgetSize') ?? '2x2');
-    btnWaiting(target, true);
-    sendAPI('MYMPD_API_OVERVIEW_ITEM_SAVE', {
-        "pageId": getData(modal, 'pageId'),
-        "replace": false,
-        "pos": 0,
-        "item": item
-    }, modalClose, true);
+    return {
+        "errorPrefix": 'modalOverviewWidget',
+        "requests": [{
+            "method": 'MYMPD_API_OVERVIEW_ITEM_SAVE',
+            "params": {
+                "pageId": getData(modal, 'pageId'),
+                "replace": false,
+                "pos": 0,
+                "item": createOverviewWidgetItem(type, getSelectValueId('modalOverviewWidgetSize') ?? '2x2')
+            }
+        }]
+    };
 }
 
 /**

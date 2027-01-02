@@ -3,17 +3,18 @@
         <h5 class="dialog-title" id="modalOverviewWidgetDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-grid-3x3-gap"></span> <span data-phrase="Add widget"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
+    <form id="modalOverviewWidgetForm" novalidate="novalidate" data-submit-success="close">
     <div class="dialog-body">
         <div class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalOverviewWidgetType" data-phrase="Widget"></label>
             <div class="sm:col-8">
-                <select id="modalOverviewWidgetType" class="form-control"></select>
+                <select id="modalOverviewWidgetType" class="form-control" data-validation-path="type"></select>
             </div>
         </div>
         <div class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalOverviewWidgetSize" data-phrase="Size"></label>
             <div class="sm:col-8">
-                <select id="modalOverviewWidgetSize" class="form-control">
+                <select id="modalOverviewWidgetSize" class="form-control" data-validation-path="size">
                     <option value="1x1">1x1</option>
                     <option value="1x2">1x2</option>
                     <option value="1x3">1x3</option>
@@ -36,6 +37,7 @@
     </div>
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveOverviewWidget","options":["target"]}' data-phrase="Add"></button>
+        <button type="submit" class="btn-solid theme-primary" data-submit-success="close" data-phrase="Add"></button>
     </div>
+    </form>
 </dialog>

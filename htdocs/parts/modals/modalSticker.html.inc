@@ -5,7 +5,7 @@
     </div>
     <div class="dialog-body">
         <div class="tab-content">
-            <div id="modalStickerEditTab" class="tab-pane">
+            <form id="modalStickerEditForm" class="tab-pane" novalidate="novalidate">
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalStickerNameInput" data-phrase="Name"></label>
                     <div class="sm:col-8 position-relative">
@@ -22,7 +22,7 @@
                         <div class="invalid-feedback" data-phrase="Invalid sticker value"></div>
                     </div>
                 </div>
-            </div>
+            </form>
             <div class="tab-pane active" id="modalStickerListTab">
                 <div class="table-responsive overflow-auto">
                     <table id="modalStickerList" class="table table-hover">
@@ -45,6 +45,6 @@
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalStickerEditFooter">
         <button data-href='{"cmd":"showListSticker","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-        <button data-href='{"cmd":"saveSticker","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button form="modalStickerEditForm" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

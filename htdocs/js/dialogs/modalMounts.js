@@ -10,6 +10,9 @@
  * @returns {void}
  */
 function initModalMounts() {
+    const mountForm = /** @type {HTMLFormElement} */ (elGetById('modalMountsEditTab'));
+    submitFormAPI(mountForm, createMountSubmission);
+
     elGetById('modalMountsList').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
@@ -86,31 +89,24 @@ function mountUnmountCheckError(obj) {
 }
 
 /**
- * Mounts a mount
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the mount API submission.
+ * @returns {object} The API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function mountMount(target) {
-    cleanupModalId('modalMounts');
-    btnWaiting(target, true);
+function createMountSubmission() {
     const inputMountUrl = elGetById('modalMountsMountUrlInput');
     const inputMountPoint = elGetById('modalMountsMountPointInput');
-    sendAPI("MYMPD_API_MOUNT_MOUNT", {
-        "mountUrl": inputMountUrl.value,
-        "mountPoint": inputMountPoint.value,
-    }, mountMountCheckError, true);
-}
-
-/**
- * Response handler for MYMPD_API_MOUNT_MOUNT
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function mountMountCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListMounts();
-    }
+    return {
+        "requests": [{
+            "method": "MYMPD_API_MOUNT_MOUNT",
+            "params": {
+                "mountUrl": inputMountUrl.value,
+                "mountPoint": inputMountPoint.value
+            }
+        }],
+        "errorPrefix": 'modalMounts',
+        "closeOnSuccess": false,
+        "onSuccess": showListMounts
+    };
 }
 
 /**

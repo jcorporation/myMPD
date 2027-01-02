@@ -10,6 +10,9 @@
  * @returns {void}
  */
 function initModalSticker() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalStickerEditForm'));
+    submitFormAPI(form, createStickerSubmission);
+
     elGetById('modalStickerList').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
@@ -85,36 +88,24 @@ function populateStickerSelect(obj, stickerSelectId, selectedSticker) {
 }
 
 /**
- * Saves the custom sticker
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the custom sticker API submission.
+ * @returns {object} The API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function saveSticker(target) {
-    cleanupModalId('modalSticker');
-    btnWaiting(target, true);
-    if (elGetById('modalStickerNameInput').value === '') {
-        setIsInvalidId('modalStickerNameInput');
-        btnWaiting(target, false);
-        return;
-    }
-    sendAPI("MYMPD_API_STICKER_SET", {
-        "uri": getDataId('modalSticker', 'uri'),
-        "type": getDataId('modalSticker', 'type'),
-        "name": elGetById('modalStickerNameInput').value,
-        "value": elGetById('modalStickerValueInput').value
-    }, saveStickerCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_STICKER_SET jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveStickerCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListSticker();
-    }
+function createStickerSubmission() {
+    return {
+        "requests": [{
+            "method": "MYMPD_API_STICKER_SET",
+            "params": {
+                "uri": getDataId('modalSticker', 'uri'),
+                "type": getDataId('modalSticker', 'type'),
+                "name": elGetById('modalStickerNameInput').value,
+                "value": elGetById('modalStickerValueInput').value
+            }
+        }],
+        "errorPrefix": 'modalSticker',
+        "closeOnSuccess": false,
+        "onSuccess": showListSticker
+    };
 }
 
 /**
@@ -141,7 +132,7 @@ function showStickerModal(uri, type) {
 function showEditSticker(name, value) {
     cleanupModalId('modalSticker');
     elGetById('modalStickerListTab').classList.remove("active");
-    elGetById('modalStickerEditTab').classList.add("active");
+    elGetById('modalStickerEditForm').classList.add("active");
     elHideId('modalStickerListFooter');
     elShowId('modalStickerEditFooter');
 
@@ -166,7 +157,7 @@ function showEditSticker(name, value) {
 function showListSticker() {
     cleanupModalId('modalSticker');
     elGetById('modalStickerListTab').classList.add("active");
-    elGetById('modalStickerEditTab').classList.remove("active");
+    elGetById('modalStickerEditForm').classList.remove("active");
     elShowId('modalStickerListFooter');
     elHideId('modalStickerEditFooter');
     getStickerList();

@@ -6,6 +6,7 @@
     <div class="dialog-body">
         <div class="tab-content">
             <div class="tab-pane" id="modalVariablesEditTab">
+                <form id="modalVariablesForm" novalidate="novalidate">
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalVariablesKeyInput" data-phrase="Key"></label>
                     <div class="sm:col-8">
@@ -20,6 +21,7 @@
                         <div class="invalid-feedback" data-phrase="Invalid value"></div>
                     </div>
                 </div>
+                </form>
             </div>
             <div class="tab-pane" id="modalVariablesListTab">
                 <div class="table-responsive overflow-auto">
@@ -43,6 +45,6 @@
     </div>
     <div id="modalVariablesEditFooter" class="dialog-footer justify-content-between d-none">
         <button data-href='{"cmd":"showVariablesList","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-        <button type="button" data-href='{"cmd":"setVariables","options":["",""]}' class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button form="modalVariablesForm" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

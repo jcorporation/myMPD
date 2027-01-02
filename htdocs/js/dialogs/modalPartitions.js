@@ -10,6 +10,9 @@
  * @returns {void}
  */
 function initModalPartitions() {
+    const partitionForm = /** @type {HTMLFormElement} */ (elGetById('modalPartitionsNewTab'));
+    submitFormAPI(partitionForm, createPartitionSubmission);
+
     elGetById('modalPartitionsPartitionsList').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
@@ -37,28 +40,21 @@ function initModalPartitions() {
 }
 
 /**
- * Creates a new partition
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the partition API submission.
+ * @returns {object} The API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function savePartition(target) {
-    cleanupModalId('modalPartitions');
-    btnWaiting(target, true);
-    sendAPI("MYMPD_API_PARTITION_NEW", {
-        "name": elGetById('modalPartitionsNameInput').value
-    }, savePartitionCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_PARTITION_NEW jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function savePartitionCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListPartitions();
-    }
+function createPartitionSubmission() {
+    return {
+        "requests": [{
+            "method": "MYMPD_API_PARTITION_NEW",
+            "params": {
+                "name": elGetById('modalPartitionsNameInput').value
+            }
+        }],
+        "errorPrefix": 'modalPartitions',
+        "closeOnSuccess": false,
+        "onSuccess": showListPartitions
+    };
 }
 
 /**

@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalTrigger() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalTriggerForm'));
+    submitFormAPI(form, createTriggerSubmission);
     elGetById('modalTriggerList').addEventListener('click', function(event) {
         event.stopPropagation();
         event.preventDefault();
@@ -38,39 +40,30 @@ function initModalTrigger() {
 }
 
 /**
- * Saves a trigger
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the trigger save request.
+ * @returns {object} API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function saveTrigger(target) {
-    cleanupModalId('modalTrigger');
-    btnWaiting(target, true);
+function createTriggerSubmission() {
     const args = formToScriptArgs(elGetById('modalTriggerScriptArgumentsInput'));
     let partition = getBtnGroupValueId('modalTriggerPartitionInput');
     partition = partition === '!all!'
         ? partition
         : localSettings.partition;
-
-    sendAPI("MYMPD_API_TRIGGER_SAVE", {
-        "id": getDataId('modalTriggerEditTab', 'id'),
-        "name": elGetById('modalTriggerNameInput').value,
-        "event": Number(getSelectValueId('modalTriggerEventInput')),
-        "script": getSelectValueId('modalTriggerScriptInput'),
-        "partition": partition,
-        "arguments": args
-    }, saveTriggerCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_TRIGGER_SAVE jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveTriggerCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListTrigger();
-    }
+    return {
+        "errorPrefix": 'modalTrigger',
+        "requests": [{
+            "method": "MYMPD_API_TRIGGER_SAVE",
+            "params": {
+                "id": getDataId('modalTriggerEditTab', 'id'),
+                "name": elGetById('modalTriggerNameInput').value,
+                "event": Number(getSelectValueId('modalTriggerEventInput')),
+                "script": getSelectValueId('modalTriggerScriptInput'),
+                "partition": partition,
+                "arguments": args
+            }
+        }],
+        "onSuccess": showListTrigger
+    };
 }
 
 /**

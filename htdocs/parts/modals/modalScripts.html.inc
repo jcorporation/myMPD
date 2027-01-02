@@ -6,7 +6,7 @@
     <div class="dialog-body">
         <div class="tab-content">
             <div id="modalScriptAPItab" class="tab-pane">
-                <form class="mb-5">
+                <div class="mb-5">
                     <div class="row mb-5">
                         <label class="sm:col-4 col-form-label" for="modalScriptAPIcmdsInput" data-phrase="Method"></label>
                         <div class="sm:col-6">
@@ -19,7 +19,7 @@
                     <small id="modalScriptAPIdesc"></small>
                     <hr />
                     <div id="modalScriptAPIparams"></div>
-                </form>
+                </div>
                 <div class="card border d-none" id="modalScriptAPIresult">
                     <div class="card-header pb-0">
                         <ul class="nav nav-tabs border-bottom-0">
@@ -45,7 +45,8 @@
                 </div>
             </div>
             <div id="modalScriptsEditTab" class="tab-pane">
-                <div class="row">
+                <form id="modalScriptsForm" novalidate="novalidate">
+                    <div class="row">
                     <div class="lg:col-5">
                         <div class="mb-5 row">
                             <label class="sm:col-4 col-form-label" for="modalScriptsScriptInput" data-phrase="Script name"></label>
@@ -85,18 +86,19 @@
                         </div>
                     </div>
                 </div>
+                </form>
                 <div>
                     <div class="mb-1 border-top pt-3">
                         <div class="btn-group">
                             <button id="modalScriptsAddAPIcallBtn" data-title-phrase="Insert API call" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-braces" type="button" data-bs-toggle="menu"></button>
                             <div class="menu p-3" id="modalScriptsAddAPIcallDropdown">
-                                <form>
+                                <div>
                                     <div class="input-group">
                                         <select class="form-control" id="modalScriptsAPIcallSelect" data-title-phrase="Insert API call"></select>
                                         <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptAPIcall","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsAPIdesc" class="mt-3 ps-1"></div>
-                                </form>
+                                </div>
                                 <div class="mt-3 ps-1">
                                     <a
                                         target="_blank"
@@ -111,13 +113,13 @@
                         <div class="btn-group">
                             <button id="modalScriptsAddFunctionBtn" data-title-phrase="Insert function" class="btn-solid btn-sm theme-secondary myMPDicon bi bi-calculator" type="button" data-bs-toggle="menu"></button>
                             <div class="menu p-3" id="modalScriptsAddFunctionDropdown">
-                                <form>
+                                <div>
                                     <div class="input-group">
                                         <select class="form-control" id="modalScriptsFunctionSelect" data-title-phrase="Insert function"></select>
                                         <button type="button" class="btn-solid theme-primary myMPDicon bi bi-plus-lg" data-href='{"cmd":"addScriptFunction","options":["event"]}' data-title-phrase="Add"></button>
                                     </div>
                                     <div id="modalScriptsFunctionDesc" class="mt-3 ps-1"></div>
-                                </form>
+                                </div>
                             </div>
                         </div>
                         <div class="btn-group">
@@ -136,6 +138,7 @@
                     <textarea
                         class="form-control font-monospace border-secondary"
                         id="modalScriptsContentInput"
+                        form="modalScriptsForm"
                         rows="10"
                         autocomplete="off"
                         autocorrect="off"
@@ -183,7 +186,7 @@
         </div>
         <div>
             <button type="button" data-href='{"cmd":"showModalScriptAPItab","options":["",""]}' class="btn-solid theme-primary myMPDprotected me-3 bi bi-lock" data-phrase="API"></button>
-            <button data-href='{"cmd":"saveScript","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+            <button form="modalScriptsForm" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
         </div>
     </div>
     <div id="modalScriptsImportFooter" class="dialog-footer justify-content-between d-none">

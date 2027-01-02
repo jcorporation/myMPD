@@ -11,6 +11,11 @@
  */
 function showModalOutputAttributes(outputName) {
     cleanupModalId('modalOutputAttributes');
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalOutputAttributesForm'));
+    if (form.dataset.submitFormApi !== 'true') {
+        form.dataset.submitFormApi = 'true';
+        submitFormAPI(form, createOutputAttributesSubmission);
+    }
     sendAPI("MYMPD_API_PLAYER_OUTPUT_GET", {
         "outputName": outputName
     }, parseOutputAttributes, false);
@@ -63,21 +68,24 @@ function parseOutputAttributes(obj) {
 }
 
 /**
- * Saves the output attributes
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the output attributes API submission.
+ * @returns {object} The API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function saveOutputAttributes(target) {
+function createOutputAttributesSubmission() {
     const modal = elGetById('modalOutputAttributes');
-    cleanupModal(modal);
-    const params = {};
-    params.outputId = getData(modal, 'outputId');
-    params.attributes = {};
+    const params = {
+        outputId: getData(modal, 'outputId'),
+        attributes: {}
+    };
     const els = document.querySelectorAll('#modalOutputAttributesList input');
     for (let i = 0, j = els.length; i < j; i++) {
         params.attributes[els[i].name] = els[i].value;
     }
-    btnWaiting(target, true);
-    sendAPI('MYMPD_API_PLAYER_OUTPUT_ATTRIBUTES_SET', params, modalClose, true);
+    return {
+        "requests": [{
+            "method": "MYMPD_API_PLAYER_OUTPUT_ATTRIBUTES_SET",
+            "params": params
+        }],
+        "errorPrefix": 'modalOutputAttributes'
+    };
 }

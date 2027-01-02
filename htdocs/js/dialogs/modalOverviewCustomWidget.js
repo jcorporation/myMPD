@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalOverviewCustomWidget() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalOverviewCustomWidgetForm'));
+    submitFormAPI(form, createOverviewCustomWidgetSubmission);
     elGetById('modalOverviewCustomWidgetScriptInput').addEventListener('change', function() {
         selectWidgetScriptChange();
     }, false);
@@ -158,14 +160,10 @@ function showWidgetScriptArgs(option, values) {
 }
 
 /**
- * Saves the overview widget
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the overview widget save request.
+ * @returns {object} API submission
  */
-//eslint-disable-next-line no-unused-vars
-function saveOverviewCustomWidget(target) {
-    cleanupModalId('modalOverviewCustomWidget');
-    btnWaiting(target, true);
+function createOverviewCustomWidgetSubmission() {
     const modal = elGetById('modalOverviewCustomWidget');
     const type = getData(modal, 'type');
     const original = getData(modal, 'item');
@@ -199,10 +197,16 @@ function saveOverviewCustomWidget(target) {
             "layout": layout
         };
     }
-    sendAPI('MYMPD_API_OVERVIEW_ITEM_SAVE', {
-        "pageId": getData(modal, 'pageId'),
-        "replace": getData(modal, 'replace'),
-        "pos": getData(modal, 'pos'),
-        "item": item
-    }, modalClose, true);
+    return {
+        "errorPrefix": 'modalOverviewCustomWidget',
+        "requests": [{
+            "method": 'MYMPD_API_OVERVIEW_ITEM_SAVE',
+            "params": {
+                "pageId": getData(modal, 'pageId'),
+                "replace": getData(modal, 'replace'),
+                "pos": getData(modal, 'pos'),
+                "item": item
+            }
+        }]
+    };
 }

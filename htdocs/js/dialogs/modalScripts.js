@@ -10,6 +10,8 @@
  * @returns {void}
  */
 function initModalScripts() {
+    const form = /** @type {HTMLFormElement} */ (elGetById('modalScriptsForm'));
+    submitFormAPI(form, createScriptSubmission);
     elGetById('modalScriptsAddArgumentInput').addEventListener('keyup', function(event) {
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -380,39 +382,31 @@ function apiParamsToArgs(params) {
 }
 
 /**
- * Saves a script
- * @param {Element} target triggering element
- * @returns {void}
+ * Creates the script save request.
+ * @returns {object} API submission.
  */
-//eslint-disable-next-line no-unused-vars
-function saveScript(target) {
-    cleanupModalId('modalScripts');
-    btnWaiting(target, true);
+function createScriptSubmission() {
     const args = [];
     const argSel = elGetById('modalScriptsArgumentsInput');
     for (let i = 0, j = argSel.options.length; i < j; i++) {
         args.push(argSel.options[i].text);
     }
-    sendAPI("MYMPD_API_SCRIPT_SAVE", {
-        "oldscript": getDataId('modalScriptsEditTab', 'id'),
-        "script": elGetById('modalScriptsScriptInput').value,
-        "file": getDataId('modalScriptsEditTab', 'file'),
-        "version": getDataId('modalScriptsEditTab', 'version'),
-        "order": Number(elGetById('modalScriptsOrderInput').value),
-        "content": elGetById('modalScriptsContentInput').value,
-        "arguments": args
-    }, saveScriptCheckError, true);
-}
-
-/**
- * Handler for the MYMPD_API_SCRIPT_SAVE jsonrpc response
- * @param {object} obj jsonrpc response
- * @returns {void}
- */
-function saveScriptCheckError(obj) {
-    if (modalApply(obj) === true) {
-        showListScripts();
-    }
+    return {
+        "errorPrefix": 'modalScripts',
+        "requests": [{
+            "method": "MYMPD_API_SCRIPT_SAVE",
+            "params": {
+                "oldscript": getDataId('modalScriptsEditTab', 'id'),
+                "script": elGetById('modalScriptsScriptInput').value,
+                "file": getDataId('modalScriptsEditTab', 'file'),
+                "version": getDataId('modalScriptsEditTab', 'version'),
+                "order": Number(elGetById('modalScriptsOrderInput').value),
+                "content": elGetById('modalScriptsContentInput').value,
+                "arguments": args
+            }
+        }],
+        "onSuccess": showListScripts
+    };
 }
 
 /**

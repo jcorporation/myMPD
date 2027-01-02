@@ -6,6 +6,7 @@
     <div class="dialog-body">
         <div class="tab-content">
             <div id="modalTriggerEditTab" class="tab-pane">
+                <form id="modalTriggerForm" novalidate="novalidate">
                 <div class="mb-5 row">
                     <label class="sm:col-4 col-form-label" for="modalTriggerNameInput" data-phrase="Trigger name"></label>
                     <div class="sm:col-8">
@@ -49,6 +50,7 @@
                 </div>
                 <h5 data-phrase="Script arguments"></h5>
                 <div id="modalTriggerScriptArgumentsInput"></div>
+                </form>
             </div>
             <div class="tab-pane active" id="modalTriggerListTab">
                 <div class="table-responsive overflow-auto">
@@ -73,6 +75,6 @@
     </div>
     <div class="dialog-footer justify-content-between d-none" id="modalTriggerEditFooter">
         <button data-href='{"cmd":"showListTrigger","options":[]}' type="button" class="btn-solid theme-secondary" data-phrase="Cancel"></button>
-        <button data-href='{"cmd":"saveTrigger","options":["target"]}' type="button" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
+        <button form="modalTriggerForm" type="submit" class="btn-solid theme-primary myMPDprotected bi bi-lock" data-phrase="Save"></button>
     </div>
 </dialog>

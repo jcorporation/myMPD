@@ -3,6 +3,7 @@
         <h5 class="dialog-title" id="modalOverviewShortcutDialogTitle"><span class="myMPDicon myMPDtitleIcon bi bi-house"></span> <span id="modalOverviewShortcutTitle" data-phrase="Edit icon"></span></h5>
         <!-- @include: parts/shared/DialogHeaderButtons.html.inc -->
     </div>
+    <form id="modalOverviewShortcutForm" novalidate="novalidate" data-submit-success="close">
     <div class="dialog-body">
         <div class="mb-5 row">
             <label class="sm:col-4 col-form-label" for="modalOverviewShortcutNameInput" data-phrase="Name"></label>
@@ -81,6 +82,7 @@
     </div>
     <div class="dialog-footer justify-content-between">
         <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog" data-phrase="Cancel"></button>
-        <button type="button" class="btn-solid theme-primary" data-href='{"cmd":"saveOverviewShortcut","options":["target"]}' data-phrase="Save"></button>
+        <button type="submit" class="btn-solid theme-primary" data-submit-success="close" data-phrase="Save"></button>
     </div>
+    </form>
 </dialog>
