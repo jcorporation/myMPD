@@ -39,7 +39,7 @@ const settingsLocalFields = {
             "cmd": "validateFloatEl",
             "options": []
         },
-        "invalid": "Invalid scale ratio"
+        "invalid": "Must be a finite number greater than zero"
     },
     "viewMode": {
         "defaultValue": "auto",
@@ -77,6 +77,7 @@ const settingsPartitionFields = {
         "contentType": "number",
         "title": "Stream port",
         "form": "modalSettingsLocalPlaybackCollapse",
+        "invalid": "Allowed port range is between 1024 and 65535",
         "help": "helpSettingsStreamPort",
         "hintIcon": iconNames['partitionSpecific'],
         "hintText": "Partition specific setting"
@@ -119,7 +120,7 @@ const settingsFields = {
         "contentType": "number",
         "title": "Volume min.",
         "form": "modalSettingsVolumeFrm",
-        "invalid": "Must be a number"
+        "invalid": "Must be an integer between 0 and 100"
     },
     "volumeMax": {
         "defaultValue": defaults["MYMPD_VOLUME_MAX"],
@@ -127,7 +128,7 @@ const settingsFields = {
         "contentType": "number",
         "title": "Volume max.",
         "form": "modalSettingsVolumeFrm",
-        "invalid": "Must be a number"
+        "invalid": "Must be an integer between 0 and 100"
     },
     "volumeStep": {
         "defaultValue": defaults["MYMPD_VOLUME_STEP"],
@@ -135,7 +136,7 @@ const settingsFields = {
         "contentType": "number",
         "title": "Volume step",
         "form": "modalSettingsVolumeFrm",
-        "invalid": "Must be a number"
+        "invalid": "Must be an integer between 1 and 25"
     },
     "lyricsUsltExt": {
         "defaultValue": defaults["MYMPD_LYRICS_USLT_EXT"],
@@ -228,6 +229,7 @@ const settingsFields = {
         "title": "Update interval",
         "unit": "Hours",
         "form": "modalSettingsSmartplsFrm",
+        "invalid": "Must be a number between 0 and 2016 hours",
         "help": "helpSettingsSmartplsInterval"
     },
     "tagDiscEmptyIsFirst": {
@@ -485,6 +487,7 @@ const settingsWebuiFields = {
         "contentType": "number",
         "title": "Elements per page",
         "form": "modalSettingsListsFrm",
+        "invalid": "Must be a number between 25 and 1000",
         "help": "helpSettingsMaxElementsPerPage"
     },
     "endlessScroll": {
@@ -535,7 +538,7 @@ const settingsWebuiFields = {
         "contentType": "number",
         "title": "Quick Action Icon Size",
         "form": "modalSettingsListsFrm",
-        "invalid": "Must be a number and greater than zero",
+        "invalid": "Must be a finite number greater than zero",
         "validate": {
             "cmd": "validateFloatEl",
             "options": []
@@ -576,7 +579,7 @@ const settingsWebuiFields = {
         "contentType": "number",
         "title": "Grid size",
         "form": "modalSettingsListsFrm",
-        "invalid": "Must be a number and greater than zero",
+        "invalid": "Must be an integer between 1 and 9007199254740991",
         "validate": {
             "cmd": "validatePositiveUintEl",
             "options": []
@@ -702,7 +705,7 @@ const settingsWebuiFields = {
             "cmd": "validateUintEl",
             "options": []
         },
-        "invalid": "Must be a number"
+        "invalid": "Must be an integer between 0 and 9007199254740991"
     },
     "feedback": {
         "defaultValue": "like",
@@ -775,6 +778,7 @@ const settingsConnectionFields = {
         "contentType": "number",
         "title": "MPD port",
         "form": "modalConnectionFrm",
+        "invalid": "Allowed port range is between 1024 and 65535",
         "help": "helpConnectionMPDPort",
         "class": ["myMPDalwaysEnabled"]
     },
@@ -789,8 +793,10 @@ const settingsConnectionFields = {
     "mpdTimeout": {
         "defaultValue": defaults["MYMPD_MPD_TIMEOUT_SEC"],
         "inputType": "text",
+        "contentType": "number",
         "title": "Timeout",
         "form": "modalConnectionAdvFrm2",
+        "invalid": "Must be an integer between 10 and 1000 seconds",
         "help": "helpConnectionTimeout",
         "unit": "Seconds",
         "class": ["myMPDalwaysEnabled"]
@@ -806,8 +812,10 @@ const settingsConnectionFields = {
     "mpdBinarylimit": {
         "defaultValue": defaults["MYMPD_MPD_BINARYLIMIT"] / 1024,
         "inputType": "text",
+        "contentType": "number",
         "title": "Binary limit",
         "form": "modalConnectionAdvFrm2",
+        "invalid": "Must be a number between 4 and 5120 kB",
         "help": "helpConnectionBinaryLimit",
         "unit": "kB",
         "class": ["myMPDalwaysEnabled"]
@@ -834,6 +842,7 @@ const settingsConnectionFields = {
         "contentType": "number",
         "title": "MPD port",
         "form": "modalConnectionStickerdbFrm",
+        "invalid": "Allowed port range is between 1024 and 65535",
         "help": "helpConnectionMPDPort",
         "class": ["myMPDalwaysEnabled"]
     },
@@ -848,8 +857,10 @@ const settingsConnectionFields = {
     "stickerdbMpdTimeout": {
         "defaultValue": defaults["MYMPD_MPD_TIMEOUT_SEC"],
         "inputType": "text",
+        "contentType": "number",
         "title": "Timeout",
         "form": "modalConnectionStickerdbFrm",
+        "invalid": "Must be an integer between 10 and 1000 seconds",
         "help": "helpConnectionTimeout",
         "unit": "Seconds",
         "class": ["myMPDalwaysEnabled"]
@@ -890,7 +901,8 @@ const settingsPlaybackFields = {
         "title": "Crossfade",
         "form": "modalPlaybackPlaybackFrm2",
         "help": "helpQueueCrossfade",
-        "unit": "Seconds"
+        "unit": "Seconds",
+        "invalid": "Must be an integer between 0 and 100 seconds"
     },
     "mixrampDb": {
         "defaultValue": 0,
@@ -898,6 +910,7 @@ const settingsPlaybackFields = {
         "contentType": "number",
         "title": "Mixramp db",
         "form": "modalPlaybackPlaybackFrm2",
+        "invalid": "Must be a number between -100 and 0 dB",
         "help": "helpQueueMixrampDb",
         "unit": "DB"
     },
@@ -907,6 +920,7 @@ const settingsPlaybackFields = {
         "contentType": "number",
         "title": "Mixramp delay",
         "form": "modalPlaybackPlaybackFrm2",
+        "invalid": "Must be a number between -1 and 100 seconds",
         "help": "helpQueueMixrampDelay",
         "unit": "Seconds"
     },
@@ -927,6 +941,7 @@ const settingsPlaybackFields = {
         "contentType": "number",
         "title": "Keep queue length",
         "form": "modalPlaybackJukeboxCollapse",
+        "invalid": "Must be an integer between 1 and 999",
         "help": "helpJukeboxQueueLength",
         "class": ["myMPDjukeboxSongOnly"]
     },
@@ -950,6 +965,7 @@ const settingsPlaybackFields = {
         "defaultValue": defaults["MYMPD_JUKEBOX_LAST_PLAYED"],
         "title": "Song was played last",
         "form": "modalPlaybackJukeboxCollapse",
+        "invalid": "Must be an integer between 0 and 5000 hours",
         "help": "helpJukeboxLastPlayed",
         "unit": "Hours ago",
         "class": ["myMPDfeatAdvAlbum"]
@@ -968,6 +984,7 @@ const settingsPlaybackFields = {
         "defaultValue": defaults["MYMPD_JUKEBOX_MIN_SONG_DURATION"],
         "title": "Min. song duration",
         "form": "modalPlaybackJukeboxCollapse",
+        "invalid": "Must be an integer between 0 and 2147483647 seconds",
         "help": "helpJukeboxMinSongDuration",
         "class": ["myMPDjukeboxSongOnly"],
         "unit": "Seconds"
@@ -978,6 +995,7 @@ const settingsPlaybackFields = {
         "defaultValue": defaults["MYMPD_JUKEBOX_MAX_SONG_DURATION"],
         "title": "Max. song duration",
         "form": "modalPlaybackJukeboxCollapse",
+        "invalid": "Must be an integer between 0 and 2147483647 seconds",
         "help": "helpJukeboxMaxSongDuration",
         "class": ["myMPDjukeboxSongOnly"],
         "unit": "Seconds"

@@ -169,6 +169,26 @@ test('field path resolves through explicit metadata and preserves static feedbac
     assert.equal(fixture.column.querySelector('.myMPDinvalidServer').textContent, 'translated:Number is out of valid range');
 });
 
+test('generic JSON token errors use configured field feedback', () => {
+    forms.clear();
+    const fixture = createModal({ "path": 'crossfade', "staticMessage": 'Must be a number between 0 and 100' });
+
+    assert.equal(highlightInvalidInput('modalTest', makeError('$.params.crossfade', 'Invalid json value type: JSON_TOK_NULL')), true);
+
+    assert.equal(fixture.input.classList.contains('is-invalid'), true);
+    assert.equal(fixture.staticFeedback.textContent, 'Must be a number between 0 and 100');
+    assert.equal(fixture.column.querySelector('.myMPDinvalidServer'), null);
+});
+
+test('generic JSON token errors remain visible when no field feedback is configured', () => {
+    forms.clear();
+    const fixture = createModal({ "path": 'value' });
+
+    assert.equal(highlightInvalidInput('modalTest', makeError('$.params.value', 'Invalid json value type: JSON_TOK_INVALID')), true);
+
+    assert.equal(fixture.column.querySelector('.myMPDinvalidServer').textContent, 'translated:Invalid json value type: JSON_TOK_INVALID');
+});
+
 test('server feedback is added when no static feedback exists', () => {
     forms.clear();
     const fixture = createModal({ "path": 'name' });

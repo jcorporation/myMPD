@@ -136,9 +136,15 @@ function formToJson(prefix, settingsParams, defaultFields) {
                     return false;
                 }
             }
-            settingsParams[key] = defaultFields[key].contentType === 'number'
-                ? Number(value)
-                : value;
+            if (defaultFields[key].contentType === 'number') {
+                const numberValue = typeof value === 'string' ? value.trim() : value;
+                settingsParams[key] = numberValue === '' || numberValue === null || numberValue === undefined
+                    ? null
+                    : Number(numberValue);
+            }
+            else {
+                settingsParams[key] = value;
+            }
         }
         else {
             logError('Element not found: ' + id);

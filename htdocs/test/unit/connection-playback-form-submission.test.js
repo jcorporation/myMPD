@@ -204,6 +204,28 @@ describe('Connection and Playback shared form submission', { concurrency: false 
         assert.equal(submitter.waiting, false);
     });
 
+    test('Connection unit conversions preserve empty numeric values for backend validation', () => {
+        const fixture = createConnectionFixture();
+        fixture.serializedValues.mpdTimeout = null;
+        fixture.serializedValues.mpdBinarylimit = null;
+        fixture.serializedValues.stickerdbMpdTimeout = null;
+        const editor = createEditorContext({
+            ...fixture,
+            modalId: 'modalConnection',
+            useDifferentStickerHost: true,
+            formValid: true
+        });
+        const form = createForm('modalConnectionForm', editor.modal);
+        editor.context.submitFormAPI(form, editor.context.createConnectionSubmission);
+
+        submit(form, { dataset: { submitSuccess: 'close' } });
+
+        assert.equal(editor.requests.length, 1);
+        assert.equal(editor.requests[0].params.mpdTimeout, null);
+        assert.equal(editor.requests[0].params.mpdBinarylimit, null);
+        assert.equal(editor.requests[0].params.stickerdbMpdTimeout, null);
+    });
+
     test('Connection local host/directory checks still block invalid submissions', () => {
         const fixture = createConnectionFixture();
         fixture.elements.modalConnectionMusicDirectorySelect.value = 'auto';

@@ -363,7 +363,9 @@ function createModalSettingsSubmission() {
     }
 
     // from hours to seconds
-    settingsParams.smartplsInterval = settingsParams.smartplsInterval * 60 * 60;
+    if (settingsParams.smartplsInterval !== null) {
+        settingsParams.smartplsInterval = settingsParams.smartplsInterval * 60 * 60;
+    }
     // manual fields
     settingsParams.smartplsGenerateTagList = getTagMultiSelectValues(elGetById('modalSettingsGeneratePlsTagsList'), false);
     settingsParams.tagList = getTagMultiSelectValues(elGetById('modalSettingsEnabledTagsList'), false);

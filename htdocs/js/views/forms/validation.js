@@ -78,7 +78,17 @@ function addInvalidInputListeners(el, col) {
 }
 
 /**
- * Highlights a field error from a JSON-RPC response while preserving static feedback.
+ * Checks whether a backend validation error only exposes an internal JSON token type.
+ * @param {string} message backend error message
+ * @returns {boolean} true if the message is a generic JSON parser error
+ */
+function isGenericBackendValidationError(message) {
+    return message === 'Invalid json value type: JSON_TOK_NULL' ||
+        message === 'Invalid json value type: JSON_TOK_INVALID';
+}
+
+/**
+ * Highlights a field error from a JSON-RPC response, using static feedback for generic backend errors.
  * @param {string} prefix form or modal id
  * @param {object} obj the JSON-RPC error object
  * @returns {boolean} true if input element was found, else false
@@ -105,7 +115,12 @@ function highlightInvalidInput(prefix, obj) {
     const feedback = Array.from(col.querySelectorAll('.invalid-feedback'));
     const staticFeedback = feedback.find(item => item.classList.contains('myMPDinvalidServer') === false);
     let serverFeedback = col.querySelector('.myMPDinvalidServer');
-    if (message !== '' && (staticFeedback === undefined || staticFeedback.textContent.trim() !== message.trim())) {
+    if (isGenericBackendValidationError(obj.error.message) === true && staticFeedback !== undefined) {
+        if (serverFeedback !== null) {
+            serverFeedback.remove();
+        }
+    }
+    else if (message !== '' && (staticFeedback === undefined || staticFeedback.textContent.trim() !== message.trim())) {
         if (serverFeedback === null) {
             serverFeedback = elCreateTextTn('div', {"class": ["invalid-feedback", "myMPDinvalidServer"]}, message);
             col.appendChild(serverFeedback);

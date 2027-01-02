@@ -6466,9 +6466,10 @@
           "name": "mpdPort",
           "description": "TCP port used to connect to the MPD server.",
           "schema": {
-            "description": "TCP port used to connect to the MPD server.",
+            "description": "TCP port used to connect to the MPD server. Allowed range: 1024-65535.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1024,
+            "maximum": 65535,
             "examples": [
               6600
             ]
@@ -6491,9 +6492,10 @@
           "name": "mpdTimeout",
           "description": "Connection timeout for MPD operations, in milliseconds.",
           "schema": {
-            "description": "Connection timeout for MPD operations, in milliseconds.",
+            "description": "Connection timeout for MPD operations, in milliseconds. Allowed range: 10000-1000000.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 10000,
+            "maximum": 1000000,
             "examples": [
               120000
             ]
@@ -6538,11 +6540,12 @@
         },
         {
           "name": "mpdBinarylimit",
-          "description": "chunk size in bytes for binary data",
+          "description": "Chunk size in bytes for binary data.",
           "schema": {
-            "description": "chunk size in bytes for binary data",
+            "description": "Chunk size in bytes for binary data. Allowed range: 4096-5242880.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 4096,
+            "maximum": 5242880,
             "examples": [
               8192
             ]
@@ -6563,11 +6566,12 @@
         },
         {
           "name": "stickerdbMpdPort",
-          "description": "MPD port to use (sticker database)",
+          "description": "MPD port to use (sticker database). Allowed range: 1024-65535.",
           "schema": {
-            "description": "MPD port to use (sticker database)",
+            "description": "MPD port to use (sticker database). Allowed range: 1024-65535.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1024,
+            "maximum": 65535,
             "examples": [
               6600
             ]
@@ -6588,11 +6592,12 @@
         },
         {
           "name": "stickerdbMpdTimeout",
-          "description": "MPD timeout in ms (sticker database).",
+          "description": "MPD timeout in ms (sticker database). Allowed range: 10000-1000000.",
           "schema": {
-            "description": "MPD timeout in ms (sticker database).",
+            "description": "MPD timeout in ms (sticker database). Allowed range: 10000-1000000.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 10000,
+            "maximum": 1000000,
             "examples": [
               120000
             ]
@@ -7230,8 +7235,34 @@
                   "description": "albumGroupTag"
                 },
                 "webuiSettings": {
-                  "description": "Opaque Web UI-owned settings object. myMPD stores and returns its contents without server-side validation.",
+                  "description": "Web UI-owned settings object. Numeric properties documented here are validated by the Web UI; myMPD stores the object without server-side validation.",
                   "type": "object",
+                  "properties": {
+                    "gridSize": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Grid tile size in pixels; positive safe integer."
+                    },
+                    "maxElementsPerPage": {
+                      "type": "integer",
+                      "minimum": 25,
+                      "maximum": 1000,
+                      "description": "Maximum page size accepted by the Web UI."
+                    },
+                    "quickActionSize": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "description": "Quick-action icon size in rem; must be finite and greater than zero."
+                    },
+                    "seekStep": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991,
+                      "description": "Seek increment in seconds; non-negative safe integer."
+                    }
+                  },
                   "additionalProperties": true
                 },
                 "partition": {
@@ -7499,11 +7530,12 @@
         },
         {
           "name": "smartplsInterval",
-          "description": "Interval for smart playlists generation in seconds.",
+          "description": "Interval for smart playlists generation in seconds. Allowed range: 0-7257600.",
           "schema": {
-            "description": "Interval for smart playlists generation in seconds.",
+            "description": "Interval for smart playlists generation in seconds. Allowed range: 0-7257600.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 7257600,
             "examples": [
               14400
             ]
@@ -7584,11 +7616,12 @@
         },
         {
           "name": "volumeMin",
-          "description": "Lowest volume percentage permitted by the Web UI.",
+          "description": "Lowest volume percentage permitted by the Web UI. Allowed range: 0-100.",
           "schema": {
-            "description": "Lowest volume percentage permitted by the Web UI.",
+            "description": "Lowest volume percentage permitted by the Web UI. Allowed range: 0-100.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 100,
             "examples": [
               10
             ]
@@ -7597,11 +7630,12 @@
         },
         {
           "name": "volumeMax",
-          "description": "Highest volume percentage permitted by the Web UI.",
+          "description": "Highest volume percentage permitted by the Web UI. Allowed range: 0-100.",
           "schema": {
-            "description": "Highest volume percentage permitted by the Web UI.",
+            "description": "Highest volume percentage permitted by the Web UI. Allowed range: 0-100.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 100,
             "examples": [
               90
             ]
@@ -7610,11 +7644,12 @@
         },
         {
           "name": "volumeStep",
-          "description": "Step for volume changes",
+          "description": "Step for volume changes. Allowed range: 1-25.",
           "schema": {
-            "description": "Step for volume changes",
+            "description": "Step for volume changes. Allowed range: 1-25.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1,
+            "maximum": 25,
             "examples": [
               5
             ]
@@ -7671,9 +7706,35 @@
         },
         {
           "name": "webuiSettings",
-          "description": "Opaque Web UI-owned settings object; myMPD stores and returns its contents without server-side validation.",
+          "description": "Web UI-owned settings object. Numeric properties documented here are validated by the Web UI; myMPD stores the object without server-side validation.",
           "schema": {
             "type": "object",
+            "properties": {
+              "gridSize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991,
+                "description": "Grid tile size in pixels; positive safe integer."
+              },
+              "maxElementsPerPage": {
+                "type": "integer",
+                "minimum": 25,
+                "maximum": 1000,
+                "description": "Maximum page size accepted by the Web UI."
+              },
+              "quickActionSize": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "description": "Quick-action icon size in rem; must be finite and greater than zero."
+              },
+              "seekStep": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Seek increment in seconds; non-negative safe integer."
+              }
+            },
             "additionalProperties": true,
             "examples": [{"clickSong": "appendPlay"}]
           },
@@ -7801,11 +7862,12 @@
         },
         {
           "name": "crossfade",
-          "description": "MPD crossfade in seconds.",
+          "description": "MPD crossfade in seconds. Allowed range: 0-100.",
           "schema": {
-            "description": "MPD crossfade in seconds.",
+            "description": "MPD crossfade in seconds. Allowed range: 0-100.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 100,
             "examples": [
               0
             ]
@@ -7814,10 +7876,12 @@
         },
         {
           "name": "mixrampDb",
-          "description": "Mixramp threshold in dB.",
+          "description": "Mixramp threshold in dB. Allowed range: -100-0.",
           "schema": {
-            "description": "Mixramp threshold in dB.",
+            "description": "Mixramp threshold in dB. Allowed range: -100-0.",
             "type": "number",
+            "minimum": -100,
+            "maximum": 0,
             "examples": [
               0
             ]
@@ -7826,10 +7890,12 @@
         },
         {
           "name": "mixrampDelay",
-          "description": "Mixrampdelay in seconds.",
+          "description": "Mixrampdelay in seconds. Allowed range: -1-100.",
           "schema": {
-            "description": "Mixrampdelay in seconds.",
+            "description": "Mixrampdelay in seconds. Allowed range: -1-100.",
             "type": "number",
+            "minimum": -1,
+            "maximum": 100,
             "examples": [
               0
             ]
@@ -7867,11 +7933,12 @@
         },
         {
           "name": "jukeboxQueueLength",
-          "description": "Minimum queue length to maintain.",
+          "description": "Minimum queue length to maintain. Allowed range: 1-999.",
           "schema": {
-            "description": "Minimum queue length to maintain.",
+            "description": "Minimum queue length to maintain. Allowed range: 1-999.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1,
+            "maximum": 999,
             "examples": [
               1
             ]
@@ -7880,11 +7947,12 @@
         },
         {
           "name": "jukeboxLastPlayed",
-          "description": "Add only songs that are not played x hours before.",
+          "description": "Add only songs that are not played x hours before. Allowed range: 0-5000 hours.",
           "schema": {
-            "description": "Add only songs that are not played x hours before.",
+            "description": "Add only songs that are not played x hours before. Allowed range: 0-5000 hours.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 5000,
             "examples": [
               24
             ]
@@ -7953,13 +8021,28 @@
         },
         {
           "name": "jukeboxMinSongDuration",
-          "description": "Only songs with this minimum length will be considered.",
+          "description": "Only songs with this minimum length will be considered, in seconds. Allowed range: 0-2147483647.",
           "schema": {
-            "description": "Only songs with this minimum length will be considered.",
+            "description": "Only songs with this minimum length will be considered, in seconds. Allowed range: 0-2147483647.",
             "type": "integer",
             "minimum": 0,
+            "maximum": 2147483647,
             "examples": [
               60
+            ]
+          },
+          "required": false
+        },
+        {
+          "name": "jukeboxMaxSongDuration",
+          "description": "Maximum song length considered by the jukebox, in seconds. Allowed range: 0-2147483647.",
+          "schema": {
+            "description": "Maximum song length considered by the jukebox, in seconds. Allowed range: 0-2147483647.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "examples": [
+              3600
             ]
           },
           "required": false
@@ -9667,11 +9750,12 @@
         },
         {
           "name": "mpdStreamPort",
-          "description": "Port of MPD http stream for local playback.",
+          "description": "Port of MPD http stream for local playback. Allowed range: 1024-65535.",
           "schema": {
-            "description": "Port of MPD http stream for local playback.",
+            "description": "Port of MPD http stream for local playback. Allowed range: 1024-65535.",
             "type": "integer",
-            "minimum": 0,
+            "minimum": 1024,
+            "maximum": 65535,
             "examples": [
               8000
             ]

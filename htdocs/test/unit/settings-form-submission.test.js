@@ -200,6 +200,21 @@ test('Settings submission preserves payload conversions and Apply stays open aft
     assert.equal(waitingStates.at(-1).waiting, false);
 });
 
+test('Settings interval unit conversion preserves an empty numeric value for backend validation', () => {
+    requests.length = 0;
+    storedSettings.length = 0;
+    hiddenModals.length = 0;
+    refreshedSettings.length = 0;
+    inputValues.modalSettingsSmartplsIntervalInput.value = '';
+    const form = createSettingsForm();
+
+    submit(form, { dataset: {} });
+
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].params.smartplsInterval, null);
+    inputValues.modalSettingsSmartplsIntervalInput.value = '2';
+});
+
 test('Settings Save closes only after the partition save succeeds', () => {
     requests.length = 0;
     hiddenModals.length = 0;

@@ -122,9 +122,15 @@ function createConnectionSubmission() {
         else {
             settingsParams.playlistDirectory = playlistDirectory;
         }
-        settingsParams.mpdBinarylimit = settingsParams.mpdBinarylimit * 1024;
-        settingsParams.mpdTimeout = settingsParams.mpdTimeout * 1000;
-        settingsParams.stickerdbMpdTimeout = settingsParams.stickerdbMpdTimeout * 1000;
+        if (settingsParams.mpdBinarylimit !== null) {
+            settingsParams.mpdBinarylimit = settingsParams.mpdBinarylimit * 1024;
+        }
+        if (settingsParams.mpdTimeout !== null) {
+            settingsParams.mpdTimeout = settingsParams.mpdTimeout * 1000;
+        }
+        if (settingsParams.stickerdbMpdTimeout !== null) {
+            settingsParams.stickerdbMpdTimeout = settingsParams.stickerdbMpdTimeout * 1000;
+        }
         return {
             "requests": [{
                 "partition": "default",

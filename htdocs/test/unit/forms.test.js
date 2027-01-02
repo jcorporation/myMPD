@@ -158,10 +158,11 @@ test('formToJson commits values after successful validation', () => {
     assert.deepEqual(Array.from(loggedErrors), []);
 });
 
-test('formToJson serializes numeric and optional empty values as expected', () => {
+test('formToJson preserves empty numeric fields for backend validation', () => {
     resetFormFixtures();
     elements.set('modalCountInput', { value: '25' });
     elements.set('modalEmptyCountInput', { value: '' });
+    elements.set('modalWhitespaceCountInput', { value: '   ' });
     elements.set('modalMalformedCountInput', { value: 'not-a-number' });
     elements.set('modalBgImageInput', { value: 'None', data: { value: '' } });
     validators.set('validatePlistEl', vm.runInContext('validatePlistEl', context));
@@ -170,6 +171,7 @@ test('formToJson serializes numeric and optional empty values as expected', () =
     assert.equal(formToJson('modal', params, {
         count: { inputType: 'text', contentType: 'number' },
         emptyCount: { inputType: 'text', contentType: 'number' },
+        whitespaceCount: { inputType: 'text', contentType: 'number' },
         malformedCount: { inputType: 'text', contentType: 'number' },
         bgImage: {
             inputType: 'mympd-select-search',
@@ -178,10 +180,11 @@ test('formToJson serializes numeric and optional empty values as expected', () =
     }), true);
 
     assert.equal(params.count, 25);
-    assert.equal(params.emptyCount, 0);
+    assert.equal(params.emptyCount, null);
+    assert.equal(params.whitespaceCount, null);
     assert.equal(Number.isNaN(params.malformedCount), true);
     assert.equal(params.bgImage, '');
-    assert.equal(JSON.stringify(params), '{"count":25,"emptyCount":0,"malformedCount":null,"bgImage":""}');
+    assert.equal(JSON.stringify(params), '{"count":25,"emptyCount":null,"whitespaceCount":null,"malformedCount":null,"bgImage":""}');
 });
 
 test('formToJson invokes validators and leaves invalid values uncommitted', () => {
